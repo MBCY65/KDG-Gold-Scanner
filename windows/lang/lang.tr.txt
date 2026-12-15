@@ -3264,8 +3264,8 @@ Proje yöneticisi: Dmitry Kalinichenko
 Чем установленный сканер лучше
 Kurulu tarayıcı neden daha iyi
 
-Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.
-Taşınabilir olan da tüm cihazları bulur. Kurulu olan iki şey daha görür: şu anda ağa kimin bağlandığını ve ağda fazladan bir router olup olmadığını. Ayrıca kısayollar ve bilgisayarın tüm kullanıcıları için tek bir cihaz listesi.
+Портативный тоже находит все устройства. Но без прав администратора порты в брандмауэре Windows не открыть, поэтому он не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Установщик получает эти права один раз и даёт сканеру нужный доступ. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Taşınabilir sürüm de tüm cihazları bulur. Ama yönetici hakları olmadan Windows Güvenlik Duvarı'nda bağlantı noktaları açılamaz, bu yüzden iki şeyi görmez: şu anda ağa kimin bağlandığını ve ağda fazladan bir yönlendirici olup olmadığını. Kurulum programı bu hakları bir kez alır ve tarayıcıya gereken erişimi verir. Ayrıca kısayollar ve bilgisayarın tüm kullanıcıları için tek bir cihaz listesi.
 
 Что изменится в Windows
 Windows'ta ne değişecek
@@ -4020,6 +4020,33 @@ Evde ve işte ücretsiz: istediğiniz kadar bilgisayarda, kayıt olmadan.
 Лицензия Apache 2.0, без гарантий.
 Apache 2.0 lisansı, garanti yok.
 
+Портативная или установленная
+Taşınabilir mi, kurulu mu
+
+Если решите удалить
+Kaldırmaya karar verirseniz
+
+Подпись
+İmza
+
+Что программа делает в сети
+Program ağda ne yapar
+
+Ваши данные
+Verileriniz
+
+Портативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.
+Taşınabilir sürüm yönetici hakları olmadan çalışır, Windows Güvenlik Duvarı'nda bir bağlantı noktası ise yalnızca bu haklarla açılabilir. Bu yüzden tüm cihazları bulur, ama şu anda ağa kimin bağlandığını ve ağda adresleri kimin dağıttığını görmez: bu mesajlar kapalı bağlantı noktalarına gelir. Buna karşılık Windows'ta hiçbir şeyi değiştirmez ve ayarlarını yanındaki klasörde tutar, USB bellekte taşınabilir. Artık gerekmiyorsa klasörü silin.
+
+Установщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Kurulum programı yönetici haklarıyla çalışır: Windows bir kez onay ister. Bu haklarla tarayıcının çalıştığı sürece iki bağlantı noktasını, UDP 67 ve 68'i açmasına izin verir. Bu yüzden kurulu sürüm, taşınabilir sürümün göremediğini gösterir: şu anda ağa kimin bağlandığını ve ağda adres dağıtan ikinci bir yönlendirici olup olmadığını. Böyle bir yönlendirici yüzünden bazı cihazlar interneti kaybeder. Kurulumdan sonra programın kendisi normal haklarla çalışır. Ayrıca kısayollar ve bilgisayarın tüm kullanıcıları için tek bir cihaz listesi.
+
+Мы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.
+Programların kayıt defterinde ve sistem dosyalarında tonlarca çöp bırakmasını biz de sevmeyiz. Bu yüzden buna, her şeyden önce kendimiz için, özel önem verdik: kaldırıldıktan sonra kurulu sürüm, temizlik açısından taşınabilir sürüme olabildiğince yakındır.
+
+Удалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Мусора не останется ни в реестре, ни на диске. Список устройств с вашими названиями перед удалением можно сохранить.
+Tarayıcıyı herhangi bir program gibi Windows ayarlarından kaldırın. Eklediği her şeyi siler: dosyalar, ayarlar, kısayollar, kayıt defterindeki girdileri, güvenlik duvarı kuralları ve zamanlanmış görev. Windows'un onun hakkında tuttuğu notları bile: başlatma sayaçları, Prefetch dosyaları ve çökme raporları. Ne kayıt defterinde ne de diskte çöp kalır. Kaldırmadan önce cihaz listesini verdiğiniz adlarla kaydedebilirsiniz.
+
 Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
 Gerçek program imzalıdır: dosyaya sağ tıklama > Özellikler > Dijital İmzalar > {0}. İmza yoksa veya ad farklıysa sahtedir.
 
@@ -4235,6 +4262,36 @@ Program dosyası değişti. Yeniden deneyin.
 
 SNMP включён: {0}\nНе ответили: {1}
 SNMP açık: {0}\nYanıt vermeyenler: {1}
+
+{0} (не проверена)
+{0} (denetlenmedi)
+
+раньше рядом было слышно "{0}" ({1}), вероятно, это же устройство
+daha önce yakında "{0}" duyuluyordu ({1}), muhtemelen aynı cihaz
+
+Компьютер подключён сразу к двум сетям с одинаковыми адресами. Слово доступа не отправлено, чтобы оно не попало не в ту сеть. Отключите одну из них и повторите.
+Bilgisayar aynı anda aynı adreslere sahip iki ağa bağlı. Yanlış ağa gitmemesi için erişim sözcüğü gönderilmedi. Birinin bağlantısını kesip yeniden deneyin.
+
+Сеть сменилась, проверьте ещё раз
+Ağ değişti, yeniden denetleyin
+
+Папка не открыта: сеть сменилась
+Klasör açılmadı: ağ değişti
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:\n{0}
+Ayarların veya tarama görüntülerinin tümü aktarılamadı. Tarayıcıyı açtığınız klasörde olduğu gibi duruyorlar:\n{0}
+
+\nОба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+\nHer iki görüntü de 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden portlar karşılaştırılmıyor.
+
+\nПервый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+\nİlk görüntü 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden açılan portlar belirtilmiyor.
+
+\nВторой снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+\nİkinci görüntü 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden kapanan portlar belirtilmiyor.
+
+Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
+{0} program klasörünü yalnızca yönetici değil, başkaları da değiştirebilir, bu yüzden kurulum durduruldu. Önceki sürüm kuruluysa ona dokunulmadı.
 
 # Построчные записи, получены из многострочных
 
@@ -4534,3 +4591,15 @@ Cihaz listesi şu anda okunamıyor, bu yüzden kaydedilemez:
 
 Не ответили: {1}
 Yanıt vermeyenler: {1}
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:
+Ayarların veya tarama görüntülerinin tümü aktarılamadı. Tarayıcıyı açtığınız klasörde olduğu gibi duruyorlar:
+
+Оба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+Her iki görüntü de 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden portlar karşılaştırılmıyor.
+
+Первый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+İlk görüntü 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden açılan portlar belirtilmiyor.
+
+Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+İkinci görüntü 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden kapanan portlar belirtilmiyor.

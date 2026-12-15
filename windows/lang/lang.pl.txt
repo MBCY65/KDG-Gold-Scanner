@@ -3264,8 +3264,8 @@ Kierownik projektu: Dmitry Kalinichenko
 Чем установленный сканер лучше
 Dlaczego zainstalowany skaner jest lepszy
 
-Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.
-Przenośny też znajduje wszystkie urządzenia. Zainstalowany widzi dwie rzeczy więcej: kto się teraz łączy z siecią i czy nie ma w niej zbędnego routera. Do tego skróty i jedna lista urządzeń dla wszystkich użytkowników komputera.
+Портативный тоже находит все устройства. Но без прав администратора порты в брандмауэре Windows не открыть, поэтому он не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Установщик получает эти права один раз и даёт сканеру нужный доступ. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Wersja przenośna też znajduje wszystkie urządzenia. Ale bez uprawnień administratora nie da się otworzyć portów w Zaporze systemu Windows, dlatego nie widzi dwóch rzeczy: kto łączy się z siecią w tej chwili i czy nie ma w niej zbędnego routera. Instalator dostaje te uprawnienia raz i daje skanerowi potrzebny dostęp. Do tego skróty i jedna lista urządzeń dla wszystkich użytkowników komputera.
 
 Что изменится в Windows
 Co się zmieni w Windows
@@ -4020,6 +4020,33 @@ Bezpłatny w domu i w firmie: na dowolnej liczbie komputerów, bez rejestracji.
 Лицензия Apache 2.0, без гарантий.
 Licencja Apache 2.0, bez gwarancji.
 
+Портативная или установленная
+Przenośny czy zainstalowany
+
+Если решите удалить
+Jeśli zdecydujesz się odinstalować
+
+Подпись
+Podpis
+
+Что программа делает в сети
+Co program robi w sieci
+
+Ваши данные
+Twoje dane
+
+Портативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.
+Wersja przenośna działa bez uprawnień administratora, a port w Zaporze systemu Windows można otworzyć tylko z nimi. Dlatego znajduje wszystkie urządzenia, ale nie widzi, kto łączy się z siecią w tej chwili i kto rozdaje w niej adresy: te komunikaty trafiają na zamknięte porty. Za to niczego nie zmienia w Windows, a ustawienia trzyma w folderze obok siebie, więc można ją nosić na pendrivie. Nie jest już potrzebna? Usuń folder.
+
+Установщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Instalator działa z uprawnieniami administratora: Windows raz poprosi o potwierdzenie. Z tymi uprawnieniami pozwala skanerowi otwierać na czas pracy dwa porty, UDP 67 i 68. Dlatego wersja zainstalowana pokazuje to, czego przenośna nie widzi: kto łączy się z siecią w tej chwili i czy nie ma w niej drugiego routera, który też rozdaje adresy. Przez taki router część urządzeń traci internet. Sam program po instalacji działa ze zwykłymi uprawnieniami. Do tego skróty i jedna lista urządzeń dla wszystkich użytkowników komputera.
+
+Мы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.
+Sami nie lubimy, gdy programy zostawiają tony śmieci w rejestrze i w plikach systemowych. Dlatego poświęciliśmy temu szczególną uwagę, przede wszystkim dla samych siebie: pod względem czystości po odinstalowaniu wersja zainstalowana jest maksymalnie zbliżona do przenośnej.
+
+Удалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Мусора не останется ни в реестре, ни на диске. Список устройств с вашими названиями перед удалением можно сохранить.
+Odinstaluj skaner jak każdy program, w ustawieniach Windows. Usunie po sobie wszystko: pliki, ustawienia, skróty, swoje wpisy w rejestrze, reguły zapory i zaplanowane zadanie. Nawet to, co zapisał o nim sam Windows: liczniki uruchomień, pliki Prefetch i raporty o awariach. Nie zostaną żadne śmieci ani w rejestrze, ani na dysku. Przed odinstalowaniem możesz zapisać listę urządzeń z nadanymi przez siebie nazwami.
+
 Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
 Prawdziwy program jest podpisany: prawy przycisk na pliku > Właściwości > Podpisy cyfrowe > {0}. Jeśli nie ma podpisu lub nazwa jest inna, to podróbka.
 
@@ -4235,6 +4262,36 @@ Plik programu się zmienił. Spróbuj ponownie.
 
 SNMP включён: {0}\nНе ответили: {1}
 SNMP włączone: {0}\nNie odpowiedziały: {1}
+
+{0} (не проверена)
+{0} (niesprawdzony)
+
+раньше рядом было слышно "{0}" ({1}), вероятно, это же устройство
+wcześniej w pobliżu było słychać "{0}" ({1}), prawdopodobnie to samo urządzenie
+
+Компьютер подключён сразу к двум сетям с одинаковыми адресами. Слово доступа не отправлено, чтобы оно не попало не в ту сеть. Отключите одну из них и повторите.
+Komputer jest połączony jednocześnie z dwiema sieciami o takich samych adresach. Słowo dostępu nie zostało wysłane, żeby nie trafiło do niewłaściwej sieci. Odłącz jedną z nich i spróbuj ponownie.
+
+Сеть сменилась, проверьте ещё раз
+Sieć się zmieniła, sprawdź jeszcze raz
+
+Папка не открыта: сеть сменилась
+Folder nie został otwarty: sieć się zmieniła
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:\n{0}
+Nie wszystkie ustawienia lub migawki zostały przeniesione. Są nienaruszone w folderze, z którego otwarto skaner:\n{0}
+
+\nОба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+\nObie migawki pochodzą z wersji starszej niż 1.32.0: nie zapisywała ona, które porty sprawdzała, dlatego porty nie są porównywane.
+
+\nПервый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+\nPierwsza migawka pochodzi z wersji starszej niż 1.32.0: nie zapisywała ona, które porty sprawdzała, dlatego nie podano portów, które się otworzyły.
+
+\nВторой снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+\nDruga migawka pochodzi z wersji starszej niż 1.32.0: nie zapisywała ona, które porty sprawdzała, dlatego nie podano portów, które się zamknęły.
+
+Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
+Folder programu {0} może zmieniać nie tylko administrator, dlatego instalacja została przerwana. Poprzednia wersja, jeśli była zainstalowana, nie została zmieniona.
 
 # Построчные записи, получены из многострочных
 
@@ -4534,3 +4591,15 @@ Listy urządzeń nie można teraz odczytać, więc nie da się jej zapisać:
 
 Не ответили: {1}
 Nie odpowiedziały: {1}
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:
+Nie wszystkie ustawienia lub migawki zostały przeniesione. Są nienaruszone w folderze, z którego otwarto skaner:
+
+Оба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+Obie migawki pochodzą z wersji starszej niż 1.32.0: nie zapisywała ona, które porty sprawdzała, dlatego porty nie są porównywane.
+
+Первый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+Pierwsza migawka pochodzi z wersji starszej niż 1.32.0: nie zapisywała ona, które porty sprawdzała, dlatego nie podano portów, które się otworzyły.
+
+Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+Druga migawka pochodzi z wersji starszej niż 1.32.0: nie zapisywała ona, które porty sprawdzała, dlatego nie podano portów, które się zamknęły.

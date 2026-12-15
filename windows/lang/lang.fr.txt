@@ -3264,8 +3264,8 @@ Responsable du projet : Dmitry Kalinichenko
 Чем установленный сканер лучше
 Pourquoi le scanner installé est mieux
 
-Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.
-Le portable trouve aussi tous les appareils. L'installé voit deux choses de plus : qui se connecte au réseau en ce moment et s'il y a un routeur en trop. Avec en plus des raccourcis et une liste d'appareils commune à tous les utilisateurs de l'ordinateur.
+Портативный тоже находит все устройства. Но без прав администратора порты в брандмауэре Windows не открыть, поэтому он не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Установщик получает эти права один раз и даёт сканеру нужный доступ. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+La version portable trouve aussi tous les appareils. Mais sans droits d'administrateur, impossible d'ouvrir les ports du pare-feu Windows : elle ne voit donc pas deux choses : qui se connecte au réseau en ce moment et s'il s'y trouve un routeur en trop. Le programme d'installation reçoit ces droits une seule fois et donne au scanner l'accès nécessaire. Avec en plus des raccourcis et une seule liste d'appareils pour tous les utilisateurs de l'ordinateur.
 
 Что изменится в Windows
 Ce qui changera dans Windows
@@ -4020,6 +4020,33 @@ Gratuit pour la maison et l'entreprise : sur autant d'ordinateurs que vous voule
 Лицензия Apache 2.0, без гарантий.
 Licence Apache 2.0, sans garantie.
 
+Портативная или установленная
+Portable ou installé
+
+Если решите удалить
+Si vous décidez de le désinstaller
+
+Подпись
+Signature
+
+Что программа делает в сети
+Ce que fait le programme sur le réseau
+
+Ваши данные
+Vos données
+
+Портативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.
+La version portable fonctionne sans droits d'administrateur, or un port du pare-feu Windows ne peut être ouvert qu'avec eux. Elle trouve donc tous les appareils, mais ne voit pas qui se connecte au réseau en ce moment ni qui y distribue les adresses : ces messages arrivent sur des ports fermés. En revanche, elle ne change rien dans Windows et garde ses paramètres dans le dossier à côté d'elle, on peut donc l'emporter sur une clé USB. Plus besoin d'elle ? Supprimez le dossier.
+
+Установщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Le programme d'installation s'exécute avec les droits d'administrateur : Windows demande une confirmation une seule fois. Avec ces droits, il autorise le scanner à ouvrir deux ports, UDP 67 et 68, pendant qu'il fonctionne. La version installée montre donc ce que la portable ne voit pas : qui se connecte au réseau en ce moment et s'il s'y trouve un deuxième routeur qui distribue aussi des adresses. À cause d'un tel routeur, certains appareils perdent Internet. Après l'installation, le programme lui-même fonctionne avec des droits ordinaires. Avec en plus des raccourcis et une seule liste d'appareils pour tous les utilisateurs de l'ordinateur.
+
+Мы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.
+Nous n'aimons pas nous-mêmes que les programmes laissent des tonnes de déchets dans le registre et les fichiers système. Nous y avons donc prêté une attention particulière, avant tout pour nous-mêmes : après la désinstallation, la version installée est aussi proche que possible de la portable en propreté.
+
+Удалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Мусора не останется ни в реестре, ни на диске. Список устройств с вашими названиями перед удалением можно сохранить.
+Désinstallez le scanner comme n'importe quel programme, dans les paramètres de Windows. Il enlève tout ce qu'il a ajouté : fichiers, paramètres, raccourcis, ses entrées du registre, règles du pare-feu et tâche planifiée. Même ce que Windows a noté à son sujet : compteurs de lancements, fichiers Prefetch et rapports de plantage. Il ne reste aucun déchet, ni dans le registre ni sur le disque. Avant la désinstallation, vous pouvez enregistrer la liste des appareils avec les noms que vous leur avez donnés.
+
 Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
 Le programme authentique est signé : clic droit sur le fichier > Propriétés > Signatures numériques > {0}. Sans signature ou avec un autre nom, c'est une contrefaçon.
 
@@ -4235,6 +4262,36 @@ Le fichier du programme a changé. Réessayez.
 
 SNMP включён: {0}\nНе ответили: {1}
 SNMP activé : {0}\nPas de réponse : {1}
+
+{0} (не проверена)
+{0} (non vérifié)
+
+раньше рядом было слышно "{0}" ({1}), вероятно, это же устройство
+"{0}" a été entendu tout près auparavant ({1}), probablement le même appareil
+
+Компьютер подключён сразу к двум сетям с одинаковыми адресами. Слово доступа не отправлено, чтобы оно не попало не в ту сеть. Отключите одну из них и повторите.
+L'ordinateur est connecté en même temps à deux réseaux ayant les mêmes adresses. Le mot d'accès n'a pas été envoyé, pour qu'il n'arrive pas dans le mauvais réseau. Déconnectez l'un des deux et réessayez.
+
+Сеть сменилась, проверьте ещё раз
+Le réseau a changé, vérifiez de nouveau
+
+Папка не открыта: сеть сменилась
+Dossier non ouvert : le réseau a changé
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:\n{0}
+Les réglages ou les instantanés n'ont pas tous été repris. Ils sont intacts dans le dossier d'où vous avez ouvert le scanner :\n{0}
+
+\nОба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+\nLes deux instantanés viennent d'une version antérieure à 1.32.0 : les ports qu'elle vérifiait n'étaient pas enregistrés, les ports ne sont donc pas comparés.
+
+\nПервый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+\nLe premier instantané vient d'une version antérieure à 1.32.0 : les ports qu'elle vérifiait n'étaient pas enregistrés, les ports qui se sont ouverts ne sont donc pas indiqués.
+
+\nВторой снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+\nLe deuxième instantané vient d'une version antérieure à 1.32.0 : les ports qu'elle vérifiait n'étaient pas enregistrés, les ports qui se sont fermés ne sont donc pas indiqués.
+
+Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
+Le dossier du programme {0} peut être modifié par d'autres que les administrateurs, l'installation a donc été arrêtée. La version précédente, si elle était installée, n'a pas été touchée.
 
 # Построчные записи, получены из многострочных
 
@@ -4534,3 +4591,15 @@ La liste des appareils ne peut pas être lue pour l'instant, impossible de l'enr
 
 Не ответили: {1}
 Pas de réponse : {1}
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:
+Les réglages ou les instantanés n'ont pas tous été repris. Ils sont intacts dans le dossier d'où vous avez ouvert le scanner :
+
+Оба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+Les deux instantanés viennent d'une version antérieure à 1.32.0 : les ports qu'elle vérifiait n'étaient pas enregistrés, les ports ne sont donc pas comparés.
+
+Первый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+Le premier instantané vient d'une version antérieure à 1.32.0 : les ports qu'elle vérifiait n'étaient pas enregistrés, les ports qui se sont ouverts ne sont donc pas indiqués.
+
+Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+Le deuxième instantané vient d'une version antérieure à 1.32.0 : les ports qu'elle vérifiait n'étaient pas enregistrés, les ports qui se sont fermés ne sont donc pas indiqués.

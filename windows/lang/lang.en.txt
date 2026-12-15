@@ -3264,8 +3264,8 @@ Project lead: Dmitry Kalinichenko
 Чем установленный сканер лучше
 Why the installed scanner is better
 
-Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.
-The portable one also finds all devices. The installed one sees two more things: who is connecting to the network right now and whether there is an extra router in it. Plus shortcuts and one device list for all users of the computer.
+Портативный тоже находит все устройства. Но без прав администратора порты в брандмауэре Windows не открыть, поэтому он не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Установщик получает эти права один раз и даёт сканеру нужный доступ. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+The portable version also finds all the devices. But without administrator rights the ports in Windows Firewall cannot be opened, so it does not see two things: who is connecting to the network right now, and whether there is an extra router in it. The installer gets these rights once and gives the scanner the access it needs. Plus shortcuts and one device list for all users of the computer.
 
 Что изменится в Windows
 What will change in Windows
@@ -4020,6 +4020,33 @@ Free for both home and business: on any number of computers, without registratio
 Лицензия Apache 2.0, без гарантий.
 Apache 2.0 license, no warranty.
 
+Портативная или установленная
+Portable or installed
+
+Если решите удалить
+If you decide to uninstall
+
+Подпись
+Signature
+
+Что программа делает в сети
+What the program does in the network
+
+Ваши данные
+Your data
+
+Портативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.
+The portable version works without administrator rights, and a port in Windows Firewall can be opened only with them. So it finds all the devices, but does not see who is connecting to the network right now or who hands out addresses in it: those messages arrive at closed ports. On the other hand, it changes nothing in Windows and keeps its settings in the folder next to it, so you can carry it on a USB stick. If you no longer need it, delete the folder.
+
+Установщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+The installer runs with administrator rights: Windows asks for confirmation once. With these rights it allows the scanner to open two ports, UDP 67 and 68, while it is running. So the installed version shows what the portable one cannot see: who is connecting to the network right now, and whether there is a second router in it that also hands out addresses. Because of such a router some devices lose the internet. After installation the program itself works with ordinary rights. Plus shortcuts and one device list for all users of the computer.
+
+Мы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.
+We ourselves do not like it when programs leave tons of junk in the registry and in system files. So we paid special attention to this, first of all for ourselves: after removal, the installed version is as close to the portable one in cleanliness as we could make it.
+
+Удалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Мусора не останется ни в реестре, ни на диске. Список устройств с вашими названиями перед удалением можно сохранить.
+Uninstall the scanner like any other program, in Windows Settings. It removes everything it added: files, settings, shortcuts, its registry entries, firewall rules and scheduled task. Even what Windows itself noted about it: launch counters, Prefetch files and crash reports. No junk is left in the registry or on the disk. Before uninstalling, you can save the list of devices with the names you gave them.
+
 Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
 The genuine program is signed: right-click the file > Properties > Digital Signatures > {0}. If there is no signature or the name is different, it is a fake.
 
@@ -4235,6 +4262,36 @@ The program file has changed. Try again.
 
 SNMP включён: {0}\nНе ответили: {1}
 SNMP is on: {0}\nDid not answer: {1}
+
+{0} (не проверена)
+{0} (not checked)
+
+раньше рядом было слышно "{0}" ({1}), вероятно, это же устройство
+"{0}" was heard nearby earlier ({1}), probably the same device
+
+Компьютер подключён сразу к двум сетям с одинаковыми адресами. Слово доступа не отправлено, чтобы оно не попало не в ту сеть. Отключите одну из них и повторите.
+The computer is connected to two networks with the same addresses at once. The access word was not sent, so that it does not end up in the wrong network. Disconnect one of them and try again.
+
+Сеть сменилась, проверьте ещё раз
+The network has changed, check again
+
+Папка не открыта: сеть сменилась
+Folder not opened: the network has changed
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:\n{0}
+Not all settings or scan snapshots were carried over. They are safe in the folder you opened the scanner from:\n{0}
+
+\nОба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+\nBoth snapshots were made by a version before 1.32.0: which ports it checked was not recorded, so ports are not compared.
+
+\nПервый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+\nThe first snapshot was made by a version before 1.32.0: which ports it checked was not recorded, so ports that have opened are not shown.
+
+\nВторой снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+\nThe second snapshot was made by a version before 1.32.0: which ports it checked was not recorded, so ports that have closed are not shown.
+
+Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
+The program folder {0} can be changed not only by an administrator, so the installation was stopped. The previous version, if it was installed, has not been touched.
 
 # Построчные записи, получены из многострочных
 
@@ -4534,3 +4591,15 @@ The device list cannot be read right now, so it cannot be saved:
 
 Не ответили: {1}
 Did not answer: {1}
+
+Настройки или снимки сканирований перенеслись не все. Они целы в папке, откуда вы открыли сканер:
+Not all settings or scan snapshots were carried over. They are safe in the folder you opened the scanner from:
+
+Оба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются.
+Both snapshots were made by a version before 1.32.0: which ports it checked was not recorded, so ports are not compared.
+
+Первый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано.
+The first snapshot was made by a version before 1.32.0: which ports it checked was not recorded, so ports that have opened are not shown.
+
+Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
+The second snapshot was made by a version before 1.32.0: which ports it checked was not recorded, so ports that have closed are not shown.
