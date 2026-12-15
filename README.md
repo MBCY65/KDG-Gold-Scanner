@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.32.0, 12 languages.
+Local network scanner for Windows and Linux. Version 1.32.1, 12 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -30,15 +30,16 @@ How to check a download:
 
 ## Ports and firewall
 
+- The scanner opens only the ports it needs and closes them itself on exit.
 - Portable (Windows) and Linux: no firewall changes, no services or scheduled tasks. The scanner never listens on TCP ports. It only opens temporary sockets to send its requests and receive the replies.
-- Installed on Windows: two inbound firewall rules, UDP 67 and 68, for this program only and for private and domain networks only. They exist disabled. A Windows scheduled task, running as SYSTEM, enables them while the scanner is listening for DHCP and disables them when it exits, crashes or is killed, and again at boot.
-- If that task itself is killed or the Windows Firewall service fails, the rules can stay enabled until the next start of the scanner or of Windows. The rules apply to the scanner file only, so without the scanner running they let nothing in.
+- Installed on Windows: the scanner opens two inbound ports in Windows Firewall, UDP 67 and 68, to hear which devices ask for an address and who hands addresses out. They are open for this program only and in private and domain networks only. On exit the scanner closes them. This is done by the scanner's own Windows scheduled task, running as SYSTEM, so the ports are closed even if the scanner crashes or is killed, and once more at boot.
+- If that task itself is killed or the Windows Firewall service fails, the ports can stay open until the next start of the scanner or of Windows. The rules apply to the scanner file only, so without the scanner running they let nothing in.
 - Uninstalling removes the task and the rules. If the firewall service is not running at that moment, the rules may stay. The Windows Application event log then says so.
 - Shared folders are read only when you ask. Windows may keep that connection for a while after the scanner is closed, and programs you opened from the scanner (browser, file manager, remote desktop) stay open.
 
-## Known limitations of 1.32.0
+## Known limitations
 
-We plan to address these in 1.32.1.
+We plan to address these in the next versions.
 
 - Switching to another network while shared folders are being read: folder checks that have already started may continue for a short time at the same address in the new network.
 - Two networks with identical addresses, connected at once or switched within seconds: a late answer from the previous one may cause a false "two DHCP servers" warning, and on Linux an SNMP request may leave through the other network card.
