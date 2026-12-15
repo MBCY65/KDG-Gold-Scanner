@@ -6,6 +6,8 @@ Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
 Project lead: Dmitry Kalinichenko
 
+The Windows program is signed with a certificate issued by Microsoft after verifying the company.
+
 Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 
 ## Download
@@ -17,7 +19,7 @@ Files are on the [Releases](https://github.com/MBCY65/KDG-Gold-Scanner/releases)
 
 How to check a download:
 
-- Windows: the program is signed. Right click `KDG_Gold_Scanner.exe`, Properties, Digital Signatures: the signer must be KDG GOLD & SILVER COIN PARTNERS LTD.
+- Windows: the program is digitally signed. The publisher is KDG GOLD & SILVER COIN PARTNERS LTD, and the certificate was issued by Microsoft after verifying the company. Right click `KDG_Gold_Scanner.exe`, Properties, Digital Signatures: the signer must be KDG GOLD & SILVER COIN PARTNERS LTD.
 - The Linux program is not signed. Compare the SHA-256 of the archive with the one on the release page.
 
 ## Source code
