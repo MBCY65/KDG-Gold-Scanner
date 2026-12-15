@@ -1,4 +1,7 @@
-﻿// USB-приёмники беспроводных мышей, клавиатур, геймпадов, гарнитур. Это не Bluetooth: у каждого производителя свой радиоканал,
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// USB-приёмники беспроводных мышей, клавиатур, геймпадов, гарнитур. Это не Bluetooth: у каждого производителя свой радиоканал,
 // по воздуху такое устройство не распознать, поэтому показываем только приёмники, вставленные в этот компьютер.
 using System;
 using System.Collections.Generic;

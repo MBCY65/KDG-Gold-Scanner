@@ -1,4 +1,7 @@
-﻿// Слежение за сетью в главном окне. Журнал и правила - в Watch.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Слежение за сетью в главном окне. Журнал и правила - в Watch.cs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,14 +26,14 @@ namespace KdgNetScanner
         readonly FlowLayoutPanel warnSide = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, Margin = Padding.Empty };
         readonly CheckBox warnOne = new CheckBox { Text = Hints.This, AutoSize = true, Name = "warnOne" }, warnAll = new CheckBox { Text = Hints.All, AutoSize = true, Name = "warnAll" };
         readonly Label warnBar = new Label { Dock = DockStyle.Fill, AutoEllipsis = true, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand };
-        readonly Clash clash = new Clash();
+        Clash clash = new Clash();
         readonly Dictionary<uint, List<string>> dhcpBy = new Dictionary<uint, List<string>>();      // ответы по каждому подключению этого ПК
         string dhcpSaid = "", dhcpWhy = "", dhcpNow = "";      // кто ответил в последний раз; почему не спрашивали
         readonly Dictionary<string, Tip> warned = new Dictionary<string, Tip>();
         NotifyIcon tray; Device trayPick;
         bool watchBusy, watchRun, scannedOnce, wasMax;
         DateTime watchNext = DateTime.MaxValue;
-        Scanner sweeper;
+        Scanner sweeper; HashSet<uint> swept = new HashSet<uint>();      // адреса, которые проверил последний обход
 
         void SetupWatch()
         {
@@ -89,14 +92,21 @@ namespace KdgNetScanner
         // Тихий проход: только кто отвечает на ARP, без портов и имён. Полная проверка достаётся лишь новым
         void WatchNow()
         {
-            if (watchBusy || scanner != null || !scannedOnce) return;
+            if (watchBusy || scanner != null) return;
+            // Сеть ещё не просмотрена целиком: первое сканирование остановили или компьютер перешёл в другую сеть
+            if (!scannedOnce) { watchNext = DateTime.Now.AddMinutes(5); ScanQuiet(); return; }
             watchBusy = true; watchNext = DateTime.MaxValue; AskDhcp();
-            uint a = scanFrom, b = scanTo; var sc = new Scanner(set); sweeper = sc;
+            uint a = scanFrom, b = scanTo; int run = era; var sc = new Scanner(set); sweeper = sc;
             new Thread(() =>
             {
                 Dictionary<uint, string> up = null;
-                try { up = sc.Sweep(a, b); } catch (Exception ex) { Debug.WriteLine(ex); }
-                Ui(() => { watchBusy = false; watchNext = DateTime.Now.AddMinutes(5); if (up != null && up.Count > 0 && scanner == null && set.Watch && a == scanFrom && b == scanTo) OnSweep(up); });
+                var asked = new HashSet<uint>();
+                try { up = sc.Sweep(a, b, asked); } catch (Exception ex) { Debug.WriteLine(ex); }
+                Ui(() =>
+                {
+                    watchBusy = false; if (run == era || watchNext == DateTime.MaxValue) watchNext = DateTime.Now.AddMinutes(5);
+                    if (run == era && up != null && up.Count > 0 && scanner == null && set.Watch) { swept = asked; OnSweep(up); }      // за это время сеть не сменилась и нового сканирования не было
+                });
             }) { IsBackground = true, Name = "watch" }.Start();
         }
 
@@ -112,6 +122,7 @@ namespace KdgNetScanner
             foreach (Device d in devices.Where(y => y.Online && y.Ip >= scanFrom && y.Ip <= scanTo))
             {
                 string m;
+                if (!swept.Contains(d.Ip)) continue;
                 if (up.TryGetValue(d.Ip, out m)) { if (m != d.Mac) d.Online = false; }
                 else if (++d.Missed >= 3) d.Online = false;        // телефон засыпает и пропускает одну-две проверки
             }
@@ -127,8 +138,8 @@ namespace KdgNetScanner
         void AfterScan(List<Device> fresh, bool home, bool stopped)
         {
             ShowDhcp();      // теперь известно, как зовётся раздатчик
-            if (rangeScan && !stopped) scannedOnce = true;
-            if (set.Watch && scannedOnce) watchNext = DateTime.Now.AddMinutes(5);
+            if (rangeScan && !stopped && scanEra == era) scannedOnce = true;
+            if (set.Watch) watchNext = DateTime.Now.AddMinutes(5);
             if (!watchRun) return;
             watchRun = false;
             List<Device> l = fresh.Where(d => d.Online).ToList();
@@ -182,20 +193,20 @@ namespace KdgNetScanner
         /// <summary>После сканирования: то, что видно сразу, без ping и эфира. Явная ошибка появляется строкой над таблицей.</summary>
         void QuickTips()
         {
-            Facts f = Known(); bool ask = !Tips.Quiet && new[] { "learnports", "learncable" }.Any(x => !Learned().Contains(x) && !Tips.Muted(x));      // всё уже прочитано или отключено - оборудование не опрашиваем
+            Facts f = Known(); int run = era; bool ask = !Tips.Quiet && new[] { "learnports", "learncable" }.Any(x => !Learned().Contains(x) && !Tips.Muted(x));      // всё уже прочитано или отключено - оборудование не опрашиваем
             new Thread(() =>
             {
                 List<Tip> l = null;
                 try { if (ask) f.AskGear(() => IsDisposed); f.Cards = Advice.Cards(); l = Advice.Of(f); } catch (Exception ex) { Debug.WriteLine(ex); }
-                if (l != null) Ui(() => { cards = f.Cards; FillPorts(); foreach (Tip t in l.Where(x => x.Weight == Weight.Bad)) Alarm(t); CountTips(l); });
+                if (l != null) Ui(() => { if (run != era) return; cards = f.Cards; FillPorts(); foreach (Tip t in l.Where(x => x.Weight == Weight.Bad)) Alarm(t); CountTips(l); });
             }) { IsBackground = true, Name = "tips" }.Start();
         }
 
         void ShowTips()
         {
-            warnRow.Visible = false;
+            warnRow.Visible = false; string at = lastNet;
             // Ошибки самого компьютера проверяются заново, а одинаковые адреса и второй раздатчик замечает только слежение
-            using (var w = new AdviceForm(Font, Icon, k, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip") && !x.StartsWith("dhcp")).ToArray()) warned.Remove(x); return Known(); }, CountTips, AskSwitch, Tips)) w.ShowDialog(this);
+            using (var w = new AdviceForm(Font, Icon, k, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip") && !x.StartsWith("dhcp")).ToArray()) warned.Remove(x); return Known(); }, l => { if (at == lastNet) CountTips(l); }, AskSwitch, Tips)) w.ShowDialog(this);
             HintsChanged();
             // О возможностях напоминаем один раз: прочитанные в счётчике больше не появляются
             string[] fresh = tipsNow.Where(t => t.Weight == Weight.New).Select(t => t.Key).Except(Learned()).ToArray();
@@ -233,9 +244,9 @@ namespace KdgNetScanner
         void OnDhcp(uint ip, List<string> found)
         {
             // Сетей бывает две, проводная и Wi-Fi: помним ответ каждой, а отключённую забываем
+                        List<uint> live = Net.Adapters().Select(x => x.Ip).ToList(); if (!live.Contains(ip)) return;      // ответ из сети, которой уже нет
             List<string> was; if (!dhcpBy.TryGetValue(ip, out was) || was == null) was = new List<string>();
             dhcpBy[ip] = found;
-            List<uint> live = Net.Adapters().Select(x => x.Ip).ToList(); live.Add(ip);
             foreach (uint x in dhcpBy.Keys.Where(x => !live.Contains(x)).ToArray()) dhcpBy.Remove(x);
             dhcpSaid = string.Join(", ", dhcpBy.Values.Where(x => x != null).SelectMany(x => x).Distinct().OrderBy(x => x).ToArray());
             if (found != null && found.Count == 0) dhcpWhy = was.Count > 0 ? "сейчас никто не ответил, раньше отвечал " + string.Join(", ", was.ToArray()) : dhcpWhy != "" ? dhcpWhy : Wall.Silent + ": адреса могут быть заданы вручную или ответ закрыл файрвол";
@@ -273,9 +284,9 @@ namespace KdgNetScanner
         {
             string name = d.CustomName != "" ? d.CustomName + " (" + d.IpText + ")" : d.HostName != "" ? d.HostName + " (" + d.IpText + ")" : d.IpText;
             // Команда предъявляет тому компьютеру вход вашей учётной записи, поэтому шлём её только тому, кого человек сам признал своим
-            if (d.CustomName == "" && !d.Answered) { Warn("Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nКоманда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя."); return; }
+            if (d.CustomName == "" && !d.Answered) { Warn("Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nWindows предъявит ему вашу учётную запись. Чужому или незнакомому устройству эту команду посылать нельзя."); return; }
             string act = what == "/s" ? "Выключить" : "Перезагрузить";
-            if (what != "/a" && Theme.Say(this, act + " компьютер " + name + " через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.", act + " компьютер", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
+            if (what != "/a" && Theme.Say(this, act + " компьютер " + name + " через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав Windows предъявит ему вашу учётную запись. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.", act + " компьютер", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
             string ip = d.IpText, mac = d.Mac; uint num = d.Ip; lbStatus.Text = name + ": отправляю команду...";
             new Thread(() =>
             {

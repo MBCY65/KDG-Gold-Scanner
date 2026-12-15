@@ -1,4 +1,7 @@
-﻿// Оформление. Светлая схема - обычный вид Windows, в неё не вмешиваемся. В тёмной фон выбирает человек,
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Оформление. Светлая схема - обычный вид Windows, в неё не вмешиваемся. В тёмной фон выбирает человек,
 // остальные цвета считаются от фона так, чтобы текст читался на любом.
 using System;
 using System.Collections.Generic;
@@ -467,9 +470,9 @@ namespace KdgNetScanner
             {
                 Rectangle ic = it.GetBounds(ItemBoundsPortion.Icon);
                 Size z = v.SmallImageList.ImageSize;
-                Region was = e.Graphics.Clip; e.Graphics.SetClip(r, CombineMode.Intersect);
+                GraphicsState was = e.Graphics.Save(); e.Graphics.SetClip(r, CombineMode.Intersect);
                 v.SmallImageList.Draw(e.Graphics, ic.Left, r.Top + (r.Height - z.Height) / 2, it.ImageIndex);
-                e.Graphics.Clip = was;
+                e.Graphics.Restore(was);
                 x = ic.Left + z.Width + 1;
             }
             if (x < r.Right) TextRenderer.DrawText(e.Graphics, e.SubItem.Text, v.Font, new Rectangle(x, r.Top, r.Right - x - 2, r.Height), sel ? Theme.SelectText : it.ForeColor, Flags | Theme.Dir(e.SubItem.Text));

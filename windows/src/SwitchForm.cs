@@ -1,4 +1,7 @@
-﻿// Окно подключения к управляемому свичу и всё, что главное окно делает с его портами.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Окно подключения к управляемому свичу и всё, что главное окно делает с его портами.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -156,7 +159,9 @@ namespace KdgNetScanner
                 DialogResult r = f.ShowDialog(over);
                 if (r == DialogResult.Abort) { keys.RemoveAll(x => x.Ip == f.Forget); switches.RemoveAll(x => x.Ip == f.Forget); set.Switches = SwitchKey.ToText(keys); SaveSettings(); FillPorts(); return false; }
                 if (r != DialogResult.OK) return false;
-                keys.RemoveAll(x => x.Ip == f.Result.Ip); if (f.Keep && f.Result.Mac != "") keys.Insert(0, new SwitchKey { Ip = f.Result.Ip, Mac = f.Result.Mac, Secret = SwitchKey.Hide(f.Word) });
+                // Прежнее слово убираем, только когда новое уже зашифровано или человек снял галочку
+                SwitchKey now = f.Keep && f.Result.Mac != "" ? new SwitchKey { Ip = f.Result.Ip, Mac = f.Result.Mac, Secret = SwitchKey.Hide(f.Word) } : null;
+                if (now != null || !f.Keep) keys.RemoveAll(x => x.Ip == f.Result.Ip); if (now != null) keys.Insert(0, now);
                 set.Switches = SwitchKey.ToText(keys); SaveSettings(); Took(f.Result);
                 if (f.Keep && f.Result.Mac == "") Theme.Say(over, "Порты прочитаны, но запомнить этот свич нельзя.\n\nОн в другой сети, за роутером, и сканер не видит его MAC. А без этого нельзя проверить, что слово доступа получает тот же самый свич.", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return true;
@@ -178,21 +183,22 @@ namespace KdgNetScanner
         /// <summary>Не из главного потока. Возвращает прочитанные, в silent - адреса не ответивших.</summary>
         List<Switch> ReadAll(List<SwitchKey> l, Func<bool> stop, List<string> silent)
         {
-            var r = new List<Switch>();
+            var r = new List<Switch>(); string at = lastNet;      // ответ из прежней сети не показываем
             foreach (SwitchKey x in l)
-                try { string w = x.Word; if (w == "" || SwitchPorts.MacOf(x.Ip) != x.Mac) throw new SnmpException("не тот свич"); Switch s = Snmp.Read(x.Ip, w, stop); s.Mac = x.Mac; r.Add(s); Ui(() => Took(s)); }
+                try { string w = x.Word; if (w == "" || SwitchPorts.MacOf(x.Ip) != x.Mac) throw new SnmpException("не тот свич"); Switch s = Snmp.Read(x.Ip, w, stop); s.Mac = x.Mac; r.Add(s); Ui(() => { if (at == lastNet) Took(s); }); }
                 catch (OperationCanceledException) { return r; } catch (Exception ex) { Debug.WriteLine(ex); silent.Add(Net.ToText(x.Ip)); }
             return r;
         }
 
         void ReadSwitches(Action then)
         {
-            List<SwitchKey> l = Here(); if (l.Count == 0) { then(); return; }
+            List<SwitchKey> l = Here(); if (l.Count == 0) { then(); return; } string at = lastNet;
             new Thread(() =>
             {
-                var silent = new List<string>(); ReadAll(l, () => IsDisposed, silent);
+                var silent = new List<string>(); ReadAll(l, () => IsDisposed || at != lastNet, silent);
                 Ui(() =>
                 {
+                    if (at != lastNet) return;
                     if (silent.Count > 0) { switches = switches.Where(s => !silent.Contains(Net.ToText(s.Ip))).ToList(); FillPorts(); lbStatus.Text += ". Порты свича " + string.Join(", ", silent.ToArray()) + " не прочитаны: он не ответил"; }
                     then();
                 });

@@ -1,4 +1,7 @@
-﻿// Что прочитанные свичи знают об устройствах: порт, скорость. Окна - в SwitchForm.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Что прочитанные свичи знают об устройствах: порт, скорость. Окна - в SwitchForm.cs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -51,7 +54,7 @@ namespace KdgNetScanner
         public static string Report(List<Device> l, HashSet<uint> yes)
         {
             Func<bool, string> names = y => string.Join(", ", l.Where(d => yes.Contains(d.Ip) == y).Take(6).Select(d => d.IpText + (Kind.IsProvider(d) ? " (роутер провайдера)" : d.CustomName != "" ? " (" + d.CustomName + ")" : "")).ToArray()) + (l.Count(d => yes.Contains(d.Ip) == y) > 6 ? " и другие" : "");
-            return (yes.Count == 0 ? "Ни одно устройство на запрос не ответило: " + names(false) : "SNMP включён: " + names(true) + "." + (yes.Count == l.Count ? "" : "\nНе ответили: " + names(false)))
+            return (yes.Count == 0 ? "Ни одно устройство на запрос не ответило: " + names(false) : "SNMP включён: " + names(true) + (yes.Count == l.Count ? "" : "\nНе ответили: " + names(false)))
                 + (yes.Count == l.Count ? "" : ". Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.");
         }
 

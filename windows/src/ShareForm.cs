@@ -1,4 +1,7 @@
-﻿// Окно "Поделиться?". Что уходит и куда - в Share.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Окно "Поделиться?". Что уходит и куда - в Share.cs
 using System;
 using System.Collections.Generic;
 using System.Drawing;

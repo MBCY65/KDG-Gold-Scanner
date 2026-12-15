@@ -1,4 +1,7 @@
-﻿// Карта сети: роутер в середине, слева кабель, справа Wi-Fi. Экран, печать, PDF и картинка рисуются одной процедурой.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Карта сети: роутер в середине, слева кабель, справа Wi-Fi. Экран, печать, PDF и картинка рисуются одной процедурой.
 // Чего сканер видеть не может (обычный свич), написано прямо на карте. Окно и файлы - в MapForm.cs.
 using System;
 using System.Collections.Generic;
@@ -169,7 +172,7 @@ namespace KdgNetScanner
             x.Name = d.CustomName != "" ? d.CustomName : known != "" ? Kind.Up(known) : host != "" ? host : d.Vendor != "" ? d.Vendor : "Неизвестное устройство";
             string more = d.CustomName != "" && known != "" ? Kind.Up(known) : host != x.Name ? host : "";
             if (known == Kind.Provider && x.Name.IndexOf("провайдер", StringComparison.OrdinalIgnoreCase) < 0) more = "вероятно, провайдера";      // целиком в рамку не помещается
-            x.Sub = d.Ip == 0 ? Macs.Show(d.Mac) : string.Join(", ", all.OrderBy(y => y.Ip).Select((y, i) => i == 0 ? y.IpText : y.IpText.Substring(y.IpText.LastIndexOf('.'))).ToArray()) + (x.On ? "" : ", не в сети") + (more == "" ? "" : "  " + more);
+            x.Sub = d.Ip == 0 ? Macs.Show(d.Mac) : string.Join(", ", all.OrderBy(y => y.Ip).Select((y, i) => i == 0 || y.Ip >> 8 != all.Min(z => z.Ip) >> 8 ? y.IpText : y.IpText.Substring(y.IpText.LastIndexOf('.'))).ToArray()) + (x.On ? "" : ", не в сети") + (more == "" ? "" : "  " + more);
             return x;
         }
 
@@ -274,7 +277,7 @@ namespace KdgNetScanner
             if (Sw != null)
             {
                 string[] free = Sw.Ports.Where(p => !p.Up && !p.Group).Select(p => p.Name).ToArray();
-                return "Данные свича " + SwitchPorts.Title(Sw) + " (" + (Sw.Model == "" ? "" : Sw.Model + ", ") + KdgNetScanner.Net.ToText(Sw.Ip) + "), прочитаны в " + Dates.Time(Sw.When) + ". Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой."
+                return "Данные свича " + SwitchPorts.Title(Sw) + " (" + (Sw.Model == "" ? "" : Sw.Model + ", ") + KdgNetScanner.Net.ToText(Sw.Ip) + ") прочитаны в " + Dates.Time(Sw.When) + ". Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой."
                     + (free.Length == 0 ? "" : " Ничего не подключено: " + string.Join(", ", free) + ".") + (Below.Count == 0 ? "" : " Порт неизвестен у тех, кто давно ничего не передавал через этот свич: он помнит устройство несколько минут.");
             }
             if (View != MapView.Wifi) t.Add("Обычный свич (неуправляемый, без настройки) на карте не показан, даже если он есть. У него нет своего адреса, поэтому сканеры сети его не видят или видят не всегда, а устройства за ним выглядят подключёнными прямо к роутеру. Это особенность таких свичей, а не ошибка.");

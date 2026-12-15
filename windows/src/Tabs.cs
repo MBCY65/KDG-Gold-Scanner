@@ -1,4 +1,7 @@
-﻿// Вкладки над таблицей, как ярлычки в картотеке: вид один и тот же, показывается своя часть найденного.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Вкладки над таблицей, как ярлычки в картотеке: вид один и тот же, показывается своя часть найденного.
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;

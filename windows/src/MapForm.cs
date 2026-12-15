@@ -1,4 +1,7 @@
-﻿// Окно карты сети, печать, сохранение в PDF и PNG. Сама карта рисуется в Map.cs.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Окно карты сети, печать, сохранение в PDF и PNG. Сама карта рисуется в Map.cs.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -284,7 +287,7 @@ namespace KdgNetScanner
         void SaveMap()
         {
             var v = (MapView)tabs.Current;
-            using (var dlg = new SaveFileDialog { Filter = "Документ PDF (*.pdf)|*.pdf|Картинка PNG (*.png)|*.png", DefaultExt = "pdf", FileName = "Карта сети " + NetMap.Titles[(int)v] + " " + Dates.File(DateTime.Now) + ".pdf" })
+            using (var dlg = new SaveFileDialog { Filter = Lang.T("Документ PDF (*.pdf)|*.pdf|Картинка PNG (*.png)|*.png"), DefaultExt = "pdf", FileName = Lang.T("Карта сети " + NetMap.Titles[(int)v] + " " + Dates.File(DateTime.Now) + ".pdf") })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 string path = dlg.FileName; Cursor.Current = Cursors.WaitCursor;

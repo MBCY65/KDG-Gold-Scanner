@@ -1,4 +1,7 @@
-﻿// Порты управляемого свича по SNMP v2c. Только чтение: в этом файле нет ни одного запроса, который что-то меняет.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Порты управляемого свича по SNMP v2c. Только чтение: в этом файле нет ни одного запроса, который что-то меняет.
 // Адрес и слово доступа (community) вводит человек. Слова не подбираются, и без них ни один запрос SNMP не отправляется.
 using System;
 using System.Collections.Generic;

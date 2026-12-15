@@ -1,4 +1,7 @@
-﻿// Скорость от этого компьютера до устройства. На устройстве ничего не нужно: посылаем обычный ping, маленький и большой.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Скорость от этого компьютера до устройства. На устройстве ничего не нужно: посылаем обычный ping, маленький и большой.
 // Чем медленнее линия, тем дольше по ней идёт большой, и по разнице видна скорость самого медленного места на пути.
 using System;
 using System.Diagnostics;
@@ -42,7 +45,7 @@ namespace KdgNetScanner
             {
                 double a = Best(p, ip, Small, stop); if (a < 0 || stop()) return 0;
                 double b = Best(p, ip, Big, stop); if (b < 0 || stop()) return 0;
-                return Bits / Math.Max(b - a, 0.005) / 1000;
+                return b - a < 0.005 ? 0 : Bits / (b - a) / 1000;      // большой пришёл не позже маленького: помешал чужой трафик, скорость неизвестна
             }
         }
 

@@ -1,4 +1,7 @@
-﻿// Сканирование: сначала поиск (ARP в своей сети, ping в чужой), затем подробности по найденным.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Сканирование: сначала поиск (ARP в своей сети, ping в чужой), затем подробности по найденным.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -35,7 +38,7 @@ namespace KdgNetScanner
     public partial class Scanner
     {
         readonly Settings set;
-        readonly List<Adapter> adapters = Net.Adapters();
+        readonly List<Adapter> adapters = Net.Mine();
         readonly List<int> ports;
         volatile bool stop;
         Dictionary<uint, Mdns.Info> bonjour = new Dictionary<uint, Mdns.Info>();
@@ -52,8 +55,11 @@ namespace KdgNetScanner
         public int FoundCount { get { return foundCount; } }
         public int DetailedCount { get { return detailedCount; } }
 
-        public Scanner(Settings s) { set = s; ports = s.PortList(); }
-        public void Stop() { stop = true; }
+        public Scanner(Settings s) { set = s.Copy(); ports = s.PortList(); }
+        public void Stop() { ended = ended ?? Stopwatch.StartNew(); stop = true; }
+        volatile Stopwatch ended;      // сколько прошло после остановки: срок на завершение один на всё сканирование
+        /// <summary>Порты, которые проверяет именно это сканирование: в настройках их за это время могли поменять.</summary>
+        public List<int> Ports { get { return ports; } }
 
         public void Start(List<uint> ips)
         {
@@ -61,12 +67,12 @@ namespace KdgNetScanner
             new Thread(() => Run(ips)) { IsBackground = true, Name = "scan" }.Start();
         }
 
-        /// <summary>Быстро узнать, кто отвечает в своей сети: адрес и MAC. Вызывать не из потока окна.</summary>
-        public Dictionary<uint, string> Sweep(uint from, uint to)
+        /// <summary>Быстро узнать, кто отвечает в своей сети: адрес и MAC. asked - какие адреса действительно проверены. Вызывать не из потока окна.</summary>
+        public Dictionary<uint, string> Sweep(uint from, uint to, HashSet<uint> asked)
         {
             var up = new Dictionary<uint, string>(); var ips = new List<uint>();
             for (uint i = from; i <= to && i >= from; i++) if (adapters.Any(a => a.Mask < 0xFFFFFFFE && a.Contains(i))) ips.Add(i);
-            Parallel(ips, 16, ip => { string m = Arp(ip, adapters.First(a => a.Mask < 0xFFFFFFFE && a.Contains(ip)).Ip); if (m != null) lock (up) up[ip] = m; });
+            Parallel(ips, 16, ip => { string m = Arp(ip, adapters.First(a => a.Mask < 0xFFFFFFFE && a.Contains(ip))); lock (up) { asked.Add(ip); if (m != null) up[ip] = m; } });
             return stop ? null : up;
         }
 
@@ -121,12 +127,23 @@ namespace KdgNetScanner
                     else lock (missed) missed.Add(ip);
                     Interlocked.Add(ref checkedCount, r != null ? skipped + 1 : 1);
                 });
-                missed.Sort();
-                left = missed;
+                lock (missed) { left = missed.ToList(); } left.Sort();
             }
             lock (details) { searching = false; Monitor.PulseAll(details); }
-            foreach (Thread w in workers) w.Join();
+            Join(workers);
             if (Finished != null) Finished(stop);
+        }
+
+        /// <summary>Ждать не дольше ms и не дольше, чем до остановки.</summary>
+        internal static bool Wait(WaitHandle h, int ms, Func<bool> stop)
+        {
+            for (var w = Stopwatch.StartNew(); !stop(); )
+            {
+                long left = Math.Max(0, ms - w.ElapsedMilliseconds);
+                if (h.WaitOne((int)Math.Min(100, left))) return true;
+                if (left == 0) return false;
+            }
+            return false;
         }
 
         void Parallel(List<uint> items, int threads, Action<uint> work)
@@ -138,11 +155,17 @@ namespace KdgNetScanner
                 var t = new Thread(() =>
                 {
                     int n;
-                    while (!stop && (n = Interlocked.Increment(ref next)) < items.Count) work(items[n]);
+                    while (!stop && (n = Interlocked.Increment(ref next)) < items.Count) try { work(items[n]); } catch (Exception ex) { Debug.WriteLine(ex); }      // сбой на одном адресе не должен закрывать программу
                 }) { IsBackground = true };
                 t.Start(); list.Add(t);
             }
-            foreach (Thread t in list) t.Join();
+            Join(list);
+        }
+        // Ping и веб-страницу Windows не прерывает. После кнопки "Остановить" их не ждём: ответ всё равно уже никому не нужен, поток закончится сам
+        void Join(List<Thread> list)
+        {
+            foreach (Thread t in list)
+                while (!t.Join(50)) if (stop && ended.ElapsedMilliseconds > 700) return;
         }
 
         /// <summary>null = устройства нет. В своей сети решает ARP: на него отвечает любое устройство, даже если ping закрыт.</summary>
@@ -151,7 +174,7 @@ namespace KdgNetScanner
             Adapter a = adapters.FirstOrDefault(x => x.Contains(ip));
             if (a != null && a.Mask < 0xFFFFFFFE)
             {
-                string mac = Arp(ip, a.Ip);
+                string mac = Arp(ip, a);
                 return mac == null ? null : new HostResult { Ip = ip, Mac = mac, Ping = PingOnce(ip, 1000) };
             }
             long ms = PingOnce(ip, set.PingTimeout);
@@ -185,7 +208,7 @@ namespace KdgNetScanner
             if (stop) return;
             if (!r.AppleHint && !r.Ports.Contains(62078) && !r.Ports.Contains(445) && !r.Ports.Contains(3389)) r.TvPorts = ScanPorts(r.Ip, Kind.TvPortList, 14);
             if (stop) return;
-            if (set.ResolveNames) r.HostName = Names.Resolve(r.Ip);
+            if (set.ResolveNames) r.HostName = Names.Resolve(r.Ip, () => stop);
             if (stop) return;
             if (set.ResolveNames && !r.AppleHint && !r.Ports.Contains(62078) && !r.Ports.Contains(445) && !r.Ports.Contains(3389))
             {
@@ -194,7 +217,7 @@ namespace KdgNetScanner
                 if (f != null) { r.Says = f.Says; if (string.IsNullOrEmpty(r.HostName)) r.HostName = f.Name; }
             }
             if (stop) return;
-            bonjourDone.WaitOne(8000);
+            Wait(bonjourDone, 8000, () => stop); if (stop) return;
             Mdns.Info m;
             if (bonjour.TryGetValue(r.Ip, out m))
             {
@@ -204,6 +227,7 @@ namespace KdgNetScanner
                 // Объявленная служба - такой же признак, как её открытый порт
                 foreach (KeyValuePair<string, int> x in Case.SamePort) if (m.Services.Contains(x.Key) && !r.TvPorts.Contains(x.Value)) r.TvPorts.Add(x.Value);
             }
+            r.HostName = Names.Tidy(r.HostName); r.Says = Names.Tidy(r.Says);      // откуда бы имя ни пришло
             if (stop) return;
             if (set.ResolveNames || deep) r.Web = Web.Read(r.Ip, r.Ports, () => stop);
             if (stop) return;
@@ -239,7 +263,7 @@ namespace KdgNetScanner
 
         static int Ttl(uint ip)
         {
-            try { using (var p = new Ping()) { PingReply x = p.Send(Net.ToAddress(ip), 1500); return x.Status == IPStatus.Success && x.Options != null ? x.Options.Ttl : 0; } }
+            try { using (var p = new Ping()) { PingReply x = p.Send(Net.ToAddress(ip), 1500); if (x.Status != IPStatus.Success) return 0; var o = x.Options; return o == null ? 0 : o.Ttl; } }
             catch (PingException) { return 0; }
         }
 
@@ -264,23 +288,22 @@ namespace KdgNetScanner
             {
                 if (PortOpen(ip, (int)p)) lock (open) open.Add((int)p);
             });
-            open.Sort();
-            return open;
+            lock (open) { List<int> l = open.ToList(); l.Sort(); return l; }
         }
 
         bool PortOpen(uint ip, int port)
         {
-            using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+            try
             {
-                try
+                using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
                 {
                     IAsyncResult ar = s.BeginConnect(new IPEndPoint(Net.ToAddress(ip), port), null, null);
-                    if (!ar.AsyncWaitHandle.WaitOne(set.PortTimeout)) return false;
+                    if (!Wait(ar.AsyncWaitHandle, set.PortTimeout, () => stop)) return false;
                     s.EndConnect(ar);
                     return true;
                 }
-                catch (SocketException) { return false; }
             }
+            catch (SocketException) { return false; }
         }
 
 #if !LINUX
@@ -291,17 +314,17 @@ namespace KdgNetScanner
         /// <summary>MAC того, кто сейчас отвечает на адресе; пусто - не в своей сети или не отвечает. Вызывать не из потока окна.</summary>
         public static string MacAt(uint ip)
         {
-            Adapter a = Net.Adapters().FirstOrDefault(x => x.Mask < 0xFFFFFFFE && x.Contains(ip));
-            return a == null ? "" : Arp(ip, a.Ip) ?? "";
+            Adapter a = Net.Mine().FirstOrDefault(x => x.Mask < 0xFFFFFFFE && x.Contains(ip));
+            return a == null ? "" : Arp(ip, a) ?? "";
         }
 
 #if !LINUX      // для Linux - в его проекте
-        static string Arp(uint ip, uint local)
+        static string Arp(uint ip, Adapter by)
         {
             var mac = new byte[8];
             int len = mac.Length;
             uint d = BitConverter.ToUInt32(Net.ToAddress(ip).GetAddressBytes(), 0);
-            uint s = BitConverter.ToUInt32(Net.ToAddress(local).GetAddressBytes(), 0);
+            uint s = BitConverter.ToUInt32(Net.ToAddress(by.Ip).GetAddressBytes(), 0);
             if (SendARP(d, s, mac, ref len) != 0 || len != 6) return null;
             return mac.Take(6).All(b => b == 0) ? null : BitConverter.ToString(mac, 0, 6);
         }
@@ -311,20 +334,28 @@ namespace KdgNetScanner
     /// <summary>Имя устройства: DNS, затем NetBIOS (ПК, NAS), затем mDNS (Apple, принтеры, NAS).</summary>
     public static class Names
     {
-        public static string Resolve(uint ip)
+        public static string Resolve(uint ip, Func<bool> stop)
         {
-            string n = FromDns(ip);
-            if (n == "") n = FromNetBios(ip);
-            if (n == "") n = FromMdns(ip);
+            string n = Tidy(FromDns(ip, stop));
+            if (n == "" && !stop()) n = Tidy(FromNetBios(ip));
+            if (n == "" && !stop()) n = Tidy(FromMdns(ip));
             return n;
         }
+        /// <summary>Имя назначает само устройство: без управляющих и невидимых знаков и не длиннее 100.</summary>
+        internal static string Tidy(string s, int most = 100)
+        {
+            s = new string((s ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format && c != '\u2028' && c != '\u2029').ToArray()).Trim();
+            if (s.Length > most) s = s.Substring(0, char.IsHighSurrogate(s[most - 1]) ? most - 1 : most); return s;
+        }
+        // Имена NetBIOS записаны в кодировке самой Windows: русской, греческой, турецкой
+        static Encoding Oem() { int n = System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage; try { return Encoding.GetEncoding(n < 400 ? 437 : n); } catch (ArgumentException) { return Encoding.ASCII; } catch (NotSupportedException) { return Encoding.ASCII; } }
 
-        static string FromDns(uint ip)
+        static string FromDns(uint ip, Func<bool> stop)
         {
             try
             {
                 IAsyncResult ar = Dns.BeginGetHostEntry(Net.ToAddress(ip), null, null);
-                if (!ar.AsyncWaitHandle.WaitOne(5000)) return "";
+                if (!Scanner.Wait(ar.AsyncWaitHandle, 5000, stop)) return "";
                 string n = Dns.EndGetHostEntry(ar).HostName ?? "";
                 return n == Net.ToText(ip) || n == "_gateway" ? "" : n;      // _gateway придумывает сам Linux
             }
@@ -360,7 +391,7 @@ namespace KdgNetScanner
             if (r == null || r.Length < 57) return "";
             for (int i = 0, o = 57; i < r[56] && o + 18 <= r.Length; i++, o += 18)
                 if (r[o + 15] == 0 && (r[o + 16] & 0x80) == 0)
-                    return Encoding.GetEncoding(866).GetString(r, o, 15).Trim(' ', '\0');
+                    return Oem().GetString(r, o, 15).Trim(' ', '\0');
             return "";
         }
 
@@ -495,7 +526,7 @@ namespace KdgNetScanner
             Match m = Regex.Match(xml, "<" + tag + ">([^<]{1,300})</" + tag + ">", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             if (!m.Success) return "";
             string s = new string(WebUtility.HtmlDecode(m.Groups[1].Value).Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
-            return s.Length > 60 ? s.Substring(0, 60) : s;
+            return Names.Tidy(s, 60);
         }
     }
 
@@ -596,12 +627,48 @@ namespace KdgNetScanner
 
         static string Clean(string s)
         {
-            s = new string(s.Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
-            return s.Length > 60 ? s.Substring(0, 60) : s;
+            return Names.Tidy(new string(s.Select(c => char.IsControl(c) ? ' ' : c).ToArray()), 60);
         }
     }
 
-    public class ShareResult { public List<string> Shares = new List<string>(); public HashSet<string> Locked = new HashSet<string>(); public string Note = ""; }
+    public class ShareResult
+    {
+        public List<string> Shares = new List<string>(); public HashSet<string> Locked = new HashSet<string>(); public string Note = "";
+        public bool Half;      // не про все папки успели узнать, открываются ли они
+
+        const int Few = 8; static readonly SemaphoreSlim few = new SemaphoreSlim(Few);      // сразу не больше восьми устройств
+        /// <summary>Прочитать по очереди. need - нужен ли ещё ответ этого устройства: спрашиваем перед самым обращением, за это время компьютер мог перейти в другую сеть.
+        /// done получает номер устройства и ответ (null - не спрашивали). Обе вызываются не из потока окна.</summary>
+        public static void AskAll(List<Device> l, Func<int, bool> need, Action<int, ShareResult> done)
+        {
+            uint[] ip = l.Select(d => d.Ip).ToArray(); string[] mac = l.Select(d => d.Mac).ToArray(); int next = -1;
+            for (int i = 0; i < Math.Min(Few, ip.Length); i++)
+                new Thread(() => { int n; while ((n = Interlocked.Increment(ref next)) < ip.Length) { int i1 = n; done(i1, Ask(ip[i1], mac[i1], () => need(i1))); } }) { IsBackground = true, Name = "shares" }.Start();
+        }
+        /// <summary>Адрес из домашней или офисной сети. В интернет с учётной записью не ходим.</summary>
+        public static bool Near(uint ip) { return SwitchKey.Near(ip) || ip >> 16 == 0xA9FE || Net.Adapters().Any(a => a.Contains(ip)); }
+        /// <summary>Почему к этому устройству нельзя обращаться; null - можно. Учётную запись предъявляем только в местной сети и только тому самому: за это время адрес мог перейти к другому. Вызывать не из потока окна.</summary>
+        public static string Bad(uint ip, string mac)
+        {
+            if (!Near(ip)) return "(адрес не из местной сети)"; 
+            return mac != "" && Net.Adapters().All(a => a.Ip != ip) && Scanner.MacAt(ip) != mac ? "(не ответило)" : null;      // MAC был виден, а теперь нет: мы уже в другой сети
+        }
+        /// <summary>Прочитать список папок.</summary>
+        static ShareResult Ask(uint ip, string mac, Func<bool> need)
+        {
+            if (!few.Wait(60000)) return new ShareResult { Note = "(не ответило)" };
+            bool gave = false;
+            try
+            {
+                if (!need()) return null;
+                string bad = Bad(ip, mac); if (bad != null) return new ShareResult { Note = bad };
+                if (!need()) return null;
+                gave = true; return Smb.Read(ip, () => few.Release());      // место освобождает само чтение, когда действительно закончится
+            }
+            catch (Exception ex) { return new ShareResult { Note = "(" + ex.Message + ")" }; }
+            finally { if (!gave) few.Release(); }
+        }
+    }
 
 #if !LINUX
     /// <summary>
@@ -649,21 +716,28 @@ namespace KdgNetScanner
             }
         }
 
-        public static ShareResult Read(uint ip)
+        /// <summary>over - обращение к устройству закончилось: оно может идти и после того, как мы перестали ждать.</summary>
+        public static ShareResult Read(uint ip, Action over)
         {
             var r = new ShareResult();
-            List<string> found = null; int code = -1;
+            List<string> found = null; int code = -1; var locked = new HashSet<string>(); var got = new ManualResetEvent(false);
             // Вызов Windows нельзя прервать, поэтому ждём его в отдельном потоке не дольше 8 с
-            var t = new Thread(() => { List<string> l; int c = Enum(Net.ToText(ip), out l); found = l; code = c; }) { IsBackground = true };
-            t.Start();
-            if (!t.Join(8000)) { r.Note = "(не ответило)"; return r; }
+            var t = new Thread(() =>
+            {
+                try
+                {
+                    List<string> l; int c = Enum(Net.ToText(ip), out l); found = l; code = c; got.Set();
+                    if (c == 0) FindLocked(Net.ToText(ip), l.ToList(), locked);
+                }
+                catch (Exception ex) { Debug.WriteLine(ex); }
+                finally { got.Set(); over(); }
+            }) { IsBackground = true, Name = "smb" };
+            try { t.Start(); } catch (Exception) { over(); throw; }      // поток не начался: место в очереди освобождаем сами
+            if (!got.WaitOne(8000)) { r.Note = "(не ответило)"; return r; }
             if (code == 0)
             {
                 r.Shares = found; r.Note = found.Count == 0 ? "(нет)" : "";
-                var locked = new HashSet<string>();
-                var p = new Thread(() => FindLocked(Net.ToText(ip), found, locked)) { IsBackground = true };
-                p.Start(); p.Join(8000);
-                lock (locked) r.Locked = new HashSet<string>(locked);
+                r.Half = !t.Join(8000); lock (locked) r.Locked = new HashSet<string>(locked);
             }
             else r.Note = IsDenied(code) ? "(нужен вход)" : "(ошибка " + code + ")";
             return r;

@@ -1,4 +1,7 @@
-﻿// Слежение за сетью в фоне, история появлений, одинаковые IP и лишний DHCP, управление своим ПК, столбцы.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Слежение за сетью в фоне, история появлений, одинаковые IP и лишний DHCP, управление своим ПК, столбцы.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -34,8 +37,22 @@ namespace KdgNetScanner
             DateTime[] last = l.LastOrDefault();
             if (last != null && t < last[1]) return s;                       // часы перевели назад: старое не портим
             if (last != null && (t - last[1]).TotalMinutes <= Gap) last[1] = t; else l.Add(new[] { t, t });
-            return string.Join(";", l.Skip(Math.Max(0, l.Count - 60)).Select(x => x[0].ToString(F, CultureInfo.InvariantCulture) + "/" + x[1].ToString(F, CultureInfo.InvariantCulture)).ToArray());
+            return Join(l);
         }
+
+        /// <summary>Сложить две истории одного адреса: их могли вести две копии программы.</summary>
+        public static string Both(string a, string b)
+        {
+            if (a == b || string.IsNullOrEmpty(b)) return a; if (string.IsNullOrEmpty(a)) return b;
+            var l = new List<DateTime[]>();
+            foreach (DateTime[] x in Read(a).Concat(Read(b)).OrderBy(x => x[0]))
+            {
+                DateTime[] last = l.LastOrDefault();
+                if (last != null && (x[0] - last[1]).TotalMinutes <= Gap) { if (x[1] > last[1]) last[1] = x[1]; } else l.Add(x);
+            }
+            return Join(l);
+        }
+        static string Join(List<DateTime[]> l) { return string.Join(";", l.Skip(Math.Max(0, l.Count - 60)).Select(x => x[0].ToString(F, CultureInfo.InvariantCulture) + "/" + x[1].ToString(F, CultureInfo.InvariantCulture)).ToArray()); }
 
         public static string Text(Device d)
         {

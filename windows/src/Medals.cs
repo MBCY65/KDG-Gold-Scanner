@@ -1,4 +1,7 @@
-﻿// Медали за новые устройства в общей базе: сколько нужно для каждой и как они нарисованы.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Медали за новые устройства в общей базе: сколько нужно для каждой и как они нарисованы.
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
