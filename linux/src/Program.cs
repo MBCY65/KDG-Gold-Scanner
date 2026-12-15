@@ -1,0 +1,53 @@
+﻿using System;
+using Avalonia;
+using Avalonia.Media;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
+
+namespace KdgNetScanner
+{
+    static class Program
+    {
+        public const string WmName = "kdg-gold-scanner";      // по нему оболочка Linux находит значок программы
+        [STAThread]
+        static int Main(string[] args)
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); try { Lang.Use(Settings.Load().Lang); } catch (Exception) { Lang.Use(""); }      // до первого окна
+            if (args.Length > 0 && args[0] == "/scan") return Console_(args);
+            if (args.Length > 0 && args[0] == "/shares") return Smb.Child(args);
+            if (args.Length > 0 && args[0] == "/wifi") return Wifi_();
+            // Шрифт - обычный шрифт системы без засечек; сам Avalonia при некоторых языках выбирает шрифт с засечками
+            string font = Tool.Run("fc-match", "-f %{family} sans-serif", 1500).Split(',')[0].Trim(); var app = AppBuilder.Configure<ScannerApp>().UsePlatformDetect(); if (font != "") app = app.With(new FontManagerOptions { DefaultFamilyName = font });
+            return app.With(new X11PlatformOptions { WmClass = WmName }).StartWithClassicDesktopLifetime(args);
+        }
+
+        /// <summary>Эфир без окна: KDG_Gold_Scanner /wifi</summary>
+        static int Wifi_()
+        {
+            string on, err; WifiLink w = Air.Linked(); List<Bss> l = Air.Listen(out on, out err); if (err != "") Out(err); if (w != null) Out("connected: " + w.Ssid + ", " + w.Quality + "%, down " + w.Down + ", up " + w.Up + " Mbit/s");
+            if (l != null) { foreach (Bss b in l.OrderByDescending(x => x.Rssi)) Out(Macs.Show(Air.MacText(b.Mac)) + " | " + b.Ssid + " | channel " + b.Channel + " | " + b.Wide + " MHz | " + b.Rssi + " | load " + b.Load + " | " + b.Lo + "-" + b.Hi); Out(Air.Advise(l, on)); }
+            return 0;
+        }
+
+        /// <summary>Сканирование без окна: KDG_Gold_Scanner /scan [от до]</summary>
+        static void Out(string s) { Console.WriteLine(Words.Each(s)); }
+        static int Console_(string[] args)
+        {
+            Adapter a = Net.Adapters().FirstOrDefault(x => x.HasGateway); if (a == null) { Console.Error.WriteLine("Network not found"); return 1; }
+            uint from = a.First, to = a.Last; if (args.Length > 2 && (!Net.TryParse(args[1], out from) || !Net.TryParse(args[2], out to))) { Console.Error.WriteLine("Use addresses like 192.168.1.1"); return 1; }
+            Out(a + " " + Net.ToText(from) + " - " + Net.ToText(to));
+            var ips = new List<uint>(); for (uint i = from; i <= to; i++) ips.Add(i);
+            var done = new ManualResetEvent(false); var l = new List<HostResult>(); var sc = new Scanner(new Settings()); var w = System.Diagnostics.Stopwatch.StartNew();
+            sc.Detailed += r => { lock (l) l.Add(r); }; sc.Finished += s => done.Set(); sc.Start(ips); done.WaitOne();
+            bool air; long mine = Pace.Mine(a.Ip, out air);
+            foreach (HostResult r in l.OrderBy(x => x.Ip))
+            {
+                var d = new Device { Ip = r.Ip, Mac = r.Mac, HostName = r.HostName ?? "", Says = r.Says, Services = r.Services, Ports = r.Ports ?? new List<int>(), TvPorts = r.TvPorts, Lag = r.Lag, Web = r.Web, Ttl = r.Ttl, AppleHint = r.AppleHint, Online = true };
+                Out(string.Join(" | ", d.IpText, d.Mac, d.HostName, Kind.Guess(d), Oui.Find(d.Mac), r.Ping + " ms", r.Ip == a.Ip ? mine > 0 ? Advice.Rate(mine) : "" : Pace.Tell(Pace.Measure(r.Ip, () => false), mine, air || Kind.Link(d) == "Wi-Fi"), string.Join(",", d.Ports)));
+            }
+            Out("devices " + l.Count + ", seconds " + (int)w.Elapsed.TotalSeconds); return 0;
+        }
+    }
+}

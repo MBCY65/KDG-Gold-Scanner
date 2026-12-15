@@ -1,0 +1,196 @@
+﻿// Таблица, которая рисуется сама, чтобы выглядеть так же, как в версии для Windows. Sheet - любая таблица, Table - устройства.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Media;
+
+namespace KdgNetScanner
+{
+    /// <summary>Общая часть: шапка, ширина столбцов, прокрутка, выбор строк.</summary>
+    abstract class Sheet<T> : Control where T : class
+    {
+        protected abstract string[] Heads { get; }
+        protected virtual int[] Order { get { return Enumerable.Range(0, Heads.Length).ToArray(); } }
+        protected abstract string Text(T d, int c);
+        /// <summary>Фон строки; null - обычный.</summary>
+        protected virtual Color? Fill(T d) { return null; }
+        protected virtual Color Ink(T d) { Color? f = Fill(d); return f == null ? Look.Text : Look.Best(f.Value); }
+        /// <summary>Рисунок в начале ячейки; возвращает отступ для текста.</summary>
+        protected virtual double Lead(DrawingContext g, double x, double y, T d, int c) { return 6; }
+        public double[] Widths; public bool CanSort = true;
+        public readonly HashSet<int> Hidden = new HashSet<int>();
+
+        public List<T> Rows = new List<T>();
+        public readonly HashSet<T> Picked = new HashSet<T>();
+        public T Current;
+        public int SortCol; public bool SortDown;
+        public event Action Sorted, Activated, Resized; public event Action<T> Clicked;
+        public readonly ScrollBar Down = new ScrollBar { Orientation = Avalonia.Layout.Orientation.Vertical, AllowAutoHide = false }, Side = new ScrollBar { Orientation = Avalonia.Layout.Orientation.Horizontal, AllowAutoHide = false };
+
+        const double Row = 22, Head = 28, FontSize = 13;
+        static readonly Typeface Face = new Typeface(FontFamily.Default), Bold = new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
+        int sizing = -1; double sizeFrom, sizeWas;
+
+        protected Sheet()
+        {
+            Focusable = true; ClipToBounds = true;
+            Down.Scroll += delegate { InvalidateVisual(); }; Side.Scroll += delegate { InvalidateVisual(); };
+        }
+
+        public IEnumerable<int> Shown { get { return Order.Where(c => !Hidden.Contains(c)); } }
+
+        public void Show(List<T> rows) { Rows = rows; Picked.RemoveWhere(d => !rows.Contains(d)); if (Current != null && !rows.Contains(Current)) Current = null; Bars(Bounds.Size); InvalidateVisual(); }
+
+        void Bars(Size s)
+        {
+            double room = Math.Max(0, s.Height - Head), all = Rows.Count * Row, wide = Shown.Sum(c => Widths[c]);
+            Down.Maximum = Math.Max(0, all - room); Down.ViewportSize = room; Down.SmallChange = Row; Down.LargeChange = room; Down.IsVisible = all > room; if (Down.Value > Down.Maximum) Down.Value = Down.Maximum;
+            Side.Maximum = Math.Max(0, wide - s.Width); Side.ViewportSize = s.Width; Side.SmallChange = 40; Side.LargeChange = s.Width; Side.IsVisible = wide > s.Width; if (Side.Value > Side.Maximum) Side.Value = Side.Maximum;
+        }
+        protected override Size ArrangeOverride(Size s) { Bars(s); return base.ArrangeOverride(s); }
+
+        /// <summary>Столбец не уже своего заголовка: в переводах слова длиннее. Ширина, которую потом выберет человек, важнее.</summary>
+        protected void Widen() { for (int c = 0; c < Widths.Length; c++) Widths[c] = Math.Max(Widths[c], Math.Ceiling(Width(Lang.T(Heads[c]), true)) + 18); }
+        protected static double Width(string s, bool bold) { return Say(s, bold, Look.Text, 4000).Width; }
+        static FormattedText Say(string s, bool bold, Color c, double wide)
+        {
+            return new FormattedText(Words.Turned(s.Replace('\n', ' ')), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, bold ? Bold : Face, FontSize, new SolidColorBrush(c)) { MaxTextWidth = Math.Max(1, wide), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+        }
+
+
+        public override void Render(DrawingContext g)
+        {
+            double w = Bounds.Width, h = Bounds.Height; var line = new Pen(new SolidColorBrush(Look.Line)); int[] cols = Shown.ToArray();
+            g.FillRectangle(new SolidColorBrush(Look.Back), new Rect(0, 0, w, h));
+            using (g.PushClip(new Rect(0, Head, w, Math.Max(0, h - Head))))
+                for (int i = (int)(Down.Value / Row); i < Rows.Count; i++)
+                {
+                    double y = Head + i * Row - Down.Value; if (y > h) break;
+                    T d = Rows[i]; bool on = Picked.Contains(d); Color? fill = on ? Look.Select : Fill(d); Color text = on ? Look.SelectText : Ink(d);
+                    if (fill != null) g.FillRectangle(new SolidColorBrush(fill.Value), new Rect(0, y, w, Row));
+                    double x = -Side.Value;
+                    foreach (int c in cols)
+                    {
+                        double cw = Widths[c];
+                        if (x + cw > 0 && x < w)
+                        {
+                            double pad = Lead(g, x, y, d, c);
+                            string s = Text(d, c); if (!string.IsNullOrEmpty(s)) { FormattedText t = Say(s, false, text, cw - pad - 4); using (g.PushClip(new Rect(x, y, cw - 1, Row))) g.DrawText(t, new Point(x + pad, y + (Row - t.Height) / 2)); }
+                            g.DrawLine(line, new Point(Math.Round(x + cw) - 0.5, y), new Point(Math.Round(x + cw) - 0.5, y + Row));
+                        }
+                        x += cw;
+                    }
+                    g.DrawLine(line, new Point(0, Math.Round(y + Row) - 0.5), new Point(w, Math.Round(y + Row) - 0.5));
+                }
+            g.FillRectangle(new SolidColorBrush(Look.HeadBack), new Rect(0, 0, w, Head));
+            var edge = new Pen(new SolidColorBrush(Look.HeadLine)); double hx = -Side.Value;
+            foreach (int c in cols)
+            {
+                double cw = Widths[c]; string s = Lang.T(Heads[c]) + (CanSort && c == SortCol ? SortDown ? "  ▼" : "  ▲" : "");
+                FormattedText t = Say(s, true, Look.HeadText, cw - 8); g.DrawText(t, new Point(hx + Math.Max(4, (cw - t.Width) / 2), (Head - t.Height) / 2)); hx += cw;
+                g.DrawLine(edge, new Point(Math.Round(hx) - 0.5, 0), new Point(Math.Round(hx) - 0.5, Head));
+            }
+            g.DrawLine(edge, new Point(0, Head - 0.5), new Point(w, Head - 0.5));
+        }
+
+        int Edge(double x) { double at = -Side.Value; foreach (int c in Shown) { at += Widths[c]; if (Math.Abs(x - at) < 5) return c; } return -1; }
+        public int ColumnAt(double x) { double at = -Side.Value; foreach (int c in Shown) { at += Widths[c]; if (x < at) return c; } return -1; }
+        public T RowAt(Point p) { int i = (int)((p.Y - Head + Down.Value) / Row); return p.Y < Head || i < 0 || i >= Rows.Count ? null : Rows[i]; }
+        public static bool InHead(Point p) { return p.Y < Head; }
+
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
+        {
+            base.OnPointerPressed(e); Focus(); Point p = e.GetPosition(this); bool left = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed;
+            if (p.Y < Head)
+            {
+                if (!left) return;
+                int c = Edge(p.X); if (c >= 0) { sizing = c; sizeFrom = p.X; sizeWas = Widths[c]; e.Pointer.Capture(this); return; }
+                c = ColumnAt(p.X); if (c < 0 || !CanSort) return; if (SortCol == c) SortDown = !SortDown; else { SortCol = c; SortDown = false; }
+                if (Sorted != null) Sorted(); return;
+            }
+            T d = RowAt(p); bool ctrl = (e.KeyModifiers & KeyModifiers.Control) != 0, shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+            if (!left && d != null && Picked.Contains(d)) return;
+            if (d != null && shift && Current != null) { int a = Rows.IndexOf(Current), b = Rows.IndexOf(d); if (!ctrl) Picked.Clear(); for (int i = Math.Min(a, b); i <= Math.Max(a, b); i++) Picked.Add(Rows[i]); }
+            else if (d != null && ctrl) { if (!Picked.Remove(d)) Picked.Add(d); Current = d; }
+            else { Picked.Clear(); if (d != null) Picked.Add(d); Current = d; }
+            InvalidateVisual(); if (left && d != null && Clicked != null) Clicked(d); if (left && d != null && e.ClickCount == 2 && Activated != null) Activated();
+        }
+        protected override void OnPointerMoved(PointerEventArgs e)
+        {
+            base.OnPointerMoved(e); Point p = e.GetPosition(this);
+            if (sizing >= 0) { Widths[sizing] = Math.Max(30, sizeWas + p.X - sizeFrom); Bars(Bounds.Size); InvalidateVisual(); return; }
+            Cursor = new Cursor(p.Y < Head && Edge(p.X) >= 0 ? StandardCursorType.SizeWestEast : StandardCursorType.Arrow);
+        }
+        protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); if (sizing < 0) return; sizing = -1; e.Pointer.Capture(null); if (Resized != null) Resized(); }
+        protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+        {
+            base.OnPointerWheelChanged(e); bool side = (e.KeyModifiers & KeyModifiers.Shift) != 0 || Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y); ScrollBar b = side ? Side : Down; double by = side && e.Delta.X != 0 ? e.Delta.X : e.Delta.Y;
+            b.Value = Math.Max(0, Math.Min(b.Maximum, b.Value - by * Row * 3)); InvalidateVisual(); e.Handled = true;
+        }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e); if (Rows.Count == 0) return; int i = Current == null ? -1 : Rows.IndexOf(Current), page = Math.Max(1, (int)((Bounds.Height - Head) / Row) - 1);
+            switch (e.Key)
+            {
+                case Key.Down: i++; break; case Key.Up: i--; break; case Key.PageDown: i += page; break; case Key.PageUp: i -= page; break; case Key.Home: i = 0; break; case Key.End: i = Rows.Count - 1; break;
+                case Key.A: if (e.KeyModifiers != KeyModifiers.Control) return; foreach (T d in Rows) Picked.Add(d); InvalidateVisual(); e.Handled = true; return;
+                case Key.Space: if (Current != null && Clicked != null) Clicked(Current); e.Handled = true; return;
+                case Key.Enter: if (Current != null && Activated != null) Activated(); e.Handled = true; return;
+                default: return;
+            }
+            Pick(Math.Max(0, Math.Min(Rows.Count - 1, i))); e.Handled = true;
+        }
+        /// <summary>Выделить одну строку и показать её.</summary>
+        public void Pick(int i)
+        {
+            Current = Rows[i]; Picked.Clear(); Picked.Add(Current); double y = i * Row, room = Bounds.Height - Head;
+            if (y < Down.Value) Down.Value = y; else if (y + Row > Down.Value + room) Down.Value = y + Row - room; InvalidateVisual();
+        }
+
+        /// <summary>Таблица вместе с полосами прокрутки.</summary>
+        public Grid Framed()
+        {
+            var grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Left(); Grid.SetColumn(Down, 1); Grid.SetRow(Side, 1);
+            grid.Children.Add(this); grid.Children.Add(Down); grid.Children.Add(Side); return grid;
+        }
+    }
+
+    class Table : Sheet<Device>
+    {
+        public static readonly string[] Names = { "IP", "Моё название", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Был в сети", "Вероятно, это", "Впервые замечено", "Место", "Скорость" };
+        static readonly int[] OnScreen = { 0, 3, 1, 10, 12, 2, 4, 5, 13, 6, 7, 8, 9, 11 };      // порядок на экране
+        public Table() { Widths = new double[] { 150, 145, 130, 145, 170, 70, 130, 145, 110, 140, 180, 140, 100, 95 }; Widen(); }
+        protected override string[] Heads { get { return Names; } }
+        protected override int[] Order { get { return OnScreen; } }
+        protected override string Text(Device d, int c) { return Cell(d, c); }
+        protected override Color? Fill(Device d) { return d.IsNew ? Look.NewRow : (Color?)null; }
+        protected override Color Ink(Device d) { var f = d as Folder; if (f != null) return f.Closed ? Look.Muted : Look.Text; return d.IsNew ? Look.NewText : !d.Online && d.Checked ? Look.Muted : Look.Text; }
+        protected override double Lead(DrawingContext g, double x, double y, Device d, int c) 
+        {
+            if (c != 0) return 6; var f = d as Folder; if (f == null) { Screen(g, x + 8, y + 4, d); return 32; }
+            var b = new SolidColorBrush(f.Closed ? Color.FromRgb(150, 150, 150) : Color.FromRgb(235, 190, 80)); g.FillRectangle(b, new Rect(x + 28, y + 5, 7, 3)); g.FillRectangle(b, new Rect(x + 28, y + 7, 16, 10)); return 50;
+        }
+
+        public static string Cell(Device d, int c)
+        {
+            var f = d as Folder; if (f != null) return c == 0 ? (f.Closed ? Lang.T(f.Share + " (закрыта)") : f.Share) : c == 2 ? "smb://" + f.Of.IpText + "/" + f.Share : "";
+            switch (c)
+            {
+                case 0: return d.IpText; case 1: return d.CustomName; case 2: return d.HostName; case 3: return Macs.Show(d.Mac); case 4: return Lang.T(d.Vendor); case 5: return Lang.T(d.PingText); case 6: return Lang.T(d.PortsText);
+                case 7: return Lang.T(d.SharesText); case 8: return d.Comment; case 10: return Lang.T(Kind.Up(d.Guess)); case 11: return Lang.T(d.FirstText); case 12: return d.Place; case 13: return Lang.T(d.Speed); default: return Lang.T(d.SeenText);
+            }
+        }
+
+        /// <summary>Экранчик: синий - в сети, серый - не проверено, пустой - не в сети.</summary>
+        static void Screen(DrawingContext g, double x, double y, Device d)
+        {
+            Color c = d.Online ? Color.FromRgb(70, 165, 245) : d.Checked ? Look.Back : Color.FromRgb(160, 160, 160); var rim = new SolidColorBrush(d.Online ? Color.FromRgb(195, 215, 235) : Look.Muted);
+            g.DrawRectangle(new SolidColorBrush(c), new Pen(rim), new Rect(x + 0.5, y + 0.5, 16, 10)); g.FillRectangle(rim, new Rect(x + 6, y + 11, 5, 2)); g.FillRectangle(rim, new Rect(x + 3, y + 13, 11, 1));
+        }
+    }
+}
