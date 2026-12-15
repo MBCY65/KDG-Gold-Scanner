@@ -1,0 +1,626 @@
+# Фразы, которые есть только в версии для Linux. Остальное берётся из словарей версии для Windows (build.sh складывает их вместе).
+# Первая строка блока - русский текст, дальше переводы: код языка и табуляция... формат "код=перевод".
+
+Bluetooth на этом компьютере выключен. Включить его можно в настройках системы.
+en=Bluetooth is off on this computer. You can turn it on in the system settings.
+de=Bluetooth ist auf diesem Computer ausgeschaltet. Einschalten können Sie es in den Systemeinstellungen.
+es=El Bluetooth está apagado en este ordenador. Puede activarlo en los ajustes del sistema.
+fr=Le Bluetooth est désactivé sur cet ordinateur. Vous pouvez l'activer dans les paramètres du système.
+it=Il Bluetooth è spento su questo computer. Può attivarlo nelle impostazioni di sistema.
+pt=O Bluetooth está desligado neste computador. Pode ligá-lo nas definições do sistema.
+pl=Bluetooth na tym komputerze jest wyłączony. Można go włączyć w ustawieniach systemu.
+el=Το Bluetooth είναι απενεργοποιημένο σε αυτόν τον υπολογιστή. Μπορείτε να το ενεργοποιήσετε στις ρυθμίσεις συστήματος.
+tr=Bu bilgisayarda Bluetooth kapalı. Sistem ayarlarından açabilirsiniz.
+he=ה-Bluetooth במחשב הזה כבוי. אפשר להפעיל אותו בהגדרות המערכת.
+hy=Այս համակարգչում Bluetooth-ն անջատված է։ Միացնել կարելի է համակարգի կարգավորումներում։
+
+Служба Bluetooth не отвечает. Скорее всего, не установлен пакет bluez или его служба остановлена.
+en=The Bluetooth service does not respond. Most likely the bluez package is not installed or its service is stopped.
+de=Der Bluetooth-Dienst antwortet nicht. Wahrscheinlich ist das Paket bluez nicht installiert oder sein Dienst angehalten.
+es=El servicio Bluetooth no responde. Lo más probable es que el paquete bluez no esté instalado o que su servicio esté detenido.
+fr=Le service Bluetooth ne répond pas. Le paquet bluez n'est sans doute pas installé ou son service est arrêté.
+it=Il servizio Bluetooth non risponde. Probabilmente il pacchetto bluez non è installato o il suo servizio è fermo.
+pt=O serviço Bluetooth não responde. O mais provável é o pacote bluez não estar instalado ou o seu serviço estar parado.
+pl=Usługa Bluetooth nie odpowiada. Najpewniej pakiet bluez nie jest zainstalowany albo jego usługa jest zatrzymana.
+el=Η υπηρεσία Bluetooth δεν απαντά. Πιθανότατα δεν είναι εγκατεστημένο το πακέτο bluez ή η υπηρεσία του έχει σταματήσει.
+tr=Bluetooth hizmeti yanıt vermiyor. Büyük olasılıkla bluez paketi kurulu değil veya hizmeti durdurulmuş.
+he=שירות ה-Bluetooth לא מגיב. כנראה שהחבילה bluez לא מותקנת או שהשירות שלה עצור.
+hy=Bluetooth ծառայությունը չի պատասխանում։ Ամենայն հավանականությամբ bluez փաթեթը տեղադրված չէ, կամ դրա ծառայությունը կանգնեցված է։
+
+Рядом слышно устройств: {0}. Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.
+en=Devices heard nearby: {0}. Neighbours' and passers-by's devices show up here too: they are not connected to you. Phones, watches and tags change their address to prevent tracking.
+de=Geräte in der Nähe: {0}. Hier erscheinen auch Geräte von Nachbarn und Passanten: Das sind keine Verbindungen zu Ihnen. Telefone, Uhren und Tags wechseln ihre Adresse zum Schutz vor Verfolgung.
+es=Dispositivos detectados cerca: {0}. Aquí también aparecen los aparatos de vecinos y transeúntes: no están conectados a usted. Los teléfonos, relojes y etiquetas cambian de dirección para evitar el rastreo.
+fr=Appareils détectés à proximité : {0}. Les appareils des voisins et des passants apparaissent aussi ici : ils ne sont pas connectés à vous. Les téléphones, montres et balises changent d'adresse pour éviter le pistage.
+it=Dispositivi rilevati nelle vicinanze: {0}. Qui compaiono anche gli apparecchi di vicini e passanti: non sono collegati a Lei. Telefoni, orologi e tag cambiano indirizzo per evitare il tracciamento.
+pt=Dispositivos detetados por perto: {0}. Aqui aparecem também os aparelhos de vizinhos e transeuntes: não estão ligados a si. Telefones, relógios e etiquetas mudam de endereço para evitar o rastreio.
+pl=Urządzenia słyszane w pobliżu: {0}. Widać tu też sprzęt sąsiadów i przechodniów: to nie są połączenia z Państwem. Telefony, zegarki i lokalizatory zmieniają adres, aby chronić przed śledzeniem.
+el=Συσκευές που ακούγονται κοντά: {0}. Εδώ φαίνονται και οι συσκευές γειτόνων και περαστικών: δεν είναι συνδεδεμένες με εσάς. Τα τηλέφωνα, τα ρολόγια και τα tag αλλάζουν διεύθυνση για προστασία από παρακολούθηση.
+tr=Yakında duyulan cihazlar: {0}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: bunlar size bağlı değildir. Telefonlar, saatler ve etiketler izlenmeye karşı adreslerini değiştirir.
+he=מכשירים שנקלטים בקרבת מקום: {0}. כאן רואים גם מכשירים של שכנים ועוברי אורח: הם לא מחוברים אליכם. טלפונים, שעונים ותגים מחליפים כתובת כדי להגן מפני מעקב.
+hy=Մոտակայքում լսվող սարքեր՝ {0}։ Այստեղ երևում է նաև հարևանների և անցորդների տեխնիկան. դրանք ձեզ միացումներ չեն։ Հեռախոսների, ժամացույցների և պիտակների հասցեն փոխվում է՝ հետևումից պաշտպանվելու համար։
+
+Не нашлась программа терминала. Команда: {#0}
+en=No terminal program found. Command: {0}
+de=Kein Terminalprogramm gefunden. Befehl: {0}
+es=No se encontró ningún programa de terminal. Comando: {0}
+fr=Aucun programme de terminal trouvé. Commande : {0}
+it=Nessun programma di terminale trovato. Comando: {0}
+pt=Não foi encontrado nenhum programa de terminal. Comando: {0}
+pl=Nie znaleziono programu terminala. Polecenie: {0}
+el=Δεν βρέθηκε πρόγραμμα τερματικού. Εντολή: {0}
+tr=Uçbirim programı bulunamadı. Komut: {0}
+he=לא נמצאה תוכנת מסוף. הפקודה: {0}
+hy=Տերմինալի ծրագիր չի գտնվել։ Հրամանը: {0}
+
+Войти
+en=Log in
+de=Anmelden
+es=Entrar
+fr=Se connecter
+it=Accedi
+pt=Entrar
+pl=Zaloguj
+el=Σύνδεση
+tr=Giriş
+he=כניסה
+hy=Մուտք գործել
+
+Сохранить можно только в обычную папку.
+en=You can only save to an ordinary folder.
+de=Speichern geht nur in einen normalen Ordner.
+es=Solo se puede guardar en una carpeta normal.
+fr=L'enregistrement n'est possible que dans un dossier ordinaire.
+it=Si può salvare solo in una cartella normale.
+pt=Só é possível guardar numa pasta normal.
+pl=Zapisać można tylko w zwykłym folderze.
+el=Η αποθήκευση γίνεται μόνο σε κανονικό φάκελο.
+tr=Yalnızca normal bir klasöre kaydedilebilir.
+he=אפשר לשמור רק בתיקייה רגילה.
+hy=Պահպանել կարելի է միայն սովորական պանակում։
+
+Открыть можно только файл из обычной папки.
+en=You can only open a file from an ordinary folder.
+de=Öffnen lässt sich nur eine Datei aus einem normalen Ordner.
+es=Solo se puede abrir un archivo de una carpeta normal.
+fr=On ne peut ouvrir qu'un fichier d'un dossier ordinaire.
+it=Si può aprire solo un file da una cartella normale.
+pt=Só é possível abrir um ficheiro de uma pasta normal.
+pl=Otworzyć można tylko plik ze zwykłego folderu.
+el=Ανοίγουν μόνο αρχεία από κανονικό φάκελο.
+tr=Yalnızca normal bir klasördeki dosya açılabilir.
+he=אפשר לפתוח רק קובץ מתיקייה רגילה.
+hy=Բացել կարելի է միայն սովորական պանակի ֆայլ։
+
+Трассировка
+en=Trace route
+de=Route verfolgen
+es=Trazar ruta
+fr=Tracer la route
+it=Traccia percorso
+pt=Traçar rota
+pl=Śledzenie trasy
+el=Ανίχνευση διαδρομής
+tr=Yolu izle
+he=מעקב נתיב
+hy=Ուղու հետագծում
+
+Добавить значок в меню программ
+en=Add an icon to the applications menu
+de=Symbol zum Anwendungsmenü hinzufügen
+es=Añadir un icono al menú de aplicaciones
+fr=Ajouter une icône au menu des applications
+it=Aggiungi un'icona al menu delle applicazioni
+pt=Adicionar um ícone ao menu de aplicações
+pl=Dodaj ikonę do menu programów
+el=Προσθήκη εικονιδίου στο μενού εφαρμογών
+tr=Uygulama menüsüne simge ekle
+he=הוספת סמל לתפריט התוכנות
+hy=Ավելացնել պատկերակ ծրագրերի ընտրացանկում
+
+Убрать значок из меню программ
+en=Remove the icon from the applications menu
+de=Symbol aus dem Anwendungsmenü entfernen
+es=Quitar el icono del menú de aplicaciones
+fr=Retirer l'icône du menu des applications
+it=Rimuovi l'icona dal menu delle applicazioni
+pt=Remover o ícone do menu de aplicações
+pl=Usuń ikonę z menu programów
+el=Αφαίρεση εικονιδίου από το μενού εφαρμογών
+tr=Simgeyi uygulama menüsünden kaldır
+he=הסרת הסמל מתפריט התוכנות
+hy=Հեռացնել պատկերակը ծրագրերի ընտրացանկից
+
+Значок убран из меню программ
+en=The icon has been removed from the applications menu
+de=Das Symbol wurde aus dem Anwendungsmenü entfernt
+es=El icono se ha quitado del menú de aplicaciones
+fr=L'icône a été retirée du menu des applications
+it=L'icona è stata rimossa dal menu delle applicazioni
+pt=O ícone foi removido do menu de aplicações
+pl=Ikona została usunięta z menu programów
+el=Το εικονίδιο αφαιρέθηκε από το μενού εφαρμογών
+tr=Simge uygulama menüsünden kaldırıldı
+he=הסמל הוסר מתפריט התוכנות
+hy=Պատկերակը հեռացված է ծրագրերի ընտրացանկից
+
+Значок добавлен в меню программ. Если перенести программу в другую папку, уберите его и добавьте снова
+en=The icon has been added to the applications menu. If you move the program to another folder, remove the icon and add it again
+de=Das Symbol wurde zum Anwendungsmenü hinzugefügt. Wenn Sie das Programm in einen anderen Ordner verschieben, entfernen Sie es und fügen Sie es neu hinzu
+es=El icono se ha añadido al menú de aplicaciones. Si mueve el programa a otra carpeta, quítelo y añádalo de nuevo
+fr=L'icône a été ajoutée au menu des applications. Si vous déplacez le programme dans un autre dossier, retirez-la et ajoutez-la de nouveau
+it=L'icona è stata aggiunta al menu delle applicazioni. Se sposta il programma in un'altra cartella, la rimuova e la aggiunga di nuovo
+pt=O ícone foi adicionado ao menu de aplicações. Se mover o programa para outra pasta, remova-o e adicione-o novamente
+pl=Ikona została dodana do menu programów. Po przeniesieniu programu do innego folderu trzeba ją usunąć i dodać ponownie
+el=Το εικονίδιο προστέθηκε στο μενού εφαρμογών. Αν μεταφέρετε το πρόγραμμα σε άλλον φάκελο, αφαιρέστε το και προσθέστε το ξανά
+tr=Simge uygulama menüsüne eklendi. Programı başka bir klasöre taşırsanız simgeyi kaldırıp yeniden ekleyin
+he=הסמל נוסף לתפריט התוכנות. אם תעבירו את התוכנה לתיקייה אחרת, הסירו אותו והוסיפו מחדש
+hy=Պատկերակն ավելացված է ծրագրերի ընտրացանկում։ Եթե ծրագիրը տեղափոխեք այլ պանակ, հեռացրեք այն և նորից ավելացրեք
+
+Значок не добавлен:\n{0}
+en=The icon was not added:\n{0}
+de=Das Symbol wurde nicht hinzugefügt:\n{0}
+es=El icono no se ha añadido:\n{0}
+fr=L'icône n'a pas été ajoutée :\n{0}
+it=L'icona non è stata aggiunta:\n{0}
+pt=O ícone não foi adicionado:\n{0}
+pl=Ikona nie została dodana:\n{0}
+el=Το εικονίδιο δεν προστέθηκε:\n{0}
+tr=Simge eklenmedi:\n{0}
+he=הסמל לא נוסף:\n{0}
+hy=Պատկերակը չի ավելացվել:\n{0}
+
+Не показывать такие
+en=Don't show these
+de=Solche nicht zeigen
+es=No mostrar estos
+fr=Ne plus afficher celles-ci
+it=Non mostrare questi
+pt=Não mostrar estes
+pl=Nie pokazuj takich
+el=Να μην εμφανίζονται τέτοιες
+tr=Bunları gösterme
+he=לא להציג כאלה
+hy=Այսպիսիք ցույց չտալ
+
+Никакие не показывать
+en=Don't show any
+de=Gar keine zeigen
+es=No mostrar ninguno
+fr=N'en afficher aucune
+it=Non mostrarne nessuno
+pt=Não mostrar nenhum
+pl=Nie pokazuj żadnych
+el=Να μην εμφανίζεται καμία
+tr=Hiçbirini gösterme
+he=לא להציג בכלל
+hy=Ոչ մեկը ցույց չտալ
+
+Каждые 5 минут сканер смотрит, кто в сети. О новом устройстве сообщит уведомлением. Окно можно свернуть, сканер продолжит следить
+en=Every 5 minutes the scanner checks who is on the network. It shows a notification about a new device. You can minimise the window, the scanner keeps watching
+de=Alle 5 Minuten prüft der Scanner, wer im Netz ist. Ein neues Gerät meldet er mit einer Benachrichtigung. Das Fenster kann minimiert werden, der Scanner überwacht weiter
+es=Cada 5 minutos el escáner mira quién está en la red. Avisa de un dispositivo nuevo con una notificación. Puede minimizar la ventana: el escáner seguirá vigilando
+fr=Toutes les 5 minutes, le scanner regarde qui est sur le réseau. Il signale un nouvel appareil par une notification. Vous pouvez réduire la fenêtre, le scanner continue la surveillance
+it=Ogni 5 minuti lo scanner controlla chi è in rete. Segnala un nuovo dispositivo con una notifica. La finestra si può ridurre a icona, lo scanner continua a controllare
+pt=A cada 5 minutos o scanner verifica quem está na rede. Avisa de um dispositivo novo com uma notificação. Pode minimizar a janela: o scanner continua a vigiar
+pl=Co 5 minut skaner sprawdza, kto jest w sieci. O nowym urządzeniu poinformuje powiadomieniem. Okno można zminimalizować, skaner będzie dalej obserwował
+el=Κάθε 5 λεπτά ο σαρωτής κοιτάζει ποιος είναι στο δίκτυο. Για νέα συσκευή εμφανίζει ειδοποίηση. Μπορείτε να ελαχιστοποιήσετε το παράθυρο, ο σαρωτής συνεχίζει να παρακολουθεί
+tr=Tarayıcı her 5 dakikada bir ağda kimlerin olduğuna bakar. Yeni cihazı bildirimle haber verir. Pencereyi simge durumuna küçültebilirsiniz, tarayıcı izlemeye devam eder
+he=כל 5 דקות הסורק בודק מי ברשת. על מכשיר חדש הוא יודיע בהתראה. אפשר למזער את החלון, הסורק ימשיך לעקוב
+hy=5 րոպեն մեկ սկաները նայում է, թե ով է ցանցում։ Նոր սարքի մասին կհայտնի ծանուցմամբ։ Պատուհանը կարելի է փոքրացնել, սկաները կշարունակի հետևել
+
+Ещё проверяю.
+en=Still checking.
+de=Prüfung läuft noch.
+es=Todavía comprobando.
+fr=Vérification en cours.
+it=Controllo ancora in corso.
+pt=Ainda a verificar.
+pl=Jeszcze sprawdzam.
+el=Ο έλεγχος συνεχίζεται.
+tr=Hâlâ denetleniyor.
+he=עדיין בודק.
+hy=Դեռ ստուգում եմ։
+
+Узнать, кто раздаёт адреса, не получилось. Скорее всего, адрес этого компьютера задан вручную.
+en=Could not find out who hands out addresses. Most likely this computer's address was set by hand.
+de=Wer die Adressen vergibt, ließ sich nicht ermitteln. Wahrscheinlich ist die Adresse dieses Computers von Hand eingestellt.
+es=No se pudo averiguar quién reparte las direcciones. Lo más probable es que la dirección de este ordenador esté puesta a mano.
+fr=Impossible de savoir qui distribue les adresses. L'adresse de cet ordinateur est sans doute saisie à la main.
+it=Non è stato possibile sapere chi assegna gli indirizzi. Probabilmente l'indirizzo di questo computer è impostato a mano.
+pt=Não foi possível saber quem distribui os endereços. O mais provável é o endereço deste computador estar definido à mão.
+pl=Nie udało się ustalić, kto przydziela adresy. Najpewniej adres tego komputera jest ustawiony ręcznie.
+el=Δεν βρέθηκε ποιος μοιράζει τις διευθύνσεις. Πιθανότατα η διεύθυνση αυτού του υπολογιστή έχει οριστεί με το χέρι.
+tr=Adresleri kimin dağıttığı öğrenilemedi. Büyük olasılıkla bu bilgisayarın adresi elle girilmiş.
+he=לא הצלחנו לברר מי מחלק את הכתובות. כנראה שהכתובת של המחשב הזה הוגדרה ידנית.
+hy=Չհաջողվեց իմանալ, թե ով է հասցեներ բաշխում։ Ամենայն հավանականությամբ այս համակարգչի հասցեն տրված է ձեռքով։
+
+Адрес этому компьютеру выдал {0}. Обычно это роутер.
+en=This computer got its address from {0}. Usually that is the router.
+de=Die Adresse dieses Computers kommt von {0}. Normalerweise ist das der Router.
+es=La dirección de este ordenador la dio {0}. Normalmente es el router.
+fr=L'adresse de cet ordinateur a été donnée par {0}. En général, c'est le routeur.
+it=L'indirizzo di questo computer è stato assegnato da {0}. Di solito è il router.
+pt=O endereço deste computador foi dado por {0}. Normalmente é o router.
+pl=Adres temu komputerowi przydzielił {0}. Zwykle jest to router.
+el=Τη διεύθυνση σε αυτόν τον υπολογιστή την έδωσε: {0}. Συνήθως είναι ο δρομολογητής.
+tr=Bu bilgisayara adresi veren: {0}. Genellikle bu yönlendiricidir.
+he=את הכתובת למחשב הזה נתן {0}. בדרך כלל זה הנתב.
+hy=Այս համակարգչին հասցե է տվել {0}։ Սովորաբար դա երթուղիչն է։
+
+Нет ли в сети второго раздатчика, из Linux не видно: слушать его ответы система разрешает только администратору. Если интернет то есть, то нет, проверьте это в сканере на компьютере с Windows.
+en=Whether the network has a second device handing out addresses cannot be seen from Linux: the system lets only the administrator listen to its replies. If the internet comes and goes, check this with the scanner on a Windows computer.
+de=Ob im Netz ein zweites Gerät Adressen vergibt, ist unter Linux nicht zu sehen: Seine Antworten darf nur der Administrator mithören. Wenn das Internet mal da ist und mal nicht, prüfen Sie das mit dem Scanner auf einem Windows-Computer.
+es=Desde Linux no se ve si hay en la red un segundo dispositivo que reparte direcciones: el sistema solo permite al administrador escuchar sus respuestas. Si Internet va y viene, compruébelo con el escáner en un ordenador con Windows.
+fr=Linux ne permet pas de voir si un second appareil distribue des adresses sur le réseau : seul l'administrateur peut écouter ses réponses. Si Internet va et vient, vérifiez-le avec le scanner sur un ordinateur Windows.
+it=Da Linux non si vede se in rete c'è un secondo dispositivo che assegna indirizzi: il sistema permette solo all'amministratore di ascoltarne le risposte. Se Internet va e viene, lo verifichi con lo scanner su un computer Windows.
+pt=No Linux não se vê se há na rede um segundo dispositivo a distribuir endereços: o sistema só deixa o administrador ouvir as respostas dele. Se a Internet vai e vem, verifique isso com o scanner num computador com Windows.
+pl=Z Linuksa nie widać, czy w sieci jest drugie urządzenie przydzielające adresy: system pozwala słuchać jego odpowiedzi tylko administratorowi. Jeśli internet raz jest, a raz go nie ma, warto to sprawdzić skanerem na komputerze z Windows.
+el=Από το Linux δεν φαίνεται αν υπάρχει στο δίκτυο δεύτερη συσκευή που μοιράζει διευθύνσεις: το σύστημα επιτρέπει μόνο στον διαχειριστή να ακούει τις απαντήσεις της. Αν το διαδίκτυο πότε υπάρχει και πότε όχι, ελέγξτε το με τον σαρωτή σε υπολογιστή με Windows.
+tr=Ağda adres dağıtan ikinci bir cihaz olup olmadığı Linux'tan görülemez: sistem, yanıtlarını dinlemeye yalnızca yöneticiye izin verir. İnternet bir var bir yoksa bunu Windows bilgisayardaki tarayıcıyla denetleyin.
+he=מ-Linux אי אפשר לראות אם יש ברשת מכשיר שני שמחלק כתובות: המערכת מרשה רק למנהל להאזין לתשובות שלו. אם האינטרנט פעם יש ופעם אין, בדקו זאת בסורק במחשב עם Windows.
+hy=Արդյոք ցանցում կա հասցեներ բաշխող երկրորդ սարք, Linux-ից չի երևում. նրա պատասխանները լսել համակարգը թույլ է տալիս միայն ադմինիստրատորին։ Եթե ինտերնետը մերթ կա, մերթ չկա, ստուգեք դա Windows համակարգչի սկաներով։
+
+Нет программы {#0}
+en=The program {0} is missing
+de=Das Programm {0} fehlt
+es=Falta el programa {0}
+fr=Le programme {0} est introuvable
+it=Manca il programma {0}
+pt=Falta o programa {0}
+pl=Brak programu {0}
+el=Λείπει το πρόγραμμα {0}
+tr={0} programı yok
+he=התוכנה {0} חסרה
+hy={0} ծրագիրը չկա
+
+Сохранить картинку
+en=Save picture
+de=Bild speichern
+es=Guardar imagen
+fr=Enregistrer l'image
+it=Salva immagine
+pt=Guardar imagem
+pl=Zapisz obraz
+el=Αποθήκευση εικόνας
+tr=Resmi kaydet
+he=שמירת התמונה
+hy=Պահպանել նկարը
+
+Карта сети {#0}.png
+en=Network map {0}.png
+de=Netzwerkkarte {0}.png
+es=Mapa de red {0}.png
+fr=Carte du réseau {0}.png
+it=Mappa di rete {0}.png
+pt=Mapa da rede {0}.png
+pl=Mapa sieci {0}.png
+el=Χάρτης δικτύου {0}.png
+tr=Ağ haritası {0}.png
+he=מפת הרשת {0}.png
+hy=Ցանցի քարտեզ {0}.png
+
+Настройки сохранены
+en=Settings saved
+de=Einstellungen gespeichert
+es=Ajustes guardados
+fr=Paramètres enregistrés
+it=Impostazioni salvate
+pt=Definições guardadas
+pl=Ustawienia zapisane
+el=Οι ρυθμίσεις αποθηκεύτηκαν
+tr=Ayarlar kaydedildi
+he=ההגדרות נשמרו
+hy=Կարգավորումները պահպանված են
+
+Настройки можно менять, когда сканирование закончится
+en=Settings can be changed once the scan has finished
+de=Die Einstellungen lassen sich nach dem Scan ändern
+es=Los ajustes se pueden cambiar cuando termine el escaneo
+fr=Les paramètres pourront être modifiés à la fin de l'analyse
+it=Le impostazioni si possono cambiare al termine della scansione
+pt=As definições podem ser alteradas quando a análise terminar
+pl=Ustawienia można zmienić po zakończeniu skanowania
+el=Οι ρυθμίσεις αλλάζουν όταν τελειώσει η σάρωση
+tr=Ayarlar, tarama bitince değiştirilebilir
+he=אפשר לשנות הגדרות כשהסריקה תסתיים
+hy=Կարգավորումները կարելի է փոխել, երբ սկանավորումն ավարտվի
+
+Загрузить имена можно, когда сканирование закончится
+en=Names can be loaded once the scan has finished
+de=Namen lassen sich nach dem Scan laden
+es=Los nombres se pueden cargar cuando termine el escaneo
+fr=Les noms pourront être chargés à la fin de l'analyse
+it=I nomi si possono caricare al termine della scansione
+pt=Os nomes podem ser carregados quando a análise terminar
+pl=Nazwy można wczytać po zakończeniu skanowania
+el=Τα ονόματα φορτώνονται όταν τελειώσει η σάρωση
+tr=Adlar, tarama bitince yüklenebilir
+he=אפשר לטעון שמות כשהסריקה תסתיים
+hy=Անունները կարելի է բեռնել, երբ սկանավորումն ավարտվի
+
+{#0} для Linux
+en={0} for Linux
+de={0} für Linux
+es={0} para Linux
+fr={0} pour Linux
+it={0} per Linux
+pt={0} para Linux
+pl={0} dla systemu Linux
+el={0} για Linux
+tr={0}, Linux için
+he={0} ל-Linux
+hy={0} Linux-ի համար
+
+Сама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. В интернет обращается, только когда вы сами нажимаете "Обновить базу производителей" или отправляете нам сообщение. Поиск по MAC открывает браузер и передаёт только начало адреса.
+en=It never sends anything on its own. To recognise a device, it reads what the device shows to anyone on your network: its name, home page and certificate. It never tries to log in anywhere. It goes online only when you click "Update vendor database" yourself or send us a message. MAC search opens the browser and passes only the beginning of the address.
+de=Von sich aus sendet es nichts. Um ein Gerät zu erkennen, liest es in Ihrem Netz, was das Gerät jedem zeigt: Name, Startseite, Zertifikat. Es versucht nie, sich irgendwo anzumelden. Ins Internet geht es nur, wenn Sie selbst die Herstellerdatenbank aktualisieren oder uns eine Nachricht senden. Die MAC-Suche öffnet den Browser und übergibt nur den Anfang der Adresse.
+es=Por su cuenta no envía nada. Para reconocer un dispositivo, lee en su red lo que este muestra a cualquiera: nombre, página principal, certificado. No intenta entrar en ningún sitio. Solo se conecta a Internet cuando usted mismo actualiza la base de fabricantes o nos envía un mensaje. La búsqueda por MAC abre el navegador y pasa solo el principio de la dirección.
+fr=Il n'envoie rien de lui-même. Pour reconnaître un appareil, il lit sur votre réseau ce que celui-ci montre à tout le monde : nom, page d'accueil, certificat. Il n'essaie jamais de se connecter à un compte. Il n'accède à Internet que lorsque vous mettez vous-même à jour la base des fabricants ou nous envoyez un message. La recherche par MAC ouvre le navigateur et ne transmet que le début de l'adresse.
+it=Da solo non invia nulla. Per riconoscere un dispositivo legge nella Sua rete ciò che esso mostra a chiunque: nome, pagina principale, certificato. Non tenta mai di accedere. Si collega a Internet solo quando Lei stesso aggiorna il database dei produttori o ci invia un messaggio. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
+pt=Por si só não envia nada. Para reconhecer um dispositivo, lê na sua rede o que ele mostra a qualquer um: nome, página inicial, certificado. Nunca tenta iniciar sessão. Só acede à Internet quando atualiza a base de fabricantes ou nos envia uma mensagem. A pesquisa por MAC abre o navegador e passa apenas o início do endereço.
+pl=Sam niczego nigdzie nie wysyła. Aby rozpoznać urządzenie, czyta w Państwa sieci to, co pokazuje ono każdemu: nazwę, stronę główną, certyfikat. Nigdzie nie próbuje się logować. Z internetem łączy się tylko przy ręcznej aktualizacji bazy producentów lub wysłaniu do nas wiadomości. Wyszukiwanie po MAC otwiera przeglądarkę i przekazuje tylko początek adresu.
+el=Από μόνο του δεν στέλνει τίποτα. Για να αναγνωρίσει μια συσκευή, διαβάζει στο δίκτυό σας ό,τι δείχνει αυτή σε όλους: όνομα, αρχική σελίδα, πιστοποιητικό. Δεν προσπαθεί να συνδεθεί πουθενά. Στο διαδίκτυο βγαίνει μόνο όταν ενημερώνετε εσείς τη βάση κατασκευαστών ή μας στέλνετε μήνυμα. Η αναζήτηση με MAC ανοίγει το πρόγραμμα περιήγησης και μεταβιβάζει μόνο την αρχή της διεύθυνσης.
+tr=Kendiliğinden hiçbir yere bir şey göndermez. Cihazı tanımak için ağınızda cihazın herkese gösterdiklerini okur: ad, ana sayfa, sertifika. Hiçbir yere giriş yapmayı denemez. İnternete yalnızca siz üretici veritabanını güncellediğinizde veya bize mesaj gönderdiğinizde bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
+he=מעצמה היא לא שולחת שום דבר. כדי לזהות מכשיר היא קוראת ברשת שלכם את מה שהוא מראה לכל אחד: שם, דף ראשי, אישור. היא לא מנסה להיכנס לשום מקום. לאינטרנט היא פונה רק כשאתם מעדכנים את מאגר היצרנים או שולחים לנו הודעה. חיפוש לפי MAC פותח את הדפדפן ומעביר רק את תחילת הכתובת.
+hy=Ինքնուրույն ոչինչ ոչ մի տեղ չի ուղարկում։ Սարքը ճանաչելու համար ձեր ցանցում կարդում է այն, ինչ սարքը ցույց է տալիս ցանկացածին. անունը, գլխավոր էջը, հավաստագիրը։ Ոչ մի տեղ մուտք գործել չի փորձում։ Ինտերնետին դիմում է միայն, երբ դուք ինքներդ եք թարմացնում արտադրողների բազան կամ մեզ հաղորդագրություն ուղարկում։ Որոնումն ըստ MAC-ի բացում է դիտարկիչը և փոխանցում միայն հասցեի սկիզբը։
+
+Слово доступа передаётся по сети открыто, поэтому не берите свой пароль. На этом компьютере оно хранится зашифрованным, а ключ лежит в файле, который может читать только ваша учётная запись.
+en=The community string travels over the network unencrypted, so do not use your password. On this computer it is stored encrypted, and the key is in a file that only your account can read.
+de=Das Zugriffswort wird offen über das Netz übertragen, nehmen Sie also nicht Ihr Passwort. Auf diesem Computer wird es verschlüsselt gespeichert, der Schlüssel liegt in einer Datei, die nur Ihr Konto lesen kann.
+es=La palabra de acceso viaja por la red sin cifrar, así que no use su contraseña. En este ordenador se guarda cifrada y la clave está en un archivo que solo puede leer su cuenta.
+fr=Le mot d'accès circule en clair sur le réseau, n'utilisez donc pas votre mot de passe. Sur cet ordinateur, il est conservé chiffré, et la clé se trouve dans un fichier que seul votre compte peut lire.
+it=La parola di accesso viaggia in chiaro nella rete, quindi non usi la Sua password. Su questo computer è conservata cifrata e la chiave è in un file che solo il Suo account può leggere.
+pt=A palavra de acesso circula na rede sem cifra, por isso não use a sua palavra-passe. Neste computador é guardada cifrada e a chave está num ficheiro que só a sua conta pode ler.
+pl=Słowo dostępu jest przesyłane przez sieć jawnie, więc nie należy używać swojego hasła. Na tym komputerze jest przechowywane w postaci zaszyfrowanej, a klucz leży w pliku, który może czytać tylko to konto.
+el=Η λέξη πρόσβασης μεταδίδεται στο δίκτυο ανοιχτά, γι' αυτό μη βάλετε τον κωδικό σας. Σε αυτόν τον υπολογιστή φυλάσσεται κρυπτογραφημένη και το κλειδί βρίσκεται σε αρχείο που διαβάζει μόνο ο λογαριασμός σας.
+tr=Erişim sözcüğü ağda açık olarak iletilir, bu yüzden parolanızı kullanmayın. Bu bilgisayarda şifreli saklanır, anahtar ise yalnızca hesabınızın okuyabildiği bir dosyadadır.
+he=מילת הגישה עוברת ברשת גלויה, לכן אל תשתמשו בסיסמה שלכם. במחשב הזה היא נשמרת מוצפנת, והמפתח נמצא בקובץ שרק החשבון שלכם יכול לקרוא.
+hy=Մուտքի բառը ցանցով բաց է փոխանցվում, դրա համար մի օգտագործեք ձեր գաղտնաբառը։ Այս համակարգչում այն պահվում է գաղտնագրված, իսկ բանալին գտնվում է մի ֆայլում, որը կարող է կարդալ միայն ձեր հաշիվը։
+
+Порты прочитаны, но запомнить слово не удалось:\n{0}
+en=The ports were read, but the community string could not be saved:\n{0}
+de=Die Ports wurden gelesen, aber das Zugriffswort ließ sich nicht speichern:\n{0}
+es=Los puertos se han leído, pero no se pudo guardar la palabra de acceso:\n{0}
+fr=Les ports ont été lus, mais le mot d'accès n'a pas pu être enregistré :\n{0}
+it=Le porte sono state lette, ma non è stato possibile salvare la parola di accesso:\n{0}
+pt=As portas foram lidas, mas não foi possível guardar a palavra de acesso:\n{0}
+pl=Porty zostały odczytane, ale nie udało się zapamiętać słowa dostępu:\n{0}
+el=Οι θύρες διαβάστηκαν, αλλά η λέξη πρόσβασης δεν αποθηκεύτηκε:\n{0}
+tr=Bağlantı noktaları okundu ama erişim sözcüğü kaydedilemedi:\n{0}
+he=היציאות נקראו, אבל לא הצלחנו לשמור את מילת הגישה:\n{0}
+hy=Պորտերը կարդացված են, բայց բառը հիշել չհաջողվեց:\n{0}
+
+ядро {#0}
+en=kernel {0}
+de=Kernel {0}
+es=núcleo {0}
+fr=noyau {0}
+it=kernel {0}
+pt=kernel {0}
+pl=jądro {0}
+el=πυρήνας {0}
+tr=çekirdek {0}
+he=ליבה {0}
+hy=միջուկ {0}
+
+Оболочка: {0}
+en=Desktop: {0}
+de=Desktop: {0}
+es=Escritorio: {0}
+fr=Bureau : {0}
+it=Desktop: {0}
+pt=Ambiente de trabalho: {0}
+pl=Środowisko: {0}
+el=Περιβάλλον: {0}
+tr=Masaüstü: {0}
+he=שולחן עבודה: {0}
+hy=Աշխատասեղան: {0}
+
+неизвестна
+en=unknown
+de=unbekannt
+es=desconocido
+fr=inconnu
+it=sconosciuto
+pt=desconhecido
+pl=nieznane
+el=άγνωστο
+tr=bilinmiyor
+he=לא ידוע
+hy=անհայտ է
+
+масштаб экрана {#0}
+en=display scale {0}
+de=Skalierung {0}
+es=escala de pantalla {0}
+fr=échelle de l'écran {0}
+it=scala dello schermo {0}
+pt=escala do ecrã {0}
+pl=skala ekranu {0}
+el=κλίμακα οθόνης {0}
+tr=ekran ölçeği {0}
+he=קנה מידה של המסך {0}
+hy=էկրանի մասշտաբ {0}
+
+Нужны имя и пароль: {0}
+en=User name and password needed: {0}
+de=Name und Passwort nötig: {0}
+es=Se necesitan usuario y contraseña: {0}
+fr=Nom et mot de passe requis : {0}
+it=Servono nome e password: {0}
+pt=São precisos nome e palavra-passe: {0}
+pl=Potrzebne są nazwa i hasło: {0}
+el=Χρειάζονται όνομα και κωδικός: {0}
+tr=Ad ve parola gerekli: {0}
+he=דרושים שם וסיסמה: {0}
+hy=Պետք են անուն և գաղտնաբառ: {0}
+
+Выберите такое устройство и нажмите Enter: откроется файловый менеджер и спросит их
+en=Select such a device and press Enter: the file manager opens and asks for them
+de=Wählen Sie so ein Gerät und drücken Sie Enter: Der Dateimanager öffnet sich und fragt danach
+es=Seleccione ese dispositivo y pulse Intro: se abrirá el gestor de archivos y los pedirá
+fr=Sélectionnez un tel appareil et appuyez sur Entrée : le gestionnaire de fichiers s'ouvre et les demande
+it=Selezioni il dispositivo e prema Invio: si aprirà il gestore file e li chiederà
+pt=Selecione esse dispositivo e prima Enter: o gestor de ficheiros abre-se e pede-os
+pl=Po wybraniu takiego urządzenia i naciśnięciu Enter otworzy się menedżer plików i o nie zapyta
+el=Επιλέξτε τη συσκευή και πατήστε Enter: ανοίγει ο διαχειριστής αρχείων και τα ζητά
+tr=Böyle bir cihazı seçip Enter'a basın: dosya yöneticisi açılır ve bunları sorar
+he=בחרו מכשיר כזה ולחצו Enter: מנהל הקבצים ייפתח ויבקש אותם
+hy=Ընտրեք այդպիսի սարքը և սեղմեք Enter. կբացվի ֆայլերի կառավարիչը և կհարցնի դրանք
+
+Открываю {#0}, папка {#1}...
+en=Opening {0}, folder {1}...
+de=Öffne {0}, Ordner {1}...
+es=Abriendo {0}, carpeta {1}...
+fr=Ouverture de {0}, dossier {1}...
+it=Apro {0}, cartella {1}...
+pt=A abrir {0}, pasta {1}...
+pl=Otwieram {0}, folder {1}...
+el=Άνοιγμα {0}, φάκελος {1}...
+tr={0} açılıyor, klasör {1}...
+he=פותח את {0}, תיקייה {1}...
+hy=Բացում եմ {0}, պանակ {1}...
+
+Открываю {#0}...
+en=Opening {0}...
+de=Öffne {0}...
+es=Abriendo {0}...
+fr=Ouverture de {0}...
+it=Apro {0}...
+pt=A abrir {0}...
+pl=Otwieram {0}...
+el=Άνοιγμα {0}...
+tr={0} açılıyor...
+he=פותח את {0}...
+hy=Բացում եմ {0}...
+
+Открыто в файловом менеджере: {#0}
+en=Opened in the file manager: {0}
+de=Im Dateimanager geöffnet: {0}
+es=Abierto en el gestor de archivos: {0}
+fr=Ouvert dans le gestionnaire de fichiers : {0}
+it=Aperto nel gestore file: {0}
+pt=Aberto no gestor de ficheiros: {0}
+pl=Otwarto w menedżerze plików: {0}
+el=Άνοιξε στον διαχειριστή αρχείων: {0}
+tr=Dosya yöneticisinde açıldı: {0}
+he=נפתח במנהל הקבצים: {0}
+hy=Բացված է ֆայլերի կառավարիչում: {0}
+
+Файловый менеджер не открылся. Адрес папки: {#0}
+en=The file manager did not open. Folder address: {0}
+de=Der Dateimanager wurde nicht geöffnet. Adresse des Ordners: {0}
+es=El gestor de archivos no se abrió. Dirección de la carpeta: {0}
+fr=Le gestionnaire de fichiers ne s'est pas ouvert. Adresse du dossier : {0}
+it=Il gestore file non si è aperto. Indirizzo della cartella: {0}
+pt=O gestor de ficheiros não abriu. Endereço da pasta: {0}
+pl=Menedżer plików się nie otworzył. Adres folderu: {0}
+el=Ο διαχειριστής αρχείων δεν άνοιξε. Διεύθυνση φακέλου: {0}
+tr=Dosya yöneticisi açılmadı. Klasör adresi: {0}
+he=מנהל הקבצים לא נפתח. כתובת התיקייה: {0}
+hy=Ֆայլերի կառավարիչը չբացվեց։ Պանակի հասցեն: {0}
+
+Открыть в файловом менеджере
+en=Open in the file manager
+de=Im Dateimanager öffnen
+es=Abrir en el gestor de archivos
+fr=Ouvrir dans le gestionnaire de fichiers
+it=Apri nel gestore file
+pt=Abrir no gestor de ficheiros
+pl=Otwórz w menedżerze plików
+el=Άνοιγμα στον διαχειριστή αρχείων
+tr=Dosya yöneticisinde aç
+he=פתיחה במנהל הקבצים
+hy=Բացել ֆայլերի կառավարիչում
+
+Папка не открылась:\n{0}
+en=The folder did not open:\n{0}
+de=Der Ordner wurde nicht geöffnet:\n{0}
+es=La carpeta no se abrió:\n{0}
+fr=Le dossier ne s'est pas ouvert :\n{0}
+it=La cartella non si è aperta:\n{0}
+pt=A pasta não abriu:\n{0}
+pl=Folder się nie otworzył:\n{0}
+el=Ο φάκελος δεν άνοιξε:\n{0}
+tr=Klasör açılmadı:\n{0}
+he=התיקייה לא נפתחה:\n{0}
+hy=Պանակը չբացվեց:\n{0}
+
+(нет библиотеки libsmbclient)
+en=(libsmbclient library is missing)
+de=(Bibliothek libsmbclient fehlt)
+es=(falta la biblioteca libsmbclient)
+fr=(bibliothèque libsmbclient absente)
+it=(manca la libreria libsmbclient)
+pt=(falta a biblioteca libsmbclient)
+pl=(brak biblioteki libsmbclient)
+el=(λείπει η βιβλιοθήκη libsmbclient)
+tr=(libsmbclient kitaplığı yok)
+he=(הספרייה libsmbclient חסרה)
+hy=(libsmbclient գրադարանը չկա)
+
+Нет библиотеки libsmbclient
+en=The libsmbclient library is missing
+de=Die Bibliothek libsmbclient fehlt
+es=Falta la biblioteca libsmbclient
+fr=La bibliothèque libsmbclient est absente
+it=Manca la libreria libsmbclient
+pt=Falta a biblioteca libsmbclient
+pl=Brak biblioteki libsmbclient
+el=Λείπει η βιβλιοθήκη libsmbclient
+tr=libsmbclient kitaplığı yok
+he=הספרייה libsmbclient חסרה
+hy=libsmbclient գրադարանը չկա
+
+Замечено в {#0}.
+en=Noticed at {0}.
+de=Bemerkt um {0}.
+es=Detectado a las {0}.
+fr=Remarqué à {0}.
+it=Notato alle {0}.
+pt=Detetado às {0}.
+pl=Zauważono o {0}.
+el=Παρατηρήθηκε στις {0}.
+tr=Fark edildiği saat: {0}.
+he=התגלה בשעה {0}.
+hy=Նկատվել է ժամը {0}-ին։
+
+Модуль Wi-Fi не обнаружен. Совет по каналам может дать только компьютер, который сам слышит Wi-Fi, например ноутбук. Если Wi-Fi здесь есть, возможно, для него не установлен драйвер.
+en=No Wi-Fi module found. Only a computer that hears Wi-Fi itself, such as a laptop, can give advice on channels. If this computer does have Wi-Fi, its driver may not be installed.
+de=Kein WLAN-Modul gefunden. Einen Rat zu Kanälen kann nur ein Computer geben, der WLAN selbst empfängt, zum Beispiel ein Notebook. Falls es hier WLAN gibt, ist vielleicht der Treiber nicht installiert.
+es=No se ha encontrado ningún módulo Wi-Fi. Solo puede aconsejar sobre canales un ordenador que capte el Wi-Fi, por ejemplo un portátil. Si aquí hay Wi-Fi, quizá no esté instalado su controlador.
+fr=Aucun module Wi-Fi détecté. Seul un ordinateur qui capte lui-même le Wi-Fi, par exemple un portable, peut conseiller un canal. S'il y a du Wi-Fi ici, son pilote n'est peut-être pas installé.
+it=Nessun modulo Wi-Fi trovato. Solo un computer che riceve il Wi-Fi, per esempio un portatile, può dare consigli sui canali. Se qui il Wi-Fi c'è, forse non è installato il driver.
+pt=Nenhum módulo Wi-Fi encontrado. Só um computador que capte Wi-Fi, por exemplo um portátil, pode aconselhar sobre canais. Se aqui houver Wi-Fi, talvez o controlador não esteja instalado.
+pl=Nie wykryto modułu Wi-Fi. Doradzić w sprawie kanałów może tylko komputer, który sam słyszy Wi-Fi, na przykład laptop. Jeśli Wi-Fi tu jest, być może nie zainstalowano sterownika.
+el=Δεν βρέθηκε μονάδα Wi-Fi. Συμβουλή για κανάλια μπορεί να δώσει μόνο υπολογιστής που ακούει ο ίδιος το Wi-Fi, π.χ. φορητός. Αν εδώ υπάρχει Wi-Fi, ίσως δεν έχει εγκατασταθεί το πρόγραμμα οδήγησης.
+tr=Wi-Fi modülü bulunamadı. Kanal önerisini yalnızca Wi-Fi'yi kendisi duyan bir bilgisayar, örneğin bir dizüstü verebilir. Burada Wi-Fi varsa sürücüsü kurulu olmayabilir.
+he=לא נמצא מודול Wi-Fi. עצה לגבי ערוצים יכול לתת רק מחשב שקולט Wi-Fi בעצמו, למשל מחשב נייד. אם יש כאן Wi-Fi, ייתכן שמנהל ההתקן שלו לא מותקן.
+hy=Wi-Fi մոդուլ չի հայտնաբերվել։ Ալիքների մասին խորհուրդ կարող է տալ միայն այն համակարգիչը, որն ինքն է լսում Wi-Fi, օրինակ՝ նոութբուքը։ Եթե այստեղ Wi-Fi կա, հնարավոր է՝ դրա դրայվերը տեղադրված չէ։
+
+Wi-Fi на этом компьютере выключен. Включите его в настройках и нажмите "Проверить ещё раз".
+en=Wi-Fi is off on this computer. Turn it on in the settings and click "Check again".
+de=WLAN ist auf diesem Computer ausgeschaltet. Schalten Sie es in den Einstellungen ein und prüfen Sie erneut.
+es=El Wi-Fi está apagado en este ordenador. Actívelo en los ajustes y compruebe de nuevo.
+fr=Le Wi-Fi est désactivé sur cet ordinateur. Activez-le dans les paramètres et vérifiez de nouveau.
+it=Il Wi-Fi è spento su questo computer. Lo attivi nelle impostazioni e controlli di nuovo.
+pt=O Wi-Fi está desligado neste computador. Ligue-o nas definições e verifique novamente.
+pl=Wi-Fi na tym komputerze jest wyłączone. Należy je włączyć w ustawieniach i sprawdzić ponownie.
+el=Το Wi-Fi είναι απενεργοποιημένο σε αυτόν τον υπολογιστή. Ενεργοποιήστε το στις ρυθμίσεις και ελέγξτε ξανά.
+tr=Bu bilgisayarda Wi-Fi kapalı. Ayarlardan açın ve yeniden denetleyin.
+he=ה-Wi-Fi במחשב הזה כבוי. הפעילו אותו בהגדרות ובדקו שוב.
+hy=Այս համակարգչում Wi-Fi-ն անջատված է։ Միացրեք այն կարգավորումներում և նորից ստուգեք։
+
+Узнать о Wi-Fi не получилось: {0}
+en=Could not get Wi-Fi information: {0}
+de=WLAN-Informationen ließen sich nicht abrufen: {0}
+es=No se pudo obtener información del Wi-Fi: {0}
+fr=Impossible d'obtenir les informations Wi-Fi : {0}
+it=Impossibile ottenere informazioni sul Wi-Fi: {0}
+pt=Não foi possível obter informações do Wi-Fi: {0}
+pl=Nie udało się uzyskać informacji o Wi-Fi: {0}
+el=Δεν ήταν δυνατή η λήψη πληροφοριών Wi-Fi: {0}
+tr=Wi-Fi bilgisi alınamadı: {0}
+he=לא הצלחנו לקבל מידע על ה-Wi-Fi: {0}
+hy=Չհաջողվեց տեղեկություն ստանալ Wi-Fi-ի մասին: {0}
