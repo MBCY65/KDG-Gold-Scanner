@@ -1,4 +1,7 @@
-﻿// Эфир Wi-Fi: какие сети слышит этот компьютер и на какой канал лучше перевести свою. Только слушает, никуда не подключается.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Эфир Wi-Fi: какие сети слышит этот компьютер и на какой канал лучше перевести свою. Только слушает, никуда не подключается.
 using System;
 using System.Collections.Generic;
 using System.Linq;

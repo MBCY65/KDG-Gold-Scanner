@@ -1,4 +1,7 @@
-﻿// Открытые базы признаков (Home Assistant, Recog, Nordic Semiconductor, AppleDB, usb.ids, mac-tracker), собраны в src/library.txt программой tools/make_library.py.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Открытые базы признаков (Home Assistant, Recog, Nordic Semiconductor, AppleDB, usb.ids, mac-tracker), собраны в src/library.txt программой tools/make_library.py.
 // Это подсказка, а не ответ человека: показывается, только когда сама программа не поняла или поняла слишком общо.
 using System;
 using System.Collections.Generic;

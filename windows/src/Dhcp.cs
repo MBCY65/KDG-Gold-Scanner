@@ -1,4 +1,7 @@
-﻿// Прослушивание запросов адреса (DHCP): подключаясь к сети, устройство называет своё имя и выдаёт тип системы.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Прослушивание запросов адреса (DHCP): подключаясь к сети, устройство называет своё имя и выдаёт тип системы.
 // Только слушаем: ничего не отвечаем и адресов не раздаём. Доступ в брандмауэре открыт, пока сканер слушает.
 using System;
 using System.Collections.Generic;

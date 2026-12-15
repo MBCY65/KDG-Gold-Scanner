@@ -1,4 +1,7 @@
-﻿// Флаг Кипра: рисуем сами, потому что эмодзи-флагов в Windows нет. Остров медного цвета и две оливковые ветви на белом, 3:2.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Флаг Кипра: рисуем сами, потому что эмодзи-флагов в Windows нет. Остров медного цвета и две оливковые ветви на белом, 3:2.
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;

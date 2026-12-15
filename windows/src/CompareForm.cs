@@ -1,4 +1,7 @@
-﻿// Вкладка "Снимки": все сохранённые сканирования, сравнение любых двух и сколько их хранить. Само сравнение - в Compare.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Вкладка "Снимки": все сохранённые сканирования, сравнение любых двух и сколько их хранить. Само сравнение - в Compare.cs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -131,7 +134,7 @@ namespace KdgNetScanner
                 return;
             }
             List<Diff> l = Diff.Find(a, b); Func<Change, int> n = c => l.Count(d => d.Kind == c);
-            sum.Text = "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропали: " + n(Change.Gone) + ", изменились: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
+            sum.Text = "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропало: " + n(Change.Gone) + ", изменилось: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
                 (!a.Same(b) ? "\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим." : n(Change.Gone) > 0 ? "\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен." : "");
             lv.BeginUpdate();
             foreach (Diff d in l.Where(x => all.Checked || x.Kind != Change.Same))
@@ -162,7 +165,7 @@ namespace KdgNetScanner
 
         void OpenFile()
         {
-            using (var dlg = new OpenFileDialog { Filter = "Снимок сети (*.xml)|*.xml" })
+            using (var dlg = new OpenFileDialog { Filter = Lang.T("Снимок сети (*.xml)|*.xml") })
             {
                 if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
                 Shot s = Everything().FirstOrDefault(x => string.Equals(x.Path, dlg.FileName, StringComparison.OrdinalIgnoreCase));

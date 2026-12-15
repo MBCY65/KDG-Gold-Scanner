@@ -1,4 +1,7 @@
-﻿// Окно "Советы по сети". Сами советы - в Advice.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Окно "Советы по сети". Сами советы - в Advice.cs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -65,7 +68,7 @@ namespace KdgNetScanner
         // Ссылки рисуем сами: у Windows они тёмно-синие и на тёмном фоне не читаются
         class Spot { public int From, To; public Action Go; }
         readonly List<Spot> links = new List<Spot>(); Font under;
-        void Link(string s, Action a, bool plain = false) { links.Add(new Spot { From = box.TextLength, To = box.TextLength + s.Length, Go = a }); Say(s, plain ? Font : under ?? (under = new Font(Font, FontStyle.Underline)), Theme.Dark ? Theme.Mix(Theme.Back, Color.FromArgb(120, 190, 255), Theme.Text.R > 128 ? 1 : 0.2) : SystemColors.HotTrack); }
+        void Link(string s, Action a, bool plain = false) { int at = box.TextLength; Say(s, plain ? Font : under ?? (under = new Font(Font, FontStyle.Underline)), Theme.Dark ? Theme.Mix(Theme.Back, Color.FromArgb(120, 190, 255), Theme.Text.R > 128 ? 1 : 0.2) : SystemColors.HotTrack); links.Add(new Spot { From = at, To = box.TextLength, Go = a }); }
         Spot At(Point p)
         {
             foreach (Spot x in links)

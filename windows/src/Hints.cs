@@ -1,4 +1,7 @@
-﻿// Подсказки, которые программа показывает сама: человек может отключить любую из них или все сразу и вернуть обратно.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Подсказки, которые программа показывает сама: человек может отключить любую из них или все сразу и вернуть обратно.
 using System;
 using System.Collections.Generic;
 using System.Linq;

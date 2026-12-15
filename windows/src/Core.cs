@@ -1,4 +1,7 @@
-﻿// KDG Gold Scanner: модель, настройки, хранение списка, WoL, экспорт. C# 5 (собирается csc.exe из Windows).
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// KDG Gold Scanner: модель, настройки, хранение списка, WoL, экспорт. C# 5 (собирается csc.exe из Windows).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,6 +13,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -21,7 +25,7 @@ namespace KdgNetScanner
         public const string Site = "https://kdggold.com/";      // страницы программы на сайте ещё нет; когда появится, вписать её адрес
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
-        public const string Version = "1.31.0";
+        public const string Version = "1.32.0";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -58,12 +62,16 @@ namespace KdgNetScanner
         public List<int> Ports = new List<int>();
         public List<string> Shares = new List<string>();
         public string ShareNote = "";   // почему нет списка папок
+        public int ShareRun;            // номер последнего запроса папок: ответ на более ранний запрос уже не нужен
         public HashSet<string> Locked = new HashSet<string>();   // папки, которые с текущей учёткой не открываются
         public const string Unread = "(не прочитаны)", Reading = "(читаю...)";
         /// <summary>Папки есть, но их ещё не читали: у строки стоит плюсик.</summary>
         public bool CanRead { get { return Online && Ports.Contains(445) && Shares.Count == 0 && ShareNote == Unread; } }
         public bool NeedLogin { get { return ShareNote == "(нужен вход)"; } }
+        /// <summary>Прочитанные папки больше не годятся, ответа на начатый запрос не ждём.</summary>
+        public void DropShares() { Shares = new List<string>(); Locked = new HashSet<string>(); ShareNote = Ports.Contains(445) ? Unread : ""; ShareRun++; }
         public DateTime LastSeen = DateTime.MinValue, FirstSeen = DateTime.MinValue;
+        public DateTime Probed = DateTime.MinValue;      // когда узнавали порты и имя: тихий обход видит только, что устройство в сети
         public string Shared = "";      // что уже отправлено в общую базу
         public string Visits = "";      // когда было в сети
         public int Missed;              // сколько проверок подряд не ответило
@@ -113,6 +121,8 @@ namespace KdgNetScanner
         public uint Broadcast { get { return (Ip & Mask) | ~Mask; } }
         public bool Contains(uint ip) { return (ip & Mask) == (Ip & Mask); }
         public override string ToString() { return Name + "  (" + Net.ToText(Ip) + "/" + Net.Bits(Mask) + ")"; }
+        /// <summary>Чем эта сеть отличается от другой с такими же адресами.</summary>
+        public string Sign { get { return Index + "|" + ToString() + "|" + Net.ToText(Gateway) + "|" + Net.ToText(Dhcp); } }
     }
 
     public static class Net
@@ -169,6 +179,11 @@ namespace KdgNetScanner
             }
             return list.OrderByDescending(a => a.HasGateway).ToList();
         }
+
+        /// <summary>Сеть, которую человек выбрал в окне (Adapter.Sign).</summary>
+        public static volatile string Chosen = "";
+        /// <summary>Те же карты, но выбранная человеком первая: у двух карт бывают одинаковые адреса, и спрашивать надо через неё.</summary>
+        public static List<Adapter> Mine() { string c = Chosen; return Adapters().OrderByDescending(a => a.Sign == c).ToList(); }
 
         public static byte[] ParseMac(string s)
         {
@@ -771,6 +786,8 @@ namespace KdgNetScanner
             get { return Path.Combine(Place.Dir, "settings.xml"); }
         }
 
+        /// <summary>Сканирование идёт с теми настройками, с какими началось.</summary>
+        public Settings Copy() { return (Settings)MemberwiseClone(); }
         public List<int> PortList() { List<int> l; return TryPorts(Ports, out l) ? l : new List<int>(); }
 
         public static bool TryPorts(string s, out List<int> ports)
@@ -786,39 +803,123 @@ namespace KdgNetScanner
             return true;
         }
 
-        public static Settings Load()
+        // Чей это файл: папку программы можно передать другому человеку, но не вместе с согласиями прежнего хозяина
+        static string Me
         {
-            var s = new Settings();
-            try
+            get
             {
-                if (!File.Exists(PathName)) return s;
-                XElement r = XDocument.Load(PathName).Root;
-                foreach (FieldInfo f in typeof(Settings).GetFields(BindingFlags.Public | BindingFlags.Instance))
-                {
-                    XAttribute a = r.Attribute(f.Name);
-                    if (a != null) f.SetValue(s, Convert.ChangeType(a.Value, f.FieldType, CultureInfo.InvariantCulture));
-                }
-                s.HostThreads = Math.Max(1, Math.Min(64, s.HostThreads));
-                s.DetailThreads = Math.Max(1, Math.Min(32, s.DetailThreads));
-                s.Tries = Math.Max(1, Math.Min(5, s.Tries));
-                s.PingTimeout = Math.Max(200, Math.Min(10000, s.PingTimeout));
-                s.PortTimeout = Math.Max(200, Math.Min(10000, s.PortTimeout));
-                Shot.Keep = s.Shots = Math.Max(2, Math.Min(500, s.Shots));
-                Macs.Colon = s.MacColon;
-#if !LINUX
-                TabColor.Text = s.TabColors;
+                byte[] b = Encoding.UTF8.GetBytes("KDG Gold Scanner|" + Environment.MachineName + "|" + Environment.UserDomainName + "|" + Environment.UserName + "|" + Who);
+                using (var h = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(h.ComputeHash(b), 0, 8).Replace("-", "");
+            }
+        }
+        // Имена компьютера и учётки бывают одинаковыми у разных людей, а этот номер у каждой установки свой
+        static string Who
+        {
+            get
+            {
+#if LINUX
+                foreach (string f in new[] { "/etc/machine-id", "/var/lib/dbus/machine-id" }) try { return File.ReadAllText(f).Trim(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                return "";
+#else
+                using (var i = System.Security.Principal.WindowsIdentity.GetCurrent()) return i.User == null ? "" : i.User.Value;
 #endif
             }
-            catch (Exception) { return new Settings(); }  // испорченный файл настроек не должен мешать запуску
+        }
+        // Настройками могут пользоваться две копии программы сразу. Помним, какими их видели, и записываем только то, что поменяли сами
+        Dictionary<string, string> seen;
+        HashSet<string> bad = new HashSet<string>();      // значения, которые в файле не прочитались
+        bool blind;      // настройки не прочитаны: здесь пока обычные, а не те, что выбрал человек
+        static readonly string[] Auto = { "Window", "Columns", "LastFrom", "LastTo" };      // это программа записывает сама
+        static FieldInfo[] Fields { get { return typeof(Settings).GetFields(BindingFlags.Public | BindingFlags.Instance); } }
+        string Text(FieldInfo f) { return Store.Clean(Convert.ToString(f.GetValue(this), CultureInfo.InvariantCulture)); }
+        Dictionary<string, string> All() { return Fields.ToDictionary(f => f.Name, f => Text(f)); }
+
+        public static Settings Load()
+        {
+            Settings s = null;
+            try
+            {
+                s = From(Store.Parse(Store.Bytes(PathName), "settings"));
+                if (s == null) s = From(Store.Spare(PathName, "settings"));      // испорченный файл не должен мешать запуску
+                else if (s.bad.Count > 0)      // испорчены отдельные значения: берём их из запасного
+                {
+                    Settings old = null; try { old = From(Store.Spare(PathName, "settings")); } catch (IOException) { } catch (UnauthorizedAccessException) { }      // запасной занят: исправные настройки из основного остаются
+                    if (old != null) foreach (FieldInfo f in Fields) if (s.bad.Contains(f.Name) && !old.bad.Contains(f.Name)) f.SetValue(s, f.GetValue(old));
+                }
+            }
+            // Файл занят: работаем с обычными настройками, а при записи прочитаем его ещё раз и сохраним всё, чего здесь не меняли
+            catch (IOException) { s = new Settings { blind = true }; }
+            catch (UnauthorizedAccessException) { s = new Settings { blind = true }; }
+            s = s ?? new Settings(); s.seen = s.All();
+            Shot.Hold = s.blind; Shot.Keep = s.Shots; Macs.Colon = s.MacColon;
+#if !LINUX
+            TabColor.Text = s.TabColors;
+#endif
+            return s;
+        }
+
+        /// <summary>Сколько снимков велено хранить сейчас: предел могла изменить другая копия программы. Не узнали - не удаляем ничего; 0 - настроек ещё нет.</summary>
+        public static int Kept()
+        {
+            try { Settings s = From(Store.Parse(Store.Bytes(PathName), "settings")); return s == null ? File.Exists(PathName) ? int.MaxValue : 0 : s.bad.Contains("Shots") ? int.MaxValue : s.Shots; }
+            catch (IOException) { return int.MaxValue; } catch (UnauthorizedAccessException) { return int.MaxValue; }
+        }
+
+        static Settings From(XDocument doc)
+        {
+            if (doc == null || doc.Root == null) return null;
+            var s = new Settings(); XElement r = doc.Root; if (r.Attribute("For") == null && Fields.All(f => r.Attribute(f.Name) == null)) return null;      // ни одной настройки: это не наш файл или от него ничего не осталось
+            foreach (FieldInfo f in Fields)
+            {
+                XAttribute a = r.Attribute(f.Name); if (a == null) { if (f.Name == "Shots") s.bad.Add(f.Name); continue; }      // предел снимков неизвестен: по обычному числу удалять нельзя
+                try { f.SetValue(s, Convert.ChangeType(a.Value, f.FieldType, CultureInfo.InvariantCulture)); } catch (FormatException) { s.bad.Add(f.Name); } catch (OverflowException) { s.bad.Add(f.Name); }      // одно испорченное число не отменяет остальные настройки
+            }
+            s.HostThreads = Math.Max(1, Math.Min(64, s.HostThreads));
+            s.DetailThreads = Math.Max(1, Math.Min(32, s.DetailThreads));
+            s.Tries = Math.Max(1, Math.Min(5, s.Tries));
+            s.PingTimeout = Math.Max(200, Math.Min(10000, s.PingTimeout));
+            s.PortTimeout = Math.Max(200, Math.Min(10000, s.PortTimeout));
+            if (s.bad.Contains("Shots")) s.Shots = 500;      // сколько хранить, неизвестно: берём самый большой предел, чтобы ничего не удалить
+            s.Shots = Math.Max(2, Math.Min(500, s.Shots));
+            string who = (string)r.Attribute("For") ?? "";
+            if (who != Me)
+            {
+                s.CrashAuto = s.AdminShares = false;
+                if (Place.Beside) { s.ShareUrl = ""; if (s.BaseDir.StartsWith("\\\\") || s.BaseDir.StartsWith("//")) s.BaseDir = ""; }      // к чужому серверу сами не обращаемся
+            }
             return s;
         }
 
         public void Save()
         {
-            var r = new XElement("settings");
-            foreach (FieldInfo f in typeof(Settings).GetFields(BindingFlags.Public | BindingFlags.Instance))
-                r.SetAttributeValue(f.Name, Convert.ToString(f.GetValue(this), CultureInfo.InvariantCulture));
-            Store.WriteXml(PathName, new XDocument(r));
+            Store.Change(PathName, "settings", doc =>
+            {
+                Settings his = From(doc); seen = seen ?? new Settings().All(); var now = new Dictionary<string, string>(); var r = new XElement("settings", new XAttribute("For", Me));
+                foreach (FieldInfo f in Fields)
+                {
+                    string was = seen[f.Name], my = Text(f), other = his == null || his.bad.Contains(f.Name) ? was : his.Text(f), put = my;
+                    if (other != was)      // это поменяла другая копия программы
+                    {
+                        char by = f.Name == "Switches" ? ';' : f.Name == "Muted" ? '|' : f.Name == "Learned" ? ',' : '\0';
+                        if (by != '\0') { my = put = Mix(was, my, other, by); f.SetValue(this, my); }
+                        else if (my == was && (f.Name == "CrashAuto" || f.Name == "AdminShares" || f.Name == "Shots") || blind && Auto.Contains(f.Name)) { my = put = other; f.SetValue(this, f.GetValue(his)); }      // согласие отозвано, снимков хранить больше: действует сразу
+                        else if (my == was) put = other;      // у себя оставляем как есть: окно уже нарисовано с прежним значением
+                    }
+                    now[f.Name] = my; r.SetAttributeValue(f.Name, put);
+                }
+                kept = now; return new XDocument(r);
+            });
+            seen = kept; blind = Shot.Hold = false; Shot.Keep = Shots;
+        }
+        Dictionary<string, string> kept;
+
+        // Список через разделитель: из чужого убираем то, что удалили мы, и добавляем то, что добавили мы
+        static string Mix(string was, string my, string other, char by)
+        {
+            Func<string, List<string>> cut = s => s.Split(new[] { by }, StringSplitOptions.RemoveEmptyEntries).ToList(); List<string> a = cut(was), b = cut(my), c = cut(other);
+            IEnumerable<string> l = b.Except(a).Concat(c.Where(x => b.Contains(x) || !a.Contains(x))).Distinct();
+            if (by == ';') l = l.GroupBy(x => x.Split('|')[0]).Select(g => g.First());      // один свич - одно слово доступа
+            return string.Join(by.ToString(), l.ToArray());
         }
     }
 
@@ -853,17 +954,18 @@ namespace KdgNetScanner
         /// Делает это сама программа без прав администратора.</summary>
         public static void Carry()
         {
-            if (!Beside) return;
+            if (!Beside) return; string all = Path.Combine(Store.SharedDir, "devices.xml"), mine = Path.Combine(Own, "settings.xml");
+            // Берём ту из двух версий, которая читается. Не записалось - скажем человеку: данные целы в папке рядом, их можно загрузить через меню Файл
+            XDocument list = Store.Good(Path.Combine(dir, "devices.xml"), "devices"), set = Store.Good(Path.Combine(dir, "settings.xml"), "settings");
             try
             {
-                string list = Path.Combine(dir, "devices.xml"), all = Path.Combine(Store.SharedDir, "devices.xml"), set = Path.Combine(dir, "settings.xml"), mine = Path.Combine(Own, "settings.xml");
-                if (File.Exists(list) && File.Exists(all) && new FileInfo(all).Length == 0 && (!File.Exists(all + ".bak") || new FileInfo(all + ".bak").Length == 0)) File.WriteAllBytes(all, File.ReadAllBytes(list));
-                if (File.Exists(set) && !File.Exists(mine)) { Directory.CreateDirectory(Own); File.Copy(set, mine); }
+                if (set != null && !File.Exists(mine)) Store.Change(mine, "settings", x => x ?? set);      // x - то, что уцелело в запасном файле: своё важнее перенесённого
                 string scans = Path.Combine(Own, "Scans");
                 foreach (string f in Shot.Files()) { string to = Path.Combine(scans, Path.GetFileName(f)); Directory.CreateDirectory(scans); if (!File.Exists(to)) File.Copy(f, to); }
             }
-            catch (UnauthorizedAccessException) { }      // не вышло: данные целы в папке рядом, их можно загрузить через меню Файл
+            catch (UnauthorizedAccessException) { }      // снимки и настройки окон не так важны
             catch (IOException) { }
+            if (list != null && File.Exists(all) && new FileInfo(all).Length == 0 && (!File.Exists(all + ".bak") || new FileInfo(all + ".bak").Length == 0)) Store.Change(all, "devices", x => x ?? list);      // пока проверяли, список могла записать другая учётка
         }
     }
 
@@ -884,7 +986,7 @@ namespace KdgNetScanner
                 if (file != null) return file;
                 if (Place.Beside) return file = Path.Combine(Place.Dir, "devices.xml");
                 string shared = Path.Combine(SharedDir, "devices.xml");
-                return file = Usable(shared) && Usable(shared + ".bak") ? shared
+                return file = Usable(shared) || Usable(shared + ".bak") ? shared      // одного из двух файлов может не быть: второй тогда единственный целый
                     : Path.Combine(Place.Dir, "devices.xml");
             }
         }
@@ -897,65 +999,254 @@ namespace KdgNetScanner
                 using (File.Open(f, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)) return true;
             }
             catch (UnauthorizedAccessException) { return false; }
-            catch (IOException) { return false; }
+            catch (IOException ex) { return Busy(ex); }      // файл как раз пишет другая копия программы: права есть, значит он наш
+        }
+        static bool Busy(IOException ex)
+        {
+#if LINUX
+            return ex.GetType() == typeof(IOException);
+#else
+            int c = ex.HResult & 0xFFFF; return c == 32 || c == 33;      // открыт другой программой
+#endif
+        }
+        /// <summary>Открыть файл только для себя. Занят другой копией программы - ждём до трёх секунд.</summary>
+        static FileStream Hold(string path, FileMode mode, FileAccess access, FileShare share)
+        {
+            for (int i = 0; ; i++)
+                try { return new FileStream(path, mode, access, share); }
+                catch (IOException ex) { if (i >= 30 || !Busy(ex)) throw; Thread.Sleep(100); }
+        }
+        static byte[] All(FileStream f)
+        {
+            if (f.Length > 80000000) throw new IOException(f.Name);
+            f.Position = 0; using (var m = new MemoryStream()) { f.CopyTo(m); return m.ToArray(); }
+        }
+        /// <summary>Файл целиком; null - файла нет.</summary>
+        internal static byte[] Bytes(string path) { if (!File.Exists(path)) return null; using (FileStream f = Hold(path, FileMode.Open, FileAccess.Read, FileShare.Read)) return All(f); }
+        /// <summary>null - пусто, испорчено или это файл о другом: root - как должен называться его главный элемент.</summary>
+        internal static XDocument Parse(byte[] data, string root)
+        {
+            if (data == null || data.Length == 0) return null;
+            try { using (XmlReader r = XmlReader.Create(new MemoryStream(data), Safe())) { XDocument d = XDocument.Load(r); return d.Root.Name == root ? d : null; } }
+            catch (XmlException) { return null; }
+        }
+        /// <summary>Содержимое файла, а если он испорчен, то его запасной копии; null - читать нечего.</summary>
+        internal static XDocument Good(string path, string root) { return Parse(Bytes(path), root) ?? Spare(path, root); }
+        /// <summary>Запасная копия. Согласия человека из неё не берём: их могли отозвать позже, спросим заново.</summary>
+        internal static XDocument Spare(string path, string root)
+        {
+            XDocument d = Parse(Bytes(path + ".bak"), root); if (d == null || root != "settings") return d;
+            foreach (string n in new[] { "CrashAuto", "AdminShares" }) if (d.Root.Attribute(n) != null) d.Root.SetAttributeValue(n, "False");
+            return d;
         }
 
         static bool IsLink(string path) { return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0; }
 
-        public static void WriteXml(string path, XDocument doc)
+        static byte[] Text(XDocument doc)      // сначала готовим целиком, потом пишем
+        {
+            using (var m = new MemoryStream()) { doc.Save(m); if (m.Length > Most) throw new IOException("Список слишком большой"); return m.ToArray(); }
+        }
+        /// <summary>Прочитать файл и записать новый, не отдавая его другой копии программы. В make приходит то, что в файле сейчас (или null).</summary>
+        internal static void Change(string path, string root, Func<XDocument, XDocument> make)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            byte[] data;
-            using (var m = new MemoryStream()) { doc.Save(m); data = m.ToArray(); }   // сначала готовим целиком, потом пишем
-            // В .bak уходит только читаемая прошлая версия: оборванная запись не должна затереть последнюю хорошую копию
-            if (IsXml(path)) Overwrite(path + ".bak", File.ReadAllBytes(path));
-            Overwrite(path, data);
-        }
-
-        static void Overwrite(string path, byte[] data)
-        {
-            using (var f = new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read))
+            using (FileStream f = Hold(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
             {
-                f.SetLength(0); f.Write(data, 0, data.Length); f.Flush(true);
+                XDocument now = Parse(All(f), root);
+                Put(f, path, now != null, Text(make(now ?? Spare(path, root))));
             }
         }
-
-        /// <summary>Файл может быть чужим (его открывают через меню): без внешних ссылок и не бесконечный.</summary>
-        public static XDocument Open(string path)
+        // Основного файла в общей папке нет, а создать его обычный человек не может: работаем с запасным, он там один
+        static FileStream HoldMain(string path, out bool alone)
         {
-            using (XmlReader r = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20000000 })) return XDocument.Load(r);
+            alone = false;
+            try { return Hold(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            catch (UnauthorizedAccessException) { if (File.Exists(path) || !File.Exists(path + ".bak")) throw; }
+            alone = true; return Hold(path + ".bak", FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
 
-        static bool IsXml(string path)
+        // В общей папке человек может менять два готовых файла, но не создавать новые, поэтому подменить файл целиком нельзя: пишем на месте.
+        // Оба файла одинаковые. Пока пишется один, второй цел: первым переписывается запасной, а если основной испорчен - сначала он.
+        // Погас свет посреди записи - читается тот, который цел. Удалённое и отозванное нигде не остаётся
+        static void Put(FileStream f, string path, bool good, byte[] data, bool alone = false)
         {
-            try { return File.Exists(path) && new FileInfo(path).Length > 0 && Open(path).Root != null; }
-            catch (XmlException) { return false; }
+            if (!good) Fill(f, data);
+            bool two = !alone;
+            if (two) try { using (FileStream b = Hold(path + ".bak", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None)) if (!All(b).SequenceEqual(data)) Fill(b, data); }
+                catch (UnauthorizedAccessException) { two = false; }      // запасного файла нет, а создать его нельзя
+            if (!good || All(f).SequenceEqual(data)) return;
+            if (two) { Fill(f, data); return; }
+            // Файл один. На время записи прежнее содержимое лежит у самого человека: погаснет свет - прочитаем оттуда (LoadMain)
+            string aside = Saved(path); Directory.CreateDirectory(Place.Dir); using (var s = new FileStream(aside, FileMode.Create, FileAccess.Write, FileShare.None)) { byte[] old = All(f); s.Write(old, 0, old.Length); s.Flush(true); }
+            Fill(f, data); try { File.Delete(aside); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+        static string Saved(string path) { return Path.Combine(Place.Dir, Path.GetFileName(path) + ".save"); }
+        static void Fill(FileStream f, byte[] data)
+        {
+            if (data.Length > f.Length) f.SetLength(data.Length);      // место на диске занимаем заранее: не хватит - прежнее содержимое цело
+            f.Position = 0; f.Write(data, 0, data.Length); f.SetLength(data.Length); f.Flush(true);
+        }
+
+        const int Most = 20000000;
+        static XmlReaderSettings Safe() { return new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = Most }; }
+        /// <summary>Файл может быть чужим (его открывают через меню): без внешних ссылок и не бесконечный.</summary>
+        public static XDocument Open(string path) { using (XmlReader r = XmlReader.Create(path, Safe())) return XDocument.Load(r); }
+
+        // ---------- свой список ----------
+        // Одним списком могут пользоваться две учётки этого ПК сразу. Перед записью перечитываем файл, и если его поменяла другая копия
+        // программы, берём её правки; что поменяли мы сами, остаётся нашим
+        static byte[] print = new byte[0];      // файл, каким мы его видели в последний раз
+        /// <summary>Строка списка, какой она была в файле.</summary>
+        class Row { public string Spot; public string[] Said; }
+        static Dictionary<string, Row> before = new Dictionary<string, Row>();      // строки файла по месту и по устройству
+        static Dictionary<Device, Row> origin = new Dictionary<Device, Row>();      // из какой строки взялось устройство: адрес и даже MAC у него с тех пор могли измениться
+        /// <summary>Список прочитан. Пока нет, записывать вместо него нечего.</summary>
+        public static bool Ready { get; private set; }
+
+        static string Key(Device d) { return d.Mac != "" ? d.Mac : d.IpText; }
+        static string Spot(Device d) { return Key(d) + "|" + d.IpText; }      // у одного устройства бывает два адреса
+        static string[] Said(Device d) { return new[] { Clean(d.CustomName), Clean(d.Comment), Clean(d.Place), Clean(d.Shared), d.What + "\n" + Clean(d.Brand) + "\n" + Clean(d.Model) }; }
+        static void Keep(byte[] data, IEnumerable<Device> l)
+        {
+            print = data ?? new byte[0]; before.Clear(); origin.Clear();
+            foreach (Device d in l) { var r = new Row { Spot = Spot(d), Said = Said(d) }; origin[d] = before[r.Spot] = before[Key(d)] = r; }
+            Ready = true;
+        }
+
+        // Лучшее из двух: целый основной файл, иначе целый запасной, иначе то, где уцелело больше. fine - основной цел
+        static List<Device> Best(byte[] main, string path, bool alone, out bool fine)
+        {
+            int lost, gone = 0; List<Device> l = From(Parse(main, "devices"), out lost); fine = l != null && lost == 0; if (fine) return l;
+            List<Device> b = alone ? null : From(Parse(Bytes(path + ".bak"), "devices"), out gone);
+            return b != null && (l == null || gone == 0 || b.Count > l.Count) ? b : l;
         }
 
         /// <summary>Список; если файл испорчен, берётся прошлая версия. note - что сказать человеку (или null).</summary>
         public static List<Device> LoadMain(out string note)
         {
-            note = null;
-            // Раньше работали без установки: список из профиля переходит в общий
-            string own = Path.Combine(Place.Dir, "devices.xml");
-            if (FileName != own && File.Exists(FileName) && new FileInfo(FileName).Length == 0 && !IsXml(FileName + ".bak") && File.Exists(own) && IsXml(own)) return Load(own);
-            if (!File.Exists(FileName) || new FileInfo(FileName).Length == 0 && !IsXml(FileName + ".bak")) return new List<Device>();
-            if (IsXml(FileName)) return Load(FileName);
-            string kept = Path.Combine(Place.Dir, "devices-повреждён-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".xml");
-            Directory.CreateDirectory(Path.GetDirectoryName(kept));
-            File.Copy(FileName, kept);
-            bool ok = IsXml(FileName + ".bak");
-            note = "Список устройств повреждён. " + (ok ? "Загружена прошлая версия." : "Прошлой версии нет, список начат заново.") + "\nПовреждённый файл сохранён:\n" + kept;
-            return ok ? Load(FileName + ".bak") : new List<Device>();
+            note = null; Ready = false;
+            byte[] data = Bytes(FileName); bool blank = data == null || data.Length == 0, fine;
+            List<Device> l = Best(data, FileName, false, out fine);
+            if (!fine)
+            {
+                string kept = blank ? "" : Aside(data), own = Path.Combine(Place.Dir, "devices.xml"); bool ok = l != null;
+                byte[] old = Bytes(FileName + ".bak");
+                if (!ok) { l = From(Parse(Bytes(Saved(FileName)), "devices")); ok = l != null; }      // запись единственного файла оборвалась
+                // Раньше работали без установки: список из профиля переходит в общий
+                if (blank && !ok && FileName != own) l = From(Good(own, "devices"));
+                if (!blank || ok || old != null && old.Length > 0 && l == null) note = "Список устройств повреждён. " + (ok ? "Загружена прошлая версия." : "Прошлой версии нет, список начат заново.") + (kept == "" ? "" : "\nПовреждённый файл сохранён:\n" + kept);
+                l = l ?? new List<Device>();
+            }
+            Keep(data, l); return l;
+        }
+        static string Aside(byte[] data)
+        {
+            string kept = Path.Combine(Place.Dir, "devices-повреждён-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".xml");
+            Directory.CreateDirectory(Place.Dir); File.WriteAllBytes(kept, data); return kept;
+        }
+
+        /// <summary>Записать свой список. Если другая копия программы что-то удалила, memory после этого короче.</summary>
+        public static void SaveMain(List<Device> memory)
+        {
+            string path = FileName; Directory.CreateDirectory(Path.GetDirectoryName(path)); bool alone, fine;
+            using (FileStream f = HoldMain(path, out alone))
+            {
+                byte[] now = All(f); List<Device> l = Best(now, path, alone, out fine);
+                if (!fine && now.Length > 0) Aside(now);
+                // Основной испорчен - сверяемся с запасным: правки другой копии программы могли остаться только в нём
+                if (l != null && (!fine || !Ready || !now.SequenceEqual(print))) Join(memory, l);
+                byte[] data = Text(Xml(memory));
+                Put(f, path, fine, data, alone); Keep(data, memory);
+                try { File.Delete(Saved(path)); } catch (IOException) { } catch (UnauthorizedAccessException) { }      // осталась от оборванной записи: список уже записан, она больше не нужна
+            }
+        }
+
+        // Три версии: строки, какими мы их читали (before, origin), наши сейчас и те, что в файле сейчас. Сверяем строку со строкой,
+        // а не устройство с устройством: у одной карты бывает два адреса, и удалить могли только один
+        static void Join(List<Device> memory, List<Device> file)
+        {
+            string[] none = { "", "", "", "", "\n\n" }; var used = new HashSet<Device>(); var at = new Dictionary<string, Device>(); foreach (Device y in file) at[Spot(y)] = y;
+            ILookup<string, Device> byMac = file.Where(y => y.Mac != "").ToLookup(y => y.Mac); ILookup<uint, Device> byIp = file.ToLookup(y => y.Ip);
+            var ours = new HashSet<string>(memory.Select(Spot)); var keys = new HashSet<string>(memory.Select(Key)); var gone = new HashSet<Device>();
+            foreach (Device x in memory.ToList())
+            {
+                Row o, near; Device n; if (!origin.TryGetValue(x, out o)) before.TryGetValue(Spot(x), out o);
+                if (!before.TryGetValue(Key(x), out near)) near = null; near = o ?? near;
+                if (!at.TryGetValue(Spot(x), out n) && (o == null || ours.Contains(o.Spot) || !at.TryGetValue(o.Spot, out n)))
+                    // Строки больше нет. Может быть, там узнали новый адрес этого устройства или его MAC
+                    n = o == null ? null : (x.Mac != "" ? byMac[x.Mac] : byIp[x.Ip]).Where(y => !used.Contains(y) && !ours.Contains(Spot(y)) && !before.ContainsKey(Spot(y))).OrderByDescending(y => y.LastSeen).FirstOrDefault();
+                Device kin = n ?? (x.Mac == "" ? null : byMac[x.Mac].OrderByDescending(y => y.LastSeen).FirstOrDefault()); string[] old = near == null ? none : near.Said, my = Said(x);
+                if (n == null && near != null && old.SequenceEqual(my) && (o != null || kin == null))
+                {
+                    // Другая копия программы удалила эту строку. Устройство в сети - остаётся строка без названия
+                    if (!x.Online) { gone.Add(x); continue; }
+                    if (kin == null) { x.CustomName = x.Comment = x.Place = x.Shared = x.What = x.Brand = x.Model = ""; continue; }
+                }
+                if (kin == null) continue;
+                if (my[0] == old[0]) x.CustomName = kin.CustomName;
+                if (my[1] == old[1]) x.Comment = kin.Comment;
+                if (my[2] == old[2]) x.Place = kin.Place;
+                if (my[3] == old[3]) x.Shared = kin.Shared;
+                if (my[4] == old[4]) { x.What = kin.What; x.Brand = kin.Brand; x.Model = kin.Model; }
+                if (kin.FirstSeen != DateTime.MinValue && (x.FirstSeen == DateTime.MinValue || kin.FirstSeen < x.FirstSeen)) x.FirstSeen = kin.FirstSeen;
+                if (n == null) continue;
+                used.Add(n); if (x.Mac == "") x.Mac = n.Mac; Renew(x, n);
+            }
+            if (gone.Count > 0) memory.RemoveAll(gone.Contains);
+            // Чего у нас нет: нашла другая копия - берём; было у нас и мы удалили - не возвращаем
+            foreach (Device y in file) if (!used.Contains(y) && !ours.Contains(Spot(y)) && !before.ContainsKey(Spot(y)) && (keys.Contains(Key(y)) || !before.ContainsKey(Key(y)))) memory.Add(y);
+        }
+        // Другая копия видела устройство позже - берём адрес; позже спрашивала, кто оно, - берём ответы. Тихий обход ответов не обновляет
+        static void Renew(Device x, Device n)
+        {
+            bool later = n.LastSeen > x.LastSeen;
+            if (n.Probed > x.Probed || n.Probed == x.Probed && n.Probed == DateTime.MinValue && later)
+            {
+                x.Probed = n.Probed; x.HostName = n.HostName; x.Says = n.Says; x.Web = n.Web; x.Dhcp = n.Dhcp; x.BlueName = n.BlueName; x.BlueGuess = n.BlueGuess;
+                x.Services = n.Services; x.Ports = n.Ports; x.TvPorts = n.TvPorts; x.Odd = n.Odd; x.Ttl = n.Ttl; if (!x.Ports.Contains(445)) x.DropShares();
+            }
+            x.Visits = Visits.Both(x.Visits, n.Visits);
+            if (!later) return;
+            if (x.Ip != n.Ip) { x.Ip = n.Ip; x.Ping = -1; x.Lag = new double[0]; x.DropShares(); }      // измерено и прочитано было по прежнему адресу
+            x.LastSeen = n.LastSeen;
+        }
+        /// <summary>Устройство перешло на новый адрес: запись о новом получает то, что знали о старом.</summary>
+        public static void Follow(Device to, Device old)
+        {
+            to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
+            if (to.HostName == "") to.HostName = old.HostName; if (to.Says == "") to.Says = old.Says; if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
         }
 
         // Имена приходят из сети: символы, запрещённые в XML, убираем, иначе файл не сохранится
-        public static string Clean(string s) { return new string((s ?? "").Where(XmlConvert.IsXmlChar).ToArray()); }
+        public static string Clean(string s)
+        {
+            s = s ?? ""; if (s.All(c => XmlConvert.IsXmlChar(c))) return s; var b = new StringBuilder();
+            for (int i = 0; i < s.Length; i++)
+                if (i + 1 < s.Length && char.IsSurrogatePair(s[i], s[i + 1])) { b.Append(s[i]).Append(s[i + 1]); i++; }      // эмодзи и редкие иероглифы занимают два знака
+                else if (XmlConvert.IsXmlChar(s[i])) b.Append(s[i]);
+            return b.ToString();
+        }
         static string Attr(XElement e, string n) { XAttribute a = e.Attribute(n); return a == null ? "" : a.Value; }
 
         static string Join(List<int> p) { return string.Join(", ", p.Select(x => x.ToString()).ToArray()); }
 
+        /// <summary>Записать список в файл, который выбрал человек. Свой список пишет SaveMain.</summary>
         public static void Save(string path, IEnumerable<Device> devices)
+        {
+            byte[] data = Text(Xml(devices)); string part = path + "." + Guid.NewGuid().ToString("N") + ".tmp", old = part + ".old";      // прежний файл заменяем, только когда новый записан целиком
+            try
+            {
+                using (var f = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { f.Write(data, 0, data.Length); f.Flush(true); }
+                if (!File.Exists(path)) { File.Move(part, path); return; }
+                try { File.Replace(part, path, null); return; } catch (IOException) { }
+                // Не на каждом диске можно подменить файл. Тогда только переименования: содержимое не трогаем, и один из двух файлов всегда цел
+                if (File.Exists(path)) File.Move(path, old);
+                try { File.Move(part, path); } catch (Exception) { if (File.Exists(old) && !File.Exists(path)) File.Move(old, path); throw; }
+                File.Delete(old);
+            }
+            finally { if (File.Exists(part) && File.Exists(path)) File.Delete(part); }      // прежнего файла нет на месте - новый не стираем
+        }
+        static XDocument Xml(IEnumerable<Device> devices)
         {
             var root = new XElement("devices", new XAttribute("version", 1));
             foreach (Device d in devices.OrderBy(x => x.Ip))
@@ -966,8 +1257,8 @@ namespace KdgNetScanner
                     new XAttribute("says", Clean(d.Says)), new XAttribute("web", Clean(d.Web)), new XAttribute("can", Clean(string.Join(",", d.Services.OrderBy(x => x).ToArray()))),
                     new XAttribute("tv", Join(d.TvPorts)), new XAttribute("odd", Join(d.Odd)), new XAttribute("ttl", d.Ttl), new XAttribute("dhcp", Clean(d.Dhcp)), new XAttribute("blue", Clean(d.BlueName)), new XAttribute("blueis", Clean(d.BlueGuess)),
                     new XAttribute("first", d.FirstSeen == DateTime.MinValue ? "" : d.FirstSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("visits", d.Visits), new XAttribute("shared", Clean(d.Shared)),
-                    new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture))));
-            WriteXml(path, new XDocument(root));
+                    new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("probed", d.Probed == DateTime.MinValue ? "" : d.Probed.ToString("s", CultureInfo.InvariantCulture))));
+            return new XDocument(root);
         }
 
         /// <summary>Чужой список - в свой: новые устройства добавляются, названия и ответы берутся из файла, если они там есть.</summary>
@@ -985,14 +1276,18 @@ namespace KdgNetScanner
             }
         }
 
-        public static List<Device> Load(string path)
+        public static List<Device> Load(string path) { if (!File.Exists(path)) return new List<Device>(); List<Device> l = From(Open(path)); if (l == null) throw new InvalidDataException(Path.GetFileName(path)); return l; }
+        static List<Device> From(XDocument doc) { int lost; return From(doc, out lost); }
+        /// <summary>lost - сколько записей в файле испорчено.</summary>
+        static List<Device> From(XDocument doc, out int lost)
         {
+            lost = 0; if (doc == null || doc.Root == null || doc.Root.Name != "devices") return null;
+            int v; if (int.TryParse(Attr(doc.Root, "version"), NumberStyles.None, CultureInfo.InvariantCulture, out v) && v > 1) throw new InvalidDataException("devices.xml: version " + v);      // список новой программы: не читаем и, главное, не переписываем
             var list = new List<Device>();
-            if (!File.Exists(path)) return list;
-            foreach (XElement e in Open(path).Root.Elements("device"))
+            foreach (XElement e in doc.Root.Elements("device"))
             {
                 uint ip;
-                if (!Net.TryParse(Attr(e, "ip"), out ip)) continue;
+                if (!Net.TryParse(Attr(e, "ip"), out ip)) { lost++; continue; }
                 byte[] mac = Net.ParseMac(Attr(e, "mac"));
                 var d = new Device
                 {
@@ -1011,6 +1306,7 @@ namespace KdgNetScanner
                 DateTime t;
                 if (DateTime.TryParse(Attr(e, "seen"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.LastSeen = t;
                 if (DateTime.TryParse(Attr(e, "first"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.FirstSeen = t;
+                if (DateTime.TryParse(Attr(e, "probed"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.Probed = t;
                 d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared");
                 list.Add(d);
             }
@@ -1023,8 +1319,12 @@ namespace KdgNetScanner
         static readonly string[] Head = { "Состояние", "IP", "Моё имя", "Вероятно, это", "Уверенность", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Последний раз в сети", "Впервые замечено", "Место", "Скорость", "Порт свича" };
         static string[] Cells(Device d)
         {
-            return new[] { d.StateText, d.IpText, d.CustomName, Kind.Up(d.Guess), new Case(d).Level, d.HostName, Macs.Show(d.Mac), d.Vendor, d.PingText, d.PortsText, d.SharesText, d.Comment, d.SeenText, d.FirstText, d.Place, d.Speed, d.Socket };
+            // Названия, место и комментарий человека - как есть, остальное на языке программы
+            string shares = d.Shares.Count > 0 ? string.Join(", ", d.Shares.Select(s => d.Locked.Contains(s) ? Lang.F("{0} (закрыта)", s) : s).ToArray()) : Lang.T(d.SharesText);
+            return new[] { Lang.T(d.StateText), d.IpText, d.CustomName, Lang.T(Kind.Up(d.Guess)), Lang.T(new Case(d).Level), d.HostName, Macs.Show(d.Mac), d.Vendor, Lang.T(d.PingText), d.PortsText, shares, d.Comment, Lang.T(d.SeenText), Lang.T(d.FirstText), d.Place, Lang.T(d.Speed), Lang.T(d.Socket) }.Select(Plain).ToArray();
         }
+        // Метки направления нужны только окнам программы
+        static string Plain(string s) { return (s ?? "").Replace("\u200E", "").Replace("\u200F", ""); }
         // Excel выполняет ячейку, которая начинается с = + - @ (имя устройства приходит из сети): гасим апострофом
         static string Csv(string s)
         {
@@ -1038,11 +1338,11 @@ namespace KdgNetScanner
             var sb = new StringBuilder();
             if (ext == ".html" || ext == ".htm")
             {
-                sb.Append("<!DOCTYPE html>\r\n<html lang=\"ru\"><head><meta charset=\"utf-8\"><title>Устройства сети</title><style>" +
-                    "body{font:13px Tahoma,sans-serif;margin:16px}table{border-collapse:collapse}th,td{border:1px solid #bbb;padding:3px 7px;text-align:left}" +
+                sb.Append("<!DOCTYPE html>\r\n<html lang=\"" + Lang.Code + "\"" + (Lang.Rtl ? " dir=\"rtl\"" : "") + "><head><meta charset=\"utf-8\"><title>" + WebUtility.HtmlEncode(Plain(Lang.T("Устройства сети"))) + "</title><style>" +
+                    "body{font:13px Tahoma,sans-serif;margin:16px}table{border-collapse:collapse}th,td{border:1px solid #bbb;padding:3px 7px;text-align:start}" +
                     "th{background:#eee}.off{color:#888}</style></head><body>\r\n");
-                sb.Append("<h3>Устройства сети, " + Dates.Full(DateTime.Now) + "</h3>\r\n<table><tr>");
-                foreach (string h in Head) sb.Append("<th>" + WebUtility.HtmlEncode(h) + "</th>");
+                sb.Append("<h3>" + WebUtility.HtmlEncode(Plain(Lang.T("Устройства сети"))) + ", " + Dates.Full(DateTime.Now) + "</h3>\r\n<table><tr>");
+                foreach (string h in Head) sb.Append("<th>" + WebUtility.HtmlEncode(Plain(Lang.T(h))) + "</th>");
                 sb.Append("</tr>\r\n");
                 foreach (Device d in devices)
                 {
@@ -1054,7 +1354,7 @@ namespace KdgNetScanner
             }
             else
             {
-                sb.Append(string.Join(";", Head.Select(Csv).ToArray()) + "\r\n");
+                sb.Append(string.Join(";", Head.Select(h => Csv(Plain(Lang.T(h)))).ToArray()) + "\r\n");
                 foreach (Device d in devices) sb.Append(string.Join(";", Cells(d).Select(Csv).ToArray()) + "\r\n");
             }
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));

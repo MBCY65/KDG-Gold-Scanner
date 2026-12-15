@@ -1,4 +1,7 @@
-﻿// Языки программы. Ключ перевода - сам русский текст: программа написана по-русски, и в данных (devices.xml, снимки, общая база)
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Языки программы. Ключ перевода - сам русский текст: программа написана по-русски, и в данных (devices.xml, снимки, общая база)
 // остаётся русский текст, переводится только то, что видит человек, в том месте, где он это видит. Нет перевода - показываем русский,
 // программа не ломается. Переводы лежат внутри программы: lang.en.txt и т.п. (сжатые), формат описан в Parse.
 using System;
@@ -40,7 +43,7 @@ namespace KdgNetScanner
             return he > 0 && he * 2 >= la;
         }
         // Адреса, даты, пути и названия внутри фразы на иврите: невидимые метки направления, иначе 30-FD-02 показывается как FD-02-30, а скобки уезжают
-        static readonly Regex run = new Regex(@"(?<![A-Za-z0-9_\u200E{])[A-Za-z0-9~#][A-Za-z0-9_\-:./\\@~+#]*(?: ?\([A-Za-z0-9]+\)| [A-Za-z0-9&][A-Za-z0-9_\-:./\\@~+#]*|, [A-Za-z][A-Za-z0-9_\-:./\\@~+#]*)*(?<![.:])", RegexOptions.CultureInvariant), shut = new Regex(@"(?<=\u200E\))(?!\u200F)", RegexOptions.CultureInvariant);
+        static readonly Regex run = new Regex(@"(?<![A-Za-z0-9_\u200E{])(?:(?<![\u0590-\u05FF])-(?=\d))?[A-Za-z0-9~#][A-Za-z0-9_\-:./\\@~+#]*(?: ?\([A-Za-z0-9]+\)| -?[A-Za-z0-9&][A-Za-z0-9_\-:./\\@~+#]*|, [A-Za-z][A-Za-z0-9_\-:./\\@~+#]*)*(?<![.:])", RegexOptions.CultureInvariant), shut = new Regex(@"(?<=\u200E\))(?!\u200F)", RegexOptions.CultureInvariant);
         static string Marks(string s)
         {
             if (!Rtl || string.IsNullOrEmpty(s) || s.IndexOf('|') >= 0 || !s.Any(Hebrew)) return s;      // | - список видов файлов или формы слова

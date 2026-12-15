@@ -1,4 +1,7 @@
-﻿// Окно "Что это за устройство". Память ответов - в Answer.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Окно "Что это за устройство". Память ответов - в Answer.cs
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -41,7 +44,7 @@ namespace KdgNetScanner
             row("Модель:", model, 250); unknown.Left = z(370); unknown.Top = model.Top + z(2); Controls.Add(unknown);
             note.Left = z(110); note.Top = y - z(4); note.Width = z(378); note.Height = z(36); Controls.Add(note);
             take.Left = z(110); take.Top = y + z(32); Controls.Add(take); y += z(66);
-            row("Моё название:", mine, 250); Controls.Add(new Label { Text = "Любое, как вам удобно: \"Телевизор в спальне\". Видите только вы.", Left = z(110), Top = mine.Bottom + z(3), AutoSize = true });
+            row("Моё название:", mine, 250); Controls.Add(new Label { Text = "Любое, как вам удобно: \"Телевизор в спальне\". В интернет не уходит.", Left = z(110), Top = mine.Bottom + z(3), AutoSize = true });
             var drop = new Button { Name = "drop", Text = "Убрать ответ", Left = z(12), Top = z(284), Width = z(120), Height = z(27), Visible = d.Answered };
             var cancel = new Button { Text = "Отмена", Left = z(428), Top = z(284), Width = z(90), Height = z(27), DialogResult = DialogResult.Cancel };
             ok.SetBounds(z(320), z(284), z(100), z(27)); Controls.AddRange(new Control[] { drop, ok, cancel }); AcceptButton = ok; CancelButton = cancel;

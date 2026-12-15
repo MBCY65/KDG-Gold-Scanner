@@ -1,4 +1,7 @@
-﻿// "Да, это оно": ответ человека, что это за устройство, и своя база таких ответов.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// "Да, это оно": ответ человека, что это за устройство, и своя база таких ответов.
 // База общая для компьютеров одного хозяина через папку, в интернет ничего не уходит.
 using System;
 using System.Collections.Generic;
@@ -159,7 +162,7 @@ namespace KdgNetScanner
                 foreach (Known k in own)
                     root.Add(new XElement("device", new XAttribute("mac", k.Mac), new XAttribute("what", k.What), new XAttribute("brand", k.Brand), new XAttribute("model", k.Model), new XAttribute("says", Store.Clean(k.Says)), new XAttribute("ports", k.Ports), new XAttribute("can", Store.Clean(k.Can))));
                 string file = Path.Combine(dir, Mine), text = root.ToString();
-                if (own.Length > 0 || File.Exists(file)) if (!File.Exists(file) || File.ReadAllText(file) != text) File.WriteAllText(file, text);
+                if (Store.Ready && (own.Length > 0 || File.Exists(file))) if (!File.Exists(file) || File.ReadAllText(file) != text) File.WriteAllText(file, text);
                 var l = new List<Known>();
                 foreach (FileInfo f in new DirectoryInfo(dir).GetFiles("devices-*.xml").Where(f => !f.Name.Equals(Mine, StringComparison.OrdinalIgnoreCase) && f.Length < 2000000).Take(50))
                     try { l.AddRange(Read(f.FullName)); } catch (XmlException) { } catch (IOException) { }      // сосед как раз пишет: прочитаем в другой раз

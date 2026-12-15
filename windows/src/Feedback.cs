@@ -1,4 +1,7 @@
-﻿// Обратная связь: ошибка или пожелание. Человек видит всё, что уйдёт, и отправляет сам, кнопкой. Приёмник на сайте: site\feedback.php.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Обратная связь: ошибка или пожелание. Человек видит всё, что уйдёт, и отправляет сам, кнопкой. Приёмник на сайте: site\feedback.php.
 // Без нажатия кнопки программа ничего не отправляет. При сбое открывается то же окно с описанием сбоя.
 using System;
 using System.Collections.Generic;
@@ -145,14 +148,15 @@ namespace KdgNetScanner
                 using (a) return (int)a.StatusCode == 429 ? "Сегодня сайт принял уже слишком много сообщений. Попробуйте завтра." : (int)a.StatusCode == 413 ? "Сообщение слишком большое. Уберите одну из картинок." : "Сайт не принял сообщение (" + (int)a.StatusCode + ").";
             }
             catch (IOException) { return "Связь с сайтом прервалась."; }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return "Нет связи с сайтом."; }      // отправка не должна сама становиться сбоем
         }
 
 #if !LINUX
         static int open; static readonly HashSet<string> told = new HashSet<string>();
-        /// <summary>Сбой в программе: предлагаем сообщить. Об одном и том же сбое - один раз за запуск.</summary>
         /// <summary>Человек согласился, чтобы отчёты о сбоях уходили сами, без окна. AutoSet - запомнить его выбор.</summary>
         public static bool Auto; public static Action<bool> AutoSet;
 
+        /// <summary>Сбой в программе: предлагаем сообщить. Об одном и том же сбое - один раз за запуск.</summary>
         public static void Crash(Exception ex) { Crash(ex == null ? "Неизвестный сбой" : Describe(ex), false); }
         static void Crash(string s, bool dying)
         {
@@ -185,7 +189,7 @@ namespace KdgNetScanner
         static string Left { get { return Path.Combine(Place.Dir, "crash.txt"); } }
         static void Keep(string s)
         {
-            try { if (s == null) File.Delete(Left); else { Directory.CreateDirectory(Path.GetDirectoryName(Left)); File.WriteAllText(Left, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\n" + s, Encoding.UTF8); } }
+            try { if (s == null) File.Delete(Left); else { Directory.CreateDirectory(Path.GetDirectoryName(Left)); File.WriteAllText(Left, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) + "\n" + s, Encoding.UTF8); } }
             catch (Exception) { }      // сообщение о сбое не должно само становиться сбоем
         }
 
@@ -217,7 +221,7 @@ namespace KdgNetScanner
             int cut = s.IndexOf('\n'); string head = cut > 0 ? s.Substring(0, cut + 1) : "", rest = cut > 0 ? s.Substring(cut + 1) : s;      // первая строка - время сбоя, её не трогаем
             s = head + (known == null ? "(описание убрано: список названий сейчас не прочитать)" : Clean(rest, known));
             int n = s.IndexOf('\n'); string when = n > 0 ? s.Substring(0, n) : ""; DateTime d;
-            if (DateTime.TryParseExact(when, "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d)) when = Dates.Full(d);
+            if (DateTime.TryParseExact(when, "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d)) when = Dates.Full(d); else when = "";      // чужой текст вместо времени не показываем
             Crash("Прошлый запуск программы" + (when == "" ? "" : " (" + when + ")") + " закончился сбоем.\n" + (n > 0 ? s.Substring(n + 1) : s), false);
         }
 #endif
@@ -276,7 +280,7 @@ namespace KdgNetScanner
             pic = p; was = (Bitmap)p.Image.Clone(); Func<int, int> z = v => (int)(v * k); Rectangle scr = Screen.FromPoint(Cursor.Position).WorkingArea;
             Text = "Картинка к сообщению"; Font = font; ShowIcon = false; ShowInTaskbar = MinimizeBox = false; StartPosition = FormStartPosition.CenterParent; MinimumSize = new Size(z(460), z(300));
             ClientSize = new Size(Math.Min(scr.Width * 8 / 10, Math.Max(z(460), p.Image.Width)), Math.Min(scr.Height * 8 / 10, Math.Max(z(260), p.Image.Height + z(84))));
-            var top = new Label { Dock = DockStyle.Top, Height = z(40), Padding = new Padding(z(8)), Text = "Чтобы скрыть лишнее, например имена или адреса, обведите это место мышью: оно закрасится чёрным." };
+            var top = new Label { Dock = DockStyle.Top, Height = z(40), Padding = new Padding(z(8)), Text = "Чтобы скрыть имена или адреса, выделите их мышью: нажмите в одном углу и протяните до противоположного. Прямоугольник закрасится чёрным." };
             var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = z(42), FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(z(4), z(6), z(4), 0) };
             var ok = new Button { Name = "ok", Text = "Готово", AutoSize = true, DialogResult = DialogResult.OK }; var undo = new Button { Name = "undo", Text = "Убрать закраску", AutoSize = true }; var del = new Button { Name = "del", Text = "Не прикладывать", AutoSize = true };
             undo.Click += delegate { using (Graphics g = Graphics.FromImage(pic.Image)) g.DrawImage(was, 0, 0, was.Width, was.Height); area.Invalidate(); }; del.Click += delegate { Removed = true; DialogResult = DialogResult.Cancel; };
@@ -314,7 +318,7 @@ namespace KdgNetScanner
         readonly Button send = new Button { Name = "send", Text = "Отправить" }, copy = new Button { Name = "copy", Text = "Скопировать" }, close = new Button { Name = "close", Text = "Закрыть", DialogResult = DialogResult.Cancel };
         readonly Button file = new Button { Name = "file", Text = "Добавить картинку..." }, snap = new Button { Name = "snap", Text = "Снять окно сканера" };
         readonly FlowLayoutPanel row = new FlowLayoutPanel { Name = "pics", WrapContents = false };
-        readonly List<Pic> pics = new List<Pic>(); readonly ToolTip tip = new ToolTip(); readonly string crash; readonly float k; bool busy;
+        readonly List<Pic> pics = new List<Pic>(); readonly ToolTip tip = new ToolTip(); readonly string crash; readonly float k; bool busy, sent;
 
         public FeedbackForm(Font font, Icon icon, float scale, string crashed)
         {
@@ -337,8 +341,8 @@ namespace KdgNetScanner
             if (net && crash != "")
             {
                 always.Location = new Point(z(12), y); always.Checked = Feedback.Auto; Controls.Add(always); y += z(26);
-                tip.SetToolTip(always, Lang.T("Уходит то же, что видно в этом окне, без вашего текста и картинок. Выключается в меню Справка"));
-                FormClosed += delegate { if (always.Checked != Feedback.Auto) { Feedback.Auto = always.Checked; if (Feedback.AutoSet != null) try { Feedback.AutoSet(always.Checked); } catch (Exception) { } } };
+                tip.SetToolTip(always, Lang.T("Будут уходить описание сбоя и сведения о программе и компьютере, без вашего текста и картинок. Включится, когда вы отправите это сообщение. Выключается в меню Справка"));
+                FormClosed += delegate { if (always.Checked != Feedback.Auto && (sent || !always.Checked)) { Feedback.Auto = always.Checked; if (Feedback.AutoSet != null) try { Feedback.AutoSet(always.Checked); } catch (Exception) { } } };
             }
             state.SetBounds(z(12), y, z(556), z(38)); y += z(44); int x = z(568);
             foreach (Button b in new[] { close, copy, send }) { int w = z(106); x -= w; b.SetBounds(x, y, w, z(27)); x -= z(6); }
@@ -355,7 +359,7 @@ namespace KdgNetScanner
         {
             ask.Text = crash != "" ? "В программе произошла ошибка, это наша вина. Помогите её исправить: напишите, что вы делали перед этим. Если программа ведёт себя странно, закройте её и откройте снова."
                 : bug.Checked ? "Что вы делали, что случилось и что должно было быть?" : "Чего не хватает или что сделать удобнее?";
-            state.Text = App.Feedback == "" ? "Программа сама ничего не отправляет." : "Уйдёт только то, что видно в этом окне, и только когда вы нажмёте \"Отправить\".";
+            state.Text = App.Feedback == "" ? "Программа сама ничего не отправляет." : "Уйдёт только то, что видно в этом окне, и номер версии программы. Только когда вы нажмёте \"Отправить\".";
         }
         void Ready() { copy.Enabled = !busy && (text.Text.Trim() != "" || crash != "" && add.Checked); send.Enabled = !busy && (copy.Enabled || pics.Count > 0); file.Enabled = snap.Enabled = !busy && pics.Count < Pic.Most; }
 
@@ -382,7 +386,7 @@ namespace KdgNetScanner
         }
         void Pick()
         {
-            using (var d = new OpenFileDialog { Filter = "Картинки|*.png;*.jpg;*.jpeg;*.bmp;*.gif", Multiselect = true, Title = "Картинки к сообщению" }) if (d.ShowDialog(this) == DialogResult.OK) Files(d.FileNames);
+            using (var d = new OpenFileDialog { Filter = Lang.T("Картинки|*.png;*.jpg;*.jpeg;*.bmp;*.gif"), Multiselect = true, Title = Lang.T("Картинки к сообщению") }) if (d.ShowDialog(this) == DialogResult.OK) Files(d.FileNames);
         }
         void Files(IEnumerable<string> names)
         {
@@ -422,7 +426,7 @@ namespace KdgNetScanner
                     {
                         busy = false; close.Enabled = true; Ready();
                         if (err != "") { state.Text = err + " Текст остался в окне, можно отправить ещё раз."; return; }
-                        text.Enabled = info.Enabled = mail.Enabled = add.Enabled = file.Enabled = snap.Enabled = bug.Enabled = wish.Enabled = send.Enabled = false; busy = false;
+                        sent = true; text.Enabled = info.Enabled = mail.Enabled = add.Enabled = file.Enabled = snap.Enabled = bug.Enabled = wish.Enabled = send.Enabled = false; busy = false;
                         state.Text = "Спасибо! Сообщение получено." + (mail.Text.Trim() == "" ? "" : " Если понадобится, мы ответим вам на почту."); close.Focus();
                     }));
                 }

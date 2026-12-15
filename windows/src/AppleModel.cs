@@ -1,4 +1,7 @@
-﻿// Модель iPhone, iPad, Apple Watch: устройство само называет её по Bluetooth без пароля и сопряжения (служба 180A, строка 2A24).
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Модель iPhone, iPad, Apple Watch: устройство само называет её по Bluetooth без пароля и сопряжения (служба 180A, строка 2A24).
 // Это единственное место, где программа подключается по Bluetooth, и только когда человек сам нажал "Спросить модель".
 using System;
 using System.Collections.Generic;

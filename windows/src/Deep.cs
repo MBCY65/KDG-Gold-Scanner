@@ -1,4 +1,7 @@
-﻿// Расследование: дополнительные признаки (веб-страница, сертификат, SSH, особые порты, тип системы) и их сведение в один вывод.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Расследование: дополнительные признаки (веб-страница, сертификат, SSH, особые порты, тип системы) и их сведение в один вывод.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -62,6 +65,7 @@ namespace KdgNetScanner
             try
             {
                 using (var c = new TcpClient(AddressFamily.InterNetwork))
+                using (new System.Threading.Timer(x => { try { c.Close(); } catch (Exception) { } }, null, 9000, System.Threading.Timeout.Infinite))      // устройство, которое отвечает по букве, не должно держать нас вечно
                 {
                     if (!c.BeginConnect(IPAddress.Parse(host), port, null, null).AsyncWaitHandle.WaitOne(2000) || !c.Connected) return null;
                     c.ReceiveTimeout = c.SendTimeout = 2500;
@@ -70,7 +74,13 @@ namespace KdgNetScanner
                     if (tls)
                     {
                         var ssl = new SslStream(s, false, (o, cert, chain, e) => true);
+#if LINUX
+                        // чужой сертификат может содержать ссылку на издателя: в интернет за ней не ходим
+                        ssl.AuthenticateAsClient(new SslClientAuthenticationOptions { TargetHost = host, EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls11 | SslProtocols.Tls,
+                            CertificateChainPolicy = new System.Security.Cryptography.X509Certificates.X509ChainPolicy { DisableCertificateDownloads = true, RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck } });
+#else
                         ssl.AuthenticateAsClient(host, null, SslProtocols.Tls12 | SslProtocols.Tls11 | SslProtocols.Tls, false);
+#endif
                         if (ssl.RemoteCertificate != null) r.Cert = CertName(ssl.RemoteCertificate.Subject);
                         s = ssl;
                     }
@@ -134,7 +144,7 @@ namespace KdgNetScanner
         static string Cut(string s)
         {
             s = Regex.Replace(new string((s ?? "").Select(c => char.IsControl(c) || c == ';' ? ' ' : c).ToArray()), "\\s+", " ").Trim();
-            return s.Length > 80 ? s.Substring(0, 80) : s;
+            return Names.Tidy(s, 80);
         }
     }
 

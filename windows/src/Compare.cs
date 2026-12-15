@@ -1,4 +1,7 @@
-﻿// Сравнение сканирований. Каждое полное сканирование сохраняется само в отдельный файл, имя файла - дата и время.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Сравнение сканирований. Каждое полное сканирование сохраняется само в отдельный файл, имя файла - дата и время.
 // В окне сравнения можно выбрать любые два: новые, пропавшие и изменившиеся устройства выделены цветом и словом.
 using System;
 using System.Collections.Generic;
@@ -25,16 +28,20 @@ namespace KdgNetScanner
     {
         /// <summary>Сколько последних снимков хранить для каждой сети: частые сканирования дома не вытеснят снимки офиса. Выбирает человек.</summary>
         public static int Keep = 20;
+        /// <summary>Настройки не прочитались, и сколько хранить, неизвестно: ничего не удаляем.</summary>
+        public static bool Hold;
         const int Most = 500;      // всех вместе: сетей может быть много
         public DateTime When; public uint From, To; public string Gate = ""; public List<Seen> Items = new List<Seen>(); public string Path = "";
+        /// <summary>Какие порты проверялись; null - снимок старый, неизвестно.</summary>
+        public List<int> Asked;
         public static string Dir { get { return System.IO.Path.Combine(Place.Dir, "Scans"); } }
         const string Stamp = "yyyy-MM-dd HH-mm-ss";
         public const string Mask = "????-??-?? ??-??-??.xml";
 
         public Shot() { }
-        public Shot(IEnumerable<Device> devices, uint from, uint to, uint gateway)
+        public Shot(IEnumerable<Device> devices, uint from, uint to, uint gateway, List<int> ports)
         {
-            When = DateTime.Now; From = from; To = to;
+            Asked = ports; When = DateTime.Now; From = from; To = to;
             foreach (Device d in devices.Where(x => x.Online && x.Ip >= from && x.Ip <= to).OrderBy(x => x.Ip))
                 Items.Add(new Seen { Ip = d.Ip, Mac = d.Mac, Name = d.CustomName, Host = d.HostName, Kind = d.Guess, Link = KdgNetScanner.Kind.Link(d), Ports = d.Ports.ToList() });
             Seen g = gateway == 0 ? null : Items.FirstOrDefault(x => x.Ip == gateway); if (g != null) Gate = g.Mac;
@@ -43,13 +50,22 @@ namespace KdgNetScanner
         public void Save()
         {
             if (Items.Count == 0) return;
-            Path = System.IO.Path.Combine(Dir, When.ToString(Stamp, CultureInfo.InvariantCulture) + ".xml");
             var root = new XElement("scan", new XAttribute("version", 1), new XAttribute("when", When.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("from", Net.ToText(From)), new XAttribute("to", Net.ToText(To)), new XAttribute("router", Gate));
+            if (Asked != null) root.Add(new XAttribute("asked", string.Join(", ", Asked.Select(p => p.ToString()).ToArray())));
             foreach (Seen s in Items)
                 root.Add(new XElement("device", new XAttribute("ip", s.IpText), new XAttribute("mac", s.Mac), new XAttribute("name", Store.Clean(s.Name)), new XAttribute("host", Store.Clean(s.Host)),
                     new XAttribute("kind", Store.Clean(s.Kind)), new XAttribute("link", s.Link), new XAttribute("ports", string.Join(", ", s.Ports.Select(p => p.ToString()).ToArray()))));
             Directory.CreateDirectory(Dir);
-            using (var w = new FileStream(Path, FileMode.Create, FileAccess.Write)) new XDocument(root).Save(w);
+            for (DateTime t = When; ; t = t.AddSeconds(1))      // снимок другой копии программы за ту же секунду не затираем
+            {
+                Path = System.IO.Path.Combine(Dir, t.ToString(Stamp, CultureInfo.InvariantCulture) + ".xml");
+                FileStream w;
+                try { w = new FileStream(Path, FileMode.CreateNew, FileAccess.Write); }
+                catch (IOException) { if (!File.Exists(Path) || (t - When).TotalSeconds > 60) throw; continue; }
+                // Место кончилось посреди записи: недописанный снимок не оставляем
+                try { using (w) new XDocument(root).Save(w); break; }
+                catch (Exception) { try { File.Delete(Path); } catch (IOException) { } catch (UnauthorizedAccessException) { } throw; }
+            }
             Trim();
         }
 
@@ -65,7 +81,8 @@ namespace KdgNetScanner
         /// <summary>Удалить лишние. Занятый файл не беда: уйдёт в следующий раз.</summary>
         public static void Trim()
         {
-            foreach (Shot s in Extra(All(), Keep)) try { File.Delete(s.Path); } catch (IOException ex) { Debug.WriteLine(ex.Message); } catch (UnauthorizedAccessException ex) { Debug.WriteLine(ex.Message); }
+            if (Hold) return; int keep = Settings.Kept(); if (keep == int.MaxValue) return; if (keep == 0) keep = Keep;
+            foreach (Shot s in Extra(All(), keep)) try { File.Delete(s.Path); } catch (IOException ex) { Debug.WriteLine(ex.Message); } catch (UnauthorizedAccessException ex) { Debug.WriteLine(ex.Message); }
         }
 
         /// <summary>Сохранённые файлы, новые сверху.</summary>
@@ -84,6 +101,7 @@ namespace KdgNetScanner
             catch (XmlException) { return null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; }
             var s = new Shot { Path = path, Gate = Attr(r, "router") };
             if (r.Name != "scan" || !Net.TryParse(Attr(r, "from"), out s.From) || !Net.TryParse(Attr(r, "to"), out s.To) || !DateTime.TryParse(Attr(r, "when"), CultureInfo.InvariantCulture, DateTimeStyles.None, out s.When)) return null;
+            List<int> all; if (r.Attribute("asked") != null && Settings.TryPorts(Attr(r, "asked"), out all)) s.Asked = all;      // до 1.32.0 порты не записывались: неизвестно - это не "ни одного"
             foreach (XElement e in r.Elements("device"))
             {
                 var d = new Seen { Mac = Attr(e, "mac"), Name = Attr(e, "name"), Host = Attr(e, "host"), Kind = Attr(e, "kind"), Link = Attr(e, "link") }; List<int> p;
@@ -108,6 +126,8 @@ namespace KdgNetScanner
         public static List<Diff> Find(Shot was, Shot now)
         {
             var a = was.Items.ToList(); var b = now.Items.ToList(); var l = new List<Diff>();
+            // Набор портов в настройках могли поменять: о непроверенном порте ничего не говорим
+            // Открывшийся порт должен был проверяться раньше, закрывшийся - сейчас. О старом снимке (до 1.32.0) этого не знаем
             Action<Func<Seen, Seen, bool>> pair = same =>
             {
                 foreach (Seen x in b.ToList()) { Seen y = a.FirstOrDefault(z => same(z, x)); if (y == null) continue; a.Remove(y); b.Remove(x); l.Add(new Diff { Was = y, Now = x }); }
@@ -118,7 +138,7 @@ namespace KdgNetScanner
             // MAC другой, а имя в сети то же: телефон сменил случайный адрес или в компьютере другая сетевая карта.
             // Имя должно быть одно на всю сеть: "android" или "iPhone" бывает сразу у нескольких
             pair((x, y) => x.Plain != "" && string.Equals(x.Plain, y.Plain, StringComparison.OrdinalIgnoreCase) && Once(was, x.Plain) && Once(now, y.Plain));
-            foreach (Diff d in l) { d.Text = Tell(d.Was, d.Now); d.Kind = d.Text == "" ? Change.Same : Change.Changed; }
+            foreach (Diff d in l) { d.Text = Tell(d.Was, d.Now, was.Asked, now.Asked); d.Kind = d.Text == "" ? Change.Same : Change.Changed; }
             // Одна сетевая карта с двумя адресами: устройство не новое и не пропавшее, изменился только адрес
             foreach (Seen x in b) { Seen o = x.Mac == "" ? null : was.Items.FirstOrDefault(z => z.Mac == x.Mac); l.Add(o == null ? new Diff { Kind = Change.New, Now = x } : new Diff { Kind = Change.Changed, Now = x, Was = o, Text = "у того же устройства появился ещё один адрес" }); }
             foreach (Seen x in a) { Seen o = x.Mac == "" ? null : now.Items.FirstOrDefault(z => z.Mac == x.Mac); l.Add(o == null ? new Diff { Kind = Change.Gone, Was = x } : new Diff { Kind = Change.Changed, Was = x, Text = "этого адреса больше нет, само устройство в сети: " + o.IpText }); }
@@ -126,14 +146,14 @@ namespace KdgNetScanner
         }
         static bool Once(Shot s, string host) { return s.Items.Count(x => string.Equals(x.Plain, host, StringComparison.OrdinalIgnoreCase)) == 1; }
 
-        static string Tell(Seen a, Seen b)
+        static string Tell(Seen a, Seen b, List<int> first, List<int> second)
         {
             var t = new List<string>();
             if (a.Ip != b.Ip) t.Add("адрес был " + a.IpText);
             if (a.Mac != b.Mac && a.Mac != "" && b.Mac != "") t.Add("MAC был " + Macs.Show(a.Mac));
             // Пустое имя значит лишь, что устройство в этот раз не ответило
             if (a.Plain != "" && b.Plain != "" && !string.Equals(a.Plain, b.Plain, StringComparison.OrdinalIgnoreCase)) t.Add("имя в сети было " + a.Host);
-            string open = Ports(b.Ports.Except(a.Ports)), shut = Ports(a.Ports.Except(b.Ports));
+            string open = Ports(b.Ports.Except(a.Ports).Where(p => first == null || first.Contains(p))), shut = Ports(a.Ports.Except(b.Ports).Where(p => second == null || second.Contains(p)));
             if (open != "") t.Add("открылись порты " + open);
             if (shut != "") t.Add("не отвечают порты " + shut);
             return string.Join("; ", t.ToArray());

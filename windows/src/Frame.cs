@@ -1,4 +1,7 @@
-﻿// Свой заголовок окна и тонкая рамка. Windows 10 красит заголовок только сразу у всех программ, поэтому рисуем сами.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Свой заголовок окна и тонкая рамка. Windows 10 красит заголовок только сразу у всех программ, поэтому рисуем сами.
 // Перетаскивание, растягивание, прижатие к краям и системное меню остаются обычными, их делает Windows.
 using System;
 using System.Drawing;

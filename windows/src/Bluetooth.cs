@@ -1,4 +1,7 @@
-﻿// Bluetooth: что слышно рядом с этим компьютером. Только слушаем и спрашиваем имя, ни к чему не подключаемся (кроме кнопки "Спросить модель", см. AppleModel.cs).
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Bluetooth: что слышно рядом с этим компьютером. Только слушаем и спрашиваем имя, ни к чему не подключаемся (кроме кнопки "Спросить модель", см. AppleModel.cs).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -241,19 +244,23 @@ namespace KdgNetScanner
         }
 
         // Одно и то же устройство в сети и в Bluetooth: совпало имя или соседние MAC-адреса. Имя, которое есть у двоих, не годится
-        public static void Twins(List<BtItem> lastBlue, List<Device> devices)
+        // Ответ - изменилось ли что-нибудь: тогда список надо записать заново
+        public static bool Twins(List<BtItem> lastBlue, List<Device> devices)
         {
+            string was = string.Join("|", devices.Select(d => d.BlueName + "/" + d.BlueGuess).ToArray());
+            foreach (Device d in devices) if (d.Online) d.BlueName = d.BlueGuess = "";      // прежние догадки: сейчас этого Bluetooth рядом может уже не быть
             foreach (BtItem b in lastBlue)
             {
-                b.Twin = "";
+                b.Twin = ""; string called = b.Name == "" ? b.AddressText : b.Name;
                 string n = Plain(b.Name);
                 List<Device> same = n.Length < 4 ? new List<Device>() : devices.Where(d => d.Online && Plain(d.HostName) == n).ToList();
                 if (same.Count == 0 && !b.Le)
                     same = devices.Where(d => { byte[] m = d.Online ? Net.ParseMac(d.Mac) : null; return m != null && !Kind.IsRandom(d.Mac) && Math.Abs((long)(m.Aggregate(0UL, (a, x) => a << 8 | x)) - (long)b.Address) <= 2; }).ToList();
-                if (same.Count != 1 || lastBlue.Count(x => Plain(x.Name) == n && n != "") > 1) continue;
-                b.Twin = same[0].IpText;
-                same[0].BlueName = b.Name == "" ? b.AddressText : b.Name; same[0].BlueGuess = b.Guess;
+                if (same.Count != 1 || lastBlue.Count(x => Plain(x.Name) == n && n != "") > 1) same.Clear();
+                if (same.Count == 0) continue;
+                b.Twin = same[0].IpText; same[0].BlueName = called; same[0].BlueGuess = b.Guess;
             }
+            return was != string.Join("|", devices.Select(d => d.BlueName + "/" + d.BlueGuess).ToArray());
         }
         static string Plain(string s) { s = (s ?? "").Trim().ToLowerInvariant(); return s.EndsWith(".local") ? s.Substring(0, s.Length - 6) : s; }
 
