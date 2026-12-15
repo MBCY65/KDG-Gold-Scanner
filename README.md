@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.32.1, 12 languages.
+Local network scanner for Windows and Linux. Version 1.32.2, 12 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -24,7 +24,7 @@ How to check a download:
 
 ## Portable or installed (Windows)
 
-**Portable.** Works without administrator rights, and a port in Windows Firewall can be opened only with them. So it finds all the devices, but does not see who is connecting to the network right now or who hands out addresses in it: those messages arrive at closed ports. On the other hand, it changes nothing in Windows and keeps its settings in the folder next to it, so you can carry it on a USB stick. If you no longer need it, delete the folder.
+**Portable.** Works without administrator rights, and a port in Windows Firewall can be opened only with them. So it finds all the devices, but does not see who is connecting to the network right now or who hands out addresses in it: those messages arrive at closed ports. On the other hand, it changes nothing in Windows and keeps its settings in the folder next to it, so you can carry it on a USB stick. If you no longer need it, delete the folder. If the program is started from a folder where it may not write, or from a temporary folder, it keeps the settings in your profile instead: `%APPDATA%\KDG\NetScanner`.
 
 **Installed.** The installer runs with administrator rights: Windows asks for confirmation once. With these rights it allows the scanner to open two ports, UDP 67 and 68, while it is running. On exit the scanner closes them itself. So the installed version shows what the portable one cannot see: who is connecting to the network right now, and whether there is a second router in it that also hands out addresses. Because of such a router some devices lose the internet. After installation the program itself works with ordinary rights. Plus shortcuts and one device list for all users of the computer. To install, choose Help, "Install on this computer..." in the program.
 
@@ -36,11 +36,11 @@ Uninstall the scanner like any other program, in Windows Settings. It cleans up 
 
 - its files, settings and shortcuts, for all users of the computer;
 - its registry entries, firewall rules and scheduled task;
-- the notes Windows itself made about the scanner: launch counters, compatibility records and Prefetch files.
+- the notes Windows itself made about the scanner: launch counters, compatibility records, Prefetch files and its crash reports, if the program ever crashed.
 
 Before uninstalling, you can save the list of devices with the names you gave them.
 
-Windows keeps its own event log and, if a program has ever crashed, its crash reports. The scanner does not touch those.
+Windows keeps its own event log, where the scanner writes its errors too, and a background activity list, which Windows clears by itself. Those stay. If another user of the computer is not signed in during removal, the notes Windows made in their part of the registry stay there.
 
 ## Source code
 
@@ -61,11 +61,9 @@ Windows keeps its own event log and, if a program has ever crashed, its crash re
 
 We plan to address these in the next versions.
 
-- Switching to another network while shared folders are being read: folder checks that have already started may continue for a short time at the same address in the new network.
-- Two networks with identical addresses, connected at once or switched within seconds: a late answer from the previous one may cause a false "two DHCP servers" warning, and on Linux an SNMP request may leave through the other network card.
-- Comparing with a snapshot made before 1.32.0: if you changed the list of ports, a port may be shown as newly opened.
-- Windows, `/scan` for a network behind a router: a device without a visible MAC address and host name gets the saved name of its IP address.
-- Two copies running at once, or a list file damaged by hand: a deleted address may come back, and some damage is not noticed.
-- Installing over a portable copy: if its settings cannot be copied, the installer does not report it. The portable files stay intact.
-- Setup expects that no other firewall rules or scheduled tasks use the scanner's own names.
+- Two networks with identical addresses, connected at once or switched within seconds: a late answer from the previous one may cause a false "two DHCP servers" warning, and an SNMP request may leave through the other network card.
+- Switching to another network while shared folders are being read: a request that has already started cannot be cancelled and may finish in the new network.
+- Two copies running at once: an address deleted in one copy may come back from the other, without its name.
+- A list file edited by hand: some damage is not noticed.
+- Installing over a portable copy: if a snapshot with the same file name already exists, it is kept and the new one is not copied. The portable files stay intact.
 - Some network operations finish shortly after you press Stop, not immediately.
