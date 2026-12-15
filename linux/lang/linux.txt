@@ -27,18 +27,18 @@ tr=Bluetooth hizmeti yanıt vermiyor. Büyük olasılıkla bluez paketi kurulu d
 he=שירות ה-Bluetooth לא מגיב. כנראה שהחבילה bluez לא מותקנת או שהשירות שלה עצור.
 hy=Bluetooth ծառայությունը չի պատասխանում։ Ամենայն հավանականությամբ bluez փաթեթը տեղադրված չէ, կամ դրա ծառայությունը կանգնեցված է։
 
-Рядом слышно устройств: {0}. Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.
-en=Devices heard nearby: {0}. Neighbours' and passers-by's devices show up here too: they are not connected to you. Phones, watches and tags change their address to prevent tracking.
-de=Geräte in der Nähe: {0}. Hier erscheinen auch Geräte von Nachbarn und Passanten: Das sind keine Verbindungen zu Ihnen. Telefone, Uhren und Tags wechseln ihre Adresse zum Schutz vor Verfolgung.
-es=Dispositivos detectados cerca: {0}. Aquí también aparecen los aparatos de vecinos y transeúntes: no están conectados a usted. Los teléfonos, relojes y etiquetas cambian de dirección para evitar el rastreo.
-fr=Appareils détectés à proximité : {0}. Les appareils des voisins et des passants apparaissent aussi ici : ils ne sont pas connectés à vous. Les téléphones, montres et balises changent d'adresse pour éviter le pistage.
-it=Dispositivi rilevati nelle vicinanze: {0}. Qui compaiono anche gli apparecchi di vicini e passanti: non sono collegati a Lei. Telefoni, orologi e tag cambiano indirizzo per evitare il tracciamento.
-pt=Dispositivos detetados por perto: {0}. Aqui aparecem também os aparelhos de vizinhos e transeuntes: não estão ligados a si. Telefones, relógios e etiquetas mudam de endereço para evitar o rastreio.
-pl=Urządzenia słyszane w pobliżu: {0}. Widać tu też sprzęt sąsiadów i przechodniów: to nie są połączenia z Państwem. Telefony, zegarki i lokalizatory zmieniają adres, aby chronić przed śledzeniem.
-el=Συσκευές που ακούγονται κοντά: {0}. Εδώ φαίνονται και οι συσκευές γειτόνων και περαστικών: δεν είναι συνδεδεμένες με εσάς. Τα τηλέφωνα, τα ρολόγια και τα tag αλλάζουν διεύθυνση για προστασία από παρακολούθηση.
-tr=Yakında duyulan cihazlar: {0}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: bunlar size bağlı değildir. Telefonlar, saatler ve etiketler izlenmeye karşı adreslerini değiştirir.
-he=מכשירים שנקלטים בקרבת מקום: {0}. כאן רואים גם מכשירים של שכנים ועוברי אורח: הם לא מחוברים אליכם. טלפונים, שעונים ותגים מחליפים כתובת כדי להגן מפני מעקב.
-hy=Մոտակայքում լսվող սարքեր՝ {0}։ Այստեղ երևում է նաև հարևանների և անցորդների տեխնիկան. դրանք ձեզ միացումներ չեն։ Հեռախոսների, ժամացույցների և պիտակների հասցեն փոխվում է՝ հետևումից պաշտպանվելու համար։
+Рядом слышно устройств: {0}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.
+en=Devices heard nearby: {0}. Devices of neighbours and passers-by are visible here too: being visible does not mean being connected to you. Phones, watches and tags change their address to protect against tracking.
+de=Geräte in der Nähe: {0}. Hier sind auch Geräte von Nachbarn und Passanten zu sehen: sichtbar heißt nicht, dass sie mit Ihnen verbunden sind. Telefone, Uhren und Anhänger wechseln ihre Adresse zum Schutz vor Verfolgung.
+es=Dispositivos detectados cerca: {0}. Aquí se ven también dispositivos de vecinos y transeúntes: que se vean no significa que estén conectados a usted. Teléfonos, relojes y etiquetas cambian su dirección para no ser rastreados.
+fr=Appareils détectés à proximité : {0}. On voit aussi ici les appareils des voisins et des passants : être visible ne veut pas dire être connecté à vous. Les téléphones, montres et balises changent d'adresse pour échapper au suivi.
+it=Dispositivi rilevati nelle vicinanze: {0}. Qui si vedono anche i dispositivi di vicini e passanti: vederli non significa che siano collegati a lei. Telefoni, orologi e tag cambiano indirizzo per non essere tracciati.
+pt=Dispositivos detetados por perto: {0}. Aqui veem-se também dispositivos de vizinhos e de quem passa: serem visíveis não significa que estejam ligados a si. Telefones, relógios e etiquetas mudam de endereço para não serem seguidos.
+pl=Urządzenia słyszane w pobliżu: {0}. Widać tu też urządzenia sąsiadów i przechodniów: widoczne nie znaczy połączone z Tobą. Telefony, zegarki i lokalizatory zmieniają adres, aby nie dać się śledzić.
+el=Συσκευές που ακούγονται κοντά: {0}. Εδώ φαίνονται και συσκευές γειτόνων και περαστικών: το ότι φαίνονται δεν σημαίνει ότι είναι συνδεδεμένες με εσάς. Τηλέφωνα, ρολόγια και ετικέτες αλλάζουν διεύθυνση για να μην παρακολουθούνται.
+tr=Yakında duyulan cihazlar: {0}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: görünmeleri size bağlı oldukları anlamına gelmez. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir.
+he=מכשירים שנקלטים בקרבת מקום: {0}. כאן רואים גם מכשירים של שכנים ועוברי אורח: העובדה שרואים אותם לא אומרת שהם מחוברים אליכם. אצל טלפונים, שעונים ותגים הכתובת משתנה כהגנה ממעקב.
+hy=Մոտակայքում լսվող սարքեր՝ {0}։ Այստեղ երևում է նաև հարևանների և անցորդների տեխնիկան. երևալը չի նշանակում, որ դրանք միացված են ձեզ։ Հեռախոսների, ժամացույցների և պիտակների հասցեն փոխվում է՝ հետևումից պաշտպանվելու համար։
 
 Не нашлась программа терминала. Команда: {#0}
 en=No terminal program found. Command: {0}
@@ -289,7 +289,7 @@ hy=Պահպանել նկարը
 
 Карта сети {#0}.png
 en=Network map {0}.png
-de=Netzwerkkarte {0}.png
+de=Netzwerkplan {0}.png
 es=Mapa de red {0}.png
 fr=Carte du réseau {0}.png
 it=Mappa di rete {0}.png
@@ -321,7 +321,7 @@ fr=Les paramètres pourront être modifiés à la fin de l'analyse
 it=Le impostazioni si possono cambiare al termine della scansione
 pt=As definições podem ser alteradas quando a análise terminar
 pl=Ustawienia można zmienić po zakończeniu skanowania
-el=Οι ρυθμίσεις αλλάζουν όταν τελειώσει η σάρωση
+el=Μπορείτε να αλλάξετε τις ρυθμίσεις μόλις ολοκληρωθεί η σάρωση
 tr=Ayarlar, tarama bitince değiştirilebilir
 he=אפשר לשנות הגדרות כשהסריקה תסתיים
 hy=Կարգավորումները կարելի է փոխել, երբ սկանավորումն ավարտվի
@@ -334,7 +334,7 @@ fr=Les noms pourront être chargés à la fin de l'analyse
 it=I nomi si possono caricare al termine della scansione
 pt=Os nomes podem ser carregados quando a análise terminar
 pl=Nazwy można wczytać po zakończeniu skanowania
-el=Τα ονόματα φορτώνονται όταν τελειώσει η σάρωση
+el=Μπορείτε να φορτώσετε τα ονόματα μόλις ολοκληρωθεί η σάρωση
 tr=Adlar, tarama bitince yüklenebilir
 he=אפשר לטעון שמות כשהסריקה תסתיים
 hy=Անունները կարելի է բեռնել, երբ սկանավորումն ավարտվի
@@ -352,18 +352,18 @@ tr={0}, Linux için
 he={0} ל-Linux
 hy={0} Linux-ի համար
 
-Сама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. В интернет обращается, только когда вы сами нажимаете "Обновить базу производителей" или отправляете нам сообщение. Поиск по MAC открывает браузер и передаёт только начало адреса.
-en=It never sends anything on its own. To recognise a device, it reads what the device shows to anyone on your network: its name, home page and certificate. It never tries to log in anywhere. It goes online only when you click "Update vendor database" yourself or send us a message. MAC search opens the browser and passes only the beginning of the address.
-de=Von sich aus sendet es nichts. Um ein Gerät zu erkennen, liest es in Ihrem Netz, was das Gerät jedem zeigt: Name, Startseite, Zertifikat. Es versucht nie, sich irgendwo anzumelden. Ins Internet geht es nur, wenn Sie selbst die Herstellerdatenbank aktualisieren oder uns eine Nachricht senden. Die MAC-Suche öffnet den Browser und übergibt nur den Anfang der Adresse.
-es=Por su cuenta no envía nada. Para reconocer un dispositivo, lee en su red lo que este muestra a cualquiera: nombre, página principal, certificado. No intenta entrar en ningún sitio. Solo se conecta a Internet cuando usted mismo actualiza la base de fabricantes o nos envía un mensaje. La búsqueda por MAC abre el navegador y pasa solo el principio de la dirección.
-fr=Il n'envoie rien de lui-même. Pour reconnaître un appareil, il lit sur votre réseau ce que celui-ci montre à tout le monde : nom, page d'accueil, certificat. Il n'essaie jamais de se connecter à un compte. Il n'accède à Internet que lorsque vous mettez vous-même à jour la base des fabricants ou nous envoyez un message. La recherche par MAC ouvre le navigateur et ne transmet que le début de l'adresse.
-it=Da solo non invia nulla. Per riconoscere un dispositivo legge nella Sua rete ciò che esso mostra a chiunque: nome, pagina principale, certificato. Non tenta mai di accedere. Si collega a Internet solo quando Lei stesso aggiorna il database dei produttori o ci invia un messaggio. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
-pt=Por si só não envia nada. Para reconhecer um dispositivo, lê na sua rede o que ele mostra a qualquer um: nome, página inicial, certificado. Nunca tenta iniciar sessão. Só acede à Internet quando atualiza a base de fabricantes ou nos envia uma mensagem. A pesquisa por MAC abre o navegador e passa apenas o início do endereço.
-pl=Sam niczego nigdzie nie wysyła. Aby rozpoznać urządzenie, czyta w Państwa sieci to, co pokazuje ono każdemu: nazwę, stronę główną, certyfikat. Nigdzie nie próbuje się logować. Z internetem łączy się tylko przy ręcznej aktualizacji bazy producentów lub wysłaniu do nas wiadomości. Wyszukiwanie po MAC otwiera przeglądarkę i przekazuje tylko początek adresu.
-el=Από μόνο του δεν στέλνει τίποτα. Για να αναγνωρίσει μια συσκευή, διαβάζει στο δίκτυό σας ό,τι δείχνει αυτή σε όλους: όνομα, αρχική σελίδα, πιστοποιητικό. Δεν προσπαθεί να συνδεθεί πουθενά. Στο διαδίκτυο βγαίνει μόνο όταν ενημερώνετε εσείς τη βάση κατασκευαστών ή μας στέλνετε μήνυμα. Η αναζήτηση με MAC ανοίγει το πρόγραμμα περιήγησης και μεταβιβάζει μόνο την αρχή της διεύθυνσης.
-tr=Kendiliğinden hiçbir yere bir şey göndermez. Cihazı tanımak için ağınızda cihazın herkese gösterdiklerini okur: ad, ana sayfa, sertifika. Hiçbir yere giriş yapmayı denemez. İnternete yalnızca siz üretici veritabanını güncellediğinizde veya bize mesaj gönderdiğinizde bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
-he=מעצמה היא לא שולחת שום דבר. כדי לזהות מכשיר היא קוראת ברשת שלכם את מה שהוא מראה לכל אחד: שם, דף ראשי, אישור. היא לא מנסה להיכנס לשום מקום. לאינטרנט היא פונה רק כשאתם מעדכנים את מאגר היצרנים או שולחים לנו הודעה. חיפוש לפי MAC פותח את הדפדפן ומעביר רק את תחילת הכתובת.
-hy=Ինքնուրույն ոչինչ ոչ մի տեղ չի ուղարկում։ Սարքը ճանաչելու համար ձեր ցանցում կարդում է այն, ինչ սարքը ցույց է տալիս ցանկացածին. անունը, գլխավոր էջը, հավաստագիրը։ Ոչ մի տեղ մուտք գործել չի փորձում։ Ինտերնետին դիմում է միայն, երբ դուք ինքներդ եք թարմացնում արտադրողների բազան կամ մեզ հաղորդագրություն ուղարկում։ Որոնումն ըստ MAC-ի բացում է դիտարկիչը և փոխանցում միայն հասցեի սկիզբը։
+Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или отправляете нам сообщение. Поиск по MAC открывает браузер и передаёт только начало адреса.
+en=It never sends data about your network on its own. It goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website) or send us a message. MAC lookup opens the browser and passes only the beginning of the address.
+de=Daten über Ihr Netz sendet es von selbst nirgendwohin. Ins Internet geht es nur, wenn Sie die Herstellerdatenbank aktualisieren (es lädt sie von der IEEE-Website) oder uns eine Nachricht senden. Die MAC-Suche öffnet den Browser und übergibt nur den Anfang der Adresse.
+fr=Il n'envoie jamais de lui-même de données sur votre réseau. Il ne va sur internet que lorsque vous mettez à jour la base des fabricants (il la télécharge du site de l'IEEE) ou nous envoyez un message. La recherche par MAC ouvre le navigateur et ne transmet que le début de l'adresse.
+es=No envía por sí solo datos de su red a ningún sitio. Solo sale a internet cuando usted actualiza la base de fabricantes (la descarga del sitio del IEEE) o nos envía un mensaje. La búsqueda por MAC abre el navegador y solo pasa el comienzo de la dirección.
+it=Non invia da solo dati sulla sua rete. Va in internet solo quando lei aggiorna il database dei produttori (lo scarica dal sito IEEE) o ci invia un messaggio. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
+pt=Não envia sozinho dados sobre a sua rede. Só vai à internet quando você atualiza a base de fabricantes (transfere-a do site do IEEE) ou nos envia uma mensagem. A pesquisa por MAC abre o navegador e só passa o início do endereço.
+pl=Sam nigdzie nie wysyła danych o Twojej sieci. Do internetu łączy się tylko wtedy, gdy aktualizujesz bazę producentów (pobiera ją ze strony IEEE) lub wysyłasz nam wiadomość. Szukanie po MAC otwiera przeglądarkę i przekazuje tylko początek adresu.
+el=Δεν στέλνει μόνο του πουθενά δεδομένα για το δίκτυό σας. Στο διαδίκτυο βγαίνει μόνο όταν ενημερώνετε τη βάση κατασκευαστών (την κατεβάζει από τον ιστότοπο του IEEE) ή μας στέλνετε μήνυμα. Η αναζήτηση με MAC ανοίγει το πρόγραμμα περιήγησης και περνά μόνο την αρχή της διεύθυνσης.
+tr=Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını güncellediğinizde (IEEE sitesinden indirir) veya bize mesaj gönderdiğinizde bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
+he=היא לא שולחת מעצמה נתונים על הרשת שלכם לשום מקום. לאינטרנט היא פונה רק כשאתם מעדכנים את מאגר היצרנים (היא מורידה אותו מאתר IEEE) או שולחים לנו הודעה. חיפוש לפי MAC פותח את הדפדפן ומעביר רק את תחילת הכתובת.
+hy=Ձեր ցանցի մասին տվյալներ ինքնուրույն ոչ մի տեղ չի ուղարկում։ Ինտերնետին դիմում է միայն, երբ թարմացնում եք արտադրողների բազան (ներբեռնում է IEEE-ի կայքից) կամ մեզ հաղորդագրություն եք ուղարկում։ MAC-ով որոնումը բացում է դիտարկիչը և փոխանցում միայն հասցեի սկիզբը։
 
 Слово доступа передаётся по сети открыто, поэтому не берите свой пароль. На этом компьютере оно хранится зашифрованным, а ключ лежит в файле, который может читать только ваша учётная запись.
 en=The community string travels over the network unencrypted, so do not use your password. On this computer it is stored encrypted, and the key is in a file that only your account can read.
@@ -624,3 +624,16 @@ el=Δεν ήταν δυνατή η λήψη πληροφοριών Wi-Fi: {0}
 tr=Wi-Fi bilgisi alınamadı: {0}
 he=לא הצלחנו לקבל מידע על ה-Wi-Fi: {0}
 hy=Չհաջողվեց տեղեկություն ստանալ Wi-Fi-ի մասին: {0}
+
+. Показаны не все папки: {0}
+en=. Not all folders are shown: {0}
+de=. Nicht alle Ordner werden angezeigt: {0}
+es=. No se muestran todas las carpetas: {0}
+fr=. Tous les dossiers ne sont pas affichés : {0}
+it=. Non sono mostrate tutte le cartelle: {0}
+pt=. Nem todas as pastas são mostradas: {0}
+pl=. Nie pokazano wszystkich folderów: {0}
+el=. Δεν εμφανίζονται όλοι οι φάκελοι: {0}
+tr=. Klasörlerin hepsi gösterilmiyor: {0}
+he=. לא כל התיקיות מוצגות: {0}
+hy=. Ցուցադրված են ոչ բոլոր թղթապանակները՝ {0}
