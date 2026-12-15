@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>KDG_Gold_Scanner</AssemblyName>
+    <RootNamespace>KdgNetScanner</RootNamespace>
+    <DefineConstants>$(DefineConstants);LINUX</DefineConstants>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <BaseIntermediateOutputPath>C:\Users\Alenka\KDG_Dev\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>C:\Users\Alenka\KDG_Dev\bin\</BaseOutputPath>
+    <!-- выбрасываем части .NET и Avalonia, которыми программа не пользуется: архив 40 -> 14 МБ -->
+    <PublishTrimmed>true</PublishTrimmed><TrimMode>full</TrimMode><TrimmerSingleWarn>false</TrimmerSingleWarn><SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <DebuggerSupport>false</DebuggerSupport><EventSourceSupport>false</EventSourceSupport><EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <Common>..\KDG_Gold_Scanner_1.29_в_работе\src\</Common>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <Compile Include="$(Common)Core.cs;$(Common)Library.cs;$(Common)Scanner.cs;$(Common)Deep.cs;$(Common)Snmp.cs;$(Common)SwitchPorts.cs;$(Common)Pace.cs;$(Common)Answer.cs;$(Common)Compare.cs;$(Common)Share.cs;$(Common)Map.cs;$(Common)Advice.cs;$(Common)Air.cs;$(Common)Hints.cs;$(Common)Watch.cs;$(Common)Feedback.cs;$(Common)Bluetooth.cs;$(Common)Lang.cs" LinkBase="common" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="res\oui.gz" LogicalName="oui.gz" /><EmbeddedResource Include="res\library.gz" LogicalName="library.gz" /><EmbeddedResource Include="res\app.ico" LogicalName="app.ico" /><EmbeddedResource WithCulture="false" Include="res\lang.en.gz" LogicalName="lang.en.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.de.gz" LogicalName="lang.de.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.es.gz" LogicalName="lang.es.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.fr.gz" LogicalName="lang.fr.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.it.gz" LogicalName="lang.it.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.pt.gz" LogicalName="lang.pt.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.pl.gz" LogicalName="lang.pl.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.el.gz" LogicalName="lang.el.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.tr.gz" LogicalName="lang.tr.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.he.gz" LogicalName="lang.he.gz" /><EmbeddedResource WithCulture="false" Include="res\lang.hy.gz" LogicalName="lang.hy.gz" />
+  </ItemGroup>
+</Project>
