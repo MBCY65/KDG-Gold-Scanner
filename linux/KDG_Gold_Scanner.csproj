@@ -10,12 +10,14 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <InvariantGlobalization>false</InvariantGlobalization>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <BaseIntermediateOutputPath>C:\Users\Alenka\KDG_Dev\obj\</BaseIntermediateOutputPath>
-    <BaseOutputPath>C:\Users\Alenka\KDG_Dev\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath Condition="'$(KDG_DEV)' != ''">$(KDG_DEV)\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath Condition="'$(KDG_DEV)' != ''">$(KDG_DEV)\bin\</BaseOutputPath>
     <!-- выбрасываем части .NET и Avalonia, которыми программа не пользуется: архив 40 -> 14 МБ -->
     <PublishTrimmed>true</PublishTrimmed><TrimMode>full</TrimMode><TrimmerSingleWarn>false</TrimmerSingleWarn><SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
     <DebuggerSupport>false</DebuggerSupport><EventSourceSupport>false</EventSourceSupport><EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
-    <Common>..\KDG_Gold_Scanner_1.29_в_работе\src\</Common>
+    <!-- общий код лежит в папке версии для Windows -->
+    <Common>..\windows\src\</Common>
+    <Common Condition="!Exists('$(Common)Core.cs')">..\KDG_Gold_Scanner_1.29_в_работе\src\</Common>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src\*.cs" />
