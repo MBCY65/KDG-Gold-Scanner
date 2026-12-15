@@ -2403,8 +2403,8 @@ Pontos de acesso Wi-Fi ouvidos: {0}. Não foi possível saber qual é a sua rede
 Слушать, кто подключается к сети
 Ouvir quem se liga à rede
 
-Подключаясь, устройство называет имя и тип системы. Доступ в брандмауэре открывается на это время и закрывается при выходе. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
-Ao ligar-se, um dispositivo diz o seu nome e tipo de sistema. Para isso abre-se um acesso na firewall, que se fecha ao sair. Às vezes o router interceta esses pedidos, e então o scanner não os ouve
+Подключаясь, устройство называет имя и тип системы. Для этого сканер открывает в брандмауэре два нужных ему порта, а при выходе сам их закрывает. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
+Ao ligar-se, um dispositivo diz o seu nome e tipo de sistema. Para isso o scanner abre na firewall as duas portas de que precisa e ele próprio as fecha ao sair. Às vezes o router interceta esses pedidos, e então o scanner não os ouve
 
 выключено в меню Сканирование: "Слушать, кто подключается к сети"
 desligado no menu Analisar: "Ouvir quem se liga à rede"
@@ -3270,8 +3270,8 @@ O portátil também encontra todos os dispositivos. O instalado vê mais duas co
 Что изменится в Windows
 O que muda no Windows
 
-На время работы сканер откроет в брандмауэре два входа: только для себя и только для местных (частных) адресов. Закроете сканер, закроются и они. Открывает и закрывает их служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-Enquanto funciona, o scanner abre duas entradas na firewall: só para si e só para endereços locais (privados). Quando fecha o scanner, elas também se fecham. Quem as abre e fecha é uma tarefa agendada do Windows, adicionada pela instalação. O resto da proteção do computador não muda. O Windows vai agora pedir confirmação uma vez.
+При запуске сканер откроет в брандмауэре Windows только два нужных ему порта, UDP 67 и 68: только для себя и только для местных (частных) адресов. При выходе он сам их закроет. Если сканер завершится со сбоем, порты закроет его служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+Ao arrancar, o scanner abre na firewall do Windows apenas as duas portas de que precisa, UDP 67 e 68: só para si e só para endereços locais (privados). Ao sair, ele próprio as fecha. Se o scanner falhar, as portas são fechadas pela sua própria tarefa agendada do Windows, adicionada pela instalação. O resto da proteção do computador não muda. O Windows vai agora pedir confirmação uma vez.
 
 Как удалить
 Como remover
@@ -4212,8 +4212,8 @@ armazenamento de dados
 Wi-Fi, карта "{#0}".
 Wi-Fi, placa "{0}".
 
-Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Доступ в брандмауэре для этого открывается на время работы и закрывается сам. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
-Enquanto está aberto, ouve quem pede um endereço ao router, e ao arrancar e durante a análise pergunta quem atribui endereços na rede. Para isso o acesso na firewall só se abre enquanto funciona e fecha-se sozinho. Quando abre a lista de pastas partilhadas, o Windows identifica-se perante o dispositivo com a sua conta.
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+Enquanto está aberto, ouve quem pede um endereço ao router, e ao arrancar e durante a análise pergunta quem atribui endereços na rede. Para isso o scanner instalado abre na firewall do Windows apenas as duas portas de que precisa, UDP 67 e 68. Ao sair, ele próprio as fecha. Quando abre a lista de pastas partilhadas, o Windows identifica-se perante o dispositivo com a sua conta.
 
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Não envia sozinho dados sobre a sua rede. Só vai à internet quando você atualiza a base de fabricantes (transfere-a do site do IEEE), nos envia uma mensagem ou ativou os relatórios automáticos de falhas. A pesquisa por MAC abre o navegador e só passa o início do endereço.

@@ -2403,8 +2403,8 @@ Słyszane punkty dostępu Wi-Fi: {0}. Nie udało się ustalić, która sieć jes
 Слушать, кто подключается к сети
 Nasłuchuj, kto łączy się z siecią
 
-Подключаясь, устройство называет имя и тип системы. Доступ в брандмауэре открывается на это время и закрывается при выходе. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
-Łącząc się, urządzenie podaje swoją nazwę i rodzaj systemu. Na to otwiera się dostęp w zaporze, a przy wyjściu się zamyka. Czasem router sam przechwytuje te zapytania, wtedy skaner ich nie słyszy
+Подключаясь, устройство называет имя и тип системы. Для этого сканер открывает в брандмауэре два нужных ему порта, а при выходе сам их закрывает. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
+Łącząc się, urządzenie podaje swoją nazwę i rodzaj systemu. W tym celu skaner otwiera w zaporze dwa potrzebne mu porty, a przy wyjściu sam je zamyka. Czasem router sam przechwytuje te zapytania, wtedy skaner ich nie słyszy
 
 выключено в меню Сканирование: "Слушать, кто подключается к сети"
 wyłączone w menu Skanuj: "Nasłuchuj, kto łączy się z siecią"
@@ -3270,8 +3270,8 @@ Przenośny też znajduje wszystkie urządzenia. Zainstalowany widzi dwie rzeczy 
 Что изменится в Windows
 Co się zmieni w Windows
 
-На время работы сканер откроет в брандмауэре два входа: только для себя и только для местных (частных) адресов. Закроете сканер, закроются и они. Открывает и закрывает их служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-W czasie pracy skaner otwiera w zaporze dwa wejścia: tylko dla siebie i tylko dla adresów lokalnych (prywatnych). Gdy zamkniesz skaner, one też się zamkną. Otwiera je i zamyka zaplanowane zadanie Windows, które doda instalacja. Reszta ochrony komputera się nie zmienia. Windows raz zapyta teraz o potwierdzenie.
+При запуске сканер откроет в брандмауэре Windows только два нужных ему порта, UDP 67 и 68: только для себя и только для местных (частных) адресов. При выходе он сам их закроет. Если сканер завершится со сбоем, порты закроет его служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+Przy uruchomieniu skaner otwiera w Zaporze systemu Windows tylko dwa potrzebne mu porty, UDP 67 i 68: tylko dla siebie i tylko dla adresów lokalnych (prywatnych). Przy wyjściu sam je zamyka. Jeśli skaner ulegnie awarii, porty zamknie jego własne zaplanowane zadanie Windows, które doda instalacja. Reszta ochrony komputera się nie zmienia. Windows raz zapyta teraz o potwierdzenie.
 
 Как удалить
 Jak go usunąć
@@ -4212,8 +4212,8 @@ magazyn danych
 Wi-Fi, карта "{#0}".
 Wi-Fi, karta "{0}".
 
-Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Доступ в брандмауэре для этого открывается на время работы и закрывается сам. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
-Gdy jest otwarty, słucha, kto prosi router o adres, a przy uruchomieniu i podczas skanowania pyta, kto przydziela adresy w sieci. Dostęp w zaporze otwiera się na to tylko na czas pracy i sam się zamyka. Gdy otwierasz listę folderów udostępnionych, Windows uwierzytelnia się na urządzeniu Twoim kontem.
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+Gdy jest otwarty, słucha, kto prosi router o adres, a przy uruchomieniu i podczas skanowania pyta, kto przydziela adresy w sieci. W tym celu zainstalowany skaner otwiera w Zaporze systemu Windows tylko dwa potrzebne mu porty, UDP 67 i 68. Przy wyjściu sam je zamyka. Gdy otwierasz listę folderów udostępnionych, Windows uwierzytelnia się na urządzeniu Twoim kontem.
 
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Sam nigdzie nie wysyła danych o Twojej sieci. Do internetu łączy się tylko wtedy, gdy aktualizujesz bazę producentów (pobiera ją ze strony IEEE), wysyłasz nam wiadomość lub masz włączone automatyczne raporty o awariach. Szukanie po MAC otwiera przeglądarkę i przekazuje tylko początek adresu.

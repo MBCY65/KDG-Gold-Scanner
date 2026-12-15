@@ -2403,8 +2403,8 @@ Wi-Fi access points heard: {0}. Could not tell which network is yours: choose it
 Слушать, кто подключается к сети
 Listen to who connects to the network
 
-Подключаясь, устройство называет имя и тип системы. Доступ в брандмауэре открывается на это время и закрывается при выходе. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
-When connecting, a device reports its name and system type. Firewall access is opened for this time and closed on exit. Sometimes the router takes such requests for itself, then the scanner will not hear them
+Подключаясь, устройство называет имя и тип системы. Для этого сканер открывает в брандмауэре два нужных ему порта, а при выходе сам их закрывает. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
+When connecting, a device reports its name and system type. For this the scanner opens the two ports it needs in the firewall and closes them itself on exit. Sometimes the router takes such requests for itself, then the scanner will not hear them
 
 выключено в меню Сканирование: "Слушать, кто подключается к сети"
 turned off in the Scan menu: "Listen to who connects to the network"
@@ -3270,8 +3270,8 @@ The portable one also finds all devices. The installed one sees two more things:
 Что изменится в Windows
 What will change in Windows
 
-На время работы сканер откроет в брандмауэре два входа: только для себя и только для местных (частных) адресов. Закроете сканер, закроются и они. Открывает и закрывает их служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-While running, the scanner opens two inputs in the firewall: only for itself and only for local (private) addresses. When you close the scanner, they close too. They are opened and closed by a Windows scheduled task that the installation adds. The rest of the computer's protection does not change. Windows will now ask for confirmation once.
+При запуске сканер откроет в брандмауэре Windows только два нужных ему порта, UDP 67 и 68: только для себя и только для местных (частных) адресов. При выходе он сам их закроет. Если сканер завершится со сбоем, порты закроет его служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+When it starts, the scanner opens only the two ports it needs in Windows Firewall, UDP 67 and 68: only for itself and only for local (private) addresses. On exit it closes them itself. If the scanner crashes, its own Windows scheduled task, added by the installation, closes the ports. The rest of the computer's protection does not change. Windows will now ask for confirmation once.
 
 Как удалить
 How to remove it
@@ -4212,8 +4212,8 @@ data storage
 Wi-Fi, карта "{#0}".
 Wi-Fi, adapter "{0}".
 
-Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Доступ в брандмауэре для этого открывается на время работы и закрывается сам. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
-While open, it listens to who asks the router for an address, and at startup and when scanning it asks who hands out addresses in the network. Firewall access for this opens only while it runs and closes by itself. When you open the list of shared folders, Windows signs in to the device with your account.
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+While open, it listens to who asks the router for an address, and at startup and when scanning it asks who hands out addresses in the network. For this the installed scanner opens only the two ports it needs in Windows Firewall, UDP 67 and 68. On exit it closes them itself. When you open the list of shared folders, Windows signs in to the device with your account.
 
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 It never sends data about your network on its own. It goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website), send us a message, or have turned on automatic crash reports. MAC lookup opens the browser and passes only the beginning of the address.

@@ -2403,8 +2403,8 @@ Duyulan Wi-Fi erişim noktaları: {0}. Hangi ağın sizin olduğu belirlenemedi:
 Слушать, кто подключается к сети
 Ağa bağlananları dinle
 
-Подключаясь, устройство называет имя и тип системы. Доступ в брандмауэре открывается на это время и закрывается при выходе. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
-Bir cihaz bağlanırken adını ve sistem türünü söyler. Bunun için güvenlik duvarında erişim açılır, çıkışta kapanır. Bazen router bu istekleri yakalar ve tarayıcı onları duymaz
+Подключаясь, устройство называет имя и тип системы. Для этого сканер открывает в брандмауэре два нужных ему порта, а при выходе сам их закрывает. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
+Bir cihaz bağlanırken adını ve sistem türünü söyler. Bunun için tarayıcı güvenlik duvarında ihtiyaç duyduğu iki bağlantı noktasını açar ve çıkışta bunları kendisi kapatır. Bazen router bu istekleri yakalar ve tarayıcı onları duymaz
 
 выключено в меню Сканирование: "Слушать, кто подключается к сети"
 Tarama menüsünde kapalı: "Ağa bağlananları dinle"
@@ -3270,8 +3270,8 @@ Taşınabilir olan da tüm cihazları bulur. Kurulu olan iki şey daha görür: 
 Что изменится в Windows
 Windows'ta ne değişecek
 
-На время работы сканер откроет в брандмауэре два входа: только для себя и только для местных (частных) адресов. Закроете сканер, закроются и они. Открывает и закрывает их служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-Tarayıcı çalışırken güvenlik duvarında iki giriş açar: yalnızca kendisi ve yalnızca yerel (özel) adresler için. Tarayıcıyı kapatınca onlar da kapanır. Bunları, kurulumun eklediği zamanlanmış bir Windows görevi açıp kapatır. Bilgisayarın diğer korumaları değişmez. Windows şimdi bir kez onay isteyecek.
+При запуске сканер откроет в брандмауэре Windows только два нужных ему порта, UDP 67 и 68: только для себя и только для местных (частных) адресов. При выходе он сам их закроет. Если сканер завершится со сбоем, порты закроет его служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+Tarayıcı başlarken Windows Güvenlik Duvarı'nda yalnızca ihtiyaç duyduğu iki bağlantı noktasını, UDP 67 ve 68'i açar: yalnızca kendisi ve yalnızca yerel (özel) adresler için. Çıkışta bunları kendisi kapatır. Tarayıcı çökerse bağlantı noktalarını, kurulumun eklediği kendi zamanlanmış Windows görevi kapatır. Bilgisayarın diğer korumaları değişmez. Windows şimdi bir kez onay isteyecek.
 
 Как удалить
 Nasıl kaldırılır
@@ -4212,8 +4212,8 @@ veri depolama
 Wi-Fi, карта "{#0}".
 Wi-Fi, "{0}" bağdaştırıcısı.
 
-Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Доступ в брандмауэре для этого открывается на время работы и закрывается сам. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
-Açıkken yönlendiriciden kimin adres istediğini dinler; başlarken ve tararken ağda adresleri kimin dağıttığını sorar. Bunun için güvenlik duvarı erişimi yalnızca çalışırken açılır ve kendiliğinden kapanır. Paylaşılan klasörler listesini açtığınızda Windows cihazda sizin hesabınızla kimlik doğrular.
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+Açıkken yönlendiriciden kimin adres istediğini dinler; başlarken ve tararken ağda adresleri kimin dağıttığını sorar. Bunun için kurulu tarayıcı, Windows Güvenlik Duvarı'nda yalnızca ihtiyaç duyduğu iki bağlantı noktasını, UDP 67 ve 68'i açar. Çıkışta bunları kendisi kapatır. Paylaşılan klasörler listesini açtığınızda Windows cihazda sizin hesabınızla kimlik doğrular.
 
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını güncellediğinizde (IEEE sitesinden indirir), bize mesaj gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
