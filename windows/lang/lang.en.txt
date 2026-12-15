@@ -1,0 +1,4497 @@
+# KDG Gold Scanner: English. Pairs: Russian / English, blank line between. {0} - variable part, {0|one|many} - word form for the number.
+
+Ошибка
+Error
+
+Можно улучшить
+Can be improved
+
+К сведению
+For your information
+
+Вы могли не знать
+You may not know
+
+\nВероятная причина: {0}
+Likely cause: {0}
+
+\nЧто сделать: {0}
+What to do: {0}
+
+{0} Гбит/с
+{0} Gbit/s
+
+{0} Мбит/с
+{0} Mbit/s
+
+карта "{0}"
+adapter "{0}"
+
+Компьютер не получил адрес от роутера
+The computer did not get an address from the router
+
+{0} подключена, но адрес у неё временный: {1}. Такой Windows назначает сама, когда раздатчик адресов молчит.
+{0} is connected, but its address is temporary: {1}. Windows assigns such an address itself when no DHCP server answers.
+
+роутер выключен или завис, кабель включён не в тот порт, или в роутере отключена раздача адресов (DHCP).
+the router is off or frozen, the cable is plugged into the wrong port, or address assignment (DHCP) is turned off in the router.
+
+Проверьте, включён ли роутер, и перезапустите его. Если не помогло, переставьте кабель в другой порт роутера.
+Check that the router is on and restart it. If that does not help, move the cable to another router port.
+
+Кабель работает в полудуплексе
+The cable works in half duplex
+
+{0} не может одновременно передавать и принимать (полудуплекс{1}). Связь заметно медленнее обычной и с повторами.
+{0} cannot send and receive at the same time (half duplex{1}). The connection is noticeably slower than usual and has retries.
+
+скорость в настройках карты задана вручную, а не автоматически.
+the speed is set manually in the adapter settings instead of automatically.
+
+на одном конце скорость задана вручную, на другом автоматически, или на том конце очень старое устройство.
+the speed is set manually at one end and automatically at the other, or the device at the other end is very old.
+
+В настройках карты, а если свич управляемый, то и на его порту поставьте автоматическое согласование. Если свич старый, его лучше заменить.
+In the adapter settings, and on the switch port if the switch is managed, set auto-negotiation. If the switch is old, better replace it.
+
+Кабель работает на {0}, хотя карта умеет {1}
+The cable runs at {0}, although the adapter supports {1}
+
+{0} подключена на {1}. Через этот кабель всё идёт не быстрее, даже если остальная сеть гигабитная.
+{0} is connected at {1}. Everything through this cable goes no faster, even if the rest of the network is gigabit.
+
+скорость в настройках карты задана вручную.
+the speed is set manually in the adapter settings.
+
+чаще всего кабель: для гигабита нужны все восемь жил, и из-за одной повреждённой скорость падает до 100 Мбит/с. Реже на том конце старый свич или роутер, который быстрее не умеет.
+most often the cable: gigabit needs all eight wires, and one damaged wire drops the speed to 100 Mbit/s. Less often there is an old switch or router at the other end that cannot go faster.
+
+Переставьте кабель в другой порт роутера или свича, затем попробуйте другой кабель, категории 5e или выше. Если скорость не изменилась, посмотрите в описании роутера или свича, какие у него порты.
+Move the cable to another port of the router or switch, then try another cable, category 5e or higher. If the speed does not change, check in the router or switch manual what ports it has.
+
+старая или самая простая карта.
+an old or very basic adapter.
+
+Сетевая карта компьютера не умеет быстрее {0}
+The computer's network adapter cannot go faster than {0}
+
+{0} ({1}) подключена на {2}, это её предел.
+{0} ({1}) is connected at {2}, this is its limit.
+
+Если файлы по сети копируются медленно, поможет гигабитная карта, в том числе внешняя, в порт USB 3.
+If files copy slowly over the network, a gigabit adapter will help, including an external one in a USB 3 port.
+
+это нормальная скорость, ничего чинить не нужно.
+this is a normal speed, nothing needs fixing.
+
+Карта умеет {0}, сейчас работает на {1}
+The adapter supports {0}, now running at {1}
+
+порт роутера или свича на том конце рассчитан на {0}.
+the router or switch port at the other end is rated for {0}.
+
+Быстрее станет, только если и свич, и второе устройство, например NAS, тоже умеют {0}.
+It will only get faster if both the switch and the other device, for example a NAS, also support {0}.
+
+По кабелю приходят повреждённые данные
+Damaged data arrives over the cable
+
+{0}: с включения компьютера повреждённых пакетов {1} из {2}. На исправном кабеле их почти не бывает.
+{0}: {1} damaged packets out of {2} since the computer was turned on. A good cable has almost none.
+
+повреждённый кабель или плохой контакт в разъёме.
+a damaged cable or a bad contact in the connector.
+
+Вставьте кабель до щелчка с обеих сторон. Не помогло - замените кабель, потом попробуйте другой порт.
+Push the cable in until it clicks at both ends. If that does not help, replace the cable, then try another port.
+
+В этой сети не указан роутер
+No router is set for this network
+
+компьютер подключён, но не знает, через какой адрес выходить в интернет (шлюз не задан).
+the computer is connected but does not know which address leads to the internet (no gateway is set).
+
+адрес компьютера введён вручную без шлюза, или это отдельная сеть без интернета.
+the computer's address was entered manually without a gateway, or this is a separate network without internet.
+
+Если интернета нет, поставьте в свойствах подключения автоматическое получение адреса.
+If there is no internet, set the connection properties to obtain an address automatically.
+
+Компьютер подключён к одной сети и кабелем, и по Wi-Fi
+The computer is connected to the same network both by cable and by Wi-Fi
+
+Это не ошибка, но кабель быстрее и надёжнее. Если он подключён всегда, Wi-Fi на этом компьютере можно выключить.
+This is not an error, but the cable is faster and more reliable. If it is always connected, Wi-Fi on this computer can be turned off.
+
+у кабеля адрес {0}, у Wi-Fi {1}.
+the cable has address {0}, Wi-Fi has {1}.
+
+Хранилища (NAS)
+Storage (NAS)
+
+Хранилище (NAS), похоже, подключено по Wi-Fi
+The storage (NAS) seems to be connected by Wi-Fi
+
+Подключите хранилище кабелем к роутеру или свичу: копирование станет быстрее и надёжнее для всех.
+Connect the storage to the router or switch with a cable: copying becomes faster and more reliable for everyone.
+
+{0}. Так показывает скорость ответа, изредка она ошибается.
+{0}. This is shown by the response speed, which is occasionally wrong.
+
+Свободных адресов в сети почти не осталось
+Almost no free addresses are left in the network
+
+Расширьте в роутере диапазон адресов или разделите сеть на две.
+Widen the address range in the router or split the network into two.
+
+занято {0} из {1}. Когда адреса закончатся, новые устройства не смогут подключиться.
+{0} of {1} are in use. When the addresses run out, new devices will not be able to connect.
+
+Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s <карта> autoneg on.
+Turn auto-negotiation back on in the connection settings. With a command: sudo ethtool -s <adapter> autoneg on.
+
+Диспетчер устройств, Сетевые адаптеры, свойства этой карты, вкладка "Дополнительно", строка "Скорость и дуплекс": выберите "Автосогласование".
+Device Manager, Network adapters, properties of this adapter, "Advanced" tab, "Speed & Duplex" line: choose "Auto Negotiation".
+
+Можно увидеть, что включено в каждый порт свича
+You can see what is plugged into each switch port
+
+устройство {0} готово рассказать о своих портах, но сканер к нему ещё не подключён.
+device {0} is ready to report its ports, but the scanner is not connected to it yet.
+
+в сети есть сетевое оборудование: {0}. Если это управляемый свич, он может рассказать о своих портах.
+there is network equipment in the network: {0}. If it is a managed switch, it can report its ports.
+
+подключите его к сканеру один раз, понадобится слово доступа: вы придумываете его сами и задаёте в настройках свича.
+connect it to the scanner once; you will need a community string: you make it up yourself and set it in the switch settings.
+
+один раз включите эту возможность в настройках свича и подключите его к сканеру.
+turn this feature on once in the switch settings and connect the switch to the scanner.
+
+{0} На карте появится, какое устройство в каком порту, с какой скоростью и нет ли ошибок.
+{0} The map will show which device is in which port, at what speed, and whether there are errors.
+
+Кабель можно проверить, не доставая его из стены
+A cable can be tested without pulling it out of the wall
+
+в сети есть управляемый свич {0}
+there is a managed switch {0} in the network
+
+в сети есть сетевое оборудование: {0}
+there is network equipment in the network: {0}
+
+{0}. Многие управляемые свичи умеют сами найти обрыв и показать, на каком он расстоянии.
+{0}. Many managed switches can find a break themselves and show how far away it is.
+
+если связь пропадает или скорость упала, запустите проверку кабеля на странице настроек свича.
+if the connection drops or the speed fell, run the cable test on the switch settings page.
+
+устройства, которые сканеру не ответили
+devices that did not answer the scanner
+
+несколько устройств
+several devices
+
+порт {0} свича {1}
+port {0} of switch {1}
+
+, за ним {0}
+, behind it {0}
+
+за ним {0}
+behind it {0}
+
+на одном конце скорость задана вручную, на другом автоматически, или там очень старое устройство.
+the speed is set manually at one end and automatically at the other, or there is a very old device.
+
+Поставьте автоматическое согласование и на порту свича, и в устройстве. Если не помогло, замените кабель.
+Set auto-negotiation both on the switch port and in the device. If that does not help, replace the cable.
+
+{0}. Передавать и принимать одновременно он не может, связь заметно медленнее.
+{0}. It cannot send and receive at the same time, the connection is noticeably slower.
+
+Вставьте кабель до щелчка с обеих сторон. Не помогло - замените кабель и проверьте, растёт ли число дальше.
+Push the cable in until it clicks at both ends. If that does not help, replace the cable and check whether the number keeps growing.
+
+{0}. Повреждённых пакетов {1} с тех пор, как включён свич или обнулены счётчики. На исправном кабеле их почти не бывает.
+{0}. {1} damaged packets since the switch was turned on or the counters were reset. A good cable has almost none.
+
+Компьютеры и серверы
+Computers and servers
+
+Сетевое оборудование
+Network equipment
+
+KVM-консоль
+KVM console
+
+Несколько устройств
+Several devices
+
+{0} на {1} среди гигабитных портов
+{0} at {1} among gigabit ports
+
+{0}. Всё, что идёт через этот порт, не быстрее.
+{0}. Everything through this port goes no faster.
+
+там старый свич или точка Wi-Fi на 100 Мбит/с, или повреждён кабель.
+there is an old switch or a 100 Mbit/s Wi-Fi access point, or the cable is damaged.
+
+чаще всего кабель: для гигабита нужны все восемь жил. Реже сетевая карта самого устройства не умеет быстрее.
+most often the cable: gigabit needs all eight wires. Less often the device's own network adapter cannot go faster.
+
+того свича или точки
+that switch or access point
+
+устройства
+device
+
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании {0}, какие у него порты.
+Try another cable, category 5e or higher, and another port. If the speed does not change, check in the manual of {0} what ports it has.
+
+Медленнее гигабита, и это нормально
+Slower than gigabit, and that is normal
+
+{0}. У телевизоров, принтеров, KVM-консолей и умной техники порт часто сам рассчитан на 100 Мбит/с, им этого хватает.
+{0}. TVs, printers, KVM consoles and smart appliances often have a 100 Mbit/s port by design, and that is enough for them.
+
+не осталось ни одного
+none left
+
+осталось {0}
+{0} left
+
+из {0} запросов к роутеру без ответа {1}, обычный отклик {2}, медленные ответы {3}.
+{1} of {0} requests to the router went unanswered, usual response {2}, slow responses {3}.
+
+Роутер отвечает не на все запросы
+The router does not answer every request
+
+Связь с роутером по Wi-Fi прерывается
+The Wi-Fi connection to the router keeps dropping
+
+плохой контакт или кабель, перегруженный роутер. Некоторые роутеры нарочно отвечают не на каждый запрос, тогда это не неисправность.
+a bad contact or cable, an overloaded router. Some routers deliberately do not answer every request, then it is not a fault.
+
+слабый сигнал, помехи от соседних сетей или далёкая точка Wi-Fi.
+a weak signal, interference from neighbouring networks or a distant Wi-Fi access point.
+
+Проверьте ещё раз через несколько минут. Если повторяется и связь действительно пропадает, замените кабель и перезапустите роутер.
+Check again in a few minutes. If it repeats and the connection really drops, replace the cable and restart the router.
+
+Подойдите ближе к роутеру и проверьте снова. Если стало хорошо, поможет точка Wi-Fi ближе к этому месту.
+Move closer to the router and check again. If it gets better, a Wi-Fi access point closer to this place will help.
+
+Роутер отвечает медленно
+The router answers slowly
+
+роутер или канал сейчас загружен, например кто-то качает большие файлы. Бывает, что кабель идёт через мост Wi-Fi или адаптер по электропроводке.
+the router or the line is busy right now, for example someone is downloading large files. Sometimes the cable goes through a Wi-Fi bridge or a powerline adapter.
+
+загруженный эфир или слабый сигнал.
+busy airwaves or a weak signal.
+
+Если не изменилось, подойдите ближе к роутеру или перейдите на 5 ГГц.
+If nothing changed, move closer to the router or switch to 5 GHz.
+
+Проверьте ещё раз, когда никто ничего не качает.{0}
+Check again when nobody is downloading anything.{0}
+
+меньше 1 мс
+less than 1 ms
+
+сеть "{0}", сигнал {1} дБм ({2}%), скорость {3}.
+network "{0}", signal {1} dBm ({2}%), speed {3}.
+
+Компьютер держится за дальнюю точку Wi-Fi
+The computer clings to a distant Wi-Fi access point
+
+устройство подключилось к дальней точке и само не переходит на ближнюю.
+the device connected to a distant access point and does not switch to the nearer one by itself.
+
+Выключите и включите Wi-Fi на компьютере: он выберет ближнюю точку.
+Turn Wi-Fi off and on again on the computer: it will pick the nearer access point.
+
+{0} Рядом слышна другая точка этой же сети, сильнее: {1} дБм, канал {2}.
+{0} Another access point of the same network is heard nearby, stronger: {1} dBm, channel {2}.
+
+Слабый сигнал Wi-Fi
+Weak Wi-Fi signal
+
+роутер далеко, или по пути толстые стены и металл.
+the router is far away, or there are thick walls and metal in the way.
+
+Поставьте роутер выше и ближе к середине жилья. Для дальних комнат нужна ещё одна точка Wi-Fi, лучше всего подключённая кабелем. Если компьютер стоит на месте, проще провести кабель к нему.
+Place the router higher and closer to the middle of the home. Distant rooms need another Wi-Fi access point, ideally connected by cable. If the computer stays in one place, it is easier to run a cable to it.
+
+Компьютер на 2,4 ГГц, хотя рядом есть 5 ГГц
+The computer is on 2.4 GHz although 5 GHz is available nearby
+
+Переключитесь на 5 ГГц: там обычно намного быстрее и меньше помех. Выключите и включите Wi-Fi, а если не поможет, в свойствах карты Wi-Fi в Диспетчере устройств выберите предпочитаемый диапазон 5 ГГц.
+Switch to 5 GHz: it is usually much faster with less interference. Turn Wi-Fi off and on, and if that does not help, choose 5 GHz as the preferred band in the Wi-Fi adapter properties in Device Manager.
+
+{0} Эта же сеть на 5 ГГц слышна хорошо: {1} дБм.
+{0} The same network on 5 GHz is heard well: {1} dBm.
+
+переключите
+switch
+
+Ширину канала
+Channel width
+
+Wi-Fi можно перевести на более свободный канал
+Wi-Fi can be moved to a less busy channel
+
+соседние сети работают на тех же каналах.
+neighbouring networks use the same channels.
+
+эфир вокруг сети "{0}", каким его слышит этот компьютер.
+airwaves around network "{0}" as this computer hears them.
+
+В настройках роутера или точки доступа:\n{0}
+In the router or access point settings:\n{0}
+
+Кабель,
+Cable,
+
+, повреждённых пакетов {0}
+, damaged packets {0}
+
+повреждённых пакетов {0}
+damaged packets {0}
+
+Роутер не найден, связь с ним не проверялась.
+Router not found, the connection to it was not checked.
+
+Роутер {0} на ping не отвечает, у многих роутеров это обычная настройка. Качество связи с ним не измерено.
+Router {0} does not answer ping, a common setting on many routers. The quality of the connection to it was not measured.
+
+Роутер {0}: ответил {1} раз из {2}.
+Router {0}: answered {1} times out of {2}.
+
+Проверить каналы
+Check channels
+
+Проверить снова
+Check again
+
+Эфир Wi-Fi: какая сеть ваша, понять не удалось. Выберите её на вкладке "Wi-Fi", кнопка "Проверить каналы".
+Wi-Fi airwaves: could not tell which network is yours. Choose it on the "Wi-Fi" tab, "Check channels" button.
+
+Эфир Wi-Fi не проверен. {0}
+Wi-Fi airwaves not checked. {0}
+
+Эфир Wi-Fi: каналы сети "{0}".
+Wi-Fi airwaves: channels of network "{0}".
+
+Список устройств: два устройства на одном адресе, второй раздатчик адресов, хранилища на Wi-Fi, свободные адреса.
+Device list: two devices on one address, a second DHCP server, storage on Wi-Fi, free addresses.
+
+Список устройств пуст: сначала просканируйте сеть, тогда советов может быть больше.
+The device list is empty: scan the network first, then there may be more tips.
+
+Свич {0}: портов {1}, подключено {2}, прочитаны в {3}.
+Switch {0}: {1} ports, {2} connected, read at {3}.
+
+Скорость порта других устройств отсюда не видна: её знает только управляемый свич. Если он у вас есть: Карта сети, вкладка "По портам свича". За обычным свичом её узнать нельзя.
+The port speed of other devices cannot be seen from here: only a managed switch knows it. If you have one: Network map, "By switch ports" tab. Behind an ordinary switch it cannot be found out.
+
+Точка Wi-Fi
+Wi-Fi access point
+
+точка
+access point
+
+роутер
+router
+
+Советы по сети
+Network tips
+
+Скопировать
+Copy
+
+Скопировано
+Copied
+
+Буфер обмена занят другой программой
+The clipboard is busy with another program
+
+Проверяю сетевую карту и связь с роутером...
+Checking the network adapter and the connection to the router...
+
+Слушаю эфир Wi-Fi, ещё от 10 до 20 секунд...
+Listening to the Wi-Fi airwaves, another 10 to 20 seconds...
+
+Проверено в {0}
+Checked at {0}
+
+Проверка не закончена: {0}
+The check did not finish: {0}
+
+Явных ошибок и узких мест не найдено.
+No obvious errors or bottlenecks found.
+
+Проверяю...
+Checking...
+
+Что видно:
+What is seen:
+
+Замечено в {0}.
+Noticed at {0}.
+
+Вероятная причина:
+Likely cause:
+
+Что сделать:
+What to do:
+
+Как проверить кабель
+How to test the cable
+
+Как это работает и как включить
+How it works and how to turn it on
+
+Подключить свич к сканеру...
+Connect a switch to the scanner...
+
+Что проверено\n
+What was checked\n
+
+других сетей не слышно
+no other networks heard
+
+сеть
+network
+
+сети
+networks
+
+сетей
+networks
+
+, слабая
+, weak
+
+слабая
+weak
+
+, все слабые
+, all weak
+
+все слабые
+all weak
+
+, считая вашу другую точку
+, counting your other access point
+
+считая вашу другую точку
+counting your other access point
+
+, из них слабых {0}
+, {0} of them weak
+
+из них слабых {0}
+{0} of them weak
+
+, здесь слышна лучше всех
+, heard best here
+
+здесь слышна лучше всех
+heard best here
+
+2,4 ГГц:
+2.4 GHz:
+
+5 ГГц:
+5 GHz:
+
+Других сетей на нём не слышно.
+No other networks are heard on it.
+
+Рядом на нём {0}, но заметно более свободного канала нет.
+There are {0} on it nearby, but there is no noticeably freer channel.
+
+оставьте канал {0}. {1}
+keep channel {0}. {1}
+
+переключите с канала {0} на канал {1}. Сейчас мешают: {2}; там: {3}.
+switch from channel {0} to channel {1}. Interfering now: {2}; there: {3}.
+
+Эфир сейчас занят на {0}%, там на {1}%.
+The airwaves are now {0}% busy, there {1}%.
+
+На этом канале роутер обязан уступать радарам: после включения он может минуту молчать, а изредка сам сменит канал. Это нормально.
+On this channel the router must give way to radars: after turning on it may stay silent for a minute, and occasionally it changes channel itself. This is normal.
+
+Ширину канала поставьте 20 МГц, не "авто" и не 40: 40 МГц занимает почти весь диапазон.
+Set the channel width to 20 MHz, not "auto" and not 40: 40 MHz takes up almost the whole band.
+
+Модуль Wi-Fi не обнаружен. Совет по каналам может дать только компьютер, который сам слышит Wi-Fi, например ноутбук. Если Wi-Fi здесь есть, проверьте, включён ли он в Диспетчере устройств и в BIOS.
+No Wi-Fi module found. Channel advice can only come from a computer that hears Wi-Fi itself, for example a laptop. If there is Wi-Fi here, check that it is enabled in Device Manager and in the BIOS.
+
+Модуль Wi-Fi в компьютере есть, но он отключён. Включите его в Диспетчере устройств (Сетевые адаптеры) и нажмите "Проверить каналы".
+The computer has a Wi-Fi module, but it is disabled. Enable it in Device Manager (Network adapters) and click "Check channels".
+
+Служба Wi-Fi в Windows не запущена (Служба автонастройки WLAN).
+The Wi-Fi service in Windows is not running (WLAN AutoConfig).
+
+Windows не дала доступ к Wi-Fi (ошибка {0}).
+Windows did not give access to Wi-Fi (error {0}).
+
+Windows не показывает программам сети Wi-Fi. Разрешите доступ: Параметры, Конфиденциальность, Расположение.
+Windows does not show Wi-Fi networks to programs. Allow access: Settings, Privacy, Location.
+
+Wi-Fi на этом компьютере выключен. Включите его (Параметры Windows, Сеть и Интернет, Wi-Fi) и нажмите "Проверить каналы".
+Wi-Fi is turned off on this computer. Turn it on (Windows Settings, Network & Internet, Wi-Fi) and click "Check channels".
+
+(ошибка {0}). Проверьте, включён ли Wi-Fi.
+(error {0}). Check that Wi-Fi is on.
+
+Сетей Wi-Fi не слышно{0}
+No Wi-Fi networks heard{0}
+
+Роутер
+Router
+
+Роутер провайдера
+Provider's router
+
+Коммутатор (свитч)
+Switch
+
+NAS-хранилище
+NAS storage
+
+Сервер
+Server
+
+Компьютер
+Computer
+
+Ноутбук
+Laptop
+
+Мини-компьютер
+Mini PC
+
+Смартфон
+Smartphone
+
+Планшет
+Tablet
+
+Часы или браслет
+Watch or fitness band
+
+Телевизор
+TV
+
+ТВ-приставка
+TV box
+
+Игровая приставка
+Game console
+
+Колонка или саундбар
+Speaker or soundbar
+
+Ресивер или усилитель
+Receiver or amplifier
+
+Аудиоплеер
+Audio player
+
+Интернет-радио
+Internet radio
+
+Принтер или МФУ
+Printer or MFP
+
+Камера
+Camera
+
+Видеорегистратор
+Video recorder
+
+IP-телефон
+IP phone
+
+Умная розетка или выключатель
+Smart plug or switch
+
+Умный свет
+Smart light
+
+Датчик
+Sensor
+
+Центр умного дома
+Smart home hub
+
+Термостат или отопление
+Thermostat or heating
+
+Кондиционер
+Air conditioner
+
+Холодильник
+Fridge
+
+Стиральная машина
+Washing machine
+
+Кухонная техника
+Kitchen appliance
+
+Робот-пылесос
+Robot vacuum
+
+Садовая техника
+Garden equipment
+
+Электронная книга
+E-book reader
+
+Другое
+Other
+
+точка Wi-Fi
+Wi-Fi access point
+
+сервер
+server
+
+телевизор
+TV
+
+аудиоплеер
+audio player
+
+3D-принтер
+3D printer
+
+принтер
+printer
+
+видеорегистратор
+video recorder
+
+камера
+camera
+
+смартфон
+smartphone
+
+кондиционер
+air conditioner
+
+холодильник
+fridge
+
+компьютер
+computer
+
+Коммутатор
+Switch
+
+!Впишите модель с наклейки или отметьте "Не знаю модель".
+!Enter the model from the label or tick "I don't know the model".
+
+Впишите модель с наклейки или отметьте "Не знаю модель".
+Enter the model from the label or tick "I don't know the model".
+
+!Слишком коротко. Нужна модель целиком, как на наклейке.
+!Too short. The whole model is needed, as on the label.
+
+Слишком коротко. Нужна модель целиком, как на наклейке.
+Too short. The whole model is needed, as on the label.
+
+!Это описание, а не модель. Своё название впишите ниже, в "Моё название".
+!This is a description, not a model. Enter your own name below, in "My name".
+
+Это описание, а не модель. Своё название впишите ниже, в "Моё название".
+This is a description, not a model. Enter your own name below, in "My name".
+
+!Это марка, а нужна модель: посмотрите на наклейке.
+!This is a brand, but the model is needed: look at the label.
+
+Это марка, а нужна модель: посмотрите на наклейке.
+This is a brand, but the model is needed: look at the label.
+
+!Это MAC-адрес, а не модель. Модель на наклейке рядом.
+!This is a MAC address, not a model. The model is on the label next to it.
+
+Это MAC-адрес, а не модель. Модель на наклейке рядом.
+This is a MAC address, not a model. The model is on the label next to it.
+
+!Это IP-адрес, а не модель.
+!This is an IP address, not a model.
+
+Это IP-адрес, а не модель.
+This is an IP address, not a model.
+
+!Это серийный номер. Нужна строка Model или M/N.
+!This is a serial number. The Model or M/N line is needed.
+
+Это серийный номер. Нужна строка Model или M/N.
+This is a serial number. The Model or M/N line is needed.
+
+Похоже на серийный номер (S/N). Проверьте, что это строка Model или M/N.
+Looks like a serial number (S/N). Check that this is the Model or M/N line.
+
+Модель обычно пишут латинскими буквами и цифрами.
+Models are usually written in Latin letters and digits.
+
+Общая папка базы недоступна: {0}
+The shared database folder is not available: {0}
+
+Общая папка базы: {0}
+Shared database folder: {0}
+
+Что это
+What it is
+
+Марка
+Brand
+
+Модель
+Model
+
+Моё название
+My name
+
+Не знаю модель
+Model unknown
+
+Сохранить
+Save
+
+Что это за устройство: {0}
+What this device is: {0}
+
+Что это:
+What it is:
+
+Марка:
+Brand:
+
+Модель перепишите с наклейки снизу или сзади: строка Model или M/N, не S/N. Например: SG108E, а не "чёрный свитч".
+Copy the model from the label underneath or on the back: the Model or M/N line, not S/N. For example: SG108E, not "black switch".
+
+Модель:
+Model:
+
+Моё название:
+My name:
+
+Любое, как вам удобно: "Телевизор в спальне". Видите только вы.
+Anything convenient for you: "TV in the bedroom". Only you see it.
+
+Убрать ответ
+Remove the answer
+
+Отмена
+Cancel
+
+Да, это {0}
+Yes, it's: {0}
+
+Хорошо. В базу моделей ничего не попадёт.
+Fine. Nothing will go into the model database.
+
+Может быть, это {0}? Такая модель уже записана. Если нет, просто сохраните.
+Maybe it is {0}? Such a model is already recorded. If not, just save.
+
+Выберите из списка, что это.
+Choose from the list what it is.
+
+{0} Если верно, нажмите "Сохранить" ещё раз.
+{0} If correct, click "Save" again.
+
+рядом
+near
+
+недалеко
+not far
+
+далеко
+far
+
+{0} ({1} дБм)
+{0} ({1} dBm)
+
+подключено к этому ПК
+connected to this PC
+
+известно этому ПК
+known to this PC
+
+наушники
+headphones
+
+телефон
+phone
+
+наушники или гарнитура
+headphones or headset
+
+микрофон
+microphone
+
+автомобиль
+car
+
+телевизор или приставка
+TV or TV box
+
+колонка или аудиосистема
+speaker or audio system
+
+клавиатура
+keyboard
+
+мышь
+mouse
+
+игровой джойстик
+game controller
+
+клавиатура, мышь или пульт
+keyboard, mouse or remote
+
+принтер, сканер или камера
+printer, scanner or camera
+
+часы или другое носимое
+watch or other wearable
+
+игрушка
+toy
+
+медицинский прибор
+medical device
+
+AirPods 4 с шумоподавлением
+AirPods 4 with noise cancellation
+
+AirPods 5 (беспроводная зарядка)
+AirPods 5 (wireless charging)
+
+наушники {0}
+headphones {0}
+
+наушники, похоже на копию {0}
+headphones, looks like a copy of {0}
+
+наушники AirPods или Beats, модель не передают
+AirPods or Beats headphones, model not reported
+
+метка AirTag
+AirTag
+
+метка или аксессуар с поиском Apple
+tag or accessory with Apple Find My
+
+наушники AirPods
+AirPods headphones
+
+техника Apple в режиме поиска
+Apple device in Find My mode
+
+радиомаячок iBeacon
+iBeacon
+
+техника Apple (iPhone, iPad, Mac, часы)
+Apple device (iPhone, iPad, Mac, watch)
+
+не передают
+not reported
+
+техника Apple
+Apple device
+
+пульсометр или фитнес-браслет
+heart rate monitor or fitness band
+
+умные весы
+smart scales
+
+тонометр
+blood pressure monitor
+
+велодатчик или тренажёр
+bike sensor or trainer
+
+метка для поиска вещей Tile
+Tile item tracker
+
+метка для поиска вещей Samsung SmartTag
+Samsung SmartTag item tracker
+
+компьютер с Windows
+Windows computer
+
+{0}, {1} - {2}, устройств: {3}
+{0}, {1} - {2}, devices: {3}
+
+у того же устройства появился ещё один адрес
+the same device got another address
+
+этого адреса больше нет, само устройство в сети: {0}
+this address is gone, the device itself is online: {0}
+
+адрес был {0}
+address was {0}
+
+MAC был {0}
+MAC was {0}
+
+имя в сети было {0}
+network name was {0}
+
+открылись порты {0}
+ports opened: {0}
+
+не отвечают порты {0}
+ports not answering: {0}
+
+Снимки сети
+Network snapshots
+
+Различия
+Differences
+
+Показать и те, что не изменились
+Show unchanged ones too
+
+Сколько снимков хранить
+How many snapshots to keep
+
+Удалить отмеченные
+Delete selected
+
+Сравнить два последних
+Compare the last two
+
+Каждое полное сканирование сохраняется само, это снимок сети. Отметьте щелчком любые два снимка, и справа будет видно, что изменилось.
+Every full scan is saved automatically, that is a network snapshot. Click any two snapshots to select them, and the right side shows what changed.
+
+Дата и время
+Date and time
+
+Устройств
+Devices
+
+Изменений
+Changes
+
+Адреса
+Addresses
+
+Что
+What
+
+Адрес
+Address
+
+Вероятно, это
+Likely type
+
+Что изменилось
+What changed
+
+Имя в сети
+Network name
+
+Производитель
+Manufacturer
+
+Из файла...
+From file...
+
+Открыть снимок из файла
+Open a snapshot from a file
+
+Папка со снимками
+Snapshots folder
+
+Копировать
+Copy
+
+Хранить последних снимков:
+Keep the last snapshots:
+
+для каждой сети, старые удаляются сами
+for each network, old ones are deleted automatically
+
+файл {0}
+file {0}
+
+Предыдущего снимка этой сети нет, сравнить не с чем
+There is no previous snapshot of this network, nothing to compare with
+
+Изменений с предыдущего снимка этой сети: {0}
+Changes since the previous snapshot of this network: {0}
+
+стало
+after
+
+было
+before
+
+Удалить отмеченный
+Delete selected
+
+новое
+new
+
+пропало
+gone
+
+изменилось
+changed
+
+без изменений
+unchanged
+
+Снимков ещё нет. Нажмите "Сканировать": каждое полное сканирование сохраняется само.
+No snapshots yet. Click "Scan": every full scan is saved automatically.
+
+Пока один снимок. Сканируйте ещё раз, и их можно будет сравнить.
+Only one snapshot so far. Scan again, and they can be compared.
+
+Отмечено снимков: {0}. Чтобы сравнить, отметьте два.
+Snapshots selected: {0}. To compare, select two.
+
+Было {0}, стало {1}.\nНовых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Before {0}, after {1}.\nNew: {2}, gone: {3}, changed: {4}, unchanged: {5}.{6}
+
+\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
+It looks like these are different networks or different address ranges: almost everything will be new or gone.
+
+\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
+Gone means it did not answer that time: a phone may have been asleep, a computer turned off.
+
+Хранить по {0} последних снимков каждой сети?\n\nСтарых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
+Keep the last {0} snapshots of each network?\n\nOld snapshots to be deleted now: {1}. They cannot be restored.
+
+Удалить этот снимок?
+Delete this snapshot?
+
+Удалить эти снимки?
+Delete these snapshots?
+
+{0}\n\n{1}\n\nВернуть их будет нельзя.
+{0}\n\n{1}\n\nThey cannot be restored.
+
+Снимок не удалён:\n{0}
+The snapshot was not deleted:\n{0}
+
+Снимок сети (*.xml)|*.xml
+Network snapshot (*.xml)|*.xml
+
+Это не снимок сети, или файл испорчен.
+This is not a network snapshot, or the file is damaged.
+
+Было: {0}
+Before: {0}
+
+Стало: {0}
+After: {0}
+
+(не прочитаны)
+(not read)
+
+(читаю...)
+(reading...)
+
+(нужен вход)
+(sign-in needed)
+
+{0} (закрыта)
+{0} (locked)
+
+нет ping
+no ping
+
+<1 мс
+<1 ms
+
+в сети
+online
+
+не в сети
+offline
+
+ещё не проверено
+not checked yet
+
+Скачиваю базу производителей с сайта IEEE: файл {0} из {1}
+Downloading the manufacturer database from the IEEE site: file {0} of {1}
+
+сайт прислал не базу, а что-то другое
+the site sent something other than the database
+
+файл скачался не целиком
+the file was not downloaded completely
+
+новая база меньше прежней
+the new database is smaller than the previous one
+
+(небольшой производитель)
+(small manufacturer)
+
+(производитель скрыт)
+(manufacturer hidden)
+
+(виртуальный MAC)
+(virtual MAC)
+
+(случайный MAC)
+(random MAC)
+
+смартфон (Android)
+smartphone (Android)
+
+компьютер или принтер HP
+HP computer or printer
+
+робот-пылесос
+robot vacuum
+
+пылесос или очиститель воздуха
+vacuum cleaner or air purifier
+
+кондиционер или бытовая техника
+air conditioner or home appliance
+
+термостат или отопление
+thermostat or heating
+
+камера видеонаблюдения
+security camera
+
+весы или медприбор
+scales or medical device
+
+садовая техника
+garden equipment
+
+умный свет
+smart light
+
+крупная бытовая техника
+large home appliance
+
+мелкая бытовая техника
+small home appliance
+
+устройство умного дома
+smart home device
+
+шлюз телефонии (IP-телефон)
+telephony gateway (IP phone)
+
+камера или умный дом (IMILAB, Xiaomi)
+camera or smart home (IMILAB, Xiaomi)
+
+часы или браслет
+watch or fitness band
+
+роутер или точка Wi-Fi
+router or Wi-Fi access point
+
+стиральная или посудомоечная машина
+washing machine or dishwasher
+
+похоже на бытовую технику
+looks like a home appliance
+
+кухонная машина
+kitchen machine
+
+бытовая техника
+home appliance
+
+кабель
+cable
+
+виртуальная машина
+virtual machine
+
+сетевое оборудование
+network equipment
+
+роутер провайдера (вероятно)
+provider's router (probably)
+
+похоже на: {0}
+looks like: {0}
+
+интернет-радио
+internet radio
+
+звуковой процессор
+sound processor
+
+сетевой аудиоплеер
+network audio player
+
+колонка или саундбар
+speaker or soundbar
+
+ресивер или усилитель
+receiver or amplifier
+
+интернет-радио или колонка
+internet radio or speaker
+
+музыкальная система для дома
+home music system
+
+студийная или концертная аудиотехника
+studio or concert audio equipment
+
+музыкальную технику
+music equipment
+
+колонка
+speaker
+
+колонку Sonos
+Sonos speaker
+
+музыкальная система
+music system
+
+аудиотехника
+audio equipment
+
+похоже на сетевой аудиоплеер
+looks like a network audio player
+
+похоже на колонку Sonos
+looks like a Sonos speaker
+
+похоже на ресивер или колонку Denon, Marantz
+looks like a Denon or Marantz receiver or speaker
+
+этот компьютер
+this computer
+
+приставка PlayStation
+PlayStation console
+
+приставка Xbox
+Xbox console
+
+приставка Apple TV
+Apple TV box
+
+колонка HomePod
+HomePod speaker
+
+компьютер Mac
+Mac computer
+
+iPhone или iPad
+iPhone or iPad
+
+похоже на колонку или телевизор
+looks like a speaker or TV
+
+похоже на музыкальную технику
+looks like music equipment
+
+похоже
+looks like
+
+Xbox или Surface
+Xbox or Surface
+
+техника Samsung
+Samsung device
+
+техника LG
+LG device
+
+техника Google
+Google device
+
+смартфон/планшет
+smartphone/tablet
+
+есть веб-страница
+has a web page
+
+похоже на компьютер с Windows
+looks like a Windows computer
+
+Введите MAC-адрес целиком или его начало, не меньше 6 знаков: 30-FD-02
+Enter the whole MAC address or its beginning, at least 6 characters: 30-FD-02
+
+Виртуальный адрес: так подписываются виртуальные машины и контейнеры.
+Virtual address: this is how virtual machines and containers identify themselves.
+
+Это групповой адрес, у отдельного устройства такого не бывает.
+This is a group address, a single device never has one.
+
+Случайный адрес: устройство придумало его само, производителя по нему не узнать.\nТак делают телефоны и планшеты, иногда ноутбуки.
+Random address: the device made it up itself, the manufacturer cannot be found from it.\nPhones and tablets do this, sometimes laptops.
+
+Этот блок адресов поделён между многими небольшими фирмами.\nВведите адрес целиком или не меньше 9 знаков.
+This address block is shared among many small companies.\nEnter the whole address or at least 9 characters.
+
+Производителя нет в базе от {0}.\nОбновите базу (меню Справка) или поищите в интернете.
+The manufacturer is not in the database of {0}.\nUpdate the database (Help menu) or search the internet.
+
+\nПо одному производителю вид устройства не определить.
+The device type cannot be determined from the manufacturer alone.
+
+\nВероятно, это {0}.
+Probably {0}.
+
+телевизор или Roku
+TV or Roku
+
+телевизор или ТВ-приставка
+TV or TV box
+
+похоже на телевизор
+looks like a TV
+
+похоже на телевизор или колонку
+looks like a TV or speaker
+
+кабелем
+by cable
+
+по Wi-Fi
+by Wi-Fi
+
+: обычный отклик {0} мс.
+: usual response {0} ms.
+
+обычный отклик {0} мс.
+usual response {0} ms.
+
+Вы подтвердили: {0}.
+You confirmed: {0}.
+
+{0}Само сообщает, что умеет: {1}.
+{0}It reports what it can do: {1}.
+
+{0}Открытая база ({1}), {2}: {3}.
+{0}Open database ({1}), {2}: {3}.
+
+{0}Такие MAC-адреса выдаются с {1} года, значит, устройство не старше.
+{0}Such MAC addresses are issued since {1}, so the device is not older.
+
+{0}, код {1}
+{0}, code {1}
+
+\nСейчас не отвечает: вывод по тому, что узнали раньше.
+It does not answer now: the conclusion is based on what was learned earlier.
+
+камера или видеорегистратор
+camera or video recorder
+
+сервер умного дома
+smart home server
+
+домашний сервер
+home server
+
+колонки SVS Prime Wireless
+SVS Prime Wireless speakers
+
+пульт Android TV
+Android TV remote
+
+печать
+printing
+
+умный дом Matter
+Matter smart home
+
+общие папки
+shared folders
+
+вход SSH
+SSH login
+
+\nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.
+How to check: remember which devices you connected to Wi-Fi, turn them off and scan again. If the line becomes "offline", that is the one. Then press F2 to enter a name.\nIf nothing fits, change the Wi-Fi password.
+
+Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
+What this is could not be determined.\nMost often these are: a smart plug or lamp, a home appliance, a camera, a phone, a laptop with a closed firewall.{0}
+
+Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.\nЧаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.
+Unclear what this is: the device has a web page, it can be opened by double-clicking.\nMost often this is a router or Wi-Fi access point, a camera, a printer, an audio player or radio, a smart appliance.
+
+Вероятно, его выдал провайдер: такие обычно выдают с договором.
+It was probably supplied by the provider: such routers usually come with the contract.
+
+Роутер бывает свой и от провайдера, по сети это не видно.
+A router can be your own or the provider's, this cannot be seen over the network.
+
+Через этот роутер компьютер выходит в интернет.\n{0}Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+The computer reaches the internet through this router.\n{0}To mark it exactly: right-click, "Yes, it is...", and choose "Router" (your own) or "Provider's router".
+
+По косвенным признакам
+By indirect signs
+
+\nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
+For this brand it can be a TV, phone, fridge, washing machine, soundbar or air conditioner.
+
+\nУ этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
+For this brand it can be a Mac, iPhone, iPad, Apple TV or HomePod speaker.
+
+\nУ этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
+For this brand it can be a Pixel phone, Chromecast, Nest speaker or sensor.
+
+\nУстройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
+The device accepts Chromecast. It can be a TV, TV box, speaker, soundbar or audio player.
+
+\nУстройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
+The device accepts AirPlay. It can be a speaker, audio player, receiver, Apple TV or TV.
+
+\nКолонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
+Speakers, audio players, receivers and radios connect to the network to play music from the internet and from a phone. By itself this is not a sign of a break-in.{0}
+
+\nКак проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+How to check: unplug it from the socket and scan again. If the line becomes "offline", that is the one. Then press F2 to enter a name.
+
+\nХолодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
+Fridges, air conditioners, washing and kitchen machines, vacuums, plugs and lamps with Wi-Fi keep in touch with their app, which is why they are visible in the network. By itself this is not a sign of a break-in.{0}
+
+\nЧтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.\nЗатем F2 на этой строке, чтобы вписать имя.
+To find out whose it is: on the phone open Settings, Wi-Fi, your network and compare the IP address with {0}.\nThen press F2 on this line to enter a name.
+
+Загружена прошлая версия.
+The previous version was loaded.
+
+Прошлой версии нет, список начат заново.
+There is no previous version, the list was started anew.
+
+Список устройств повреждён. {0}\nПовреждённый файл сохранён:\n{1}
+The device list is damaged. {0}\nThe damaged file was saved:\n{1}
+
+Состояние
+Status
+
+Моё имя
+My name
+
+Уверенность
+Confidence
+
+Отклик
+Response
+
+Порты
+Ports
+
+Общие папки
+Shared folders
+
+Комментарий
+Comment
+
+Последний раз в сети
+Last online
+
+Впервые замечено
+First seen
+
+Место
+Place
+
+Скорость
+Speed
+
+Порт свича
+Switch port
+
+сертификат
+certificate
+
+сертификат: {0}
+certificate: {0}
+
+веб-сервер: {0}
+web server: {0}
+
+вход в: {0}
+sign-in to: {0}
+
+страница: {0}
+page: {0}
+
+служба Windows
+Windows service
+
+папки Apple
+Apple folders
+
+умный дом MQTT
+MQTT smart home
+
+папки NFS
+NFS folders
+
+телефония SIP
+SIP telephony
+
+отладка Android
+Android debugging
+
+удалённый экран VNC
+VNC remote screen
+
+управление провайдера
+provider management
+
+розетки TP-Link Kasa
+TP-Link Kasa plugs
+
+видеонаблюдение XMeye
+XMeye video surveillance
+
+видеонаблюдение Dahua
+Dahua video surveillance
+
+сканер Brother
+Brother scanner
+
+лампы Yeelight
+Yeelight lamps
+
+веб
+web
+
+папки Windows
+Windows folders
+
+удалённый рабочий стол
+remote desktop
+
+видео
+video
+
+похоже на IP-телефон
+looks like an IP phone
+
+похоже на ТВ-приставку
+looks like a TV box
+
+предположительно
+presumably
+
+точно
+exactly
+
+Место в сети
+Place in the network
+
+через него этот компьютер выходит в интернет
+this computer reaches the internet through it
+
+адрес этого компьютера
+address of this computer
+
+Само называет себя
+Calls itself
+
+MAC-адрес
+MAC address
+
+случайный: так прячутся от слежки телефоны, планшеты, иногда ноутбуки
+random: phones, tablets and sometimes laptops hide from tracking this way
+
+похоже на смартфон/планшет
+looks like a smartphone/tablet
+
+Производитель по MAC
+Manufacturer by MAC
+
+Объявленные умения
+Announced capabilities
+
+Страница и службы
+Page and services
+
+Открытые порты
+Open ports
+
+Запрос адреса (DHCP)
+Address request (DHCP)
+
+Открытая база
+Open database
+
+возможно,
+possibly,
+
+рядом слышно "{0}", вероятно, это же устройство
+"{0}" is heard nearby, probably the same device
+
+Тип системы
+System type
+
+Linux, Android или Apple: так отвечает и почти вся бытовая техника
+Linux, Android or Apple: almost all home appliances answer like this too
+
+так отвечает Windows
+this is how Windows answers
+
+так отвечает сетевое оборудование и простая умная техника
+this is how network equipment and simple smart devices answer
+
+Подключение
+Connection
+
+, обычный отклик {0} мс
+, usual response {0} ms
+
+обычный отклик {0} мс
+usual response {0} ms
+
+Своя база
+Own database
+
+: так ответили на другом вашем ПК
+: answered this way on your other PC
+
+так ответили на другом вашем ПК
+answered this way on your other PC
+
+: такая же модель уже подтверждена
+: the same model is already confirmed
+
+такая же модель уже подтверждена
+the same model is already confirmed
+
+: у неё такие же порты и производитель, но это может быть и другая модель
+: it has the same ports and manufacturer, but it may be a different model
+
+у неё такие же порты и производитель, но это может быть и другая модель
+it has the same ports and manufacturer, but it may be a different model
+
+подтверждено вами
+confirmed by you
+
+подтверждено на другом вашем ПК
+confirmed on your other PC
+
+почти наверняка
+almost certainly
+
+вероятно
+probably
+
+Уверенность: {0}.
+Confidence: {0}.
+
+Сходится: {0}.
+Agrees: {0}.
+
+\nНо есть и другой признак: {0} говорит, что это {1}.
+But there is another sign: {0} says it is {1}.
+
+имя: {0}
+name: {0}
+
+система: {0}
+system: {0}
+
+список: {0}
+list: {0}
+
+система:
+system:
+
+список:
+list:
+
+похоже на технику с Android
+looks like an Android device
+
+порт 67 занят другой программой или вторым сканером
+port 67 is taken by another program or a second scanner
+
+сканер запущен без установки
+the scanner is running without installation
+
+Windows считает эту сеть общественной
+Windows considers this network public
+
+никто не ответил
+nobody answered
+
+не удалось узнать у Windows, частная ли это сеть
+could not find out from Windows whether this network is private
+
+Сканер не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней второго раздатчика адресов. Остальное работает как обычно.\n\n
+The scanner cannot see two things: who is connecting to the network right now and whether there is a second DHCP server in it. Everything else works as usual.\n\n
+
+{0}Причина: сканер запущен без установки. Чтобы видеть и это, откройте меню Справка, "Установить на этот компьютер". Windows один раз спросит подтверждение.
+{0}Reason: the scanner is running without installation. To see this too, open the Help menu, "Install on this computer". Windows will ask for confirmation once.
+
+{0}Причина: Windows отметила эту сеть как общественную, например как в кафе, и держит входы закрытыми.\n\nЕсли это ваша домашняя или рабочая сеть, отметьте её как частную: Параметры, Сеть и Интернет, Свойства подключения, "Частные" (Private). Потом закройте и снова откройте сканер. В чужой сети лучше оставить как есть.
+{0}Reason: Windows marked this network as public, as in a cafe, and keeps incoming connections closed.\n\nIf this is your home or work network, mark it as private: Settings, Network & Internet, Connection properties, "Private". Then close and reopen the scanner. In someone else's network better leave it as is.
+
+\n\nСетью на этом компьютере управляет ещё и {0}. Если в нём есть список разрешённых программ, добавьте туда {1}: входящие UDP 67 и 68, только местная сеть.
+\n\nNetworking on this computer is also managed by {0}. If it has a list of allowed programs, add {1} there: incoming UDP 67 and 68, local network only.
+
+{0}Причина: {1}.{2}
+{0}Reason: {1}.{2}
+
+включить
+turn on
+
+ВЫКЛЮЧИТЬ, доступ мог остаться открытым
+TURN OFF, access may have stayed open
+
+Правило брандмауэра "{0}" не удалось {1}: {2}
+Firewall rule "{0}" could not {1}: {2}
+
+доступ в брандмауэре Windows не настроен, установите сканер заново
+access in Windows Firewall is not set up, reinstall the scanner
+
+служба брандмауэра Windows не отвечает
+the Windows Firewall service does not answer
+
+нет задачи Windows, переустановите сканер
+there is no Windows task, reinstall the scanner
+
+доступ в брандмауэре не открылся
+access in the firewall did not open
+
+Доступ: {0}
+Access: {0}
+
+, установлена
+, installed
+
+установлена
+installed
+
+, без установки
+, not installed
+
+без установки
+not installed
+
+, 64 бита
+, 64-bit
+
+64 бита
+64-bit
+
+, 32 бита
+, 32-bit
+
+32 бита
+32-bit
+
+, жирный
+, bold
+
+жирный
+bold
+
+Процессор {0}, потоков {1}
+Processor {0}, {1} threads
+
+Плата {0}
+Board {0}
+
+Компьютер {0}
+Computer {0}
+
+Память {0} ГБ
+Memory {0} GB
+
+Видеокарта {0}
+Graphics {0}
+
+(ссылка)
+(link)
+
+(путь)
+(path)
+
+(почта)
+(email)
+
+(имя)
+(name)
+
+(адрес)
+(address)
+
+Причина:
+Reason:
+
+(текст убран)
+(text removed)
+
+Адрес для сообщений неверный.
+The address for messages is wrong.
+
+Сайт не подтвердил, что сообщение получено.
+The site did not confirm that the message was received.
+
+Нет связи с сайтом.
+No connection to the site.
+
+Сегодня сайт принял уже слишком много сообщений. Попробуйте завтра.
+The site has already accepted too many messages today. Try tomorrow.
+
+Сообщение слишком большое. Уберите одну из картинок.
+The message is too large. Remove one of the pictures.
+
+Сайт не принял сообщение ({0}).
+The site did not accept the message ({0}).
+
+Связь с сайтом прервалась.
+The connection to the site was interrupted.
+
+Неизвестный сбой
+Unknown failure
+
+(описание убрано: список названий сейчас не прочитать)
+(description removed: the list of names cannot be read now)
+
+Прошлый запуск программы{0} закончился сбоем.\n{1}
+The previous run of the program{0} ended with a failure.\n{1}
+
+Картинка к сообщению
+Picture for the message
+
+Чтобы скрыть лишнее, например имена или адреса, обведите это место мышью: оно закрасится чёрным.
+To hide something, for example names or addresses, circle that area with the mouse: it will be painted black.
+
+Готово
+Done
+
+Убрать закраску
+Remove painting
+
+Не прикладывать
+Do not attach
+
+Сообщить об ошибке
+Report a bug
+
+Высказать пожелание
+Suggest an improvement
+
+Ваше сообщение
+Your message
+
+Сведения о программе
+Program information
+
+Ваша почта, если нужен ответ
+Your email, if you want a reply
+
+Приложить сведения о программе. Лишнее здесь можно стереть:
+Attach program information. You can delete anything unnecessary here:
+
+Дальше отправлять отчёты о сбоях автоматически, без этого окна
+From now on send crash reports automatically, without this window
+
+Отправить
+Send
+
+Закрыть
+Close
+
+Добавить картинку...
+Add a picture...
+
+Снять окно сканера
+Capture window
+
+Обратная связь
+Feedback
+
+{0}: произошла ошибка
+{0}: an error occurred
+
+или вставьте снимок: Ctrl+V
+or paste a screenshot: Ctrl+V
+
+Ваша почта, если нужен ответ:
+Your email, if you want a reply:
+
+Уходит то же, что видно в этом окне, без вашего текста и картинок. Выключается в меню Справка
+The same as seen in this window is sent, without your text and pictures. Turned off in the Help menu
+
+В программе произошла ошибка, это наша вина. Помогите её исправить: напишите, что вы делали перед этим. Если программа ведёт себя странно, закройте её и откройте снова.
+An error occurred in the program, it is our fault. Help us fix it: write what you were doing before it. If the program behaves strangely, close and reopen it.
+
+Что вы делали, что случилось и что должно было быть?
+What were you doing, what happened and what should have happened?
+
+Чего не хватает или что сделать удобнее?
+What is missing or what could be more convenient?
+
+Программа сама ничего не отправляет.
+The program sends nothing by itself.
+
+Уйдёт только то, что видно в этом окне, и только когда вы нажмёте "Отправить".
+Only what is seen in this window is sent, and only when you click "Send".
+
+Скопировано.
+Copied.
+
+Не скопировалось: буфер обмена занят другой программой. Попробуйте ещё раз.
+Not copied: the clipboard is busy with another program. Try again.
+
+Картинки|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+
+Картинки к сообщению
+Pictures for the message
+
+Это не картинка, или она слишком большая: {0}
+This is not a picture, or it is too large: {0}
+
+На снимке видны названия и адреса ваших устройств. Щёлкните по картинке, чтобы закрасить лишнее.
+The screenshot shows names and addresses of your devices. Click the picture to paint over anything unnecessary.
+
+Можно приложить не больше пяти картинок.
+No more than five pictures can be attached.
+
+Приложенная картинка
+Attached picture
+
+Щёлкните, чтобы посмотреть крупно, закрасить лишнее или убрать
+Click to view it large, paint over anything unnecessary or remove it
+
+Отправляю...
+Sending...
+
+{0} Текст остался в окне, можно отправить ещё раз.
+{0} The text stayed in the window, you can send again.
+
+Если понадобится, мы ответим вам на почту.
+If needed, we will reply to your email.
+
+Спасибо! Сообщение получено.{0}
+Thank you! The message was received.{0}
+
+Больше не показывать эту подсказку
+Do not show this tip again
+
+Больше не показывать никакие подсказки
+Do not show any tips
+
+Вернуть можно в меню "Справка", "Показывать подсказки"
+You can bring them back in the "Help" menu, "Show tips"
+
+Как проверить кабель, не доставая его из стены
+How to test a cable without pulling it out of the wall
+
+Порты свича: что это и как включить
+Switch ports: what it is and how to turn it on
+
+Зачем это нужно
+Why it is needed
+
+Если связь пропадает или скорость упала до 100 Мбит/с, часто виноват кабель. Многие управляемые свичи умеют проверить его сами. Приборы не нужны, и кабель не надо доставать из стены.
+If the connection drops or the speed fell to 100 Mbit/s, the cable is often to blame. Many managed switches can test it themselves. No instruments are needed, and the cable does not have to come out of the wall.
+
+Как это работает
+How it works
+
+Свич посылает в кабель короткий импульс. От обрыва или замыкания импульс возвращается, как эхо. По времени свич вычисляет, на каком расстоянии повреждение, обычно с точностью до нескольких метров.
+The switch sends a short pulse into the cable. From a break or short circuit the pulse comes back like an echo. From the time the switch calculates how far away the damage is, usually within a few metres.
+
+Как проверить
+How to check
+
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел Diagnostics, а в нём Copper Test, Cable Test или Cable Diagnostics.\n3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.\n4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
+1. Open the switch settings page in a browser.\n2. Find the Diagnostics section, and in it Copper Test, Cable Test or Cable Diagnostics.\n3. Choose the port the cable is connected to. If the switch is connected to the scanner, the port is shown on the network map.\n4. Run the test. The connection on this port will drop for a few seconds, so do not test the port through which copying is going on or this computer works.
+
+Что означает результат
+What the result means
+
+OK - кабель целый.\nOpen - обрыв, или на другом конце ничего не подключено. Рядом обычно указано расстояние.\nShort - замыкание между жилами.\nЕсли кабель очень короткий или устройство на другом конце выключено, результат бывает неточным.
+OK - the cable is intact.\nOpen - a break, or nothing is connected at the other end. The distance is usually shown next to it.\nShort - a short circuit between wires.\nIf the cable is very short or the device at the other end is off, the result may be inaccurate.
+
+Если управляемого свича нет
+If there is no managed switch
+
+Подключите на это же место другой кабель и сканируйте снова: скорость от этого компьютера до каждого устройства видна в столбце "Скорость".
+Connect another cable in the same place and scan again: the speed from this computer to each device is shown in the "Speed" column.
+
+Сканер покажет, в какой порт свича включено каждое устройство, с какой скоростью оно подключено и нет ли на порту ошибок. Так легко найти нужный кабель или понять, почему компьютер работает медленно.
+The scanner will show which switch port each device is plugged into, at what speed it is connected and whether the port has errors. This makes it easy to find the right cable or understand why a computer is slow.
+
+Что такое SNMP
+What SNMP is
+
+Это общий для разных марок способ спросить у сетевого устройства о его состоянии. Сканер только читает и ничего не меняет.
+It is a common way, across brands, to ask a network device about its state. The scanner only reads and changes nothing.
+
+Где он бывает
+Where it exists
+
+В управляемых свичах, у которых есть своя страница настроек. В обычных свичах без настроек его нет. В домашних роутерах и роутерах провайдера его обычно тоже нет, или он закрыт провайдером.
+In managed switches that have their own settings page. Ordinary switches without settings do not have it. Home routers and provider routers usually do not have it either, or the provider has closed it.
+
+Как включить
+How to turn it on
+
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.\n3. Включите SNMP, версия 2c.\n4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.\n5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.\n6. Сохраните настройки, чтобы они остались после выключения свича.\n7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
+1. Open the switch settings page in a browser.\n2. Find the SNMP section, and in it Communities. The section may be separate or inside Management, System, Administration or Security.\n3. Turn on SNMP, version 2c.\n4. Make up a community string and add it with read-only rights: Read Only. Do not use a password or the word public: everyone knows it, and some switches have it set at the factory.\n5. If the switch allows it, permit access only from this computer's address.\n6. Save the settings so that they remain after the switch is turned off.\n7. Enter the switch address and this community string in the scanner: "Scan" menu, "Switch ports...".
+
+Подробнее о таком способе в Википедии
+More about this method on Wikipedia
+
+Подробнее о SNMP в Википедии
+More about SNMP on Wikipedia
+
+Найти инструкцию в Google
+Find instructions on Google
+
+Найти в Google инструкцию для {0}
+Find instructions for {0} on Google
+
+возможно, {0}
+possibly {0}
+
+модель, которую само называет
+model it reports itself
+
+имя в сети
+network name
+
+служба {0}
+service {0}
+
+вход в:
+sign-in to:
+
+страница:
+page:
+
+страница устройства
+device page
+
+окно входа
+sign-in window
+
+веб-сервер:
+web server:
+
+веб-сервер
+web server
+
+запрос адреса (DHCP)
+address request (DHCP)
+
+начало MAC
+MAC beginning
+
+техника
+device
+
+имя в Bluetooth
+Bluetooth name
+
+Был в сети
+Last online
+
+Сканировать
+Scan
+
+Начать или остановить (F5 / Esc)
+Start or stop (F5 / Esc)
+
+Авто
+Auto
+
+Определить сеть этого компьютера и подставить её адреса
+Detect this computer's network and fill in its addresses
+
+Сравнить
+Compare
+
+Что изменилось в сети: каждое полное сканирование сохраняется само, с датой и временем. Открывается вкладка "Снимки", там можно сравнить любые два
+What changed in the network: every full scan is saved automatically, with date and time. Opens the "Snapshots" tab, where any two can be compared
+
+Карта сети
+Network map
+
+Роутер в середине, устройства по видам или по местам. Можно подписать, напечатать и сохранить в PDF (Ctrl+M)
+Router in the middle, devices by type or by place. It can be labelled, printed and saved as PDF (Ctrl+M)
+
+Показать папки
+Show folders
+
+Узнать и раскрыть общие папки всех устройств в сети, у которых они могут быть (порт 445). Windows войдёт на них с вашей учёткой
+Find and expand the shared folders of all devices in the network that may have them (port 445). Windows will sign in to them with your account
+
+Показать только строки с этим текстом
+Show only rows with this text
+
+Только в сети
+Online only
+
+Все
+All
+
+Кабель
+Cable
+
+USB-приёмники
+USB receivers
+
+Снимки
+Snapshots
+
+Совет по каналам Wi-Fi
+Wi-Fi channel advice
+
+Ваша сеть:
+Your network:
+
+Ваша сеть Wi-Fi
+Your Wi-Fi network
+
+Устройства Bluetooth
+Bluetooth devices
+
+Ход сканирования
+Scan progress
+
+&Устройство
+&Device
+
+Язык (Language)
+Language
+
+Язык сменится, когда вы закроете и снова откроете программу.
+The language will change when you close and reopen the program.
+
+&Файл
+&File
+
+Экспорт в CSV или HTML...
+Export to CSV or HTML...
+
+Загрузить имена из файла...
+Load names from a file...
+
+Сохранить список с именами в файл...
+Save the list with names to a file...
+
+Выход
+Exit
+
+&Сканирование
+&Scan
+
+Сканировать диапазон
+Scan the range
+
+Остановить
+Stop
+
+Карта сети...
+Network map...
+
+Порты свича...
+Switch ports...
+
+Советы по сети...
+Network tips...
+
+Сравнить снимки сети
+Compare network snapshots
+
+Показать запомненные устройства, которых нет в таблице
+Show remembered devices that are not in the table
+
+Разбудить по MAC...
+Wake up by MAC...
+
+Настройки...
+Settings...
+
+&Вид
+&View
+
+Столбцы
+Columns
+
+Светлая схема
+Light scheme
+
+Тёмная схема
+Dark scheme
+
+Цвет фона...
+Background colour...
+
+С&правка
+&Help
+
+Полезно знать
+Good to know
+
+Что включено в каждый порт свича...
+What is plugged into each switch port...
+
+Как проверить кабель, не доставая его из стены...
+How to test a cable without pulling it out of the wall...
+
+Показывать подсказки
+Show tips
+
+Снята - программа сама ничего не показывает, или часть подсказок отключена. Щелчок возвращает все
+Unticked - the program shows nothing by itself, or some tips are turned off. A click brings them all back
+
+Подсказки отключены
+Tips are turned off
+
+Все подсказки снова включены
+All tips are turned on again
+
+Определить устройство по MAC...
+Identify a device by MAC...
+
+Обновить базу производителей (MAC)
+Update the manufacturer database (MAC)
+
+Сайт KDG Gold (kdggold.com)
+KDG Gold website (kdggold.com)
+
+Установить на этот компьютер...
+Install on this computer...
+
+Сообщить об ошибке или пожелании...
+Report a bug or suggestion...
+
+Отправлять отчёты о сбоях автоматически
+Send crash reports automatically
+
+При сбое программа сама отправит описание ошибки и сведения о компьютере, без окна. Без имён устройств, адресов и вашего текста
+If the program fails, it sends the error description and computer information by itself, without a window. Without device names, addresses or your text
+
+О программе
+About
+
+KDG Gold, Кипр. Открыть страницу программы
+KDG Gold, Cyprus. Open the program page
+
+Сайт KDG Gold, Кипр
+KDG Gold website, Cyprus
+
+Сеть:
+Network:
+
+От:
+From:
+
+До:
+To:
+
+Фильтр:
+Filter:
+
+Замер скорости остановлен
+Speed measurement stopped
+
+Имя
+Name
+
+Сигнал
+Signal
+
+Связь с этим ПК
+Link to this PC
+
+В таблице сети
+In the network table
+
+Название приёмника
+Receiver name
+
+Код USB
+USB code
+
+Спросить модель у устройства
+Ask the device for its model
+
+Вид MAC: через тире или через двоеточие. Так он показывается и копируется
+MAC format: with dashes or colons. This is how it is shown and copied
+
+Устройства сети
+Network devices
+
+Настройки не сохранены:\n{0}
+Settings were not saved:\n{0}
+
+Список устройств не прочитан:\n{0}\n\n{1}
+The device list was not read:\n{0}\n\n{1}
+
+Программа запущена от имени администратора. Для работы это не нужно, достаточно обычного запуска
+The program is running as administrator. This is not needed, a normal start is enough
+
+Список устройств не сохранён:\n{0}\n\n{1}
+The device list was not saved:\n{0}\n\n{1}
+
+Сеть не найдена: подключите кабель или Wi-Fi, адреса подставятся сами
+No network found: connect a cable or Wi-Fi, the addresses will be filled in automatically
+
+Адреса оставлены те, что вы выбрали сами. Вся сеть - кнопка "Авто"
+The addresses you chose yourself were kept. The whole network - "Auto" button
+
+(сеть большая, взята ваша часть)
+(the network is large, your part was taken)
+
+. Другие сети - в списке "Сеть"
+. Other networks - in the "Network" list
+
+Другие сети - в списке "Сеть"
+Other networks are in the "Network" list
+
+Начало диапазона: нужен адрес вида 192.168.1.0
+Range start: an address like 192.168.1.0 is needed
+
+Конец диапазона: нужен адрес вида 192.168.1.255
+Range end: an address like 192.168.1.255 is needed
+
+Конец диапазона меньше начала
+The range end is lower than the start
+
+Слишком большой диапазон: не больше 4096 адресов за раз
+The range is too large: no more than 4096 addresses at a time
+
+Это служебный адрес сети, устройств на нём не бывает
+This is a network service address, there are no devices on it
+
+Нажмите "Сканировать" (F5), чтобы узнать, кто в сети
+Click "Scan" (F5) to find out who is in the network
+
+Не удалось понять: {0}, они только на вкладке "Все".
+Could not tell: {0}, they are only on the "All" tab.
+
+Кабель или Wi-Fi, определено по скорости ответа и типу устройства.{0}
+Cable or Wi-Fi, determined by response speed and device type.{0}
+
+Слушаю эфир Wi-Fi, от 10 до 20 секунд...
+Listening to the Wi-Fi airwaves, 10 to 20 seconds...
+
+Слышно точек Wi-Fi: {0}. Какая сеть ваша, понять не удалось: выберите её в списке "Ваша сеть".
+Wi-Fi access points heard: {0}. Could not tell which network is yours: choose it in the "Your network" list.
+
+\r\n\r\nЕсли в доме несколько своих сетей, меняйте канал у одной, а потом нажмите "Проверить каналы" снова: иначе обе могут оказаться на одном канале.
+\r\n\r\nIf there are several networks of your own in the home, change the channel of one, then click "Check channels" again: otherwise both may end up on the same channel.
+
+Слушать, кто подключается к сети
+Listen to who connects to the network
+
+Подключаясь, устройство называет имя и тип системы. Доступ в брандмауэре открывается на это время и закрывается при выходе. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
+When connecting, a device reports its name and system type. Firewall access is opened for this time and closed on exit. Sometimes the router takes such requests for itself, then the scanner will not hear them
+
+выключено в меню Сканирование: "Слушать, кто подключается к сети"
+turned off in the Scan menu: "Listen to who connects to the network"
+
+Слушать, кто подключается к сети (не вышло: {0})
+Listen to who connects to the network (failed: {0})
+
+. Такого в списке ещё не было, просканируйте сеть (F5)
+. This one was not in the list yet, scan the network (F5)
+
+Такого в списке ещё не было, просканируйте сеть (F5)
+This one was not in the list yet, scan the network (F5)
+
+Bluetooth: ищу устройства рядом, около 12 секунд...
+Bluetooth: looking for devices nearby, about 12 seconds...
+
+метка
+tag
+
+Bluetooth: модель можно спросить только у iPhone, iPad, Mac и часов Apple.
+Bluetooth: the model can only be asked from an iPhone, iPad, Mac and Apple Watch.
+
+Bluetooth: спрашиваю модель у {0}, до 30 секунд...
+Bluetooth: asking {0} for its model, up to 30 seconds...
+
+Bluetooth: {0} ответило, модель: {1}
+Bluetooth: {0} answered, model: {1}
+
+Bluetooth: {0} не ответило. Разблокируйте устройство рядом с компьютером, обновите список и спросите ещё раз.
+Bluetooth: {0} did not answer. Unlock the device next to the computer, refresh the list and ask again.
+
+Bluetooth: ошибка. {0}
+Bluetooth: error. {0}
+
+Bluetooth рядом: {0}. Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Bluetooth nearby: {0}. Devices of neighbours and passers-by are visible here too: these are not connections to you. Phones, watches and tags change their address to protect against tracking. iPhone model: right-click the row.
+
+Bluetooth на этом компьютере выключен. Включить можно в Параметрах Windows (Устройства, Bluetooth) или в Диспетчере устройств.
+Bluetooth is turned off on this computer. It can be turned on in Windows Settings (Devices, Bluetooth) or in Device Manager.
+
+Модуль Bluetooth не обнаружен. Чтобы видеть устройства Bluetooth, нужен компьютер с ним или USB-адаптер Bluetooth.
+No Bluetooth module found. To see Bluetooth devices, a computer with one or a USB Bluetooth adapter is needed.
+
+Не удалось прочитать список USB. {0}
+Could not read the USB list. {0}
+
+Приёмников в этом компьютере нет.
+There are no receivers in this computer.
+
+{0}Мыши, клавиатуры, геймпады и гарнитуры со своим радиоканалом, это не Bluetooth. Видны только приёмники, вставленные в этот компьютер.
+{0}Mice, keyboards, gamepads and headsets with their own radio link, this is not Bluetooth. Only receivers plugged into this computer are visible.
+
+(без имени)
+(no name)
+
+Останавливаю...
+Stopping...
+
+Остановлено.
+Stopped.
+
+Готово {0}.
+Done {0}.
+
+, не проверено: {0}
+, not checked: {0}
+
+не проверено: {0}
+not checked: {0}
+
+, новых: {0}
+, new: {0}
+
+новых: {0}
+new: {0}
+
+. База MAC устарела: Справка, Обновить базу производителей
+. The MAC database is outdated: Help, Update the manufacturer database
+
+База MAC устарела: Справка, Обновить базу производителей
+The MAC database is outdated: Help, Update manufacturer database
+
+Сравнить ({0})
+Compare ({0})
+
+Ничего не изменилось
+Nothing changed
+
+Изменений: {0}
+Changes: {0}
+
+{0} с прошлого сканирования ({1}).\n{2}
+{0} since the last scan ({1}).\n{2}
+
+. Снимок сохранён
+. Snapshot saved
+
+Снимок сохранён
+Snapshot saved
+
+. Снимок НЕ сохранён: в папку программы нельзя писать
+. Snapshot NOT saved: the program folder is not writable
+
+Снимок НЕ сохранён: в папку программы нельзя писать
+Snapshot NOT saved: the program folder is not writable
+
+. Снимок НЕ сохранён: диск заполнен или недоступен
+. Snapshot NOT saved: the disk is full or unavailable
+
+Снимок НЕ сохранён: диск заполнен или недоступен
+Snapshot NOT saved: the disk is full or unavailable
+
+Определить устройство по MAC
+Identify a device by MAC
+
+Поиск откроется в браузере. Отправляется только начало адреса, по которому узнают производителя, а не номер вашего устройства.
+The search opens in the browser. Only the beginning of the address is sent, which identifies the manufacturer, not the number of your device.
+
+Справочник MAC
+MAC lookup
+
+Поиск в Google
+Google search
+
+MAC-адрес:
+MAC address:
+
+Признаки
+Signs
+
+Признак
+Sign
+
+Что видно
+What is seen
+
+О чём говорит
+What it tells
+
+Что это, определить не удалось
+What it is could not be determined
+
+Сейчас не в сети, показано то, что узнали раньше.
+Offline now, showing what was learned earlier.
+
+не виден
+not visible
+
+(не сходится)
+(does not agree)
+
+{0}\nПроверяю глубже, это займёт до полуминуты...
+{0}\nChecking deeper, this will take up to half a minute...
+
+. На глубокую проверку не ответило.
+. Did not answer the deep check.
+
+На глубокую проверку не ответило.
+Did not answer the deep check.
+
+Проверить ещё раз
+Check again
+
+Определить по MAC...
+Identify by MAC...
+
+База производителей обновлена: {0}, записей {1}
+Manufacturer database updated: {0}, {1} records
+
+База производителей не обновлена, работает прежняя от {0}
+Manufacturer database not updated, the previous one from {0} is in use
+
+База производителей не обновлена:\n{0}\n\nПрежняя база ({1}) цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес standards-oui.ieee.org, порт 443.
+Manufacturer database not updated:\n{0}\n\nThe previous database ({1}) is intact and works. Check the internet and whether the firewall blocks the program: it needs standards-oui.ieee.org, port 443.
+
+Сканирование. Подробности получены: {0} из {1}
+Scanning. Details received: {0} of {1}
+
+Добавлено запомненных устройств: {0}
+Remembered devices added: {0}
+
+Устройств в списке: {0}
+Devices in the list: {0}
+
+Найдено устройств: {0}
+Devices found: {0}
+
+почти готово
+almost done
+
+{0} мин{1}
+{0} min{1}
+
+осталось около {0}
+about {0} left
+
+Свернуть папки
+Collapse folders
+
+Измеряю скорость: 0 из {0}
+Measuring speed: 0 of {0}
+
+Измеряю скорость: {0} из {1}
+Measuring speed: {0} of {1}
+
+Число приблизительное.
+The number is approximate.
+
+Скорость: неизвестна, устройство не в сети.
+Speed: unknown, the device is offline.
+
+Скорость: измеряется, подождите немного.
+Speed: being measured, please wait a little.
+
+Скорость: измерить не удалось, устройство не отвечает на большие запросы.
+Speed: could not be measured, the device does not answer large requests.
+
+\nПорт свича {0}: {1}
+\nSwitch port {0}: {1}
+
+Скорость: {0}, с такой скоростью этот компьютер подключён к сети.{1}
+Speed: {0}, this computer is connected to the network at this speed.{1}
+
+Скорость ещё не измерена: нажмите кнопку "{0}".
+Speed not measured yet: click the "{0}" button.
+
+Прочитать и показать общие папки только этого устройства
+Read and show the shared folders of this device only
+
+{0}Папка закрыта: с вашей учётной записью Windows не открывается, нужны имя и пароль от {1}.
+{0}The folder is locked: it does not open with your Windows account, a name and password for {1} are needed.
+
+{0}Общие папки закрыты: чтобы увидеть даже их список, нужны имя и пароль от этого устройства.
+{0}Shared folders are locked: even to see their list, a name and password for this device are needed.
+
+Программа запущена от имени администратора.
+The program is running as administrator.
+
+В этой Windows программы запускаются сразу с правами администратора, даже обычным щелчком. Так бывает, когда отключён контроль учётных записей (UAC).
+In this Windows, programs start with administrator rights right away, even with a normal click. This happens when User Account Control (UAC) is turned off.
+
+\n\nБезопаснее закрыть программу и открыть её обычным щелчком.
+\n\nIt is safer to close the program and open it with a normal click.
+
+Больше не спрашивать
+Do not ask again
+
+{0}\n\nЧтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}\n\nПрочитать общие папки?
+{0}\n\nTo read the folders, Windows itself will offer your administrator account to each device. In your own network this is usually not a problem. In someone else's or a shared network, a dishonest device may try to take advantage of it.{1}\n\nRead the shared folders?
+
+Папки свёрнуты
+Folders collapsed
+
+Устройств с общими папками (порт 445) не найдено
+No devices with shared folders (port 445) found
+
+Сначала нажмите "Сканировать": пока неизвестно, кто в сети
+First click "Scan": it is not yet known who is in the network
+
+Общие папки не читались
+Shared folders were not read
+
+Читаю общие папки: {0}
+Reading shared folders: {0}
+
+. Без списка: {0}
+. Without a list: {0}
+
+Без списка: {0}
+No list: {0}
+
+. Закрытых папок: {0}
+. Locked folders: {0}
+
+Закрытых папок: {0}
+Locked folders: {0}
+
+Выберите устройство в таблице
+Select a device in the table
+
+Расследовать: что это?
+Investigate: what is it?
+
+Открыть папку {0}
+Open folder {0}
+
+Открыть в браузере
+Open in browser
+
+Диск C: (администратор, C$)
+Drive C: (administrator, C$)
+
+Вход по SSH...
+SSH login...
+
+Выключить или перезагрузить
+Shut down or restart
+
+Выключить через минуту...
+Shut down in a minute...
+
+Перезагрузить через минуту...
+Restart in a minute...
+
+Отменить
+Cancel
+
+Удалённый рабочий стол (RDP)
+Remote Desktop (RDP)
+
+Ping без остановки
+Continuous ping
+
+Трассировка (tracert)
+Trace route (tracert)
+
+Разбудить выбранные (WoL)
+Wake up selected (WoL)
+
+Разбудить (WoL)
+Wake up (WoL)
+
+Когда появлялось в сети...
+When it was online...
+
+Моё название, место и комментарий...
+My name, place and comment...
+
+Место для выбранных...
+Place for selected...
+
+Строки целиком
+Whole rows
+
+Удалить из списка
+Remove from the list
+
+Имя: {0}
+Name: {0}
+
+Не открылось: {0} {1}\n\n{2}
+Did not open: {0} {1}\n\n{2}
+
+Странное имя папки, не открываю: {0}
+Strange folder name, not opening: {0}
+
+{0}: нечего открыть (нет веб-страницы, общих папок и RDP)
+{0}: nothing to open (no web page, shared folders or RDP)
+
+Пакет WoL не отправлен: нет подключения к сети
+WoL packet not sent: no network connection
+
+Пакет WoL отправлен: {0}. Проверьте через минуту ("Проверить ещё раз")
+WoL packet sent: {0}. Check in a minute ("Check again")
+
+Разбудить по MAC
+Wake up by MAC
+
+MAC устройства:
+Device MAC:
+
+MAC: 12 знаков, например 3C-7C-3F-00-11-22
+MAC: 12 characters, for example 3C-7C-3F-00-11-22
+
+Изменить ответ, что это...
+Change the answer what it is...
+
+Указать, что это...
+Tell what it is...
+
+Да, это оно...
+Yes, it is...
+
+Пакет WoL для {0} отправлен: {1}
+WoL packet for {0} sent: {1}
+
+Комментарий:
+Comment:
+
+Устройство {0}
+Device {0}
+
+Место (этаж, комната):
+Place (floor, room):
+
+Место для выбранных: {0}
+Place for selected: {0}
+
+Карта строится по результатам сканирования. Сначала нажмите "Сканировать".
+The map is built from the scan results. First click "Scan".
+
+Сканирование ещё идёт, карта пополняется.
+Scanning is still in progress, the map is being filled.
+
+Удалить из списка: {0}?\nИмя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.
+Remove from the list: {0}?\nThe name and comment will be lost. If the device is online, the next scan will find it again.
+
+Буфер обмена занят другой программой, повторите
+The clipboard is busy with another program, try again
+
+CSV для Excel (*.csv)|*.csv|Страница HTML (*.html)|*.html
+CSV for Excel (*.csv)|*.csv|HTML page (*.html)|*.html
+
+Сеть {0}.csv
+Network {0}.csv
+
+Сохранено: {0}
+Saved: {0}
+
+Файл не сохранён:\n{0}
+The file was not saved:\n{0}
+
+Список устройств (*.xml)|*.xml
+Device list (*.xml)|*.xml
+
+Устройства {0}.xml
+Devices {0}.xml
+
+Файл не читается:\n{0}
+The file cannot be read:\n{0}
+
+Загружено в память: добавлено устройств {0}, обновлено имён {1}
+Loaded into memory: {0} devices added, {1} names updated
+
+Узнавать имена устройств (DNS, NetBIOS, mDNS)
+Find out device names (DNS, NetBIOS, mDNS)
+
+Настройки сканирования
+Scan settings
+
+Порты:
+Ports:
+
+Адресов одновременно (1-64):
+Addresses at once (1-64):
+
+Подробности одновременно (1-32):
+Details at once (1-32):
+
+Проходов поиска (1-5):
+Search passes (1-5):
+
+Ждать ping, мс:
+Wait for ping, ms:
+
+Ждать порт, мс:
+Wait for port, ms:
+
+Общая папка базы для своих ПК:
+Shared database folder for your PCs:
+
+Порты: числа от 1 до 65535 через запятую
+Ports: numbers from 1 to 65535 separated by commas
+
+Адресов одновременно: от 1 до 64
+Addresses at once: from 1 to 64
+
+Подробности одновременно: от 1 до 32
+Details at once: from 1 to 32
+
+Проходов поиска: от 1 до 5
+Search passes: from 1 to 5
+
+Ждать ping: от 200 до 10000 мс
+Wait for ping: from 200 to 10000 ms
+
+Ждать порт: от 200 до 10000 мс
+Wait for port: from 200 to 10000 ms
+
+\n\nЗапущена без установки. Настройки и названия устройств лежат здесь: {0}
+\n\nRunning without installation. Settings and device names are stored here: {0}
+
+общая
+overall
+
+проводная
+wired
+
+порты свича
+switch ports
+
+Место не указано
+No place set
+
+Телефоны и планшеты
+Phones and tablets
+
+Телевизоры и приставки
+TVs and boxes
+
+Музыка
+Music
+
+Принтеры
+Printers
+
+Камеры
+Cameras
+
+Умный дом и техника
+Smart home and appliances
+
+Другие
+Others
+
+Способ неизвестен
+Way unknown
+
+Виртуальные машины
+Virtual machines
+
+, и ещё адресов: {0}
+, and more addresses: {0}
+
+и ещё адресов: {0}
+and more addresses: {0}
+
+Порт неизвестен
+Port unknown
+
+сосед {0}
+neighbour {0}
+
+роутер и всё, что за ним
+router and everything behind it
+
+точка Wi-Fi и кто к ней подключён
+Wi-Fi access point and who is connected to it
+
+всё, что за ним
+everything behind it
+
+вероятно, здесь обычный свич
+probably an ordinary switch here
+
+сканеру не ответило
+did not answer the scanner
+
+сканеру не ответили
+did not answer the scanner
+
+Неизвестное устройство
+Unknown device
+
+провайдер
+provider
+
+вероятно, провайдера
+probably the provider's
+
+, не в сети
+, offline
+
+, продолжение
+, continued
+
+продолжение
+continued
+
+, лист {0} из {1}
+, sheet {0} of {1}
+
+лист {0} из {1}
+sheet {0} of {1}
+
+устройств
+devices
+
+устройство
+device
+
+Порт неизвестен у тех, кто давно ничего не передавал через этот свич: он помнит устройство несколько минут.
+The port is unknown for devices that have not sent anything through this switch for a while: it remembers a device for a few minutes.
+
+Ничего не подключено: {0}.
+Nothing connected: {0}.
+
+Обычный свич (неуправляемый, без настройки) на карте не показан, даже если он есть. У него нет своего адреса, поэтому сканеры сети его не видят или видят не всегда, а устройства за ним выглядят подключёнными прямо к роутеру. Это особенность таких свичей, а не ошибка.
+An ordinary switch (unmanaged, without settings) is not shown on the map, even if it is there. It has no address of its own, so network scanners do not see it or not always, and the devices behind it look connected directly to the router. This is a feature of such switches, not an error.
+
+К какой точке Wi-Fi подключено устройство, при обычном сканировании не видно: это знают только сами точки и роутер.
+Which Wi-Fi access point a device is connected to is not visible in a normal scan: only the access points and the router know it.
+
+Виртуальные машины работают внутри одного из компьютеров.
+Virtual machines run inside one of the computers.
+
+Этот компьютер сам подключён не кабелем, поэтому почти не различает, кто в сети на кабеле, а кто на Wi-Fi. С компьютера на кабеле карта будет точнее.
+This computer itself is not connected by cable, so it can hardly tell who in the network is on cable and who is on Wi-Fi. From a computer on cable the map will be more accurate.
+
+Кабель или Wi-Fi определяется по скорости ответа, изредка возможна ошибка.
+Cable or Wi-Fi is determined by response speed, an occasional error is possible.
+
+Не показано: {0}, кабель или Wi-Fi определить не удалось. Смотрите общую карту.
+Not shown: {0}, cable or Wi-Fi could not be determined. See the overall map.
+
+Виртуальные машины ({0}) тоже только на общей карте: они работают внутри компьютеров.
+Virtual machines ({0}) are also only on the overall map: they run inside computers.
+
+Порты прочитаны {0}.
+Ports read {0}.
+
+Сканирование {0}.
+Scan {0}.
+
+Сеть {0}.
+Network {0}.
+
+, адресов {0}
+, addresses {0}
+
+адресов {0}
+addresses {0}
+
+, не в сети: {0}
+, offline: {0}
+
+не в сети: {0}
+offline: {0}
+
+Интернет
+Internet
+
+Роутер в этой сети не найден
+No router found in this network
+
+Способ подключения неизвестен
+Connection type unknown
+
+{0}, карта сети {1}
+{0}, network map {1}
+
+Место: {0}
+Place: {0}
+
+Общая
+Overall
+
+Проводная
+Wired
+
+По портам свича
+By switch ports
+
+Собрать устройства
+Group devices
+
+Свич
+Switch
+
+И те, что не в сети
+Including offline ones
+
+По видам устройств
+By device type
+
+По местам
+By place
+
+Мельче
+Smaller
+
+Крупнее
+Larger
+
+Название и место...
+Name and place...
+
+Свич...
+Switch...
+
+Сохранить в PDF...
+Save as PDF...
+
+Печать...
+Print...
+
+По окну
+Fit to window
+
+Сначала щёлкните на карте по устройству.\n\nМожно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
+First click a device on the map.\n\nYou can label where it is: "2nd floor", "living room", "boiler room".
+
+Документ PDF (*.pdf)|*.pdf|Картинка PNG (*.png)|*.png
+PDF document (*.pdf)|*.pdf|PNG picture (*.png)|*.png
+
+Карта сети {0} {1}.pdf
+Network map {0} {1}.pdf
+
+Не сохранилось:\n{0}
+Not saved:\n{0}
+
+Сохранено:\n{0}\n\nОткрыть?
+Saved:\n{0}\n\nOpen?
+
+Принтер не найден или не отвечает.\n{0}\n\nКарту можно сохранить в PDF.
+The printer was not found or does not answer.\n{0}\n\nThe map can be saved as PDF.
+
+Не напечаталось:\n{0}
+Not printed:\n{0}
+
+Бронзовая
+Bronze
+
+Серебряная
+Silver
+
+Золотая
+Gold
+
+новое устройство
+new device
+
+новых устройств
+new devices
+
+Измерить скорость
+Measure speed
+
+Остановить замер
+Stop measuring
+
+Измерять скорость после каждого сканирования
+Measure speed after every scan
+
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
+Find out the link speed from this computer to each device: "Speed" column. Each one gets 20 pings, 10 of them large. Click again to measure anew
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
+Unticked - scanning sends nothing extra into the network, speed is measured only with the "{0}" button
+
+Скорость измерена, устройств: {0}
+Speed measured, devices: {0}
+
+Скорость измерена у {0} из {1}. Остальные не отвечают на большие запросы
+Speed measured for {0} of {1}. The others do not answer large requests
+
+от 1 Гбит/с
+from 1 Gbit/s
+
+~1 Гбит/с
+~1 Gbit/s
+
+~{0} Мбит/с
+~{0} Mbit/s
+
+Гбит
+Gbit
+
+Геймпад или другой игровой контроллер
+Gamepad or other game controller
+
+Беспроводные наушники, гарнитура или микрофон
+Wireless headphones, headset or microphone
+
+Мышь или клавиатура
+Mouse or keyboard
+
+Мышь
+Mouse
+
+Клавиатура
+Keyboard
+
+Приёмник, назначение неизвестно
+Receiver, purpose unknown
+
+(без названия)
+(untitled)
+
+(не ответило)
+(did not answer)
+
+(нет)
+(none)
+
+(ошибка {0})
+(error {0})
+
+Сканеру нужна Windows 10 или новее.
+The scanner needs Windows 10 or newer.
+
+Сканеру нужен .NET Framework 4.7.2 или новее. Он приходит с обычными обновлениями Windows.
+The scanner needs .NET Framework 4.7.2 or newer. It comes with normal Windows updates.
+
+Установить не удалось
+Installation failed
+
+Нужны права администратора.
+Administrator rights are needed.
+
+Программа уже стоит на своём месте.
+The program is already in its place.
+
+Сканер сейчас открыт. Закройте его и повторите.
+The scanner is open now. Close it and try again.
+
+Доступ на время работы не настроен: {0}
+Access while running is not set up: {0}
+
+Папку {0} создала не установка. Она переименована: {1}
+The folder {0} was not created by the installer. It was renamed: {1}
+
+Папку {0} не удалось создать с нужными правами. Повторите установку.
+The folder {0} could not be created with the needed rights. Repeat the installation.
+
+Открывает два входа в брандмауэре, только пока работает {0}
+Opens two inputs in the firewall, only while {0} is running
+
+Открыто, только пока сканер слушает. Включает задача {0}
+Open only while the scanner is listening. Turned on by task {0}
+
+Правила брандмауэра не убраны, его служба не отвечает: {0}
+Firewall rules were not removed, its service does not answer: {0}
+
+Сканер сейчас открыт. Закройте его и нажмите OK.
+The scanner is open now. Close it and click OK.
+
+Удалить не удалось
+Removal failed
+
+Правила брандмауэра не удалены: {0}
+Firewall rules were not removed: {0}
+
+{0} удалён. Спасибо, что попробовали.
+{0} was removed. Thank you for trying it.
+
+Удалить {0}?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+Remove {0}?\n\nIt will clean up everything after itself: its files, settings, shortcuts, registry entries and firewall permissions.
+
+Сохранить список с моими названиями и местами в "Документы" ({0})
+Save the list with my names and places to "Documents" ({0})
+
+Удалить
+Remove
+
+{0}, мои устройства {1}.xml
+{0}, my devices {1}.xml
+
+Список не сохранён, поэтому ничего не удаляю:\n{0}
+The list was not saved, so nothing is removed:\n{0}
+
+Открыть установленный
+Open the installed one
+
+{0} {1}\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+{0} {1}\nNetwork scanner by the Cypriot company KDG Gold. Free for both home and business: on any number of computers, without registration.
+
+Чем установленный сканер лучше
+Why the installed scanner is better
+
+Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+The portable one also finds all devices. The installed one sees two more things: who is connecting to the network right now and whether there is an extra router in it. Plus shortcuts and one device list for all users of the computer.
+
+Что изменится в Windows
+What will change in Windows
+
+На время работы сканер откроет в брандмауэре два входа: только для себя и только для местной сети. Закроете сканер, закроются и они. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+While running, the scanner opens two inputs in the firewall: only for itself and only for the local network. When you close the scanner, they close too. The rest of the computer's protection does not change. Windows will now ask for confirmation once.
+
+Удаление без следов
+Removal without traces
+
+Передумаете - сканер уберёт за собой всё: файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Мусора в системе не останется.
+If you change your mind, the scanner will clean up everything after itself: files, settings, shortcuts, registry entries and firewall permissions. No junk will remain in the system.
+
+Установить
+Install
+
+Обновить
+Update
+
+Установить заново
+Reinstall
+
+Эта версия уже установлена.
+This version is already installed.
+
+, она новее этой.
+, it is newer than this one.
+
+она новее этой.
+it is newer than this one.
+
+Сканер сейчас открыт. Закройте его и нажмите ещё раз.
+The scanner is open now. Close it and click again.
+
+Установка не началась: {0}
+The installation did not start: {0}
+
+Подтверждения не было, на компьютере ничего не изменилось.
+There was no confirmation, nothing changed on the computer.
+
+Устанавливаю...
+Installing...
+
+Установка не закончена. Попробуйте ещё раз.
+The installation did not finish. Try again.
+
+Начало MAC (только производитель)
+MAC beginning (manufacturer only)
+
+Службы (что умеет)
+Services (what it can do)
+
+Адрес общей базы в настройках неверный.
+The shared database address in the settings is wrong.
+
+Сервер ответил: {0}
+The server answered: {0}
+
+Нет связи с общей базой.
+No connection to the shared database.
+
+Сегодня уже принято много ответов из этой сети. Попробуйте завтра.
+Many answers from this network have already been accepted today. Try tomorrow.
+
+База не приняла запись: проверьте марку и модель.
+The database did not accept the entry: check the brand and model.
+
+Связь с общей базой прервалась.
+The connection to the shared database was interrupted.
+
+Поделиться с другими?
+Share with others?
+
+Ваш ответ поможет сканеру узнавать такие же устройства у других людей.
+Your answer will help the scanner recognise the same devices for other people.
+
+За новые устройства - медали. Они будут видны вверху окна программы:
+New devices earn medals. They will be visible at the top of the program window:
+
+Устройство засчитывается, когда так же ответят ещё несколько человек. Поэтому медаль приходит не сразу.
+A device counts when a few more people answer the same way. That is why the medal does not come right away.
+
+Уйдёт только то, что в таблице:
+Only what is in the table will be sent:
+
+Что будет отправлено
+What will be sent
+
+Значение
+Value
+
+(ничего)
+(nothing)
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки, серийный номер.\nСервер, как любой сайт, видит ваш адрес в интернете. Сам адрес он не записывает, только отпечаток, чтобы одна сеть не голосовала дважды.
+Not sent: the full MAC address, addresses in your network, the device name, your names and comments, folders, serial number.\nLike any website, the server sees your internet address. It does not record the address itself, only a fingerprint, so that one network does not vote twice.
+
+Не отправлять
+Do not send
+
+Отправляю ответ в общую базу...
+Sending the answer to the shared database...
+
+Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+Thank you, the answer was accepted. Others will see it when a few more people answer the same way.
+
+Ответ не отправлен. {0}
+The answer was not sent. {0}
+
+не подключён
+not connected
+
+, полудуплекс
+, half duplex
+
+полудуплекс
+half duplex
+
+Адрес не из местной сети: слово доступа туда не отправляется.
+The address is not from the local network: the community string is not sent there.
+
+Запрос не отправлен: нет связи с этим адресом, или его не пропускает файрвол (исходящие UDP, порт 161).
+The request was not sent: no connection to this address, or the firewall blocks it (outgoing UDP, port 161).
+
+На этом устройстве SNMP выключен: оно ответило, что порт 161 закрыт.
+SNMP is off on this device: it answered that port 161 is closed.
+
+SNMP на свиче работает, но на этот запрос он не ответил. Проверьте слово доступа и чтобы в настройках SNMP был разрешён адрес этого компьютера.
+SNMP on the switch works, but it did not answer this request. Check the community string and that this computer's address is allowed in the SNMP settings.
+
+Свич перестал отвечать на середине чтения. Попробуйте ещё раз.
+The switch stopped answering in the middle of reading. Try again.
+
+Свич не ответил. Так бывает, когда SNMP на нём выключен, слово доступа другое или свич отвечает только определённым адресам. Бывает и файрвол на этом компьютере (исходящие UDP, порт 161).
+The switch did not answer. This happens when SNMP is off on it, the community string is different or the switch answers only certain addresses. It can also be the firewall on this computer (outgoing UDP, port 161).
+
+Устройство ответило, но о своих портах ничего не рассказало. Похоже, это не свич, или слову доступа закрыта таблица портов.
+The device answered but told nothing about its ports. It seems this is not a switch, or the port table is closed to this community string.
+
+Адрес свича
+Switch address
+
+Слово доступа
+Community string
+
+Запомнить и читать порты после каждого сканирования
+Remember and read the ports after every scan
+
+Показать слово
+Show the string
+
+Прочитать порты
+Read ports
+
+Забыть
+Forget
+
+Что это, зачем нужно и как включить
+What it is, why it is needed and how to turn it on
+
+Порты управляемого свича
+Ports of a managed switch
+
+Браузер не открылся. Адрес страницы свича: {0}
+The browser did not open. Switch page address: {0}
+
+Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.\n\nВ настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
+A managed switch knows what is connected to each of its ports and at what speed. The scanner will read this and show it on the map. It changes nothing in the switch itself.\n\nSNMP version 2c with read-only access must be turned on in the switch settings. You make up the community string yourself and set it there too.
+
+Адрес свича:
+Switch address:
+
+Слово доступа:
+Community string:
+
+Слово доступа передаётся по сети открыто, поэтому не берите свой пароль. На этом компьютере оно хранится зашифрованным, прочитать его может только ваша учётная запись Windows.
+The community string is sent over the network in the clear, so do not use your password. On this computer it is stored encrypted, only your Windows account can read it.
+
+Сетевое оборудование в списке пока не найдено. Сначала нажмите в главном окне "Сканировать".
+No network equipment found in the list yet. First click "Scan" in the main window.
+
+Проверяю, какие устройства умеют рассказывать о портах...
+Checking which devices can report their ports...
+
+Слово для этого свича сохранено, вводить его снова не нужно.
+The string for this switch is saved, there is no need to enter it again.
+
+Как его задать
+How to set it
+
+Открыть настройки свича
+Open the switch settings
+
+Слово доступа вы придумываете сами. Сначала впишите его в настройках свича: раздел SNMP, пункт Communities (SNMP бывает отдельным разделом или внутри Management, System, Administration, Security). Потом введите то же слово здесь.\n{0}
+You make up the community string yourself. First enter it in the switch settings: SNMP section, Communities item (SNMP may be a separate section or inside Management, System, Administration, Security). Then enter the same string here.\n{0}
+
+Нужен адрес вида 192.168.1.2
+An address like 192.168.1.2 is needed
+
+Это адрес не домашней и не офисной сети. Слово доступа передаётся открыто, поэтому в интернет сканер его не отправляет.
+This is not a home or office network address. The community string is sent in the clear, so the scanner does not send it to the internet.
+
+Сохранённое слово прочитать не удалось, введите его ещё раз.
+The saved string could not be read, enter it again.
+
+Читаю порты...
+Reading ports...
+
+По этому адресу сейчас не тот свич, для которого сохранено слово, или он не отвечает. Если свич заменён, введите слово ещё раз.
+At this address there is now a different switch than the one the string was saved for, or it does not answer. If the switch was replaced, enter the string again.
+
+Не получилось: {0}
+Did not work: {0}
+
+Браузер не открылся. Адрес страницы:\n{0}\n\n{1}
+The browser did not open. Page address:\n{0}\n\n{1}
+
+Порты прочитаны, но запомнить этот свич нельзя.\n\nОн в другой сети, за роутером, и сканер не видит его MAC. А без этого нельзя проверить, что слово доступа получает тот же самый свич.
+The ports were read, but this switch cannot be remembered.\n\nIt is in another network, behind a router, and the scanner does not see its MAC. Without that it cannot check that the community string goes to the very same switch.
+
+не тот свич
+not the same switch
+
+. Порты свича {0} не прочитаны: он не ответил
+. Ports of switch {0} not read: it did not answer
+
+Порты свича {0} не прочитаны: он не ответил
+Ports of switch {0} not read: it did not answer
+
+(роутер провайдера)
+(provider's router)
+
+и другие
+and others
+
+Ни одно устройство на запрос не ответило: {0}
+No device answered the request: {0}
+
+\nНе ответили: {0}
+\nDid not answer: {0}
+
+SNMP включён: {0}.{1}
+SNMP is on: {0}.{1}
+
+. Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
+. Most likely SNMP is off in them or not supported. Home routers and provider routers usually do not have it.
+
+Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
+Most likely SNMP is off in them or not supported. Home routers and provider routers usually do not have it.
+
+В слове есть русские или другие не латинские буквы. Если в свиче оно набрано латиницей, переключите раскладку.
+The string contains Cyrillic or other non-Latin letters. If it is typed in Latin in the switch, switch the keyboard layout.
+
+В начале или в конце слова стоит пробел.
+There is a space at the beginning or end of the string.
+
+Серый
+Grey
+
+Жёлтый
+Yellow
+
+Зелёный
+Green
+
+Синий
+Blue
+
+Фиолетовый
+Purple
+
+Красный
+Red
+
+Бирюзовый
+Turquoise
+
+Розовый
+Pink
+
+Коричневый
+Brown
+
+Правая кнопка на ярлычке: выбрать его цвет
+Right-click a tab: choose its colour
+
+Цвет ярлычка "{0}"
+Colour of tab "{0}"
+
+(обычный)
+(default)
+
+Другой цвет...
+Other colour...
+
+Вернуть обычный
+Restore default
+
+Вернуть обычные у всех
+Restore defaults for all
+
+Ведите мышью: ярлычок меняется сразу
+Move the mouse: the tab changes right away
+
+Да
+Yes
+
+Нет
+No
+
+Чёрный
+Black
+
+Обычный тёмный
+Default dark
+
+Нейтральный серый
+Neutral grey
+
+Графит
+Graphite
+
+Серо-синий
+Grey-blue
+
+Тёмно-синий
+Dark blue
+
+Сливовый
+Plum
+
+Кофейный
+Coffee
+
+Цвет фона
+Background colour
+
+Ведите мышью: программа перекрашивается сразу
+Move the mouse: the program is repainted right away
+
+Цвет и насыщенность
+Colour and saturation
+
+Яркость
+Brightness
+
+Готовые цвета:
+Ready colours:
+
+Цвет: {0}
+Colour: {0}
+
+раньше, чем сканер начал вести историю
+before the scanner started keeping history
+
+Впервые замечено: {0}.\n
+First seen: {0}.\n
+
+{0}Появления пока не записаны.
+{0}No appearances recorded yet.
+
+\nБыло в сети, последние сначала:\n
+\nWas online, latest first:\n
+
+{0}\nЗаписывается, когда сканер проверяет сеть. Подробная история получается, если включено "Следить за сетью".
+{0}\nRecorded when the scanner checks the network. A detailed history is kept if "Watch the network" is on.
+
+одному из них адрес задан вручную, а роутер выдал такой же другому. Если это один NAS с двумя портами, всё в порядке.
+one of them has a manually set address, and the router gave the same one to another. If it is one NAS with two ports, everything is fine.
+
+Дайте одному из них другой адрес, лучше всего включите в нём автоматическое получение.
+Give one of them a different address, ideally turn on automatic address assignment in it.
+
+На адрес {0} отвечают два устройства
+Two devices answer at address {0}
+
+{0} и {1}. Из-за этого у обоих может пропадать связь.
+{0} and {1}. Because of this both may lose connection.
+
+Следить за сетью и сообщать о новых устройствах
+Watch the network and report new devices
+
+Каждые 5 минут сканер смотрит, кто в сети. О новом устройстве сообщит уведомлением Windows. Если свернуть окно, сканер уйдёт к часам и продолжит следить.
+Every 5 minutes the scanner looks at who is in the network. It reports a new device with a Windows notification. If you minimise the window, the scanner goes to the clock and keeps watching.
+
+Эта подсказка отключена. {0}
+This tip is turned off. {0}
+
+Подсказки отключены. {0}
+Tips are turned off. {0}
+
+Открыть
+Open
+
+{0}: следит за сетью
+{0}: watching the network
+
+Откройте сканер, они выделены в списке.
+Open the scanner, they are highlighted in the list.
+
+Подключились новые устройства: {0}
+New devices connected: {0}
+
+Подключилось новое устройство
+A new device connected
+
+Подключились новые устройства
+New devices connected
+
+похоже на телефон или планшет
+looks like a phone or tablet
+
+что это, неясно
+unclear what it is
+
+{0}. Нажмите, чтобы узнать, что сделать.
+{0}. Click to find out what to do.
+
+Обратите внимание
+Note
+
+Советы
+Tips
+
+Ошибки и узкие места в сети: что видно, вероятная причина и что сделать. Ctrl+T
+Errors and bottlenecks in the network: what is seen, likely cause and what to do. Ctrl+T
+
+Советы{0}
+Tips{0}
+
+в выбранной сети нет роутера, спрашивать некого
+there is no router in the selected network, nobody to ask
+
+Кто раздаёт адреса: проверяю...
+Who assigns addresses: checking...
+
+Кто раздаёт адреса: неизвестно
+Who assigns addresses: unknown
+
+Адреса раздаёт: {0}
+Addresses are assigned by: {0}
+
+Раздатчик адресов (DHCP): кто выдаёт устройствам адреса в вашей сети. Обычно это роутер, и он один
+DHCP server: who gives devices their addresses in your network. Usually it is the router, and there is only one
+
+: {0}. Нажмите, чтобы узнать больше
+: {0}. Click to find out more
+
+{0}. Нажмите, чтобы узнать больше
+{0}. Click to find out more
+
+По данным Windows: он выдал адрес этому компьютеру. Есть ли в сети второй раздатчик, сейчас не видно{0}
+According to Windows: it gave this computer its address. Whether there is a second DHCP server in the network cannot be seen right now{0}
+
+Причина: {0}. Нажмите, чтобы узнать больше
+Reason: {0}. Click to find out more
+
+сейчас никто не ответил, раньше отвечал {0}
+nobody answered now, {0} answered before
+
+{0}: адреса могут быть заданы вручную или ответ закрыл файрвол
+{0}: addresses may be set manually or the firewall closed the answer
+
+к сети подключили ещё один роутер.
+another router was connected to the network.
+
+Во втором роутере выключите DHCP или включите режим точки доступа.
+In the second router turn off DHCP or turn on access point mode.
+
+В сети несколько раздатчиков адресов (DHCP): {0}
+There are several DHCP servers in the network: {0}
+
+{0}. Обычно адреса раздаёт только роутер. Когда раздатчиков два, часть устройств может оставаться без интернета.
+{0}. Usually only the router assigns addresses. When there are two, some devices may stay without internet.
+
+В этой Windows нет программы SSH. Её можно добавить: Параметры, Приложения, Дополнительные компоненты, Клиент OpenSSH.
+This Windows has no SSH program. It can be added: Settings, Apps, Optional features, OpenSSH Client.
+
+Имя пользователя:
+User name:
+
+Имя пользователя: латинские буквы, цифры, точка, дефис и подчёркивание
+User name: Latin letters, digits, dot, hyphen and underscore
+
+Вход по SSH: {0}
+SSH login: {0}
+
+ноутбук
+laptop
+
+Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nКоманда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
+First give this computer a name (F2) if it is yours.\n\nThe command sends your Windows account sign-in to it. It must not be sent to someone else's or an unknown device.
+
+Выключить
+Shut down
+
+Перезагрузить
+Restart
+
+{0} компьютер {1} через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+{0} computer {1} in a minute?\n\nUnsaved documents on it will be lost. Your Windows account sign-in will be sent to it to check rights. You can change your mind within the minute: right-click, Shut down or restart, Cancel.
+
+{0} компьютер
+{0} computer
+
+{0}: отправляю команду...
+{0}: sending the command...
+
+На этом адресе сейчас не тот компьютер или он не отвечает. Просканируйте сеть заново (F5).
+At this address there is now a different computer or it does not answer. Scan the network again (F5).
+
+: отменено
+: cancelled
+
+отменено
+cancelled
+
+: выключится через минуту
+: will shut down in a minute
+
+выключится через минуту
+will shut down in a minute
+
+: перезагрузится через минуту
+: will restart in a minute
+
+перезагрузится через минуту
+will restart in a minute
+
+{0}: команда не выполнена
+{0}: the command failed
+
+{0}: команда не выполнена.\n\n{1}
+{0}: the command failed.\n\n{1}
+
+Компьютер не ответил за минуту.
+The computer did not answer within a minute.
+
+Отказано в доступе. Нужна учётная запись администратора с тем же именем и паролем на том компьютере.
+Access denied. An administrator account with the same name and password is needed on that computer.
+
+Компьютер не принимает такие команды: выключен, закрыт файрволом или это не Windows.
+The computer does not accept such commands: it is off, closed by a firewall or it is not Windows.
+
+Отменять нечего: выключение не запланировано.
+Nothing to cancel: no shutdown is scheduled.
+
+Код ошибки {0}
+Error code {0}
+
+двоеточие: AA:BB:CC:DD:EE:FF
+colon: AA:BB:CC:DD:EE:FF
+
+тире: AA-BB-CC-DD-EE-FF
+dash: AA-BB-CC-DD-EE-FF
+
+MAC показывается и копируется через {0}
+MAC is shown and copied with {0}
+
+MAC через двоеточие
+MAC with colons
+
+{%0} мс
+{0} ms
+
+{%0} с
+{0} s
+
+{%0} мм
+{0} mm
+
+{0} поколения
+{0} gen.
+
+{0} {устройство|устройства|устройств}
+{0} {0|device|devices}
+
+{0} {сеть|сети|сетей}
+{0} {0|network|networks}
+
+{0} {точка|точки|точек}
+{0} {0|access point|access points}
+
+{0} {раз|раза}
+{0} {0|time|times}
+
+Вкладка
+Tab
+
+Медали:
+Medals:
+
+вероятно,
+probably,
+
+Ваша сеть определена: {0}
+Your network was detected: {0}
+
+{0} (сеть большая, взята ваша часть)
+{0} (the network is large, your part was taken)
+
+Нажмите "Сканировать" (F5)
+Click "Scan" (F5)
+
+Причина: {0}
+Reason: {0}
+
+Нажмите, чтобы узнать больше
+Click to find out more
+
+Нажмите, чтобы узнать, что сделать.
+Click to find out what to do.
+
+другая.
+different.
+
+Сеть
+Network
+
+Справка
+Help
+
+☐ {0}
+☐ {0}
+
+☑ {0}
+☑ {0}
+
+{0} (обычный)
+{0} (default)
+
+Общие папки прочитаны, устройств: {0}
+Shared folders read, devices: {0}
+
+Не в сети: {0}
+Offline: {0}
+
+Готово {#0}.
+Done {0}.
+
+Слово доступа вы придумываете сами. Сначала впишите его в настройках свича: раздел SNMP, пункт Communities (SNMP бывает отдельным разделом или внутри Management, System, Administration, Security). Потом введите то же слово здесь.
+You make up the community string yourself. First enter it in the switch settings: SNMP section, Communities item (SNMP may be a separate section or inside Management, System, Administration, Security). Then enter the same string here.
+
+Вероятная причина: {0}
+Likely cause: {0}
+
+Что сделать: {0}
+What to do: {0}
+
+Что видно: {0}
+What is seen: {0}
+
+Полудуплекс: {0}
+Half duplex: {0}
+
+Повреждённые данные: {0}
+Corrupted data: {0}
+
+Кабель, карта "{#0}"{1}.
+Cable, adapter "{0}"{1}.
+
+Wi-Fi, карта "{#0}"{1}.
+Wi-Fi, adapter "{0}"{1}.
+
+повреждённых пакетов {%0}
+damaged packets: {0}
+
+Точка {%0} ({#1}):
+Access point {0} ({1}):
+
+Точка {%0} ({#1}, здесь слышна лучше всех):
+Access point {0} ({1}, heard best here):
+
+Вероятно, это {0}.
+Probably {0}.
+
+Производитель: {0}
+Manufacturer: {0}
+
+Подключено, вероятно, {0}
+Connected, probably {0}
+
+Само называет себя: {0}
+Calls itself: {0}
+
+Колонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.
+Speakers, audio players, receivers and radios connect to the network to play music from the internet and from a phone. By itself this is not a sign of hacking.
+
+Как проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+How to check: unplug it and scan again. If the row becomes "offline", that is it. Then press F2 to enter a name.
+
+Холодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.
+Fridges, air conditioners, washing machines and kitchen appliances, vacuum cleaners, sockets and lamps with Wi-Fi stay connected to their app, that is why they are visible in the network. By itself this is not a sign of hacking.
+
+Чтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {#0}.
+To find out whose it is: on the phone open Settings, Wi-Fi, your network and compare the IP address with {0}.
+
+Затем F2 на этой строке, чтобы вписать имя.
+Then press F2 on this row to enter a name.
+
+Но есть и другой признак: {0} говорит, что это {1}.
+But there is another sign: {0} says it is {1}.
+
+Сетью на этом компьютере управляет ещё и {#0}. Если в нём есть список разрешённых программ, добавьте туда {#1}: входящие UDP 67 и 68, только местная сеть.
+The network on this computer is also managed by {0}. If it has a list of allowed programs, add {1} there: incoming UDP 67 and 68, local network only.
+
+Слышно точек Wi-Fi: {%0}. Какая сеть ваша, понять не удалось: выберите её в списке "Ваша сеть".
+Wi-Fi access points heard: {0}. Could not tell which network is yours: choose it in the "Your network" list.
+
+Если в доме несколько своих сетей, меняйте канал у одной, а потом нажмите "Проверить каналы" снова: иначе обе могут оказаться на одном канале.
+If there are several of your own networks in the house, change the channel on one, then click "Check channels" again: otherwise both may end up on the same channel.
+
+{0} подключается: {1}
+{0} is connecting: {1}
+
+В вашем списке: {0}
+In your list: {0}
+
+Расследование: {0}
+Investigation: {0}
+
+Порт свича {0}: {1}
+Switch port {0}: {1}
+
+Скорость: {#0}, с такой скоростью этот компьютер подключён к сети.{1}
+Speed: {0}, this computer is connected to the network at this speed.{1}
+
+Скорость: {#0} от этого компьютера до устройства.
+Speed: {0} from this computer to the device.
+
+Измерено по времени ответа, это самое медленное место на пути.{0}
+Measured by response time, this is the slowest point on the way.{0}
+
+Скорость: неизвестна, устройство не в сети.{0}
+Speed: unknown, the device is offline.{0}
+
+Скорость: измеряется, подождите немного.{0}
+Speed: being measured, please wait.{0}
+
+Скорость: измерить не удалось, устройство не отвечает на большие запросы.{0}
+Speed: could not be measured, the device does not answer large requests.{0}
+
+Скорость ещё не измерена: нажмите кнопку "{0}".{1}
+Speed not measured yet: click the "{0}" button.{1}
+
+Запущена без установки. Настройки и названия устройств лежат здесь: {#0}
+Running without installation. Settings and device names are stored here: {0}
+
+Программа кипрской компании KDG Gold, {#0}
+A program by the Cypriot company KDG Gold, {0}
+
+Бесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+Free for both home and business: on any number of computers, without registration.
+
+Лицензия Apache 2.0, без гарантий.
+Apache 2.0 license, no warranty.
+
+Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
+The genuine program is signed: right-click the file > Properties > Digital Signatures > {0}. If there is no signature or the name is different, it is a fake.
+
+Сама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. Пока открыта, слушает, кто просит адрес у роутера, и при сканировании спрашивает, кто в сети раздаёт адреса; доступ в брандмауэре для этого открывается на время работы и закрывается сам. В интернет обращается, только когда вы сами нажимаете "Обновить базу производителей": скачивает её с сайта IEEE. Поиск по MAC открывает браузер и передаёт только начало адреса.
+It sends nothing anywhere by itself. To recognise a device, it reads in your network what the device shows to anyone: name, start page, certificate. It does not try to log in anywhere. While open, it listens to who asks the router for an address, and when scanning it asks who hands out addresses in the network; firewall access for this opens only while it runs and closes by itself. It goes to the internet only when you click "Update manufacturer database" yourself: it downloads it from the IEEE website. MAC lookup opens the browser and passes only the beginning of the address.
+
+Список устройств и имён:
+Device and name list:
+
+База производителей (IEEE): от {#0}, записей {%1}.
+Manufacturer database (IEEE): dated {0}, {1} records.
+
+Открытые базы признаков от {#0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
+Open recognition databases dated {0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
+
+Данные свича {0} ({#1}), прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
+Switch {0} data ({1}), read at {2}. Port speed is shown: if there is a Wi-Fi access point or a plain switch behind it, the devices themselves may have a different speed.{3}
+
+Ничего не подключено: {#0}.
+Nothing connected: {0}.
+
+Карта сети: {0}
+Network map: {0}
+
+Порты прочитаны {#0}.
+Ports read {0}.
+
+Сканирование {#0}.
+Scan {0}.
+
+Сеть {#0}.
+Network {0}.
+
+На карте {0}.
+On the map: {0}.
+
+адресов {%0}
+addresses: {0}
+
+не в сети: {%0}
+offline: {0}
+
+Сейчас установлена версия {#0}{1}
+Installed version: {0}{1}
+
+Не ответили: {0}
+Did not answer: {0}
+
+Впервые замечено: {0}.
+First seen: {0}.
+
+{0} ({%1})
+{0} ({1})
+
+{%0}  {1}
+{0}  {1}
+
+сборка {0}
+build {0}
+
+язык {0}
+language {0}
+
+Масштаб экрана {0}
+Screen scale {0}
+
+шрифт {0}
+font {0}
+
+2,4 ГГц: оставьте канал {%0}.
+2.4 GHz: keep channel {0}.
+
+5 ГГц: оставьте канал {%0}.
+5 GHz: keep channel {0}.
+
+2,4 ГГц: переключите с канала {%0} на канал {%1}.
+2.4 GHz: switch from channel {0} to channel {1}.
+
+5 ГГц: переключите с канала {%0} на канал {%1}.
+5 GHz: switch from channel {0} to channel {1}.
+
+Сейчас мешают: {0}; там: {1}.
+Interfering now: {0}; there: {1}.
+
+По косвенным признакам {0}.
+Judging by indirect signs, {0}.
+
+{%0} ({1})
+{0} ({1})
+
+Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+To mark it exactly: right-click, "Yes, it is...", and choose "Router" (your own) or "Provider's router".
+
+сетевой аудиоплеер WiiM или другая с модулем Linkplay
+network audio player WiiM or another one with a Linkplay module
+
+WiiM или другая с модулем Linkplay
+WiiM or another one with a Linkplay module
+
+ИБП или управляемая розетка
+UPS or controllable power socket
+
+автоматика здания
+building automation
+
+аудиокодер
+audio encoder
+
+вентиляция или вентилятор
+ventilation or fan
+
+видеокодер
+video encoder
+
+видеосвязь
+video calling
+
+ворота или гараж
+gate or garage
+
+зарядка электромобиля
+electric car charger
+
+камера или видеодомофон
+camera or video doorbell
+
+контроллер Wi-Fi
+Wi-Fi controller
+
+контроль доступа
+access control
+
+медиаплеер Kodi
+Kodi media player
+
+медиасервер
+media server
+
+межсетевой экран
+firewall device
+
+очиститель воздуха
+air purifier
+
+принт-сервер
+print server
+
+промышленный контроллер
+industrial controller
+
+пульт управления сервером
+server management console
+
+роутер или модем
+router or modem
+
+сервер виртуальных машин
+virtual machine server
+
+сетевой адаптер
+network adapter
+
+сигнализация
+alarm system
+
+сканер документов
+document scanner
+
+солнечная станция или накопитель
+solar system or battery
+
+счётчик энергии
+energy meter
+
+телефонный шлюз
+telephone gateway
+
+техника для бассейна или сауны
+pool or sauna equipment
+
+умный замок
+smart lock
+
+хранилище данных
+data storage
+
+{0} не может одновременно передавать и принимать (полудуплекс). Связь заметно медленнее обычной и с повторами.
+{0} cannot send and receive at the same time (half duplex). The connection is noticeably slower than usual and has retries.
+
+Wi-Fi, карта "{#0}".
+Wi-Fi, adapter "{0}".
+
+# Построчные записи, получены из многострочных
+
+В настройках роутера или точки доступа:
+In the router or access point settings:
+
+Что проверено
+What was checked
+
+Было {0}, стало {1}.
+Before {0}, after {1}.
+
+Новых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+New: {2}, gone: {3}, changed: {4}, unchanged: {5}.{6}
+
+Похоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
+It looks like these are different networks or different address ranges: almost everything will be new or gone.
+
+Пропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
+Gone means it did not answer that time: a phone may have been asleep, a computer turned off.
+
+Хранить по {0} последних снимков каждой сети?
+Keep the last {0} snapshots of each network?
+
+Старых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
+Old snapshots to be deleted now: {1}. They cannot be restored.
+
+Вернуть их будет нельзя.
+They cannot be restored.
+
+Снимок не удалён:
+The snapshot was not deleted:
+
+Случайный адрес: устройство придумало его само, производителя по нему не узнать.
+Random address: the device made it up itself, the manufacturer cannot be found from it.
+
+Так делают телефоны и планшеты, иногда ноутбуки.
+Phones and tablets do this, sometimes laptops.
+
+Этот блок адресов поделён между многими небольшими фирмами.
+This address block is shared among many small companies.
+
+Введите адрес целиком или не меньше 9 знаков.
+Enter the whole address or at least 9 characters.
+
+Производителя нет в базе от {0}.
+The manufacturer is not in the database of {0}.
+
+Обновите базу (меню Справка) или поищите в интернете.
+Update the database (Help menu) or search the internet.
+
+По одному производителю вид устройства не определить.
+The device type cannot be determined from the manufacturer alone.
+
+Сейчас не отвечает: вывод по тому, что узнали раньше.
+It does not answer now: the conclusion is based on what was learned earlier.
+
+Как проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+How to check: remember which devices you connected to Wi-Fi, turn them off and scan again. If the line becomes "offline", that is the one. Then press F2 to enter a name.
+
+Если ничего подходящего нет, смените пароль Wi-Fi.
+If nothing fits, change the Wi-Fi password.
+
+Что это, определить не удалось.
+What this is could not be determined.
+
+Чаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
+Most often these are: a smart plug or lamp, a home appliance, a camera, a phone, a laptop with a closed firewall.{0}
+
+Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.
+Unclear what this is: the device has a web page, it can be opened by double-clicking.
+
+Чаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.
+Most often this is a router or Wi-Fi access point, a camera, a printer, an audio player or radio, a smart appliance.
+
+Через этот роутер компьютер выходит в интернет.
+The computer reaches the internet through this router.
+
+{0}Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+{0}To mark it exactly: right-click, "Yes, it is...", and choose "Router" (your own) or "Provider's router".
+
+У этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
+For this brand it can be a TV, phone, fridge, washing machine, soundbar or air conditioner.
+
+У этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
+For this brand it can be a Mac, iPhone, iPad, Apple TV or HomePod speaker.
+
+У этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
+For this brand it can be a Pixel phone, Chromecast, Nest speaker or sensor.
+
+Устройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
+The device accepts Chromecast. It can be a TV, TV box, speaker, soundbar or audio player.
+
+Устройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
+The device accepts AirPlay. It can be a speaker, audio player, receiver, Apple TV or TV.
+
+Колонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
+Speakers, audio players, receivers and radios connect to the network to play music from the internet and from a phone. By itself this is not a sign of a break-in.{0}
+
+Холодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
+Fridges, air conditioners, washing and kitchen machines, vacuums, plugs and lamps with Wi-Fi keep in touch with their app, which is why they are visible in the network. By itself this is not a sign of a break-in.{0}
+
+Чтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.
+To find out whose it is: on the phone open Settings, Wi-Fi, your network and compare the IP address with {0}.
+
+Список устройств повреждён. {0}
+The device list is damaged. {0}
+
+Повреждённый файл сохранён:
+The damaged file was saved:
+
+Сканер не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней второго раздатчика адресов. Остальное работает как обычно.
+The scanner cannot see two things: who is connecting to the network right now and whether there is a second DHCP server in it. Everything else works as usual.
+
+{0}Причина: Windows отметила эту сеть как общественную, например как в кафе, и держит входы закрытыми.
+{0}Reason: Windows marked this network as public, as in a cafe, and keeps incoming connections closed.
+
+Если это ваша домашняя или рабочая сеть, отметьте её как частную: Параметры, Сеть и Интернет, Свойства подключения, "Частные" (Private). Потом закройте и снова откройте сканер. В чужой сети лучше оставить как есть.
+If this is your home or work network, mark it as private: Settings, Network & Internet, Connection properties, "Private". Then close and reopen the scanner. In someone else's network better leave it as is.
+
+Сетью на этом компьютере управляет ещё и {0}. Если в нём есть список разрешённых программ, добавьте туда {1}: входящие UDP 67 и 68, только местная сеть.
+Networking on this computer is also managed by {0}. If it has a list of allowed programs, add {1} there: incoming UDP 67 and 68, local network only.
+
+Прошлый запуск программы{0} закончился сбоем.
+The previous run of the program{0} ended with a failure.
+
+1. Откройте страницу настроек свича в браузере.
+1. Open the switch settings page in a browser.
+
+2. Найдите раздел Diagnostics, а в нём Copper Test, Cable Test или Cable Diagnostics.
+2. Find the Diagnostics section, and in it Copper Test, Cable Test or Cable Diagnostics.
+
+3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.
+3. Choose the port the cable is connected to. If the switch is connected to the scanner, the port is shown on the network map.
+
+4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
+4. Run the test. The connection on this port will drop for a few seconds, so do not test the port through which copying is going on or this computer works.
+
+OK - кабель целый.
+OK - the cable is intact.
+
+Open - обрыв, или на другом конце ничего не подключено. Рядом обычно указано расстояние.
+Open - a break, or nothing is connected at the other end. The distance is usually shown next to it.
+
+Short - замыкание между жилами.
+Short - a short circuit between wires.
+
+Если кабель очень короткий или устройство на другом конце выключено, результат бывает неточным.
+If the cable is very short or the device at the other end is off, the result may be inaccurate.
+
+2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.
+2. Find the SNMP section, and in it Communities. The section may be separate or inside Management, System, Administration or Security.
+
+3. Включите SNMP, версия 2c.
+3. Turn on SNMP, version 2c.
+
+4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.
+4. Make up a community string and add it with read-only rights: Read Only. Do not use a password or the word public: everyone knows it, and some switches have it set at the factory.
+
+5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.
+5. If the switch allows it, permit access only from this computer's address.
+
+6. Сохраните настройки, чтобы они остались после выключения свича.
+6. Save the settings so that they remain after the switch is turned off.
+
+7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
+7. Enter the switch address and this community string in the scanner: "Scan" menu, "Switch ports...".
+
+Настройки не сохранены:
+Settings were not saved:
+
+Список устройств не прочитан:
+The device list was not read:
+
+Список устройств не сохранён:
+The device list was not saved:
+
+{0} с прошлого сканирования ({1}).
+{0} since the last scan ({1}).
+
+Проверяю глубже, это займёт до полуминуты...
+Checking deeper, this will take up to half a minute...
+
+База производителей не обновлена:
+Manufacturer database not updated:
+
+Прежняя база ({1}) цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес standards-oui.ieee.org, порт 443.
+The previous database ({1}) is intact and works. Check the internet and whether the firewall blocks the program: it needs standards-oui.ieee.org, port 443.
+
+Безопаснее закрыть программу и открыть её обычным щелчком.
+It is safer to close the program and open it with a normal click.
+
+Чтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}
+To read the folders, Windows itself will offer your administrator account to each device. In your own network this is usually not a problem. In someone else's or a shared network, a dishonest device may try to take advantage of it.{1}
+
+Прочитать общие папки?
+Read the shared folders?
+
+Не открылось: {0} {1}
+Did not open: {0} {1}
+
+Удалить из списка: {0}?
+Remove from the list: {0}?
+
+Имя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.
+The name and comment will be lost. If the device is online, the next scan will find it again.
+
+Файл не сохранён:
+The file was not saved:
+
+Файл не читается:
+The file cannot be read:
+
+Запущена без установки. Настройки и названия устройств лежат здесь: {0}
+Running without installation. Settings and device names are stored here: {0}
+
+Сначала щёлкните на карте по устройству.
+First click a device on the map.
+
+Можно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
+You can label where it is: "2nd floor", "living room", "boiler room".
+
+Не сохранилось:
+Not saved:
+
+Сохранено:
+Saved:
+
+Открыть?
+Open?
+
+Принтер не найден или не отвечает.
+The printer was not found or does not answer.
+
+Карту можно сохранить в PDF.
+The map can be saved as PDF.
+
+Не напечаталось:
+Not printed:
+
+Удалить {0}?
+Remove {0}?
+
+Он уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+It will clean up everything after itself: its files, settings, shortcuts, registry entries and firewall permissions.
+
+Список не сохранён, поэтому ничего не удаляю:
+The list was not saved, so nothing is removed:
+
+Сканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+Network scanner by the Cypriot company KDG Gold. Free for both home and business: on any number of computers, without registration.
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки, серийный номер.
+Not sent: the full MAC address, addresses in your network, the device name, your names and comments, folders, serial number.
+
+Сервер, как любой сайт, видит ваш адрес в интернете. Сам адрес он не записывает, только отпечаток, чтобы одна сеть не голосовала дважды.
+Like any website, the server sees your internet address. It does not record the address itself, only a fingerprint, so that one network does not vote twice.
+
+Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.
+A managed switch knows what is connected to each of its ports and at what speed. The scanner will read this and show it on the map. It changes nothing in the switch itself.
+
+В настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
+SNMP version 2c with read-only access must be turned on in the switch settings. You make up the community string yourself and set it there too.
+
+Браузер не открылся. Адрес страницы:
+The browser did not open. Page address:
+
+Порты прочитаны, но запомнить этот свич нельзя.
+The ports were read, but this switch cannot be remembered.
+
+Он в другой сети, за роутером, и сканер не видит его MAC. А без этого нельзя проверить, что слово доступа получает тот же самый свич.
+It is in another network, behind a router, and the scanner does not see its MAC. Without that it cannot check that the community string goes to the very same switch.
+
+Было в сети, последние сначала:
+Was online, latest first:
+
+Записывается, когда сканер проверяет сеть. Подробная история получается, если включено "Следить за сетью".
+Recorded when the scanner checks the network. A detailed history is kept if "Watch the network" is on.
+
+Сначала дайте этому компьютеру имя (F2), если он ваш.
+First give this computer a name (F2) if it is yours.
+
+Команда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
+The command sends your Windows account sign-in to it. It must not be sent to someone else's or an unknown device.
+
+{0} компьютер {1} через минуту?
+{0} computer {1} in a minute?
+
+Несохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+Unsaved documents on it will be lost. Your Windows account sign-in will be sent to it to check rights. You can change your mind within the minute: right-click, Shut down or restart, Cancel.
+
+{0}: команда не выполнена.
+{0}: the command failed.

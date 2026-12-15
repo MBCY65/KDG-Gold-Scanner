@@ -1,0 +1,4497 @@
+# KDG Gold Scanner: Italiano. Pairs: Russian / translation, blank line between.
+
+Ошибка
+Errore
+
+Можно улучшить
+Si può migliorare
+
+К сведению
+Per informazione
+
+Вы могли не знать
+Forse non lo sapeva
+
+\nВероятная причина: {0}
+Causa probabile: {0}
+
+\nЧто сделать: {0}
+Cosa fare: {0}
+
+{0} Гбит/с
+{0} Gbit/s
+
+{0} Мбит/с
+{0} Mbit/s
+
+карта "{0}"
+scheda "{0}"
+
+Компьютер не получил адрес от роутера
+Il computer non ha ricevuto un indirizzo dal router
+
+{0} подключена, но адрес у неё временный: {1}. Такой Windows назначает сама, когда раздатчик адресов молчит.
+{0} è collegato, ma il suo indirizzo è provvisorio: {1}. Windows assegna da solo un indirizzo così quando nessun server DHCP risponde.
+
+роутер выключен или завис, кабель включён не в тот порт, или в роутере отключена раздача адресов (DHCP).
+il router è spento o bloccato, il cavo è nella porta sbagliata oppure l'assegnazione degli indirizzi (DHCP) è disattivata nel router.
+
+Проверьте, включён ли роутер, и перезапустите его. Если не помогло, переставьте кабель в другой порт роутера.
+Controlli che il router sia acceso e lo riavvii. Se non aiuta, sposti il cavo in un'altra porta del router.
+
+Кабель работает в полудуплексе
+Il cavo funziona in half duplex
+
+{0} не может одновременно передавать и принимать (полудуплекс{1}). Связь заметно медленнее обычной и с повторами.
+{0} non può inviare e ricevere insieme (half duplex{1}). Il collegamento è molto più lento del normale e ha ripetizioni.
+
+скорость в настройках карты задана вручную, а не автоматически.
+la velocità è impostata a mano nelle impostazioni della scheda invece che automatica.
+
+на одном конце скорость задана вручную, на другом автоматически, или на том конце очень старое устройство.
+la velocità è impostata a mano da una parte e automatica dall'altra, oppure il dispositivo dall'altra parte è molto vecchio.
+
+В настройках карты, а если свич управляемый, то и на его порту поставьте автоматическое согласование. Если свич старый, его лучше заменить.
+Nelle impostazioni della scheda, e sulla porta dello switch se è gestibile, attivi la negoziazione automatica. Se lo switch è vecchio, meglio sostituirlo.
+
+Кабель работает на {0}, хотя карта умеет {1}
+Il cavo funziona a {0}, anche se la scheda può fare {1}
+
+{0} подключена на {1}. Через этот кабель всё идёт не быстрее, даже если остальная сеть гигабитная.
+{0} è collegato a {1}. Niente di ciò che passa da questo cavo va più veloce, anche se il resto della rete è gigabit.
+
+скорость в настройках карты задана вручную.
+la velocità è impostata a mano nelle impostazioni della scheda.
+
+чаще всего кабель: для гигабита нужны все восемь жил, и из-за одной повреждённой скорость падает до 100 Мбит/с. Реже на том конце старый свич или роутер, который быстрее не умеет.
+quasi sempre il cavo: il gigabit ha bisogno di tutti e otto i fili, e un filo rovinato abbassa la velocità a 100 Mbit/s. Più raramente dall'altra parte c'è un vecchio switch o router che non va più veloce.
+
+Переставьте кабель в другой порт роутера или свича, затем попробуйте другой кабель, категории 5e или выше. Если скорость не изменилась, посмотрите в описании роутера или свича, какие у него порты.
+Sposti il cavo in un'altra porta del router o dello switch, poi provi un altro cavo, categoria 5e o superiore. Se la velocità non cambia, guardi nel manuale del router o dello switch quali porte ha.
+
+старая или самая простая карта.
+una scheda di rete vecchia o molto semplice.
+
+Сетевая карта компьютера не умеет быстрее {0}
+La scheda di rete del computer non va più veloce di {0}
+
+{0} ({1}) подключена на {2}, это её предел.
+{0} ({1}) è collegata a {2}, è il suo limite.
+
+Если файлы по сети копируются медленно, поможет гигабитная карта, в том числе внешняя, в порт USB 3.
+Se i file si copiano lentamente in rete, aiuterà una scheda gigabit, anche esterna in una porta USB 3.
+
+это нормальная скорость, ничего чинить не нужно.
+è una velocità normale, non c'è niente da riparare.
+
+Карта умеет {0}, сейчас работает на {1}
+La scheda può fare {0}, ora funziona a {1}
+
+порт роутера или свича на том конце рассчитан на {0}.
+la porta del router o dello switch dall'altra parte è fatta per {0}.
+
+Быстрее станет, только если и свич, и второе устройство, например NAS, тоже умеют {0}.
+Sarà più veloce solo se anche lo switch e l'altro dispositivo, per esempio un NAS, possono fare {0}.
+
+По кабелю приходят повреждённые данные
+Dal cavo arrivano dati danneggiati
+
+{0}: с включения компьютера повреждённых пакетов {1} из {2}. На исправном кабеле их почти не бывает.
+{0}: {1} pacchetti danneggiati su {2} dall'accensione del computer. Un buon cavo non ne ha quasi nessuno.
+
+повреждённый кабель или плохой контакт в разъёме.
+un cavo danneggiato o un cattivo contatto nella presa.
+
+Вставьте кабель до щелчка с обеих сторон. Не помогло - замените кабель, потом попробуйте другой порт.
+Inserisca il cavo fino allo scatto da entrambe le parti. Se non aiuta, cambi il cavo, poi provi un'altra porta.
+
+В этой сети не указан роутер
+Nessun router impostato per questa rete
+
+компьютер подключён, но не знает, через какой адрес выходить в интернет (шлюз не задан).
+il computer è collegato ma non sa attraverso quale indirizzo andare in internet (nessun gateway).
+
+адрес компьютера введён вручную без шлюза, или это отдельная сеть без интернета.
+l'indirizzo del computer è stato scritto a mano senza gateway, oppure è una rete separata senza internet.
+
+Если интернета нет, поставьте в свойствах подключения автоматическое получение адреса.
+Se internet non c'è, imposti la connessione per ottenere l'indirizzo automaticamente.
+
+Компьютер подключён к одной сети и кабелем, и по Wi-Fi
+Il computer è nella stessa rete via cavo e via Wi-Fi
+
+Это не ошибка, но кабель быстрее и надёжнее. Если он подключён всегда, Wi-Fi на этом компьютере можно выключить.
+Non è un errore, ma il cavo è più veloce e affidabile. Se è sempre collegato, il Wi-Fi di questo computer si può spegnere.
+
+у кабеля адрес {0}, у Wi-Fi {1}.
+il cavo ha l'indirizzo {0}, il Wi-Fi {1}.
+
+Хранилища (NAS)
+Archivio (NAS)
+
+Хранилище (NAS), похоже, подключено по Wi-Fi
+L'archivio (NAS) sembra collegato via Wi-Fi
+
+Подключите хранилище кабелем к роутеру или свичу: копирование станет быстрее и надёжнее для всех.
+Colleghi l'archivio al router o allo switch con un cavo: copiare sarà più veloce e affidabile per tutti.
+
+{0}. Так показывает скорость ответа, изредка она ошибается.
+{0}. Lo indica la velocità di risposta, che a volte si sbaglia.
+
+Свободных адресов в сети почти не осталось
+Nella rete non restano quasi più indirizzi liberi
+
+Расширьте в роутере диапазон адресов или разделите сеть на две.
+Allarghi l'intervallo di indirizzi nel router o divida la rete in due.
+
+занято {0} из {1}. Когда адреса закончатся, новые устройства не смогут подключиться.
+{0} su {1} sono occupati. Quando finiranno, i nuovi dispositivi non potranno collegarsi.
+
+Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s <карта> autoneg on.
+Riattivi la negoziazione automatica nelle impostazioni della connessione. Con un comando: sudo ethtool -s <scheda> autoneg on.
+
+Диспетчер устройств, Сетевые адаптеры, свойства этой карты, вкладка "Дополнительно", строка "Скорость и дуплекс": выберите "Автосогласование".
+Gestione dispositivi, Schede di rete, proprietà di questa scheda, scheda "Avanzate", riga "Speed & Duplex": scelga "Auto Negotiation".
+
+Можно увидеть, что включено в каждый порт свича
+Si può vedere cosa è collegato a ogni porta dello switch
+
+устройство {0} готово рассказать о своих портах, но сканер к нему ещё не подключён.
+il dispositivo {0} è pronto a informare sulle sue porte, ma lo scanner non è ancora collegato a esso.
+
+в сети есть сетевое оборудование: {0}. Если это управляемый свич, он может рассказать о своих портах.
+nella rete ci sono apparati di rete: {0}. Se è uno switch gestibile, può informare sulle sue porte.
+
+подключите его к сканеру один раз, понадобится слово доступа: вы придумываете его сами и задаёте в настройках свича.
+lo colleghi allo scanner una volta; servirà una parola di accesso (community): la inventa lei e la imposta nello switch.
+
+один раз включите эту возможность в настройках свича и подключите его к сканеру.
+attivi questa funzione una volta nelle impostazioni dello switch e colleghi lo switch allo scanner.
+
+{0} На карте появится, какое устройство в каком порту, с какой скоростью и нет ли ошибок.
+{0} La mappa mostrerà quale dispositivo è in quale porta, a quale velocità e se ci sono errori.
+
+Кабель можно проверить, не доставая его из стены
+Un cavo si può provare senza toglierlo dal muro
+
+в сети есть управляемый свич {0}
+nella rete c'è uno switch gestibile {0}
+
+в сети есть сетевое оборудование: {0}
+nella rete ci sono apparati di rete: {0}
+
+{0}. Многие управляемые свичи умеют сами найти обрыв и показать, на каком он расстоянии.
+{0}. Molti switch gestibili trovano da soli un'interruzione e mostrano a che distanza si trova.
+
+если связь пропадает или скорость упала, запустите проверку кабеля на странице настроек свича.
+se il collegamento si interrompe o la velocità è scesa, avvii il test del cavo nella pagina di impostazioni dello switch.
+
+устройства, которые сканеру не ответили
+dispositivi che non hanno risposto allo scanner
+
+несколько устройств
+alcuni dispositivi
+
+порт {0} свича {1}
+porta {0} dello switch {1}
+
+, за ним {0}
+, dietro {0}
+
+за ним {0}
+dietro {0}
+
+на одном конце скорость задана вручную, на другом автоматически, или там очень старое устройство.
+la velocità è impostata a mano da una parte e automatica dall'altra, oppure c'è un dispositivo molto vecchio.
+
+Поставьте автоматическое согласование и на порту свича, и в устройстве. Если не помогло, замените кабель.
+Attivi la negoziazione automatica sulla porta dello switch e sul dispositivo. Se non aiuta, cambi il cavo.
+
+{0}. Передавать и принимать одновременно он не может, связь заметно медленнее.
+{0}. Non può inviare e ricevere insieme, il collegamento è molto più lento.
+
+Вставьте кабель до щелчка с обеих сторон. Не помогло - замените кабель и проверьте, растёт ли число дальше.
+Inserisca il cavo fino allo scatto da entrambe le parti. Se non aiuta, cambi il cavo e controlli se il numero cresce ancora.
+
+{0}. Повреждённых пакетов {1} с тех пор, как включён свич или обнулены счётчики. На исправном кабеле их почти не бывает.
+{0}. {1} pacchetti danneggiati dall'accensione dello switch o dall'azzeramento dei contatori. Un buon cavo non ne ha quasi nessuno.
+
+Компьютеры и серверы
+Computer e server
+
+Сетевое оборудование
+Apparati di rete
+
+KVM-консоль
+Console KVM
+
+Несколько устройств
+Alcuni dispositivi
+
+{0} на {1} среди гигабитных портов
+{0} a {1} tra porte gigabit
+
+{0}. Всё, что идёт через этот порт, не быстрее.
+{0}. Niente di ciò che passa da questa porta va più veloce.
+
+там старый свич или точка Wi-Fi на 100 Мбит/с, или повреждён кабель.
+c'è un vecchio switch o punto di accesso Wi-Fi da 100 Mbit/s, oppure il cavo è danneggiato.
+
+чаще всего кабель: для гигабита нужны все восемь жил. Реже сетевая карта самого устройства не умеет быстрее.
+quasi sempre il cavo: il gigabit ha bisogno di tutti e otto i fili. Più raramente è la scheda di rete del dispositivo che non va più veloce.
+
+того свича или точки
+quello switch o punto di accesso
+
+устройства
+dispositivo
+
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании {0}, какие у него порты.
+Provi un altro cavo, categoria 5e o superiore, e un'altra porta. Se la velocità non cambia, guardi nel manuale di {0} quali porte ha.
+
+Медленнее гигабита, и это нормально
+Più lento del gigabit, ed è normale
+
+{0}. У телевизоров, принтеров, KVM-консолей и умной техники порт часто сам рассчитан на 100 Мбит/с, им этого хватает.
+{0}. Televisori, stampanti, console KVM e apparecchi smart hanno spesso di fabbrica una porta da 100 Mbit/s, e gli basta.
+
+не осталось ни одного
+non ne resta nessuno
+
+осталось {0}
+ne restano {0}
+
+из {0} запросов к роутеру без ответа {1}, обычный отклик {2}, медленные ответы {3}.
+{1} richieste su {0} al router sono rimaste senza risposta, risposta abituale {2}, risposte lente {3}.
+
+Роутер отвечает не на все запросы
+Il router non risponde a tutte le richieste
+
+Связь с роутером по Wi-Fi прерывается
+Il collegamento Wi-Fi con il router si interrompe di continuo
+
+плохой контакт или кабель, перегруженный роутер. Некоторые роутеры нарочно отвечают не на каждый запрос, тогда это не неисправность.
+un cattivo contatto o cavo, un router sovraccarico. Alcuni router non rispondono di proposito a tutte le richieste, allora non è un guasto.
+
+слабый сигнал, помехи от соседних сетей или далёкая точка Wi-Fi.
+un segnale debole, interferenze delle reti vicine o un punto di accesso Wi-Fi lontano.
+
+Проверьте ещё раз через несколько минут. Если повторяется и связь действительно пропадает, замените кабель и перезапустите роутер.
+Controlli di nuovo tra qualche minuto. Se si ripete e il collegamento si interrompe davvero, cambi il cavo e riavvii il router.
+
+Подойдите ближе к роутеру и проверьте снова. Если стало хорошо, поможет точка Wi-Fi ближе к этому месту.
+Si avvicini al router e controlli di nuovo. Se migliora, aiuterà un punto di accesso Wi-Fi più vicino a questo posto.
+
+Роутер отвечает медленно
+Il router risponde lentamente
+
+роутер или канал сейчас загружен, например кто-то качает большие файлы. Бывает, что кабель идёт через мост Wi-Fi или адаптер по электропроводке.
+il router o la linea sono occupati, per esempio qualcuno scarica file grandi. A volte il cavo passa da un ponte Wi-Fi o da un adattatore powerline.
+
+загруженный эфир или слабый сигнал.
+canali affollati o un segnale debole.
+
+Если не изменилось, подойдите ближе к роутеру или перейдите на 5 ГГц.
+Se non è cambiato nulla, si avvicini al router o passi a 5 GHz.
+
+Проверьте ещё раз, когда никто ничего не качает.{0}
+Controlli di nuovo quando nessuno sta scaricando.{0}
+
+меньше 1 мс
+meno di 1 ms
+
+сеть "{0}", сигнал {1} дБм ({2}%), скорость {3}.
+rete "{0}", segnale {1} dBm ({2}%), velocità {3}.
+
+Компьютер держится за дальнюю точку Wi-Fi
+Il computer resta attaccato a un punto di accesso Wi-Fi lontano
+
+устройство подключилось к дальней точке и само не переходит на ближнюю.
+il dispositivo si è collegato a un punto di accesso lontano e non passa da solo a quello più vicino.
+
+Выключите и включите Wi-Fi на компьютере: он выберет ближнюю точку.
+Spenga e riaccenda il Wi-Fi del computer: sceglierà il punto di accesso più vicino.
+
+{0} Рядом слышна другая точка этой же сети, сильнее: {1} дБм, канал {2}.
+{0} Vicino si sente un altro punto di accesso della stessa rete, più forte: {1} dBm, canale {2}.
+
+Слабый сигнал Wi-Fi
+Segnale Wi-Fi debole
+
+роутер далеко, или по пути толстые стены и металл.
+il router è lontano, oppure in mezzo ci sono muri spessi e metallo.
+
+Поставьте роутер выше и ближе к середине жилья. Для дальних комнат нужна ещё одна точка Wi-Fi, лучше всего подключённая кабелем. Если компьютер стоит на месте, проще провести кабель к нему.
+Metta il router più in alto e più vicino al centro della casa. Le stanze lontane hanno bisogno di un altro punto di accesso Wi-Fi, meglio se collegato via cavo. Se il computer sta sempre nello stesso posto, è più semplice portargli un cavo.
+
+Компьютер на 2,4 ГГц, хотя рядом есть 5 ГГц
+Il computer è a 2,4 GHz anche se vicino c'è il 5 GHz
+
+Переключитесь на 5 ГГц: там обычно намного быстрее и меньше помех. Выключите и включите Wi-Fi, а если не поможет, в свойствах карты Wi-Fi в Диспетчере устройств выберите предпочитаемый диапазон 5 ГГц.
+Passi a 5 GHz: di solito è molto più veloce e con meno interferenze. Spenga e riaccenda il Wi-Fi, e se non aiuta, scelga 5 GHz come banda preferita nelle proprietà della scheda Wi-Fi in Gestione dispositivi.
+
+{0} Эта же сеть на 5 ГГц слышна хорошо: {1} дБм.
+{0} La stessa rete a 5 GHz si sente bene: {1} dBm.
+
+переключите
+switch
+
+Ширину канала
+Larghezza del canale
+
+Wi-Fi можно перевести на более свободный канал
+Il Wi-Fi si può spostare su un canale meno affollato
+
+соседние сети работают на тех же каналах.
+le reti vicine usano gli stessi canali.
+
+эфир вокруг сети "{0}", каким его слышит этот компьютер.
+l'etere intorno alla rete "{0}" come lo sente questo computer.
+
+В настройках роутера или точки доступа:\n{0}
+Nelle impostazioni del router o del punto di accesso:\n{0}
+
+Кабель,
+Cavo,
+
+, повреждённых пакетов {0}
+, pacchetti danneggiati {0}
+
+повреждённых пакетов {0}
+pacchetti danneggiati {0}
+
+Роутер не найден, связь с ним не проверялась.
+Router non trovato, il collegamento con esso non è stato controllato.
+
+Роутер {0} на ping не отвечает, у многих роутеров это обычная настройка. Качество связи с ним не измерено.
+Il router {0} non risponde al ping, è un'impostazione comune di molti router. La qualità del collegamento con esso non è stata misurata.
+
+Роутер {0}: ответил {1} раз из {2}.
+Router {0}: ha risposto {1} volte su {2}.
+
+Проверить каналы
+Controlla canali
+
+Проверить снова
+Controlla di nuovo
+
+Эфир Wi-Fi: какая сеть ваша, понять не удалось. Выберите её на вкладке "Wi-Fi", кнопка "Проверить каналы".
+Etere Wi-Fi: impossibile capire quale rete è la sua. La scelga nella scheda "Wi-Fi", pulsante "Controlla canali".
+
+Эфир Wi-Fi не проверен. {0}
+Etere Wi-Fi non controllato. {0}
+
+Эфир Wi-Fi: каналы сети "{0}".
+Etere Wi-Fi: canali della rete "{0}".
+
+Список устройств: два устройства на одном адресе, второй раздатчик адресов, хранилища на Wi-Fi, свободные адреса.
+Elenco dei dispositivi: due dispositivi su un indirizzo, un secondo server DHCP, archivi via Wi-Fi, indirizzi liberi.
+
+Список устройств пуст: сначала просканируйте сеть, тогда советов может быть больше.
+L'elenco dei dispositivi è vuoto: prima scansioni la rete, allora ci potranno essere più consigli.
+
+Свич {0}: портов {1}, подключено {2}, прочитаны в {3}.
+Switch {0}: {1} porte, {2} collegate, letto alle {3}.
+
+Скорость порта других устройств отсюда не видна: её знает только управляемый свич. Если он у вас есть: Карта сети, вкладка "По портам свича". За обычным свичом её узнать нельзя.
+La velocità di porta degli altri dispositivi non si vede da qui: la conosce solo uno switch gestibile. Se ne ha uno: Mappa di rete, scheda "Per porte dello switch". Dietro uno switch normale non si può sapere.
+
+Точка Wi-Fi
+Punto di accesso Wi-Fi
+
+точка
+punto di accesso
+
+роутер
+router
+
+Советы по сети
+Consigli di rete
+
+Скопировать
+Copia
+
+Скопировано
+Copiato
+
+Буфер обмена занят другой программой
+Gli appunti sono usati da un altro programma
+
+Проверяю сетевую карту и связь с роутером...
+Controllo della scheda di rete e del collegamento con il router...
+
+Слушаю эфир Wi-Fi, ещё от 10 до 20 секунд...
+Ascolto dell'etere Wi-Fi, ancora 10-20 secondi...
+
+Проверено в {0}
+Controllato alle {0}
+
+Проверка не закончена: {0}
+Il controllo non è terminato: {0}
+
+Явных ошибок и узких мест не найдено.
+Nessun errore evidente né collo di bottiglia.
+
+Проверяю...
+Controllo...
+
+Что видно:
+Cosa si vede:
+
+Замечено в {0}.
+Visto alle {0}.
+
+Вероятная причина:
+Causa probabile:
+
+Что сделать:
+Cosa fare:
+
+Как проверить кабель
+Come provare il cavo
+
+Как это работает и как включить
+Come funziona e come attivarlo
+
+Подключить свич к сканеру...
+Collega uno switch allo scanner...
+
+Что проверено\n
+Cosa è stato controllato\n
+
+других сетей не слышно
+non si sentono altre reti
+
+сеть
+rete
+
+сети
+reti
+
+сетей
+reti
+
+, слабая
+, debole
+
+слабая
+debole
+
+, все слабые
+, tutte deboli
+
+все слабые
+tutte deboli
+
+, считая вашу другую точку
+, contando l'altro suo punto di accesso
+
+считая вашу другую точку
+contando l'altro suo punto di accesso
+
+, из них слабых {0}
+, di cui {0} deboli
+
+из них слабых {0}
+di cui {0} deboli
+
+, здесь слышна лучше всех
+, qui si sente meglio
+
+здесь слышна лучше всех
+qui si sente meglio
+
+2,4 ГГц:
+2,4 GHz:
+
+5 ГГц:
+5 GHz:
+
+Других сетей на нём не слышно.
+Su di esso non si sentono altre reti.
+
+Рядом на нём {0}, но заметно более свободного канала нет.
+Vicino ci sono {0} su di esso, ma non c'è un canale chiaramente più libero.
+
+оставьте канал {0}. {1}
+tenere il canale {0}. {1}
+
+переключите с канала {0} на канал {1}. Сейчас мешают: {2}; там: {3}.
+passare dal canale {0} al canale {1}. Ora disturbano: {2}; là: {3}.
+
+Эфир сейчас занят на {0}%, там на {1}%.
+L'etere è occupato ora al {0}%, là al {1}%.
+
+На этом канале роутер обязан уступать радарам: после включения он может минуту молчать, а изредка сам сменит канал. Это нормально.
+Su questo canale il router deve lasciare spazio ai radar: dopo l'accensione può tacere per un minuto, e ogni tanto cambia canale da solo. È normale.
+
+Ширину канала поставьте 20 МГц, не "авто" и не 40: 40 МГц занимает почти весь диапазон.
+Imposti la larghezza del canale a 20 MHz, non "auto" né 40: 40 MHz occupa quasi tutta la banda.
+
+Модуль Wi-Fi не обнаружен. Совет по каналам может дать только компьютер, который сам слышит Wi-Fi, например ноутбук. Если Wi-Fi здесь есть, проверьте, включён ли он в Диспетчере устройств и в BIOS.
+Nessun modulo Wi-Fi trovato. I consigli sui canali può darli solo un computer che sente il Wi-Fi, per esempio un portatile. Se qui c'è il Wi-Fi, controlli che sia attivo in Gestione dispositivi e nel BIOS.
+
+Модуль Wi-Fi в компьютере есть, но он отключён. Включите его в Диспетчере устройств (Сетевые адаптеры) и нажмите "Проверить каналы".
+Il computer ha un modulo Wi-Fi, ma è disattivato. Lo attivi in Gestione dispositivi (Schede di rete), poi prema "Controlla canali".
+
+Служба Wi-Fi в Windows не запущена (Служба автонастройки WLAN).
+Il servizio Wi-Fi di Windows non è in funzione (WLAN AutoConfig).
+
+Windows не дала доступ к Wi-Fi (ошибка {0}).
+Windows non ha dato accesso al Wi-Fi (errore {0}).
+
+Windows не показывает программам сети Wi-Fi. Разрешите доступ: Параметры, Конфиденциальность, Расположение.
+Windows non mostra le reti Wi-Fi ai programmi. Permetta l'accesso: Impostazioni, Privacy, Posizione.
+
+Wi-Fi на этом компьютере выключен. Включите его (Параметры Windows, Сеть и Интернет, Wi-Fi) и нажмите "Проверить каналы".
+Il Wi-Fi è spento su questo computer. Lo accenda (Impostazioni di Windows, Rete e Internet, Wi-Fi), poi prema "Controlla canali".
+
+(ошибка {0}). Проверьте, включён ли Wi-Fi.
+(errore {0}). Controlli che il Wi-Fi sia acceso.
+
+Сетей Wi-Fi не слышно{0}
+Non si sente nessuna rete Wi-Fi{0}
+
+Роутер
+Router
+
+Роутер провайдера
+Router del provider
+
+Коммутатор (свитч)
+Switch
+
+NAS-хранилище
+Archivio NAS
+
+Сервер
+Server
+
+Компьютер
+Computer
+
+Ноутбук
+Portatile
+
+Мини-компьютер
+Mini PC
+
+Смартфон
+Smartphone
+
+Планшет
+Tablet
+
+Часы или браслет
+Orologio o bracciale fitness
+
+Телевизор
+Televisore
+
+ТВ-приставка
+Decoder TV
+
+Игровая приставка
+Console di gioco
+
+Колонка или саундбар
+Altoparlante o soundbar
+
+Ресивер или усилитель
+Sintoamplificatore o amplificatore
+
+Аудиоплеер
+Lettore audio
+
+Интернет-радио
+Radio internet
+
+Принтер или МФУ
+Stampante o multifunzione
+
+Камера
+Telecamera
+
+Видеорегистратор
+Videoregistratore
+
+IP-телефон
+Telefono IP
+
+Умная розетка или выключатель
+Presa o interruttore smart
+
+Умный свет
+Luce smart
+
+Датчик
+Sensore
+
+Центр умного дома
+Centralina domotica
+
+Термостат или отопление
+Termostato o riscaldamento
+
+Кондиционер
+Climatizzatore
+
+Холодильник
+Frigorifero
+
+Стиральная машина
+Lavatrice
+
+Кухонная техника
+Elettrodomestico da cucina
+
+Робот-пылесос
+Robot aspirapolvere
+
+Садовая техника
+Attrezzi da giardino
+
+Электронная книга
+Lettore di e-book
+
+Другое
+Altro
+
+точка Wi-Fi
+Punto di accesso Wi-Fi
+
+сервер
+server
+
+телевизор
+televisore
+
+аудиоплеер
+lettore audio
+
+3D-принтер
+stampante 3D
+
+принтер
+stampante
+
+видеорегистратор
+videoregistratore
+
+камера
+telecamera
+
+смартфон
+smartphone
+
+кондиционер
+climatizzatore
+
+холодильник
+frigorifero
+
+компьютер
+computer
+
+Коммутатор
+Switch
+
+!Впишите модель с наклейки или отметьте "Не знаю модель".
+!Inserisca il modello dall'etichetta o spunti "Modello sconosciuto".
+
+Впишите модель с наклейки или отметьте "Не знаю модель".
+Inserisca il modello dall'etichetta o spunti "Modello sconosciuto".
+
+!Слишком коротко. Нужна модель целиком, как на наклейке.
+!Troppo corto. Serve il modello intero, come sull'etichetta.
+
+Слишком коротко. Нужна модель целиком, как на наклейке.
+Troppo corto. Serve il modello intero, come sull'etichetta.
+
+!Это описание, а не модель. Своё название впишите ниже, в "Моё название".
+!È una descrizione, non un modello. Scriva il suo nome più sotto, in "Il mio nome".
+
+Это описание, а не модель. Своё название впишите ниже, в "Моё название".
+È una descrizione, non un modello. Scriva il suo nome più sotto, in "Il mio nome".
+
+!Это марка, а нужна модель: посмотрите на наклейке.
+!È una marca, ma serve il modello: guardi l'etichetta.
+
+Это марка, а нужна модель: посмотрите на наклейке.
+È una marca, ma serve il modello: guardi l'etichetta.
+
+!Это MAC-адрес, а не модель. Модель на наклейке рядом.
+!È un indirizzo MAC, non un modello. Il modello è sull'etichetta, lì accanto.
+
+Это MAC-адрес, а не модель. Модель на наклейке рядом.
+È un indirizzo MAC, non un modello. Il modello è sull'etichetta, lì accanto.
+
+!Это IP-адрес, а не модель.
+!È un indirizzo IP, non un modello.
+
+Это IP-адрес, а не модель.
+È un indirizzo IP, non un modello.
+
+!Это серийный номер. Нужна строка Model или M/N.
+!È un numero di serie. Serve la riga Model o M/N.
+
+Это серийный номер. Нужна строка Model или M/N.
+È un numero di serie. Serve la riga Model o M/N.
+
+Похоже на серийный номер (S/N). Проверьте, что это строка Model или M/N.
+Sembra un numero di serie (S/N). Controlli che sia la riga Model o M/N.
+
+Модель обычно пишут латинскими буквами и цифрами.
+I modelli di solito si scrivono con lettere latine e cifre.
+
+Общая папка базы недоступна: {0}
+La cartella del database comune non è disponibile: {0}
+
+Общая папка базы: {0}
+Cartella del database comune: {0}
+
+Что это
+Cos'è
+
+Марка
+Marca
+
+Модель
+Modello
+
+Моё название
+Il mio nome
+
+Не знаю модель
+Modello sconosciuto
+
+Сохранить
+Salva
+
+Что это за устройство: {0}
+Cos'è questo dispositivo: {0}
+
+Что это:
+Cos'è:
+
+Марка:
+Marca:
+
+Модель перепишите с наклейки снизу или сзади: строка Model или M/N, не S/N. Например: SG108E, а не "чёрный свитч".
+Copi il modello dall'etichetta sotto o dietro: la riga Model o M/N, non S/N. Per esempio: SG108E, non "switch nero".
+
+Модель:
+Modello:
+
+Моё название:
+Il mio nome:
+
+Любое, как вам удобно: "Телевизор в спальне". Видите только вы.
+Come le è comodo: "TV in camera". Lo vede solo lei.
+
+Убрать ответ
+Rimuovi la risposta
+
+Отмена
+Annulla
+
+Да, это {0}
+Sì, è: {0}
+
+Хорошо. В базу моделей ничего не попадёт.
+Va bene. Nel database dei modelli non andrà nulla.
+
+Может быть, это {0}? Такая модель уже записана. Если нет, просто сохраните.
+Forse è {0}? Questo modello è già registrato. Se no, salvi e basta.
+
+Выберите из списка, что это.
+Scelga dall'elenco cos'è.
+
+{0} Если верно, нажмите "Сохранить" ещё раз.
+{0} Se è giusto, prema ancora "Salva".
+
+рядом
+vicino
+
+недалеко
+non lontano
+
+далеко
+lontano
+
+{0} ({1} дБм)
+{0} ({1} dBm)
+
+подключено к этому ПК
+collegato a questo PC
+
+известно этому ПК
+noto a questo PC
+
+наушники
+auricolari
+
+телефон
+telefono
+
+наушники или гарнитура
+cuffie o auricolari con microfono
+
+микрофон
+microfono
+
+автомобиль
+auto
+
+телевизор или приставка
+TV o decoder TV
+
+колонка или аудиосистема
+altoparlante o impianto audio
+
+клавиатура
+tastiera
+
+мышь
+mouse
+
+игровой джойстик
+controller di gioco
+
+клавиатура, мышь или пульт
+tastiera, mouse o telecomando
+
+принтер, сканер или камера
+stampante, scanner o telecamera
+
+часы или другое носимое
+orologio o altro indossabile
+
+игрушка
+giocattolo
+
+медицинский прибор
+apparecchio medico
+
+AirPods 4 с шумоподавлением
+AirPods 4 con cancellazione del rumore
+
+AirPods 5 (беспроводная зарядка)
+AirPods 5 (ricarica wireless)
+
+наушники {0}
+auricolari {0}
+
+наушники, похоже на копию {0}
+auricolari, sembra una copia di {0}
+
+наушники AirPods или Beats, модель не передают
+auricolari AirPods o Beats, modello non indicato
+
+метка AirTag
+AirTag
+
+метка или аксессуар с поиском Apple
+tag o accessorio con Dov'è di Apple
+
+наушники AirPods
+auricolari AirPods
+
+техника Apple в режиме поиска
+dispositivo Apple in modalità Dov'è
+
+радиомаячок iBeacon
+iBeacon
+
+техника Apple (iPhone, iPad, Mac, часы)
+dispositivo Apple (iPhone, iPad, Mac, orologio)
+
+не передают
+non indicato
+
+техника Apple
+dispositivo Apple
+
+пульсометр или фитнес-браслет
+cardiofrequenzimetro o bracciale fitness
+
+умные весы
+bilancia smart
+
+тонометр
+misuratore di pressione
+
+велодатчик или тренажёр
+sensore bici o rullo
+
+метка для поиска вещей Tile
+localizzatore Tile
+
+метка для поиска вещей Samsung SmartTag
+localizzatore Samsung SmartTag
+
+компьютер с Windows
+computer Windows
+
+{0}, {1} - {2}, устройств: {3}
+{0}, {1} - {2}, dispositivi: {3}
+
+у того же устройства появился ещё один адрес
+lo stesso dispositivo ha ricevuto un altro indirizzo
+
+этого адреса больше нет, само устройство в сети: {0}
+questo indirizzo non c'è più, il dispositivo è in rete: {0}
+
+адрес был {0}
+l'indirizzo era {0}
+
+MAC был {0}
+il MAC era {0}
+
+имя в сети было {0}
+il nome di rete era {0}
+
+открылись порты {0}
+porte aperte: {0}
+
+не отвечают порты {0}
+porte che non rispondono: {0}
+
+Снимки сети
+Istantanee della rete
+
+Различия
+Differenze
+
+Показать и те, что не изменились
+Mostra anche gli invariati
+
+Сколько снимков хранить
+Quante istantanee conservare
+
+Удалить отмеченные
+Elimina selezionate
+
+Сравнить два последних
+Confronta le ultime due
+
+Каждое полное сканирование сохраняется само, это снимок сети. Отметьте щелчком любые два снимка, и справа будет видно, что изменилось.
+Ogni scansione completa viene salvata automaticamente: è un'istantanea della rete. Clicchi due istantanee qualsiasi per selezionarle, a destra vedrà cosa è cambiato.
+
+Дата и время
+Data e ora
+
+Устройств
+Dispositivi
+
+Изменений
+Modifiche
+
+Адреса
+Indirizzi
+
+Что
+Cosa
+
+Адрес
+Indirizzo
+
+Вероятно, это
+Tipo probabile
+
+Что изменилось
+Cosa è cambiato
+
+Имя в сети
+Nome di rete
+
+Производитель
+Produttore
+
+Из файла...
+Da file...
+
+Открыть снимок из файла
+Apri un'istantanea da file
+
+Папка со снимками
+Cartella delle istantanee
+
+Копировать
+Copia
+
+Хранить последних снимков:
+Conserva le ultime istantanee:
+
+для каждой сети, старые удаляются сами
+per ogni rete, le vecchie vengono eliminate da sole
+
+файл {0}
+file {0}
+
+Предыдущего снимка этой сети нет, сравнить не с чем
+Non c'è un'istantanea precedente di questa rete, niente con cui confrontare
+
+Изменений с предыдущего снимка этой сети: {0}
+Modifiche dall'istantanea precedente di questa rete: {0}
+
+стало
+dopo
+
+было
+prima
+
+Удалить отмеченный
+Elimina selezionate
+
+новое
+nuovo
+
+пропало
+scomparso
+
+изменилось
+cambiato
+
+без изменений
+invariato
+
+Снимков ещё нет. Нажмите "Сканировать": каждое полное сканирование сохраняется само.
+Ancora nessuna istantanea. Prema "Scansiona": ogni scansione completa viene salvata automaticamente.
+
+Пока один снимок. Сканируйте ещё раз, и их можно будет сравнить.
+Per ora c'è solo un'istantanea. Scansioni ancora e si potranno confrontare.
+
+Отмечено снимков: {0}. Чтобы сравнить, отметьте два.
+Istantanee selezionate: {0}. Per confrontare ne selezioni due.
+
+Было {0}, стало {1}.\nНовых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Prima {0}, dopo {1}.\nNuovi: {2}, scomparsi: {3}, cambiati: {4}, invariati: {5}.{6}
+
+\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
+Sembrano reti diverse o intervalli di indirizzi diversi: quasi tutto risulterà nuovo o scomparso.
+
+\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
+Scomparso significa che quella volta non ha risposto: un telefono poteva dormire, un computer essere spento.
+
+Хранить по {0} последних снимков каждой сети?\n\nСтарых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
+Conservare le ultime {0} istantanee di ogni rete?\n\nVecchie istantanee da eliminare ora: {1}. Non si possono ripristinare.
+
+Удалить этот снимок?
+Eliminare questa istantanea?
+
+Удалить эти снимки?
+Eliminare queste istantanee?
+
+{0}\n\n{1}\n\nВернуть их будет нельзя.
+{0}\n\n{1}\n\nNon si possono ripristinare.
+
+Снимок не удалён:\n{0}
+L'istantanea non è stata eliminata:\n{0}
+
+Снимок сети (*.xml)|*.xml
+Istantanea di rete (*.xml)|*.xml
+
+Это не снимок сети, или файл испорчен.
+Non è un'istantanea di rete, o il file è danneggiato.
+
+Было: {0}
+Prima: {0}
+
+Стало: {0}
+Dopo: {0}
+
+(не прочитаны)
+(non letto)
+
+(читаю...)
+(lettura...)
+
+(нужен вход)
+(serve l'accesso)
+
+{0} (закрыта)
+{0} (chiusa)
+
+нет ping
+nessun ping
+
+<1 мс
+<1 ms
+
+в сети
+in rete
+
+не в сети
+non in rete
+
+ещё не проверено
+non ancora controllato
+
+Скачиваю базу производителей с сайта IEEE: файл {0} из {1}
+Scaricamento del database dei produttori dal sito IEEE: file {0} di {1}
+
+сайт прислал не базу, а что-то другое
+il sito ha inviato altro invece del database
+
+файл скачался не целиком
+il file non è stato scaricato per intero
+
+новая база меньше прежней
+il nuovo database è più piccolo del precedente
+
+(небольшой производитель)
+(piccolo produttore)
+
+(производитель скрыт)
+(produttore nascosto)
+
+(виртуальный MAC)
+(MAC virtuale)
+
+(случайный MAC)
+(MAC casuale)
+
+смартфон (Android)
+smartphone (Android)
+
+компьютер или принтер HP
+computer o stampante HP
+
+робот-пылесос
+robot aspirapolvere
+
+пылесос или очиститель воздуха
+aspirapolvere o purificatore d'aria
+
+кондиционер или бытовая техника
+climatizzatore o elettrodomestico
+
+термостат или отопление
+termostato o riscaldamento
+
+камера видеонаблюдения
+telecamera di sicurezza
+
+весы или медприбор
+bilancia o apparecchio medico
+
+садовая техника
+attrezzi da giardino
+
+умный свет
+luce smart
+
+крупная бытовая техника
+grande elettrodomestico
+
+мелкая бытовая техника
+piccolo elettrodomestico
+
+устройство умного дома
+dispositivo domotico
+
+шлюз телефонии (IP-телефон)
+gateway telefonico (telefono IP)
+
+камера или умный дом (IMILAB, Xiaomi)
+telecamera o domotica (IMILAB, Xiaomi)
+
+часы или браслет
+orologio o bracciale fitness
+
+роутер или точка Wi-Fi
+router o punto di accesso Wi-Fi
+
+стиральная или посудомоечная машина
+lavatrice o lavastoviglie
+
+похоже на бытовую технику
+sembra un elettrodomestico
+
+кухонная машина
+robot da cucina
+
+бытовая техника
+elettrodomestico
+
+кабель
+cavo
+
+виртуальная машина
+macchina virtuale
+
+сетевое оборудование
+apparato di rete
+
+роутер провайдера (вероятно)
+router del provider (probabilmente)
+
+похоже на: {0}
+sembra: {0}
+
+интернет-радио
+radio internet
+
+звуковой процессор
+processore audio
+
+сетевой аудиоплеер
+lettore audio di rete
+
+колонка или саундбар
+altoparlante o soundbar
+
+ресивер или усилитель
+sintoamplificatore o amplificatore
+
+интернет-радио или колонка
+radio internet o altoparlante
+
+музыкальная система для дома
+impianto hi-fi
+
+студийная или концертная аудиотехника
+apparecchiatura audio da studio o da concerto
+
+музыкальную технику
+apparecchiatura musicale
+
+колонка
+altoparlante
+
+колонку Sonos
+altoparlante Sonos
+
+музыкальная система
+impianto musicale
+
+аудиотехника
+apparecchiatura audio
+
+похоже на сетевой аудиоплеер
+sembra un lettore audio di rete
+
+похоже на колонку Sonos
+sembra un altoparlante Sonos
+
+похоже на ресивер или колонку Denon, Marantz
+sembra un sintoamplificatore o altoparlante Denon o Marantz
+
+этот компьютер
+questo computer
+
+приставка PlayStation
+console PlayStation
+
+приставка Xbox
+console Xbox
+
+приставка Apple TV
+Apple TV
+
+колонка HomePod
+altoparlante HomePod
+
+компьютер Mac
+computer Mac
+
+iPhone или iPad
+iPhone o iPad
+
+похоже на колонку или телевизор
+sembra un altoparlante o un televisore
+
+похоже на музыкальную технику
+sembra un'apparecchiatura musicale
+
+похоже
+sembra
+
+Xbox или Surface
+Xbox o Surface
+
+техника Samsung
+dispositivo Samsung
+
+техника LG
+dispositivo LG
+
+техника Google
+dispositivo Google
+
+смартфон/планшет
+smartphone/tablet
+
+есть веб-страница
+ha una pagina web
+
+похоже на компьютер с Windows
+sembra un computer Windows
+
+Введите MAC-адрес целиком или его начало, не меньше 6 знаков: 30-FD-02
+Inserisca l'indirizzo MAC intero o il suo inizio, almeno 6 caratteri: 30-FD-02
+
+Виртуальный адрес: так подписываются виртуальные машины и контейнеры.
+Indirizzo virtuale: così si presentano le macchine virtuali e i container.
+
+Это групповой адрес, у отдельного устройства такого не бывает.
+È un indirizzo di gruppo, un singolo dispositivo non ce l'ha mai.
+
+Случайный адрес: устройство придумало его само, производителя по нему не узнать.\nТак делают телефоны и планшеты, иногда ноутбуки.
+Indirizzo casuale: il dispositivo se l'è inventato, da esso non si può sapere il produttore.\nLo fanno telefoni e tablet, a volte i portatili.
+
+Этот блок адресов поделён между многими небольшими фирмами.\nВведите адрес целиком или не меньше 9 знаков.
+Questo blocco di indirizzi è diviso tra molte piccole aziende.\nInserisca l'indirizzo intero o almeno 9 caratteri.
+
+Производителя нет в базе от {0}.\nОбновите базу (меню Справка) или поищите в интернете.
+Il produttore non è nel database del {0}.\nAggiorni il database (menu Aiuto) o cerchi in internet.
+
+\nПо одному производителю вид устройства не определить.
+Solo dal produttore non si può capire il tipo di dispositivo.
+
+\nВероятно, это {0}.
+Probabilmente {0}.
+
+телевизор или Roku
+TV o Roku
+
+телевизор или ТВ-приставка
+TV o decoder TV
+
+похоже на телевизор
+sembra un televisore
+
+похоже на телевизор или колонку
+sembra un televisore o un altoparlante
+
+кабелем
+via cavo
+
+по Wi-Fi
+via Wi-Fi
+
+: обычный отклик {0} мс.
+: risposta abituale {0} ms.
+
+обычный отклик {0} мс.
+risposta abituale {0} ms.
+
+Вы подтвердили: {0}.
+Lei ha confermato: {0}.
+
+{0}Само сообщает, что умеет: {1}.
+{0}Dice lui stesso cosa sa fare: {1}.
+
+{0}Открытая база ({1}), {2}: {3}.
+{0}Database aperto ({1}), {2}: {3}.
+
+{0}Такие MAC-адреса выдаются с {1} года, значит, устройство не старше.
+{0}Indirizzi MAC così si assegnano dal {1}, quindi il dispositivo non è più vecchio.
+
+{0}, код {1}
+{0}, codice {1}
+
+\nСейчас не отвечает: вывод по тому, что узнали раньше.
+Ora non risponde: la conclusione si basa su quanto appreso prima.
+
+камера или видеорегистратор
+telecamera o videoregistratore
+
+сервер умного дома
+server domotico
+
+домашний сервер
+server domestico
+
+колонки SVS Prime Wireless
+altoparlanti SVS Prime Wireless
+
+пульт Android TV
+telecomando Android TV
+
+печать
+stampa
+
+умный дом Matter
+domotica Matter
+
+общие папки
+cartelle condivise
+
+вход SSH
+accesso SSH
+
+\nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.
+Come controllare: ricordi quali dispositivi ha collegato al Wi-Fi, li spenga e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.\nSe nulla corrisponde, cambi la password del Wi-Fi.
+
+Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
+Non è stato possibile capire cos'è.\nPiù spesso si tratta di: una presa o lampada smart, un elettrodomestico, una telecamera, un telefono, un portatile con il firewall chiuso.{0}
+
+Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.\nЧаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.
+Non è chiaro cos'è: il dispositivo ha una pagina web, si apre con un doppio clic.\nPiù spesso è un router o punto di accesso Wi-Fi, una telecamera, una stampante, un lettore audio o una radio, un elettrodomestico smart.
+
+Вероятно, его выдал провайдер: такие обычно выдают с договором.
+Probabilmente l'ha fornito il provider: questi router di solito arrivano con il contratto.
+
+Роутер бывает свой и от провайдера, по сети это не видно.
+Un router può essere suo o del provider, dalla rete non si vede.
+
+Через этот роутер компьютер выходит в интернет.\n{0}Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+Il computer va in internet attraverso questo router.\n{0}Per segnarlo con certezza: clic destro, "Sì, è...", e scelga "Router" (suo) o "Router del provider".
+
+По косвенным признакам
+Da indizi indiretti
+
+\nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
+Di questa marca può essere un televisore, telefono, frigorifero, lavatrice, soundbar o climatizzatore.
+
+\nУ этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
+Di questa marca può essere un Mac, iPhone, iPad, Apple TV o altoparlante HomePod.
+
+\nУ этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
+Di questa marca può essere un telefono Pixel, Chromecast, altoparlante o sensore Nest.
+
+\nУстройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
+Il dispositivo accetta Chromecast. Può essere un televisore, decoder TV, altoparlante, soundbar o lettore audio.
+
+\nУстройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
+Il dispositivo accetta AirPlay. Può essere un altoparlante, lettore audio, sintoamplificatore, Apple TV o televisore.
+
+\nКолонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
+Altoparlanti, lettori audio, sintoamplificatori e radio si collegano alla rete per riprodurre musica da internet e dal telefono. Di per sé non è segno di intrusione.{0}
+
+\nКак проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+Come controllare: lo stacchi dalla presa e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.
+
+\nХолодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
+Frigoriferi, climatizzatori, lavatrici ed elettrodomestici da cucina, aspirapolvere, prese e lampade con Wi-Fi restano in contatto con la loro app, per questo si vedono in rete. Di per sé non è segno di intrusione.{0}
+
+\nЧтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.\nЗатем F2 на этой строке, чтобы вписать имя.
+Per sapere di chi è: sul telefono apra Impostazioni, Wi-Fi, la sua rete e confronti l'indirizzo IP con {0}.\nPoi prema F2 su questa riga per scrivere un nome.
+
+Загружена прошлая версия.
+È stata caricata la versione precedente.
+
+Прошлой версии нет, список начат заново.
+Non c'è una versione precedente, l'elenco è ripartito da zero.
+
+Список устройств повреждён. {0}\nПовреждённый файл сохранён:\n{1}
+L'elenco dei dispositivi è danneggiato. {0}\nIl file danneggiato è stato conservato:\n{1}
+
+Состояние
+Stato
+
+Моё имя
+Il mio nome
+
+Уверенность
+Certezza
+
+Отклик
+Risposta
+
+Порты
+Porte
+
+Общие папки
+Cartelle condivise
+
+Комментарий
+Commento
+
+Последний раз в сети
+Ultima volta in rete
+
+Впервые замечено
+Visto la prima volta
+
+Место
+Posto
+
+Скорость
+Velocità
+
+Порт свича
+Porta dello switch
+
+сертификат
+certificato
+
+сертификат: {0}
+certificato: {0}
+
+веб-сервер: {0}
+server web: {0}
+
+вход в: {0}
+accesso a: {0}
+
+страница: {0}
+pagina: {0}
+
+служба Windows
+servizio Windows
+
+папки Apple
+cartelle Apple
+
+умный дом MQTT
+domotica MQTT
+
+папки NFS
+cartelle NFS
+
+телефония SIP
+telefonia SIP
+
+отладка Android
+debug Android
+
+удалённый экран VNC
+schermo remoto VNC
+
+управление провайдера
+gestione del provider
+
+розетки TP-Link Kasa
+prese TP-Link Kasa
+
+видеонаблюдение XMeye
+videosorveglianza XMeye
+
+видеонаблюдение Dahua
+videosorveglianza Dahua
+
+сканер Brother
+scanner Brother
+
+лампы Yeelight
+lampade Yeelight
+
+веб
+web
+
+папки Windows
+cartelle Windows
+
+удалённый рабочий стол
+desktop remoto
+
+видео
+video
+
+похоже на IP-телефон
+sembra un telefono IP
+
+похоже на ТВ-приставку
+sembra un decoder TV
+
+предположительно
+presumibilmente
+
+точно
+con certezza
+
+Место в сети
+Posto nella rete
+
+через него этот компьютер выходит в интернет
+questo computer va in internet attraverso di esso
+
+адрес этого компьютера
+indirizzo di questo computer
+
+Само называет себя
+Si presenta come
+
+MAC-адрес
+Indirizzo MAC
+
+случайный: так прячутся от слежки телефоны, планшеты, иногда ноутбуки
+casuale: così telefoni, tablet e a volte portatili si nascondono dal tracciamento
+
+похоже на смартфон/планшет
+sembra uno smartphone/tablet
+
+Производитель по MAC
+Produttore dal MAC
+
+Объявленные умения
+Funzioni dichiarate
+
+Страница и службы
+Pagina e servizi
+
+Открытые порты
+Porte aperte
+
+Запрос адреса (DHCP)
+Richiesta di indirizzo (DHCP)
+
+Открытая база
+Database aperto
+
+возможно,
+forse,
+
+рядом слышно "{0}", вероятно, это же устройство
+vicino si sente "{0}", probabilmente lo stesso dispositivo
+
+Тип системы
+Tipo di sistema
+
+Linux, Android или Apple: так отвечает и почти вся бытовая техника
+Linux, Android o Apple: quasi tutti gli elettrodomestici rispondono così
+
+так отвечает Windows
+così risponde Windows
+
+так отвечает сетевое оборудование и простая умная техника
+così rispondono gli apparati di rete e i dispositivi smart semplici
+
+Подключение
+Connessione
+
+, обычный отклик {0} мс
+, risposta abituale {0} ms
+
+обычный отклик {0} мс
+risposta abituale {0} ms
+
+Своя база
+Database proprio
+
+: так ответили на другом вашем ПК
+: ha risposto così sull'altro suo PC
+
+так ответили на другом вашем ПК
+ha risposto così sull'altro suo PC
+
+: такая же модель уже подтверждена
+: lo stesso modello è già confermato
+
+такая же модель уже подтверждена
+lo stesso modello è già confermato
+
+: у неё такие же порты и производитель, но это может быть и другая модель
+: ha le stesse porte e lo stesso produttore, ma può essere un altro modello
+
+у неё такие же порты и производитель, но это может быть и другая модель
+ha le stesse porte e lo stesso produttore, ma può essere un altro modello
+
+подтверждено вами
+confermato da lei
+
+подтверждено на другом вашем ПК
+confermato sull'altro suo PC
+
+почти наверняка
+quasi certo
+
+вероятно
+probabilmente
+
+Уверенность: {0}.
+Certezza: {0}.
+
+Сходится: {0}.
+Coincide: {0}.
+
+\nНо есть и другой признак: {0} говорит, что это {1}.
+Ma c'è un altro indizio: {0} dice che è {1}.
+
+имя: {0}
+nome: {0}
+
+система: {0}
+sistema: {0}
+
+список: {0}
+elenco: {0}
+
+система:
+sistema:
+
+список:
+elenco:
+
+похоже на технику с Android
+sembra un dispositivo Android
+
+порт 67 занят другой программой или вторым сканером
+la porta 67 è occupata da un altro programma o da un secondo scanner
+
+сканер запущен без установки
+lo scanner funziona senza installazione
+
+Windows считает эту сеть общественной
+Windows considera pubblica questa rete
+
+никто не ответил
+nessuno ha risposto
+
+не удалось узнать у Windows, частная ли это сеть
+non è stato possibile sapere da Windows se questa rete è privata
+
+Сканер не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней второго раздатчика адресов. Остальное работает как обычно.\n\n
+Lo scanner non vede due cose: chi si collega alla rete in questo momento e se c'è un secondo server DHCP. Tutto il resto funziona come al solito.\n\n
+
+{0}Причина: сканер запущен без установки. Чтобы видеть и это, откройте меню Справка, "Установить на этот компьютер". Windows один раз спросит подтверждение.
+{0}Motivo: lo scanner funziona senza installazione. Per vedere anche questo, apra il menu Aiuto, "Installa su questo computer". Windows chiederà conferma una volta.
+
+{0}Причина: Windows отметила эту сеть как общественную, например как в кафе, и держит входы закрытыми.\n\nЕсли это ваша домашняя или рабочая сеть, отметьте её как частную: Параметры, Сеть и Интернет, Свойства подключения, "Частные" (Private). Потом закройте и снова откройте сканер. В чужой сети лучше оставить как есть.
+{0}Motivo: Windows ha segnato questa rete come pubblica, come in un bar, e tiene chiuse le connessioni in entrata.\n\nSe è la sua rete di casa o di lavoro, la segni come privata: Impostazioni, Rete e Internet, Proprietà della connessione, "Privata". Poi chiuda e riapra lo scanner. In una rete altrui, meglio lasciare così.
+
+\n\nСетью на этом компьютере управляет ещё и {0}. Если в нём есть список разрешённых программ, добавьте туда {1}: входящие UDP 67 и 68, только местная сеть.
+\n\nLa rete di questo computer è gestita anche da {0}. Se ha un elenco di programmi consentiti, vi aggiunga {1}: UDP in entrata 67 e 68, solo rete locale.
+
+{0}Причина: {1}.{2}
+{0}Motivo: {1}.{2}
+
+включить
+attivare
+
+ВЫКЛЮЧИТЬ, доступ мог остаться открытым
+DISATTIVARE, l'accesso potrebbe essere rimasto aperto
+
+Правило брандмауэра "{0}" не удалось {1}: {2}
+Non è stato possibile {1} la regola del firewall "{0}": {2}
+
+доступ в брандмауэре Windows не настроен, установите сканер заново
+l'accesso in Windows Firewall non è configurato, reinstalli lo scanner
+
+служба брандмауэра Windows не отвечает
+il servizio Windows Firewall non risponde
+
+нет задачи Windows, переустановите сканер
+non c'è l'attività di Windows, reinstalli lo scanner
+
+доступ в брандмауэре не открылся
+l'accesso nel firewall non si è aperto
+
+Доступ: {0}
+Accesso: {0}
+
+, установлена
+, installato
+
+установлена
+installato
+
+, без установки
+, senza installazione
+
+без установки
+senza installazione
+
+, 64 бита
+, 64 bit
+
+64 бита
+64 bit
+
+, 32 бита
+, 32 bit
+
+32 бита
+32 bit
+
+, жирный
+, grassetto
+
+жирный
+grassetto
+
+Процессор {0}, потоков {1}
+Processore {0}, {1} thread
+
+Плата {0}
+Scheda madre {0}
+
+Компьютер {0}
+Computer {0}
+
+Память {0} ГБ
+Memoria {0} GB
+
+Видеокарта {0}
+Grafica {0}
+
+(ссылка)
+(link)
+
+(путь)
+(percorso)
+
+(почта)
+(e-mail)
+
+(имя)
+(nome)
+
+(адрес)
+(indirizzo)
+
+Причина:
+Motivo:
+
+(текст убран)
+(testo rimosso)
+
+Адрес для сообщений неверный.
+L'indirizzo per i messaggi è sbagliato.
+
+Сайт не подтвердил, что сообщение получено.
+Il sito non ha confermato di aver ricevuto il messaggio.
+
+Нет связи с сайтом.
+Nessun collegamento con il sito.
+
+Сегодня сайт принял уже слишком много сообщений. Попробуйте завтра.
+Oggi il sito ha già accettato troppi messaggi. Riprovi domani.
+
+Сообщение слишком большое. Уберите одну из картинок.
+Il messaggio è troppo grande. Tolga una delle immagini.
+
+Сайт не принял сообщение ({0}).
+Il sito non ha accettato il messaggio ({0}).
+
+Связь с сайтом прервалась.
+Il collegamento con il sito si è interrotto.
+
+Неизвестный сбой
+Guasto sconosciuto
+
+(описание убрано: список названий сейчас не прочитать)
+(descrizione rimossa: l'elenco dei nomi ora non si può leggere)
+
+Прошлый запуск программы{0} закончился сбоем.\n{1}
+L'esecuzione precedente del programma{0} è finita con un guasto.\n{1}
+
+Картинка к сообщению
+Immagine per il messaggio
+
+Чтобы скрыть лишнее, например имена или адреса, обведите это место мышью: оно закрасится чёрным.
+Per nascondere qualcosa, per esempio nomi o indirizzi, cerchi quella zona con il mouse: verrà annerita.
+
+Готово
+Fatto
+
+Убрать закраску
+Togli l'annerimento
+
+Не прикладывать
+Non allegare
+
+Сообщить об ошибке
+Segnala un errore
+
+Высказать пожелание
+Proponi un miglioramento
+
+Ваше сообщение
+Il suo messaggio
+
+Сведения о программе
+Informazioni sul programma
+
+Ваша почта, если нужен ответ
+La sua e-mail, se vuole una risposta
+
+Приложить сведения о программе. Лишнее здесь можно стереть:
+Allega informazioni sul programma. Qui può cancellare il superfluo:
+
+Дальше отправлять отчёты о сбоях автоматически, без этого окна
+D'ora in poi invia i rapporti di errore automaticamente, senza questa finestra
+
+Отправить
+Invia
+
+Закрыть
+Chiudi
+
+Добавить картинку...
+Aggiungi immagine...
+
+Снять окно сканера
+Cattura finestra
+
+Обратная связь
+Commenti
+
+{0}: произошла ошибка
+{0}: si è verificato un errore
+
+или вставьте снимок: Ctrl+V
+o incolli una schermata: Ctrl+V
+
+Ваша почта, если нужен ответ:
+E-mail per la risposta:
+
+Уходит то же, что видно в этом окне, без вашего текста и картинок. Выключается в меню Справка
+Si invia ciò che si vede in questa finestra, senza il suo testo né immagini. Si disattiva nel menu Aiuto
+
+В программе произошла ошибка, это наша вина. Помогите её исправить: напишите, что вы делали перед этим. Если программа ведёт себя странно, закройте её и откройте снова.
+Nel programma si è verificato un errore, è colpa nostra. Ci aiuti a correggerlo: scriva cosa stava facendo prima. Se il programma si comporta in modo strano, lo chiuda e lo riapra.
+
+Что вы делали, что случилось и что должно было быть?
+Cosa ha fatto, cosa è successo e cosa sarebbe dovuto succedere?
+
+Чего не хватает или что сделать удобнее?
+Cosa manca o cosa potrebbe essere più comodo?
+
+Программа сама ничего не отправляет.
+Il programma non invia nulla da solo.
+
+Уйдёт только то, что видно в этом окне, и только когда вы нажмёте "Отправить".
+Si invia solo ciò che si vede in questa finestra, e solo quando preme "Invia".
+
+Скопировано.
+Copiato.
+
+Не скопировалось: буфер обмена занят другой программой. Попробуйте ещё раз.
+Non copiato: gli appunti sono usati da un altro programma. Riprovi.
+
+Картинки|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+Immagini|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+
+Картинки к сообщению
+Immagini per il messaggio
+
+Это не картинка, или она слишком большая: {0}
+Non è un'immagine, o è troppo grande: {0}
+
+На снимке видны названия и адреса ваших устройств. Щёлкните по картинке, чтобы закрасить лишнее.
+Nella schermata si vedono nomi e indirizzi dei suoi dispositivi. Clicchi sull'immagine per annerire il superfluo.
+
+Можно приложить не больше пяти картинок.
+Si possono allegare al massimo cinque immagini.
+
+Приложенная картинка
+Immagine allegata
+
+Щёлкните, чтобы посмотреть крупно, закрасить лишнее или убрать
+Clicchi per vederla in grande, annerire il superfluo o toglierla
+
+Отправляю...
+Invio...
+
+{0} Текст остался в окне, можно отправить ещё раз.
+{0} Il testo è rimasto nella finestra, può inviare di nuovo.
+
+Если понадобится, мы ответим вам на почту.
+Se serve, risponderemo alla sua e-mail.
+
+Спасибо! Сообщение получено.{0}
+Grazie! Il messaggio è arrivato.{0}
+
+Больше не показывать эту подсказку
+Non mostrare più questo consiglio
+
+Больше не показывать никакие подсказки
+Non mostrare consigli
+
+Вернуть можно в меню "Справка", "Показывать подсказки"
+Si possono riavere nel menu "Aiuto", "Mostra consigli"
+
+Как проверить кабель, не доставая его из стены
+Come provare un cavo senza toglierlo dal muro
+
+Порты свича: что это и как включить
+Porte dello switch: cos'è e come attivarlo
+
+Зачем это нужно
+A cosa serve
+
+Если связь пропадает или скорость упала до 100 Мбит/с, часто виноват кабель. Многие управляемые свичи умеют проверить его сами. Приборы не нужны, и кабель не надо доставать из стены.
+Se il collegamento si interrompe o la velocità è scesa a 100 Mbit/s, spesso la colpa è del cavo. Molti switch gestibili sanno provarlo da soli. Non servono strumenti di misura né togliere il cavo dal muro.
+
+Как это работает
+Come funziona
+
+Свич посылает в кабель короткий импульс. От обрыва или замыкания импульс возвращается, как эхо. По времени свич вычисляет, на каком расстоянии повреждение, обычно с точностью до нескольких метров.
+Lo switch manda un breve impulso nel cavo. Da un'interruzione o un cortocircuito l'impulso torna indietro come un'eco. Dal tempo lo switch calcola a che distanza è il guasto, di solito con la precisione di qualche metro.
+
+Как проверить
+Come provare
+
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел Diagnostics, а в нём Copper Test, Cable Test или Cable Diagnostics.\n3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.\n4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
+1. Apra la pagina di impostazioni dello switch nel browser.\n2. Cerchi la sezione Diagnostics e dentro Copper Test, Cable Test o Cable Diagnostics.\n3. Scelga la porta in cui è il cavo. Se lo switch è collegato allo scanner, la porta è indicata sulla mappa di rete.\n4. Avvii il test. Il collegamento su quella porta si interromperà per qualche secondo, quindi non provi la porta su cui si sta copiando qualcosa o su cui lavora questo computer.
+
+Что означает результат
+Cosa significa il risultato
+
+OK - кабель целый.\nOpen - обрыв, или на другом конце ничего не подключено. Рядом обычно указано расстояние.\nShort - замыкание между жилами.\nЕсли кабель очень короткий или устройство на другом конце выключено, результат бывает неточным.
+OK - il cavo è integro.\nOpen - un'interruzione, o dall'altra parte non è collegato nulla. Accanto di solito c'è la distanza.\nShort - un cortocircuito tra fili.\nSe il cavo è molto corto o il dispositivo dall'altra parte è spento, il risultato può essere impreciso.
+
+Если управляемого свича нет
+Se non c'è uno switch gestibile
+
+Подключите на это же место другой кабель и сканируйте снова: скорость от этого компьютера до каждого устройства видна в столбце "Скорость".
+Colleghi un altro cavo nello stesso posto e scansioni di nuovo: la velocità da questo computer a ogni dispositivo è nella colonna "Velocità".
+
+Сканер покажет, в какой порт свича включено каждое устройство, с какой скоростью оно подключено и нет ли на порту ошибок. Так легко найти нужный кабель или понять, почему компьютер работает медленно.
+Lo scanner mostra in quale porta dello switch è ogni dispositivo, a quale velocità è collegato e se la porta ha errori. Così è facile trovare il cavo giusto o capire perché un computer è lento.
+
+Что такое SNMP
+Cos'è SNMP
+
+Это общий для разных марок способ спросить у сетевого устройства о его состоянии. Сканер только читает и ничего не меняет.
+Un modo comune a tutte le marche per chiedere a un apparato di rete come sta. Lo scanner legge soltanto e non cambia nulla.
+
+Где он бывает
+Dove si trova
+
+В управляемых свичах, у которых есть своя страница настроек. В обычных свичах без настроек его нет. В домашних роутерах и роутерах провайдера его обычно тоже нет, или он закрыт провайдером.
+Negli switch gestibili con una propria pagina di impostazioni. Gli switch semplici senza impostazioni non ce l'hanno. Anche i router di casa e del provider di solito non ce l'hanno, o il provider l'ha chiuso.
+
+Как включить
+Come attivarlo
+
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.\n3. Включите SNMP, версия 2c.\n4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.\n5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.\n6. Сохраните настройки, чтобы они остались после выключения свича.\n7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
+1. Apra la pagina di impostazioni dello switch nel browser.\n2. Cerchi la sezione SNMP e dentro Communities. La sezione può essere a parte o dentro Management, System, Administration o Security.\n3. Attivi SNMP, versione 2c.\n4. Inventi una parola di accesso (community) e la aggiunga solo con diritto di lettura: Read Only. Non usi una password né la parola public: la conoscono tutti, e alcuni switch ce l'hanno di fabbrica.\n5. Se lo switch lo permette, consenta l'accesso solo dall'indirizzo di questo computer.\n6. Salvi le impostazioni, così restano dopo lo spegnimento dello switch.\n7. Inserisca l'indirizzo dello switch e questa parola nello scanner: menu "Scansiona", "Porte dello switch...".
+
+Подробнее о таком способе в Википедии
+Altro su questo metodo in Wikipedia
+
+Подробнее о SNMP в Википедии
+Altro su SNMP in Wikipedia
+
+Найти инструкцию в Google
+Cerca istruzioni su Google
+
+Найти в Google инструкцию для {0}
+Cerca istruzioni per {0} su Google
+
+возможно, {0}
+forse {0}
+
+модель, которую само называет
+Modello che indica da solo
+
+имя в сети
+Nome di rete
+
+служба {0}
+Servizio {0}
+
+вход в:
+Accesso a:
+
+страница:
+Pagina:
+
+страница устройства
+Pagina del dispositivo
+
+окно входа
+Finestra di accesso
+
+веб-сервер:
+Server web:
+
+веб-сервер
+Server web
+
+запрос адреса (DHCP)
+Richiesta di indirizzo (DHCP)
+
+начало MAC
+Inizio del MAC
+
+техника
+Dispositivo
+
+имя в Bluetooth
+Nome Bluetooth
+
+Был в сети
+Ultima volta in rete
+
+Сканировать
+Scansiona
+
+Начать или остановить (F5 / Esc)
+Avvia o ferma (F5 / Esc)
+
+Авто
+Auto
+
+Определить сеть этого компьютера и подставить её адреса
+Trova la rete di questo computer e inserisce i suoi indirizzi
+
+Сравнить
+Confronta
+
+Что изменилось в сети: каждое полное сканирование сохраняется само, с датой и временем. Открывается вкладка "Снимки", там можно сравнить любые два
+Cosa è cambiato nella rete: ogni scansione completa viene salvata automaticamente con data e ora. Apre la scheda "Istantanee", dove se ne possono confrontare due qualsiasi
+
+Карта сети
+Mappa di rete
+
+Роутер в середине, устройства по видам или по местам. Можно подписать, напечатать и сохранить в PDF (Ctrl+M)
+Router al centro, dispositivi per tipo o per posto. Si può annotare, stampare e salvare in PDF (Ctrl+M)
+
+Показать папки
+Mostra cartelle
+
+Узнать и раскрыть общие папки всех устройств в сети, у которых они могут быть (порт 445). Windows войдёт на них с вашей учёткой
+Trova e apre le cartelle condivise di tutti i dispositivi della rete che possono averle (porta 445). Windows vi entra con il suo account
+
+Показать только строки с этим текстом
+Mostra solo le righe con questo testo
+
+Только в сети
+Solo in rete
+
+Все
+Tutti
+
+Кабель
+Cavo
+
+USB-приёмники
+Ricevitori USB
+
+Снимки
+Istantanee
+
+Совет по каналам Wi-Fi
+Consigli sui canali Wi-Fi
+
+Ваша сеть:
+La sua rete:
+
+Ваша сеть Wi-Fi
+La sua rete Wi-Fi
+
+Устройства Bluetooth
+Dispositivi Bluetooth
+
+Ход сканирования
+Avanzamento della scansione
+
+&Устройство
+&Dispositivo
+
+Язык (Language)
+Lingua (Language)
+
+Язык сменится, когда вы закроете и снова откроете программу.
+La lingua cambierà quando chiuderà e riaprirà il programma.
+
+&Файл
+&File
+
+Экспорт в CSV или HTML...
+Esporta in CSV o HTML...
+
+Загрузить имена из файла...
+Carica nomi da file...
+
+Сохранить список с именами в файл...
+Salva l'elenco con i nomi su file...
+
+Выход
+Esci
+
+&Сканирование
+&Scansiona
+
+Сканировать диапазон
+Scansiona intervallo
+
+Остановить
+Ferma
+
+Карта сети...
+Mappa di rete...
+
+Порты свича...
+Porte dello switch...
+
+Советы по сети...
+Consigli di rete...
+
+Сравнить снимки сети
+Confronta istantanee della rete
+
+Показать запомненные устройства, которых нет в таблице
+Mostra dispositivi ricordati che non sono nella tabella
+
+Разбудить по MAC...
+Sveglia per MAC...
+
+Настройки...
+Impostazioni...
+
+&Вид
+&Visualizza
+
+Столбцы
+Colonne
+
+Светлая схема
+Schema chiaro
+
+Тёмная схема
+Schema scuro
+
+Цвет фона...
+Colore di sfondo...
+
+С&правка
+&Aiuto
+
+Полезно знать
+Utile da sapere
+
+Что включено в каждый порт свича...
+Cosa è collegato a ogni porta dello switch...
+
+Как проверить кабель, не доставая его из стены...
+Come provare un cavo senza toglierlo dal muro...
+
+Показывать подсказки
+Mostra consigli
+
+Снята - программа сама ничего не показывает, или часть подсказок отключена. Щелчок возвращает все
+Senza spunta: il programma non mostra nulla da solo, o alcuni consigli sono disattivati. Un clic li riporta tutti
+
+Подсказки отключены
+I consigli sono disattivati
+
+Все подсказки снова включены
+Tutti i consigli sono di nuovo attivi
+
+Определить устройство по MAC...
+Identifica dispositivo dal MAC...
+
+Обновить базу производителей (MAC)
+Aggiorna il database dei produttori (MAC)
+
+Сайт KDG Gold (kdggold.com)
+Sito di KDG Gold (kdggold.com)
+
+Установить на этот компьютер...
+Installa su questo computer...
+
+Сообщить об ошибке или пожелании...
+Segnala un errore o un desiderio...
+
+Отправлять отчёты о сбоях автоматически
+Invia automaticamente i rapporti di errore
+
+При сбое программа сама отправит описание ошибки и сведения о компьютере, без окна. Без имён устройств, адресов и вашего текста
+Se il programma si blocca, invia da solo la descrizione dell'errore e i dati del computer, senza finestra. Senza nomi di dispositivi, indirizzi né il suo testo
+
+О программе
+Informazioni
+
+KDG Gold, Кипр. Открыть страницу программы
+KDG Gold, Cipro. Apri la pagina del programma
+
+Сайт KDG Gold, Кипр
+Sito di KDG Gold, Cipro
+
+Сеть:
+Rete:
+
+От:
+Da:
+
+До:
+A:
+
+Фильтр:
+Filtro:
+
+Замер скорости остановлен
+Misura della velocità fermata
+
+Имя
+Nome
+
+Сигнал
+Segnale
+
+Связь с этим ПК
+Collegamento con questo PC
+
+В таблице сети
+Nella tabella della rete
+
+Название приёмника
+Nome del ricevitore
+
+Код USB
+Codice USB
+
+Спросить модель у устройства
+Chiedi al dispositivo il suo modello
+
+Вид MAC: через тире или через двоеточие. Так он показывается и копируется
+Formato MAC: con trattini o due punti. Così viene mostrato e copiato
+
+Устройства сети
+Dispositivi di rete
+
+Настройки не сохранены:\n{0}
+Le impostazioni non sono state salvate:\n{0}
+
+Список устройств не прочитан:\n{0}\n\n{1}
+L'elenco dei dispositivi non è stato letto:\n{0}\n\n{1}
+
+Программа запущена от имени администратора. Для работы это не нужно, достаточно обычного запуска
+Il programma è avviato come amministratore. Non serve, basta un avvio normale
+
+Список устройств не сохранён:\n{0}\n\n{1}
+L'elenco dei dispositivi non è stato salvato:\n{0}\n\n{1}
+
+Сеть не найдена: подключите кабель или Wi-Fi, адреса подставятся сами
+Nessuna rete trovata: colleghi un cavo o il Wi-Fi, gli indirizzi si inseriranno da soli
+
+Адреса оставлены те, что вы выбрали сами. Вся сеть - кнопка "Авто"
+Sono stati mantenuti gli indirizzi scelti da lei. Tutta la rete: pulsante "Auto"
+
+(сеть большая, взята ваша часть)
+(la rete è grande, è stata presa la sua parte)
+
+. Другие сети - в списке "Сеть"
+. Le altre reti sono nell'elenco "Rete"
+
+Другие сети - в списке "Сеть"
+Le altre reti sono nell'elenco "Rete"
+
+Начало диапазона: нужен адрес вида 192.168.1.0
+Inizio intervallo: serve un indirizzo come 192.168.1.0
+
+Конец диапазона: нужен адрес вида 192.168.1.255
+Fine intervallo: serve un indirizzo come 192.168.1.255
+
+Конец диапазона меньше начала
+La fine dell'intervallo è prima dell'inizio
+
+Слишком большой диапазон: не больше 4096 адресов за раз
+L'intervallo è troppo grande: al massimo 4096 indirizzi per volta
+
+Это служебный адрес сети, устройств на нём не бывает
+È un indirizzo di servizio della rete, non ci sono dispositivi
+
+Нажмите "Сканировать" (F5), чтобы узнать, кто в сети
+Prema "Scansiona" (F5) per vedere chi c'è nella rete
+
+Не удалось понять: {0}, они только на вкладке "Все".
+Non riconosciuti: {0}, sono solo nella scheda "Tutti".
+
+Кабель или Wi-Fi, определено по скорости ответа и типу устройства.{0}
+Cavo o Wi-Fi, in base alla velocità di risposta e al tipo di dispositivo.{0}
+
+Слушаю эфир Wi-Fi, от 10 до 20 секунд...
+Ascolto dell'etere Wi-Fi, 10-20 secondi...
+
+Слышно точек Wi-Fi: {0}. Какая сеть ваша, понять не удалось: выберите её в списке "Ваша сеть".
+Punti di accesso Wi-Fi sentiti: {0}. Non è stato possibile capire quale rete è la sua: la scelga nell'elenco "La sua rete".
+
+\r\n\r\nЕсли в доме несколько своих сетей, меняйте канал у одной, а потом нажмите "Проверить каналы" снова: иначе обе могут оказаться на одном канале.
+\r\n\r\nSe in casa ha più reti sue, cambi il canale di una, poi prema ancora "Controlla canali": altrimenti entrambe potrebbero finire sullo stesso canale.
+
+Слушать, кто подключается к сети
+Ascolta chi si collega alla rete
+
+Подключаясь, устройство называет имя и тип системы. Доступ в брандмауэре открывается на это время и закрывается при выходе. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
+Quando si collega, un dispositivo dice il suo nome e il tipo di sistema. Per questo si apre un accesso nel firewall, che si chiude all'uscita. A volte il router intercetta queste richieste, allora lo scanner non le sente
+
+выключено в меню Сканирование: "Слушать, кто подключается к сети"
+disattivato nel menu Scansiona: "Ascolta chi si collega alla rete"
+
+Слушать, кто подключается к сети (не вышло: {0})
+Ascolta chi si collega alla rete (non riuscito: {0})
+
+. Такого в списке ещё не было, просканируйте сеть (F5)
+. Questo non era ancora nell'elenco, scansioni la rete (F5)
+
+Такого в списке ещё не было, просканируйте сеть (F5)
+Questo non era ancora nell'elenco, scansioni la rete (F5)
+
+Bluetooth: ищу устройства рядом, около 12 секунд...
+Bluetooth: cerco dispositivi vicini, circa 12 secondi...
+
+метка
+Tag
+
+Bluetooth: модель можно спросить только у iPhone, iPad, Mac и часов Apple.
+Bluetooth: si può chiedere il modello solo a iPhone, iPad, Mac e Apple Watch.
+
+Bluetooth: спрашиваю модель у {0}, до 30 секунд...
+Bluetooth: chiedo il modello a {0}, fino a 30 secondi...
+
+Bluetooth: {0} ответило, модель: {1}
+Bluetooth: {0} ha risposto, modello: {1}
+
+Bluetooth: {0} не ответило. Разблокируйте устройство рядом с компьютером, обновите список и спросите ещё раз.
+Bluetooth: {0} non ha risposto. Sblocchi il dispositivo vicino al computer, aggiorni l'elenco e chieda di nuovo.
+
+Bluetooth: ошибка. {0}
+Bluetooth: errore. {0}
+
+Bluetooth рядом: {0}. Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Bluetooth nelle vicinanze: {0}. Qui si vedono anche i dispositivi di vicini e passanti: non sono collegamenti a lei. Telefoni, orologi e tag cambiano indirizzo per non essere tracciati. Modello di iPhone: clic destro sulla riga.
+
+Bluetooth на этом компьютере выключен. Включить можно в Параметрах Windows (Устройства, Bluetooth) или в Диспетчере устройств.
+Il Bluetooth è spento su questo computer. Si accende nelle Impostazioni di Windows (Dispositivi, Bluetooth) o in Gestione dispositivi.
+
+Модуль Bluetooth не обнаружен. Чтобы видеть устройства Bluetooth, нужен компьютер с ним или USB-адаптер Bluetooth.
+Nessun modulo Bluetooth trovato. Per vedere i dispositivi Bluetooth serve un computer con Bluetooth o un adattatore Bluetooth USB.
+
+Не удалось прочитать список USB. {0}
+Non è stato possibile leggere l'elenco USB. {0}
+
+Приёмников в этом компьютере нет.
+In questo computer non ci sono ricevitori inseriti.
+
+{0}Мыши, клавиатуры, геймпады и гарнитуры со своим радиоканалом, это не Bluetooth. Видны только приёмники, вставленные в этот компьютер.
+{0}Mouse, tastiere, gamepad e cuffie con radio propria, non è Bluetooth. Si vedono solo i ricevitori inseriti in questo computer.
+
+(без имени)
+(senza nome)
+
+Останавливаю...
+Arresto...
+
+Остановлено.
+Fermato.
+
+Готово {0}.
+Fatto {0}.
+
+, не проверено: {0}
+, non controllati: {0}
+
+не проверено: {0}
+non controllati: {0}
+
+, новых: {0}
+, nuovi: {0}
+
+новых: {0}
+nuovi: {0}
+
+. База MAC устарела: Справка, Обновить базу производителей
+. Il database MAC è vecchio: Aiuto, Aggiorna il database dei produttori
+
+База MAC устарела: Справка, Обновить базу производителей
+Il database MAC è vecchio: Aiuto, Aggiorna il database dei produttori
+
+Сравнить ({0})
+Confronta ({0})
+
+Ничего не изменилось
+Nulla è cambiato
+
+Изменений: {0}
+Modifiche: {0}
+
+{0} с прошлого сканирования ({1}).\n{2}
+{0} dall'ultima scansione ({1}).\n{2}
+
+. Снимок сохранён
+. Istantanea salvata
+
+Снимок сохранён
+Istantanea salvata
+
+. Снимок НЕ сохранён: в папку программы нельзя писать
+. Istantanea NON salvata: non si può scrivere nella cartella del programma
+
+Снимок НЕ сохранён: в папку программы нельзя писать
+Istantanea NON salvata: non si può scrivere nella cartella del programma
+
+. Снимок НЕ сохранён: диск заполнен или недоступен
+. Istantanea NON salvata: il disco è pieno o non disponibile
+
+Снимок НЕ сохранён: диск заполнен или недоступен
+Istantanea NON salvata: il disco è pieno o non disponibile
+
+Определить устройство по MAC
+Identifica dispositivo dal MAC
+
+Поиск откроется в браузере. Отправляется только начало адреса, по которому узнают производителя, а не номер вашего устройства.
+La ricerca si apre nel browser. Viene inviato solo l'inizio dell'indirizzo, che indica il produttore, non il numero del suo dispositivo.
+
+Справочник MAC
+Ricerca per MAC
+
+Поиск в Google
+Ricerca Google
+
+MAC-адрес:
+Indirizzo MAC:
+
+Признаки
+Indizi
+
+Признак
+Indizio
+
+Что видно
+Cosa si vede
+
+О чём говорит
+Cosa rivela
+
+Что это, определить не удалось
+Non è stato possibile capire cos'è
+
+Сейчас не в сети, показано то, что узнали раньше.
+Ora non è in rete, si mostra quanto appreso prima.
+
+не виден
+non si vede
+
+(не сходится)
+(non coincide)
+
+{0}\nПроверяю глубже, это займёт до полуминуты...
+{0}\nControllo più a fondo, fino a mezzo minuto...
+
+. На глубокую проверку не ответило.
+. Non ha risposto al controllo approfondito.
+
+На глубокую проверку не ответило.
+Non ha risposto al controllo approfondito.
+
+Проверить ещё раз
+Controlla di nuovo
+
+Определить по MAC...
+Identifica dal MAC...
+
+База производителей обновлена: {0}, записей {1}
+Database dei produttori aggiornato: {0}, {1} voci
+
+База производителей не обновлена, работает прежняя от {0}
+Database dei produttori non aggiornato, si usa il precedente del {0}
+
+База производителей не обновлена:\n{0}\n\nПрежняя база ({1}) цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес standards-oui.ieee.org, порт 443.
+Database dei produttori non aggiornato:\n{0}\n\nIl database precedente ({1}) è integro e funziona. Controlli internet e se il firewall blocca il programma: serve standards-oui.ieee.org, porta 443.
+
+Сканирование. Подробности получены: {0} из {1}
+Scansione. Dettagli ricevuti: {0} su {1}
+
+Добавлено запомненных устройств: {0}
+Dispositivi ricordati aggiunti: {0}
+
+Устройств в списке: {0}
+Dispositivi nell'elenco: {0}
+
+Найдено устройств: {0}
+Dispositivi trovati: {0}
+
+почти готово
+quasi finito
+
+{0} мин{1}
+{0} min{1}
+
+осталось около {0}
+mancano circa {0}
+
+Свернуть папки
+Comprimi cartelle
+
+Измеряю скорость: 0 из {0}
+Misuro la velocità: 0 di {0}
+
+Измеряю скорость: {0} из {1}
+Misuro la velocità: {0} di {1}
+
+Число приблизительное.
+Il numero è approssimativo.
+
+Скорость: неизвестна, устройство не в сети.
+Velocità: sconosciuta, il dispositivo non è in rete.
+
+Скорость: измеряется, подождите немного.
+Velocità: in misura, attenda un po'.
+
+Скорость: измерить не удалось, устройство не отвечает на большие запросы.
+Velocità: non è stato possibile misurarla, il dispositivo non risponde a richieste grandi.
+
+\nПорт свича {0}: {1}
+\nPorta dello switch {0}: {1}
+
+Скорость: {0}, с такой скоростью этот компьютер подключён к сети.{1}
+Velocità: {0}, a questa velocità è collegato alla rete questo computer.{1}
+
+Скорость ещё не измерена: нажмите кнопку "{0}".
+Velocità non ancora misurata: prema il pulsante "{0}".
+
+Прочитать и показать общие папки только этого устройства
+Leggi e mostra le cartelle condivise solo di questo dispositivo
+
+{0}Папка закрыта: с вашей учётной записью Windows не открывается, нужны имя и пароль от {1}.
+{0}La cartella è chiusa: non si apre con il suo account Windows, servono nome e password per {1}.
+
+{0}Общие папки закрыты: чтобы увидеть даже их список, нужны имя и пароль от этого устройства.
+{0}Le cartelle condivise sono chiuse: anche solo per vederne l'elenco servono nome e password di questo dispositivo.
+
+Программа запущена от имени администратора.
+Il programma è avviato come amministratore.
+
+В этой Windows программы запускаются сразу с правами администратора, даже обычным щелчком. Так бывает, когда отключён контроль учётных записей (UAC).
+In questo Windows i programmi si avviano subito con i diritti di amministratore, anche con un clic normale. Succede quando il Controllo dell'account utente (UAC) è disattivato.
+
+\n\nБезопаснее закрыть программу и открыть её обычным щелчком.
+\n\nÈ più sicuro chiudere il programma e aprirlo con un clic normale.
+
+Больше не спрашивать
+Non chiedere più
+
+{0}\n\nЧтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}\n\nПрочитать общие папки?
+{0}\n\nPer leggere le cartelle, Windows stesso offrirà il suo account di amministratore a ogni dispositivo. Nella propria rete di solito non è un problema. In una rete altrui o condivisa un dispositivo disonesto può provare ad approfittarne.{1}\n\nLeggere le cartelle condivise?
+
+Папки свёрнуты
+Cartelle compresse
+
+Устройств с общими папками (порт 445) не найдено
+Nessun dispositivo con cartelle condivise (porta 445) trovato
+
+Сначала нажмите "Сканировать": пока неизвестно, кто в сети
+Prima prema "Scansiona": non si sa ancora chi c'è nella rete
+
+Общие папки не читались
+Le cartelle condivise non sono state lette
+
+Читаю общие папки: {0}
+Leggo le cartelle condivise: {0}
+
+. Без списка: {0}
+. Senza elenco: {0}
+
+Без списка: {0}
+Senza elenco: {0}
+
+. Закрытых папок: {0}
+. Cartelle chiuse: {0}
+
+Закрытых папок: {0}
+Cartelle chiuse: {0}
+
+Выберите устройство в таблице
+Selezioni un dispositivo nella tabella
+
+Расследовать: что это?
+Indaga: cos'è?
+
+Открыть папку {0}
+Apri cartella {0}
+
+Открыть в браузере
+Apri nel browser
+
+Диск C: (администратор, C$)
+Disco C: (amministratore, C$)
+
+Вход по SSH...
+Accesso SSH...
+
+Выключить или перезагрузить
+Spegni o riavvia
+
+Выключить через минуту...
+Spegni tra un minuto...
+
+Перезагрузить через минуту...
+Riavvia tra un minuto...
+
+Отменить
+Annulla
+
+Удалённый рабочий стол (RDP)
+Desktop remoto (RDP)
+
+Ping без остановки
+Ping continuo
+
+Трассировка (tracert)
+Traccia percorso (tracert)
+
+Разбудить выбранные (WoL)
+Sveglia selezionati (WoL)
+
+Разбудить (WoL)
+Sveglia (WoL)
+
+Когда появлялось в сети...
+Quando era in rete...
+
+Моё название, место и комментарий...
+Il mio nome, posto e commento...
+
+Место для выбранных...
+Posto per i selezionati...
+
+Строки целиком
+Righe intere
+
+Удалить из списка
+Togli dall'elenco
+
+Имя: {0}
+Nome: {0}
+
+Не открылось: {0} {1}\n\n{2}
+Non aperto: {0} {1}\n\n{2}
+
+Странное имя папки, не открываю: {0}
+Nome di cartella strano, non apro: {0}
+
+{0}: нечего открыть (нет веб-страницы, общих папок и RDP)
+{0}: niente da aprire (nessuna pagina web, cartelle condivise o RDP)
+
+Пакет WoL не отправлен: нет подключения к сети
+Pacchetto WoL non inviato: nessun collegamento di rete
+
+Пакет WoL отправлен: {0}. Проверьте через минуту ("Проверить ещё раз")
+Pacchetto WoL inviato: {0}. Controlli tra un minuto ("Controlla di nuovo")
+
+Разбудить по MAC
+Sveglia per MAC
+
+MAC устройства:
+MAC del dispositivo:
+
+MAC: 12 знаков, например 3C-7C-3F-00-11-22
+MAC: 12 caratteri, per esempio 3C-7C-3F-00-11-22
+
+Изменить ответ, что это...
+Cambia la risposta su cos'è...
+
+Указать, что это...
+Indica cos'è...
+
+Да, это оно...
+Sì, è...
+
+Пакет WoL для {0} отправлен: {1}
+Pacchetto WoL per {0} inviato: {1}
+
+Комментарий:
+Commento:
+
+Устройство {0}
+Dispositivo {0}
+
+Место (этаж, комната):
+Posto (piano, stanza):
+
+Место для выбранных: {0}
+Posto per i selezionati: {0}
+
+Карта строится по результатам сканирования. Сначала нажмите "Сканировать".
+La mappa si costruisce dai risultati della scansione. Prima prema "Scansiona".
+
+Сканирование ещё идёт, карта пополняется.
+La scansione è ancora in corso, la mappa si riempie.
+
+Удалить из списка: {0}?\nИмя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.
+Togliere dall'elenco: {0}?\nNome e commento andranno persi. Se il dispositivo è in rete, la prossima scansione lo troverà di nuovo.
+
+Буфер обмена занят другой программой, повторите
+Gli appunti sono usati da un altro programma, riprovi
+
+CSV для Excel (*.csv)|*.csv|Страница HTML (*.html)|*.html
+CSV per Excel (*.csv)|*.csv|Pagina HTML (*.html)|*.html
+
+Сеть {0}.csv
+Rete {0}.csv
+
+Сохранено: {0}
+Salvato: {0}
+
+Файл не сохранён:\n{0}
+Il file non è stato salvato:\n{0}
+
+Список устройств (*.xml)|*.xml
+Elenco dispositivi (*.xml)|*.xml
+
+Устройства {0}.xml
+Dispositivi {0}.xml
+
+Файл не читается:\n{0}
+Il file non si può leggere:\n{0}
+
+Загружено в память: добавлено устройств {0}, обновлено имён {1}
+Caricato in memoria: {0} dispositivi aggiunti, {1} nomi aggiornati
+
+Узнавать имена устройств (DNS, NetBIOS, mDNS)
+Scopri i nomi dei dispositivi (DNS, NetBIOS, mDNS)
+
+Настройки сканирования
+Impostazioni di scansione
+
+Порты:
+Porte:
+
+Адресов одновременно (1-64):
+Indirizzi insieme (1-64):
+
+Подробности одновременно (1-32):
+Dettagli insieme (1-32):
+
+Проходов поиска (1-5):
+Passaggi di ricerca (1-5):
+
+Ждать ping, мс:
+Attesa ping, ms:
+
+Ждать порт, мс:
+Attesa porta, ms:
+
+Общая папка базы для своих ПК:
+Cartella del database comune per i suoi PC:
+
+Порты: числа от 1 до 65535 через запятую
+Porte: numeri da 1 a 65535 separati da virgole
+
+Адресов одновременно: от 1 до 64
+Indirizzi insieme: da 1 a 64
+
+Подробности одновременно: от 1 до 32
+Dettagli insieme: da 1 a 32
+
+Проходов поиска: от 1 до 5
+Passaggi di ricerca: da 1 a 5
+
+Ждать ping: от 200 до 10000 мс
+Attesa ping: da 200 a 10000 ms
+
+Ждать порт: от 200 до 10000 мс
+Attesa porta: da 200 a 10000 ms
+
+\n\nЗапущена без установки. Настройки и названия устройств лежат здесь: {0}
+\n\nFunziona senza installazione. Impostazioni e nomi dei dispositivi sono qui: {0}
+
+общая
+generale
+
+проводная
+via cavo
+
+порты свича
+porte dello switch
+
+Место не указано
+Posto non indicato
+
+Телефоны и планшеты
+Telefoni e tablet
+
+Телевизоры и приставки
+Televisori e decoder
+
+Музыка
+Musica
+
+Принтеры
+Stampanti
+
+Камеры
+Telecamere
+
+Умный дом и техника
+Domotica ed elettrodomestici
+
+Другие
+Altri
+
+Способ неизвестен
+Percorso sconosciuto
+
+Виртуальные машины
+Macchine virtuali
+
+, и ещё адресов: {0}
+, e altri indirizzi: {0}
+
+и ещё адресов: {0}
+e altri indirizzi: {0}
+
+Порт неизвестен
+Porta sconosciuta
+
+сосед {0}
+vicino {0}
+
+роутер и всё, что за ним
+router e tutto ciò che c'è dietro
+
+точка Wi-Fi и кто к ней подключён
+punto di accesso Wi-Fi e chi è collegato a esso
+
+всё, что за ним
+tutto ciò che c'è dietro
+
+вероятно, здесь обычный свич
+qui probabilmente c'è uno switch semplice
+
+сканеру не ответило
+non ha risposto allo scanner
+
+сканеру не ответили
+non hanno risposto allo scanner
+
+Неизвестное устройство
+Dispositivo sconosciuto
+
+провайдер
+provider
+
+вероятно, провайдера
+probabilmente del provider
+
+, не в сети
+, non in rete
+
+, продолжение
+, continua
+
+продолжение
+continua
+
+, лист {0} из {1}
+, foglio {0} di {1}
+
+лист {0} из {1}
+foglio {0} di {1}
+
+устройств
+dispositivi
+
+устройство
+dispositivo
+
+Порт неизвестен у тех, кто давно ничего не передавал через этот свич: он помнит устройство несколько минут.
+La porta è sconosciuta per i dispositivi che da tempo non inviano nulla attraverso questo switch: esso ricorda un dispositivo per qualche minuto.
+
+Ничего не подключено: {0}.
+Niente collegato: {0}.
+
+Обычный свич (неуправляемый, без настройки) на карте не показан, даже если он есть. У него нет своего адреса, поэтому сканеры сети его не видят или видят не всегда, а устройства за ним выглядят подключёнными прямо к роутеру. Это особенность таких свичей, а не ошибка.
+Uno switch semplice (non gestibile, senza impostazioni) non appare sulla mappa, anche se c'è. Non ha un proprio indirizzo, per questo gli scanner di rete non lo vedono o non sempre, e i dispositivi dietro di esso sembrano collegati direttamente al router. È una caratteristica di questi switch, non un errore.
+
+К какой точке Wi-Fi подключено устройство, при обычном сканировании не видно: это знают только сами точки и роутер.
+A quale punto di accesso Wi-Fi è collegato un dispositivo non si vede in una normale scansione: lo sanno solo i punti di accesso e il router.
+
+Виртуальные машины работают внутри одного из компьютеров.
+Le macchine virtuali girano dentro uno dei computer.
+
+Этот компьютер сам подключён не кабелем, поэтому почти не различает, кто в сети на кабеле, а кто на Wi-Fi. С компьютера на кабеле карта будет точнее.
+Questo computer non è collegato via cavo, perciò distingue a fatica chi è via cavo e chi via Wi-Fi. Da un computer via cavo la mappa sarà più precisa.
+
+Кабель или Wi-Fi определяется по скорости ответа, изредка возможна ошибка.
+Cavo o Wi-Fi si determina dalla velocità di risposta, qualche errore è possibile.
+
+Не показано: {0}, кабель или Wi-Fi определить не удалось. Смотрите общую карту.
+Non mostrati: {0}, non è stato possibile capire se cavo o Wi-Fi. Veda la mappa generale.
+
+Виртуальные машины ({0}) тоже только на общей карте: они работают внутри компьютеров.
+Anche le macchine virtuali ({0}) sono solo sulla mappa generale: girano dentro i computer.
+
+Порты прочитаны {0}.
+Porte lette {0}.
+
+Сканирование {0}.
+Scansione {0}.
+
+Сеть {0}.
+Rete {0}.
+
+, адресов {0}
+, indirizzi {0}
+
+адресов {0}
+indirizzi {0}
+
+, не в сети: {0}
+, non in rete: {0}
+
+не в сети: {0}
+non in rete: {0}
+
+Интернет
+Internet
+
+Роутер в этой сети не найден
+In questa rete non è stato trovato un router
+
+Способ подключения неизвестен
+Tipo di collegamento sconosciuto
+
+{0}, карта сети {1}
+{0}, mappa di rete {1}
+
+Место: {0}
+Posto: {0}
+
+Общая
+Generale
+
+Проводная
+Via cavo
+
+По портам свича
+Per porte dello switch
+
+Собрать устройства
+Raggruppa dispositivi
+
+Свич
+Switch
+
+И те, что не в сети
+Anche non in rete
+
+По видам устройств
+Per tipo di dispositivo
+
+По местам
+Per posto
+
+Мельче
+Più piccolo
+
+Крупнее
+Più grande
+
+Название и место...
+Nome e posto...
+
+Свич...
+Switch...
+
+Сохранить в PDF...
+Salva in PDF...
+
+Печать...
+Stampa...
+
+По окну
+Adatta alla finestra
+
+Сначала щёлкните на карте по устройству.\n\nМожно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
+Prima clicchi un dispositivo sulla mappa.\n\nPuò annotare dove si trova: "2° piano", "soggiorno", "locale caldaia".
+
+Документ PDF (*.pdf)|*.pdf|Картинка PNG (*.png)|*.png
+Documento PDF (*.pdf)|*.pdf|Immagine PNG (*.png)|*.png
+
+Карта сети {0} {1}.pdf
+Mappa di rete {0} {1}.pdf
+
+Не сохранилось:\n{0}
+Non salvato:\n{0}
+
+Сохранено:\n{0}\n\nОткрыть?
+Salvato:\n{0}\n\nAprire?
+
+Принтер не найден или не отвечает.\n{0}\n\nКарту можно сохранить в PDF.
+La stampante non è stata trovata o non risponde.\n{0}\n\nLa mappa si può salvare in PDF.
+
+Не напечаталось:\n{0}
+Non stampato:\n{0}
+
+Бронзовая
+Bronzo
+
+Серебряная
+Argento
+
+Золотая
+Oro
+
+новое устройство
+dispositivo nuovo
+
+новых устройств
+dispositivi nuovi
+
+Измерить скорость
+Misura velocità
+
+Остановить замер
+Ferma misura
+
+Измерять скорость после каждого сканирования
+Misura la velocità dopo ogni scansione
+
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
+Scopre la velocità di collegamento da questo computer a ogni dispositivo: colonna "Velocità". Ognuno riceve 20 ping, di cui 10 grandi. Un altro clic ripete la misura
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
+Senza spunta: la scansione non invia nulla di più nella rete, la velocità si misura solo con il pulsante "{0}"
+
+Скорость измерена, устройств: {0}
+Velocità misurata, dispositivi: {0}
+
+Скорость измерена у {0} из {1}. Остальные не отвечают на большие запросы
+Velocità misurata per {0} su {1}. Gli altri non rispondono a richieste grandi
+
+от 1 Гбит/с
+da 1 Gbit/s
+
+~1 Гбит/с
+~1 Gbit/s
+
+~{0} Мбит/с
+~{0} Mbit/s
+
+Гбит
+Gbit
+
+Геймпад или другой игровой контроллер
+Gamepad o altro controller di gioco
+
+Беспроводные наушники, гарнитура или микрофон
+Cuffie, auricolari o microfono senza fili
+
+Мышь или клавиатура
+Mouse o tastiera
+
+Мышь
+Mouse
+
+Клавиатура
+Tastiera
+
+Приёмник, назначение неизвестно
+Ricevitore, uso sconosciuto
+
+(без названия)
+(senza titolo)
+
+(не ответило)
+(non ha risposto)
+
+(нет)
+(nessuno)
+
+(ошибка {0})
+(errore {0})
+
+Сканеру нужна Windows 10 или новее.
+Lo scanner richiede Windows 10 o successivo.
+
+Сканеру нужен .NET Framework 4.7.2 или новее. Он приходит с обычными обновлениями Windows.
+Lo scanner richiede .NET Framework 4.7.2 o successivo. Arriva con i normali aggiornamenti di Windows.
+
+Установить не удалось
+Installazione non riuscita
+
+Нужны права администратора.
+Servono i diritti di amministratore.
+
+Программа уже стоит на своём месте.
+Il programma è già al suo posto.
+
+Сканер сейчас открыт. Закройте его и повторите.
+Lo scanner è aperto in questo momento. Lo chiuda e riprovi.
+
+Доступ на время работы не настроен: {0}
+L'accesso durante il funzionamento non è configurato: {0}
+
+Папку {0} создала не установка. Она переименована: {1}
+La cartella {0} non è stata creata dal programma di installazione. È stata rinominata: {1}
+
+Папку {0} не удалось создать с нужными правами. Повторите установку.
+Non è stato possibile creare la cartella {0} con i diritti necessari. Ripeta l'installazione.
+
+Открывает два входа в брандмауэре, только пока работает {0}
+Apre due ingressi nel firewall, solo mentre {0} è in funzione
+
+Открыто, только пока сканер слушает. Включает задача {0}
+Aperto solo mentre lo scanner ascolta. Lo attiva l'attività {0}
+
+Правила брандмауэра не убраны, его служба не отвечает: {0}
+Le regole del firewall non sono state rimosse, il loro servizio non risponde: {0}
+
+Сканер сейчас открыт. Закройте его и нажмите OK.
+Lo scanner è aperto in questo momento. Lo chiuda e prema OK.
+
+Удалить не удалось
+Disinstallazione non riuscita
+
+Правила брандмауэра не удалены: {0}
+Le regole del firewall non sono state rimosse: {0}
+
+{0} удалён. Спасибо, что попробовали.
+{0} è stato rimosso. Grazie per averlo provato.
+
+Удалить {0}?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+Rimuovere {0}?\n\nPulirà tutto ciò che è suo: i suoi file, le impostazioni, i collegamenti, le voci di registro e i permessi del firewall.
+
+Сохранить список с моими названиями и местами в "Документы" ({0})
+Salva l'elenco con i miei nomi e posti in "Documenti" ({0})
+
+Удалить
+Rimuovi
+
+{0}, мои устройства {1}.xml
+{0}, i miei dispositivi {1}.xml
+
+Список не сохранён, поэтому ничего не удаляю:\n{0}
+L'elenco non è stato salvato, quindi non si rimuove nulla:\n{0}
+
+Открыть установленный
+Apri quello installato
+
+{0} {1}\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+{0} {1}\nScanner di rete dell'azienda cipriota KDG Gold. Gratuito per casa e azienda: su un numero qualsiasi di computer, senza registrazione.
+
+Чем установленный сканер лучше
+Perché lo scanner installato è migliore
+
+Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Anche quello portatile trova tutti i dispositivi. Quello installato vede due cose in più: chi si collega alla rete in questo momento e se c'è un router di troppo. In più collegamenti e un elenco di dispositivi comune a tutti gli utenti del computer.
+
+Что изменится в Windows
+Cosa cambierà in Windows
+
+На время работы сканер откроет в брандмауэре два входа: только для себя и только для местной сети. Закроете сканер, закроются и они. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+Mentre è in funzione, lo scanner apre due ingressi nel firewall: solo per sé e solo per la rete locale. Quando chiude lo scanner, si chiudono anch'essi. Il resto della protezione del computer non cambia. Windows ora chiederà conferma una volta.
+
+Удаление без следов
+Rimozione senza tracce
+
+Передумаете - сканер уберёт за собой всё: файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Мусора в системе не останется.
+Se cambia idea, lo scanner pulirà tutto ciò che è suo: file, impostazioni, collegamenti, voci di registro e permessi del firewall. Nel sistema non resterà sporcizia.
+
+Установить
+Installa
+
+Обновить
+Aggiorna
+
+Установить заново
+Reinstalla
+
+Эта версия уже установлена.
+Questa versione è già installata.
+
+, она новее этой.
+, è più recente di questa.
+
+она новее этой.
+è più recente di questa.
+
+Сканер сейчас открыт. Закройте его и нажмите ещё раз.
+Lo scanner è aperto in questo momento. Lo chiuda e prema di nuovo.
+
+Установка не началась: {0}
+L'installazione non è partita: {0}
+
+Подтверждения не было, на компьютере ничего не изменилось.
+Non c'è stata conferma, sul computer non è cambiato nulla.
+
+Устанавливаю...
+Installazione...
+
+Установка не закончена. Попробуйте ещё раз.
+L'installazione non è terminata. Riprovi.
+
+Начало MAC (только производитель)
+Inizio del MAC (solo produttore)
+
+Службы (что умеет)
+Servizi (cosa sa fare)
+
+Адрес общей базы в настройках неверный.
+L'indirizzo del database comune nelle impostazioni è sbagliato.
+
+Сервер ответил: {0}
+Il server ha risposto: {0}
+
+Нет связи с общей базой.
+Nessun collegamento con il database comune.
+
+Сегодня уже принято много ответов из этой сети. Попробуйте завтра.
+Da questa rete oggi sono già state accettate molte risposte. Riprovi domani.
+
+База не приняла запись: проверьте марку и модель.
+Il database non ha accettato la voce: controlli marca e modello.
+
+Связь с общей базой прервалась.
+Il collegamento con il database comune si è interrotto.
+
+Поделиться с другими?
+Condividere con gli altri?
+
+Ваш ответ поможет сканеру узнавать такие же устройства у других людей.
+La sua risposta aiuterà lo scanner a riconoscere gli stessi dispositivi di altre persone.
+
+За новые устройства - медали. Они будут видны вверху окна программы:
+Per i dispositivi nuovi si danno medaglie. Si vedranno in alto nella finestra del programma:
+
+Устройство засчитывается, когда так же ответят ещё несколько человек. Поэтому медаль приходит не сразу.
+Un dispositivo conta quando altre persone rispondono allo stesso modo. Per questo la medaglia non arriva subito.
+
+Уйдёт только то, что в таблице:
+Verrà inviato solo ciò che è nella tabella:
+
+Что будет отправлено
+Cosa verrà inviato
+
+Значение
+Valore
+
+(ничего)
+(nulla)
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки, серийный номер.\nСервер, как любой сайт, видит ваш адрес в интернете. Сам адрес он не записывает, только отпечаток, чтобы одна сеть не голосовала дважды.
+Non vengono inviati: l'indirizzo MAC completo, gli indirizzi della sua rete, il nome del dispositivo, i suoi nomi e commenti, le cartelle, il numero di serie.\nCome ogni sito, il server vede il suo indirizzo internet. Non registra l'indirizzo stesso, solo una sua impronta, perché una rete non voti due volte.
+
+Не отправлять
+Non inviare
+
+Отправляю ответ в общую базу...
+Invio della risposta al database comune...
+
+Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+Grazie, la risposta è stata accettata. Gli altri la vedranno quando altre persone risponderanno allo stesso modo.
+
+Ответ не отправлен. {0}
+La risposta non è stata inviata. {0}
+
+не подключён
+non collegato
+
+, полудуплекс
+, half duplex
+
+полудуплекс
+half duplex
+
+Адрес не из местной сети: слово доступа туда не отправляется.
+L'indirizzo non è della rete locale: la parola di accesso non viene inviata lì.
+
+Запрос не отправлен: нет связи с этим адресом, или его не пропускает файрвол (исходящие UDP, порт 161).
+La richiesta non è stata inviata: nessun collegamento con questo indirizzo, o il firewall la blocca (UDP in uscita, porta 161).
+
+На этом устройстве SNMP выключен: оно ответило, что порт 161 закрыт.
+SNMP è disattivato su questo dispositivo: ha risposto che la porta 161 è chiusa.
+
+SNMP на свиче работает, но на этот запрос он не ответил. Проверьте слово доступа и чтобы в настройках SNMP был разрешён адрес этого компьютера.
+SNMP sullo switch funziona, ma non ha risposto a questa richiesta. Controlli la parola di accesso e che l'indirizzo di questo computer sia consentito nelle impostazioni SNMP.
+
+Свич перестал отвечать на середине чтения. Попробуйте ещё раз.
+Lo switch ha smesso di rispondere a metà della lettura. Riprovi.
+
+Свич не ответил. Так бывает, когда SNMP на нём выключен, слово доступа другое или свич отвечает только определённым адресам. Бывает и файрвол на этом компьютере (исходящие UDP, порт 161).
+Lo switch non ha risposto. Succede quando SNMP è disattivato su di esso, la parola di accesso è diversa o lo switch risponde solo a certi indirizzi. Può essere anche il firewall di questo computer (UDP in uscita, porta 161).
+
+Устройство ответило, но о своих портах ничего не рассказало. Похоже, это не свич, или слову доступа закрыта таблица портов.
+Il dispositivo ha risposto ma non ha detto nulla delle sue porte. Sembra che non sia uno switch, o la tabella delle porte è chiusa per questa parola di accesso.
+
+Адрес свича
+Indirizzo dello switch
+
+Слово доступа
+Parola di accesso (community)
+
+Запомнить и читать порты после каждого сканирования
+Ricorda e leggi le porte dopo ogni scansione
+
+Показать слово
+Mostra la parola
+
+Прочитать порты
+Leggi porte
+
+Забыть
+Dimentica
+
+Что это, зачем нужно и как включить
+Cos'è, a cosa serve e come attivarlo
+
+Порты управляемого свича
+Porte di uno switch gestibile
+
+Браузер не открылся. Адрес страницы свича: {0}
+Il browser non si è aperto. Indirizzo della pagina dello switch: {0}
+
+Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.\n\nВ настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
+Uno switch gestibile sa cosa è collegato a ogni sua porta e a quale velocità. Lo scanner lo legge e lo mostra sulla mappa. Nello switch non cambia nulla.\n\nNelle impostazioni dello switch deve essere attivo SNMP versione 2c con accesso di sola lettura. La parola di accesso la inventa lei e la imposta anche lì.
+
+Адрес свича:
+Indirizzo dello switch:
+
+Слово доступа:
+Parola di accesso:
+
+Слово доступа передаётся по сети открыто, поэтому не берите свой пароль. На этом компьютере оно хранится зашифрованным, прочитать его может только ваша учётная запись Windows.
+La parola di accesso viaggia in rete in chiaro, quindi non usi la sua password. Su questo computer è conservata cifrata, può leggerla solo il suo account Windows.
+
+Сетевое оборудование в списке пока не найдено. Сначала нажмите в главном окне "Сканировать".
+Nell'elenco non ci sono ancora apparati di rete. Prima prema "Scansiona" nella finestra principale.
+
+Проверяю, какие устройства умеют рассказывать о портах...
+Controllo quali dispositivi possono informare sulle loro porte...
+
+Слово для этого свича сохранено, вводить его снова не нужно.
+La parola per questo switch è salvata, non serve inserirla di nuovo.
+
+Как его задать
+Come impostarla
+
+Открыть настройки свича
+Apri le impostazioni dello switch
+
+Слово доступа вы придумываете сами. Сначала впишите его в настройках свича: раздел SNMP, пункт Communities (SNMP бывает отдельным разделом или внутри Management, System, Administration, Security). Потом введите то же слово здесь.\n{0}
+La parola di accesso la inventa lei. Prima la imposti nello switch: sezione SNMP, voce Communities (SNMP può essere una sezione a parte o dentro Management, System, Administration, Security). Poi scriva qui la stessa parola.\n{0}
+
+Нужен адрес вида 192.168.1.2
+Serve un indirizzo come 192.168.1.2
+
+Это адрес не домашней и не офисной сети. Слово доступа передаётся открыто, поэтому в интернет сканер его не отправляет.
+Non è un indirizzo di una rete di casa o ufficio. La parola di accesso va in chiaro, per questo lo scanner non la invia in internet.
+
+Сохранённое слово прочитать не удалось, введите его ещё раз.
+Non è stato possibile leggere la parola salvata, la inserisca di nuovo.
+
+Читаю порты...
+Lettura delle porte...
+
+По этому адресу сейчас не тот свич, для которого сохранено слово, или он не отвечает. Если свич заменён, введите слово ещё раз.
+A questo indirizzo ora c'è uno switch diverso da quello per cui è stata salvata la parola, oppure non risponde. Se lo switch è stato sostituito, inserisca di nuovo la parola.
+
+Не получилось: {0}
+Non è riuscito: {0}
+
+Браузер не открылся. Адрес страницы:\n{0}\n\n{1}
+Il browser non si è aperto. Indirizzo della pagina:\n{0}\n\n{1}
+
+Порты прочитаны, но запомнить этот свич нельзя.\n\nОн в другой сети, за роутером, и сканер не видит его MAC. А без этого нельзя проверить, что слово доступа получает тот же самый свич.
+Le porte sono state lette, ma questo switch non si può ricordare.\n\nÈ in un'altra rete, dietro un router, e lo scanner non vede il suo MAC. Senza di esso non si può verificare che la parola di accesso vada proprio allo stesso switch.
+
+не тот свич
+non è lo stesso switch
+
+. Порты свича {0} не прочитаны: он не ответил
+. Porte dello switch {0} non lette: non ha risposto
+
+Порты свича {0} не прочитаны: он не ответил
+Porte dello switch {0} non lette: non ha risposto
+
+(роутер провайдера)
+(router del provider)
+
+и другие
+e altri
+
+Ни одно устройство на запрос не ответило: {0}
+Nessun dispositivo ha risposto alla richiesta: {0}
+
+\nНе ответили: {0}
+\nNon hanno risposto: {0}
+
+SNMP включён: {0}.{1}
+SNMP è attivo: {0}.{1}
+
+. Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
+. Molto probabilmente SNMP in essi è disattivato o non supportato. I router di casa e del provider di solito non ce l'hanno.
+
+Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
+Molto probabilmente SNMP in essi è disattivato o non supportato. I router di casa e del provider di solito non ce l'hanno.
+
+В слове есть русские или другие не латинские буквы. Если в свиче оно набрано латиницей, переключите раскладку.
+La parola contiene lettere cirilliche o altre non latine. Se nello switch è scritta in lettere latine, cambi il layout della tastiera.
+
+В начале или в конце слова стоит пробел.
+C'è uno spazio all'inizio o alla fine della parola.
+
+Серый
+Grigio
+
+Жёлтый
+Giallo
+
+Зелёный
+Verde
+
+Синий
+Blu
+
+Фиолетовый
+Viola
+
+Красный
+Rosso
+
+Бирюзовый
+Turchese
+
+Розовый
+Rosa
+
+Коричневый
+Marrone
+
+Правая кнопка на ярлычке: выбрать его цвет
+Clic destro su una scheda: scegliere il suo colore
+
+Цвет ярлычка "{0}"
+Colore della scheda "{0}"
+
+(обычный)
+(predefinito)
+
+Другой цвет...
+Altro colore...
+
+Вернуть обычный
+Ripristina predefinito
+
+Вернуть обычные у всех
+Ripristina predefiniti per tutte
+
+Ведите мышью: ярлычок меняется сразу
+Muova il mouse: la scheda cambia subito
+
+Да
+Sì
+
+Нет
+No
+
+Чёрный
+Nero
+
+Обычный тёмный
+Scuro predefinito
+
+Нейтральный серый
+Grigio neutro
+
+Графит
+Grafite
+
+Серо-синий
+Grigio-azzurro
+
+Тёмно-синий
+Blu scuro
+
+Сливовый
+Prugna
+
+Кофейный
+Caffè
+
+Цвет фона
+Colore di sfondo
+
+Ведите мышью: программа перекрашивается сразу
+Muova il mouse: il programma si ridipinge subito
+
+Цвет и насыщенность
+Colore e saturazione
+
+Яркость
+Luminosità
+
+Готовые цвета:
+Colori pronti:
+
+Цвет: {0}
+Colore: {0}
+
+раньше, чем сканер начал вести историю
+prima che lo scanner tenesse una cronologia
+
+Впервые замечено: {0}.\n
+Visto la prima volta: {0}.\n
+
+{0}Появления пока не записаны.
+{0}Nessuna comparsa registrata finora.
+
+\nБыло в сети, последние сначала:\n
+\nEra in rete, dal più recente:\n
+
+{0}\nЗаписывается, когда сканер проверяет сеть. Подробная история получается, если включено "Следить за сетью".
+{0}\nRegistrato quando lo scanner controlla la rete. Una cronologia dettagliata si tiene se è attivo "Sorveglia la rete".
+
+одному из них адрес задан вручную, а роутер выдал такой же другому. Если это один NAS с двумя портами, всё в порядке.
+uno di essi ha l'indirizzo impostato a mano e il router ha dato lo stesso a un altro. Se è un NAS con due porte, va tutto bene.
+
+Дайте одному из них другой адрес, лучше всего включите в нём автоматическое получение.
+Dia a uno di essi un altro indirizzo, meglio se attiva in esso l'assegnazione automatica.
+
+На адрес {0} отвечают два устройства
+All'indirizzo {0} rispondono due dispositivi
+
+{0} и {1}. Из-за этого у обоих может пропадать связь.
+{0} e {1}. Per questo entrambi possono perdere il collegamento.
+
+Следить за сетью и сообщать о новых устройствах
+Sorveglia la rete e segnala i nuovi dispositivi
+
+Каждые 5 минут сканер смотрит, кто в сети. О новом устройстве сообщит уведомлением Windows. Если свернуть окно, сканер уйдёт к часам и продолжит следить.
+Ogni 5 minuti lo scanner guarda chi c'è nella rete. Segnala un nuovo dispositivo con una notifica di Windows. Se riduce la finestra a icona, lo scanner va vicino all'orologio e continua a sorvegliare.
+
+Эта подсказка отключена. {0}
+Questo consiglio è disattivato. {0}
+
+Подсказки отключены. {0}
+I consigli sono disattivati. {0}
+
+Открыть
+Apri
+
+{0}: следит за сетью
+{0}: sorveglia la rete
+
+Откройте сканер, они выделены в списке.
+Apra lo scanner, sono evidenziati nell'elenco.
+
+Подключились новые устройства: {0}
+Nuovi dispositivi collegati: {0}
+
+Подключилось новое устройство
+Si è collegato un nuovo dispositivo
+
+Подключились новые устройства
+Si sono collegati nuovi dispositivi
+
+похоже на телефон или планшет
+sembra un telefono o tablet
+
+что это, неясно
+non è chiaro cos'è
+
+{0}. Нажмите, чтобы узнать, что сделать.
+{0}. Clicchi per sapere cosa fare.
+
+Обратите внимание
+Nota
+
+Советы
+Consigli
+
+Ошибки и узкие места в сети: что видно, вероятная причина и что сделать. Ctrl+T
+Errori e colli di bottiglia della rete: cosa si vede, causa probabile e cosa fare. Ctrl+T
+
+Советы{0}
+Consigli{0}
+
+в выбранной сети нет роутера, спрашивать некого
+nella rete scelta non c'è un router, nessuno a cui chiedere
+
+Кто раздаёт адреса: проверяю...
+Chi assegna gli indirizzi: controllo...
+
+Кто раздаёт адреса: неизвестно
+Chi assegna gli indirizzi: sconosciuto
+
+Адреса раздаёт: {0}
+Indirizzi assegnati da: {0}
+
+Раздатчик адресов (DHCP): кто выдаёт устройствам адреса в вашей сети. Обычно это роутер, и он один
+Server DHCP: chi dà gli indirizzi ai dispositivi della sua rete. Di solito è il router, e ce n'è uno solo
+
+: {0}. Нажмите, чтобы узнать больше
+: {0}. Clicchi per saperne di più
+
+{0}. Нажмите, чтобы узнать больше
+{0}. Clicchi per saperne di più
+
+По данным Windows: он выдал адрес этому компьютеру. Есть ли в сети второй раздатчик, сейчас не видно{0}
+Secondo Windows: ha dato a questo computer il suo indirizzo. Se nella rete c'è un secondo server DHCP, ora non si vede{0}
+
+Причина: {0}. Нажмите, чтобы узнать больше
+Motivo: {0}. Clicchi per saperne di più
+
+сейчас никто не ответил, раньше отвечал {0}
+ora nessuno ha risposto, prima aveva risposto {0}
+
+{0}: адреса могут быть заданы вручную или ответ закрыл файрвол
+{0}: forse gli indirizzi sono impostati a mano, o il firewall ha bloccato la risposta
+
+к сети подключили ещё один роутер.
+un altro router è stato collegato alla rete.
+
+Во втором роутере выключите DHCP или включите режим точки доступа.
+Nel secondo router disattivi DHCP o attivi la modalità punto di accesso.
+
+В сети несколько раздатчиков адресов (DHCP): {0}
+Nella rete ci sono più server DHCP: {0}
+
+{0}. Обычно адреса раздаёт только роутер. Когда раздатчиков два, часть устройств может оставаться без интернета.
+{0}. Di solito solo il router assegna gli indirizzi. Quando sono due, alcuni dispositivi possono restare senza internet.
+
+В этой Windows нет программы SSH. Её можно добавить: Параметры, Приложения, Дополнительные компоненты, Клиент OpenSSH.
+In questo Windows non c'è un programma SSH. Si può aggiungere: Impostazioni, App, Funzionalità facoltative, Client OpenSSH.
+
+Имя пользователя:
+Nome utente:
+
+Имя пользователя: латинские буквы, цифры, точка, дефис и подчёркивание
+Nome utente: lettere latine, cifre, punto, trattino e trattino basso
+
+Вход по SSH: {0}
+Accesso SSH: {0}
+
+ноутбук
+portatile
+
+Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nКоманда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
+Prima dia un nome a questo computer (F2), se è suo.\n\nIl comando gli invia l'accesso del suo account Windows. Non va inviato a un dispositivo altrui o sconosciuto.
+
+Выключить
+Spegnere
+
+Перезагрузить
+Riavviare
+
+{0} компьютер {1} через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+{0} il computer {1} tra un minuto?\n\nI documenti non salvati su di esso andranno persi. Per verificare i diritti gli verrà inviato l'accesso del suo account Windows. Entro il minuto può ripensarci: clic destro, Spegni o riavvia, Annulla.
+
+{0} компьютер
+{0} il computer
+
+{0}: отправляю команду...
+{0}: invio il comando...
+
+На этом адресе сейчас не тот компьютер или он не отвечает. Просканируйте сеть заново (F5).
+A questo indirizzo ora c'è un altro computer, o non risponde. Scansioni di nuovo la rete (F5).
+
+: отменено
+: annullato
+
+отменено
+annullato
+
+: выключится через минуту
+: si spegnerà tra un minuto
+
+выключится через минуту
+si spegnerà tra un minuto
+
+: перезагрузится через минуту
+: si riavvierà tra un minuto
+
+перезагрузится через минуту
+si riavvierà tra un minuto
+
+{0}: команда не выполнена
+{0}: comando non riuscito
+
+{0}: команда не выполнена.\n\n{1}
+{0}: comando non riuscito.\n\n{1}
+
+Компьютер не ответил за минуту.
+Il computer non ha risposto entro un minuto.
+
+Отказано в доступе. Нужна учётная запись администратора с тем же именем и паролем на том компьютере.
+Accesso negato. Su quel computer serve un account di amministratore con lo stesso nome e la stessa password.
+
+Компьютер не принимает такие команды: выключен, закрыт файрволом или это не Windows.
+Il computer non accetta questi comandi: è spento, chiuso da un firewall o non è Windows.
+
+Отменять нечего: выключение не запланировано.
+Niente da annullare: nessuno spegnimento previsto.
+
+Код ошибки {0}
+Codice di errore {0}
+
+двоеточие: AA:BB:CC:DD:EE:FF
+due punti: AA:BB:CC:DD:EE:FF
+
+тире: AA-BB-CC-DD-EE-FF
+trattino: AA-BB-CC-DD-EE-FF
+
+MAC показывается и копируется через {0}
+Il MAC si mostra e si copia con {0}
+
+MAC через двоеточие
+MAC con due punti
+
+{%0} мс
+{0} ms
+
+{%0} с
+{0} s
+
+{%0} мм
+{0} mm
+
+{0} поколения
+{0}ª gen.
+
+{0} {устройство|устройства|устройств}
+{0} {0|dispositivo|dispositivi}
+
+{0} {сеть|сети|сетей}
+{0} {0|rete|reti}
+
+{0} {точка|точки|точек}
+{0} {0|punto di accesso|punti di accesso}
+
+{0} {раз|раза}
+{0} {0|volta|volte}
+
+Вкладка
+Scheda
+
+Медали:
+Medaglie:
+
+вероятно,
+probabilmente,
+
+Ваша сеть определена: {0}
+La sua rete è stata trovata: {0}
+
+{0} (сеть большая, взята ваша часть)
+{0} (la rete è grande, è stata presa la sua parte)
+
+Нажмите "Сканировать" (F5)
+Prema "Scansiona" (F5)
+
+Причина: {0}
+Motivo: {0}
+
+Нажмите, чтобы узнать больше
+Clicchi per saperne di più
+
+Нажмите, чтобы узнать, что сделать.
+Clicchi per sapere cosa fare.
+
+другая.
+diversi.
+
+Сеть
+Rete
+
+Справка
+Aiuto
+
+☐ {0}
+☐ {0}
+
+☑ {0}
+☑ {0}
+
+{0} (обычный)
+{0} (predefinito)
+
+Общие папки прочитаны, устройств: {0}
+Cartelle condivise lette, dispositivi: {0}
+
+Не в сети: {0}
+Non in rete: {0}
+
+Готово {#0}.
+Fatto {0}.
+
+Слово доступа вы придумываете сами. Сначала впишите его в настройках свича: раздел SNMP, пункт Communities (SNMP бывает отдельным разделом или внутри Management, System, Administration, Security). Потом введите то же слово здесь.
+La parola di accesso la inventa lei. Prima la imposti nello switch: sezione SNMP, voce Communities (SNMP può essere una sezione a parte o dentro Management, System, Administration, Security). Poi scriva qui la stessa parola.
+
+Вероятная причина: {0}
+Causa probabile: {0}
+
+Что сделать: {0}
+Cosa fare: {0}
+
+Что видно: {0}
+Cosa si vede: {0}
+
+Полудуплекс: {0}
+Half duplex: {0}
+
+Повреждённые данные: {0}
+Dati danneggiati: {0}
+
+Кабель, карта "{#0}"{1}.
+Cavo, scheda "{0}"{1}.
+
+Wi-Fi, карта "{#0}"{1}.
+Wi-Fi, scheda "{0}"{1}.
+
+повреждённых пакетов {%0}
+pacchetti danneggiati: {0}
+
+Точка {%0} ({#1}):
+Punto di accesso {0} ({1}):
+
+Точка {%0} ({#1}, здесь слышна лучше всех):
+Punto di accesso {0} ({1}, qui si sente meglio):
+
+Вероятно, это {0}.
+Probabilmente {0}.
+
+Производитель: {0}
+Produttore: {0}
+
+Подключено, вероятно, {0}
+Collegato, probabilmente {0}
+
+Само называет себя: {0}
+Si presenta come: {0}
+
+Колонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.
+Altoparlanti, lettori audio, sintoamplificatori e radio si collegano alla rete per riprodurre musica da internet e dal telefono. Di per sé non è segno di intrusione.
+
+Как проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+Come controllare: lo stacchi dalla presa e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.
+
+Холодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.
+Frigoriferi, climatizzatori, lavatrici ed elettrodomestici da cucina, aspirapolvere, prese e lampade con Wi-Fi restano in contatto con la loro app, per questo si vedono in rete. Di per sé non è segno di intrusione.
+
+Чтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {#0}.
+Per sapere di chi è: sul telefono apra Impostazioni, Wi-Fi, la sua rete e confronti l'indirizzo IP con {0}.
+
+Затем F2 на этой строке, чтобы вписать имя.
+Poi prema F2 su questa riga per scrivere un nome.
+
+Но есть и другой признак: {0} говорит, что это {1}.
+Ma c'è un altro indizio: {0} dice che è {1}.
+
+Сетью на этом компьютере управляет ещё и {#0}. Если в нём есть список разрешённых программ, добавьте туда {#1}: входящие UDP 67 и 68, только местная сеть.
+La rete di questo computer è gestita anche da {0}. Se ha un elenco di programmi consentiti, vi aggiunga {1}: UDP in entrata 67 e 68, solo rete locale.
+
+Слышно точек Wi-Fi: {%0}. Какая сеть ваша, понять не удалось: выберите её в списке "Ваша сеть".
+Punti di accesso Wi-Fi sentiti: {0}. Non è stato possibile capire quale rete è la sua: la scelga nell'elenco "La sua rete".
+
+Если в доме несколько своих сетей, меняйте канал у одной, а потом нажмите "Проверить каналы" снова: иначе обе могут оказаться на одном канале.
+Se in casa ha più reti sue, cambi il canale di una, poi prema ancora "Controlla canali": altrimenti entrambe potrebbero finire sullo stesso canale.
+
+{0} подключается: {1}
+{0} si collega: {1}
+
+В вашем списке: {0}
+Nel suo elenco: {0}
+
+Расследование: {0}
+Indagine: {0}
+
+Порт свича {0}: {1}
+Porta dello switch {0}: {1}
+
+Скорость: {#0}, с такой скоростью этот компьютер подключён к сети.{1}
+Velocità: {0}, a questa velocità è collegato alla rete questo computer.{1}
+
+Скорость: {#0} от этого компьютера до устройства.
+Velocità: {0} da questo computer al dispositivo.
+
+Измерено по времени ответа, это самое медленное место на пути.{0}
+Misurata dal tempo di risposta, è il punto più lento del percorso.{0}
+
+Скорость: неизвестна, устройство не в сети.{0}
+Velocità: sconosciuta, il dispositivo non è in rete.{0}
+
+Скорость: измеряется, подождите немного.{0}
+Velocità: in misura, attenda.{0}
+
+Скорость: измерить не удалось, устройство не отвечает на большие запросы.{0}
+Velocità: non è stato possibile misurarla, il dispositivo non risponde a richieste grandi.{0}
+
+Скорость ещё не измерена: нажмите кнопку "{0}".{1}
+Velocità non ancora misurata: prema il pulsante "{0}".{1}
+
+Запущена без установки. Настройки и названия устройств лежат здесь: {#0}
+Funziona senza installazione. Impostazioni e nomi dei dispositivi sono qui: {0}
+
+Программа кипрской компании KDG Gold, {#0}
+Programma dell'azienda cipriota KDG Gold, {0}
+
+Бесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+Gratuito per casa e azienda: su un numero qualsiasi di computer, senza registrazione.
+
+Лицензия Apache 2.0, без гарантий.
+Licenza Apache 2.0, senza garanzia.
+
+Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
+Il programma autentico è firmato: clic destro sul file > Proprietà > Firme digitali > {0}. Se la firma manca o il nome è diverso, è un falso.
+
+Сама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. Пока открыта, слушает, кто просит адрес у роутера, и при сканировании спрашивает, кто в сети раздаёт адреса; доступ в брандмауэре для этого открывается на время работы и закрывается сам. В интернет обращается, только когда вы сами нажимаете "Обновить базу производителей": скачивает её с сайта IEEE. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Non invia nulla da solo. Per riconoscere un dispositivo, legge nella sua rete ciò che il dispositivo mostra a chiunque: nome, pagina iniziale, certificato. Non prova ad accedere da nessuna parte. Mentre è aperto, ascolta chi chiede un indirizzo al router, e durante la scansione chiede chi assegna gli indirizzi nella rete; per questo l'accesso nel firewall si apre solo mentre è in funzione e si chiude da solo. Va in internet solo quando lei preme "Aggiorna il database dei produttori": lo scarica dal sito IEEE. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
+
+Список устройств и имён:
+Elenco dei dispositivi e dei nomi:
+
+База производителей (IEEE): от {#0}, записей {%1}.
+Database dei produttori (IEEE): del {0}, {1} voci.
+
+Открытые базы признаков от {#0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
+Database aperti di riconoscimento del {0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
+
+Данные свича {0} ({#1}), прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
+Dati dello switch {0} ({1}), letti alle {2}. È indicata la velocità della porta: se dietro c'è un punto di accesso Wi-Fi o uno switch semplice, quella dei dispositivi può essere diversa.{3}
+
+Ничего не подключено: {#0}.
+Niente collegato: {0}.
+
+Карта сети: {0}
+Mappa di rete: {0}
+
+Порты прочитаны {#0}.
+Porte lette {0}.
+
+Сканирование {#0}.
+Scansione {0}.
+
+Сеть {#0}.
+Rete {0}.
+
+На карте {0}.
+Sulla mappa: {0}.
+
+адресов {%0}
+indirizzi: {0}
+
+не в сети: {%0}
+non in rete: {0}
+
+Сейчас установлена версия {#0}{1}
+Versione installata: {0}{1}
+
+Не ответили: {0}
+Non hanno risposto: {0}
+
+Впервые замечено: {0}.
+Visto la prima volta: {0}.
+
+{0} ({%1})
+{0} ({1})
+
+{%0}  {1}
+{0}  {1}
+
+сборка {0}
+build {0}
+
+язык {0}
+lingua {0}
+
+Масштаб экрана {0}
+Scala dello schermo {0}
+
+шрифт {0}
+carattere {0}
+
+2,4 ГГц: оставьте канал {%0}.
+2,4 GHz: tenere il canale {0}.
+
+5 ГГц: оставьте канал {%0}.
+5 GHz: tenere il canale {0}.
+
+2,4 ГГц: переключите с канала {%0} на канал {%1}.
+2,4 GHz: passare dal canale {0} al canale {1}.
+
+5 ГГц: переключите с канала {%0} на канал {%1}.
+5 GHz: passare dal canale {0} al canale {1}.
+
+Сейчас мешают: {0}; там: {1}.
+Ora disturbano: {0}; là: {1}.
+
+По косвенным признакам {0}.
+Secondo indizi indiretti, {0}.
+
+{%0} ({1})
+{0} ({1})
+
+Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+Per indicarlo con precisione: clic destro, "Sì, è...", e scegliere "Router" (proprio) o "Router del provider".
+
+сетевой аудиоплеер WiiM или другая с модулем Linkplay
+lettore audio di rete WiiM o altro con modulo Linkplay
+
+WiiM или другая с модулем Linkplay
+WiiM o altro con modulo Linkplay
+
+ИБП или управляемая розетка
+UPS o presa controllabile
+
+автоматика здания
+automazione dell'edificio
+
+аудиокодер
+codificatore audio
+
+вентиляция или вентилятор
+ventilazione o ventilatore
+
+видеокодер
+codificatore video
+
+видеосвязь
+videochiamate
+
+ворота или гараж
+cancello o garage
+
+зарядка электромобиля
+stazione di ricarica per auto elettrica
+
+камера или видеодомофон
+videocamera o videocitofono
+
+контроллер Wi-Fi
+controller Wi-Fi
+
+контроль доступа
+controllo accessi
+
+медиаплеер Kodi
+lettore multimediale Kodi
+
+медиасервер
+server multimediale
+
+межсетевой экран
+firewall hardware
+
+очиститель воздуха
+purificatore d'aria
+
+принт-сервер
+server di stampa
+
+промышленный контроллер
+controllore industriale
+
+пульт управления сервером
+console di gestione del server
+
+роутер или модем
+router o modem
+
+сервер виртуальных машин
+server di macchine virtuali
+
+сетевой адаптер
+adattatore di rete
+
+сигнализация
+sistema d'allarme
+
+сканер документов
+scanner di documenti
+
+солнечная станция или накопитель
+impianto solare o accumulatore
+
+счётчик энергии
+contatore di energia
+
+телефонный шлюз
+gateway telefonico
+
+техника для бассейна или сауны
+apparecchiatura per piscina o sauna
+
+умный замок
+serratura smart
+
+хранилище данных
+archivio dati
+
+{0} не может одновременно передавать и принимать (полудуплекс). Связь заметно медленнее обычной и с повторами.
+{0} non può inviare e ricevere insieme (half duplex). Il collegamento è molto più lento del normale e ha ripetizioni.
+
+Wi-Fi, карта "{#0}".
+Wi-Fi, scheda "{0}".
+
+# Построчные записи, получены из многострочных
+
+В настройках роутера или точки доступа:
+Nelle impostazioni del router o del punto di accesso:
+
+Что проверено
+Cosa è stato controllato
+
+Было {0}, стало {1}.
+Prima {0}, dopo {1}.
+
+Новых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Nuovi: {2}, scomparsi: {3}, cambiati: {4}, invariati: {5}.{6}
+
+Похоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
+Sembrano reti diverse o intervalli di indirizzi diversi: quasi tutto risulterà nuovo o scomparso.
+
+Пропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
+Scomparso significa che quella volta non ha risposto: un telefono poteva dormire, un computer essere spento.
+
+Хранить по {0} последних снимков каждой сети?
+Conservare le ultime {0} istantanee di ogni rete?
+
+Старых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
+Vecchie istantanee da eliminare ora: {1}. Non si possono ripristinare.
+
+Вернуть их будет нельзя.
+Non si possono ripristinare.
+
+Снимок не удалён:
+L'istantanea non è stata eliminata:
+
+Случайный адрес: устройство придумало его само, производителя по нему не узнать.
+Indirizzo casuale: il dispositivo se l'è inventato, da esso non si può sapere il produttore.
+
+Так делают телефоны и планшеты, иногда ноутбуки.
+Lo fanno telefoni e tablet, a volte i portatili.
+
+Этот блок адресов поделён между многими небольшими фирмами.
+Questo blocco di indirizzi è diviso tra molte piccole aziende.
+
+Введите адрес целиком или не меньше 9 знаков.
+Inserisca l'indirizzo intero o almeno 9 caratteri.
+
+Производителя нет в базе от {0}.
+Il produttore non è nel database del {0}.
+
+Обновите базу (меню Справка) или поищите в интернете.
+Aggiorni il database (menu Aiuto) o cerchi in internet.
+
+По одному производителю вид устройства не определить.
+Solo dal produttore non si può capire il tipo di dispositivo.
+
+Сейчас не отвечает: вывод по тому, что узнали раньше.
+Ora non risponde: la conclusione si basa su quanto appreso prima.
+
+Как проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+Come controllare: ricordi quali dispositivi ha collegato al Wi-Fi, li spenga e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.
+
+Если ничего подходящего нет, смените пароль Wi-Fi.
+Se nulla corrisponde, cambi la password del Wi-Fi.
+
+Что это, определить не удалось.
+Non è stato possibile capire cos'è.
+
+Чаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
+Più spesso si tratta di: una presa o lampada smart, un elettrodomestico, una telecamera, un telefono, un portatile con il firewall chiuso.{0}
+
+Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.
+Non è chiaro cos'è: il dispositivo ha una pagina web, si apre con un doppio clic.
+
+Чаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.
+Più spesso è un router o punto di accesso Wi-Fi, una telecamera, una stampante, un lettore audio o una radio, un elettrodomestico smart.
+
+Через этот роутер компьютер выходит в интернет.
+Il computer va in internet attraverso questo router.
+
+{0}Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+{0}Per segnarlo con certezza: clic destro, "Sì, è...", e scelga "Router" (suo) o "Router del provider".
+
+У этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
+Di questa marca può essere un televisore, telefono, frigorifero, lavatrice, soundbar o climatizzatore.
+
+У этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
+Di questa marca può essere un Mac, iPhone, iPad, Apple TV o altoparlante HomePod.
+
+У этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
+Di questa marca può essere un telefono Pixel, Chromecast, altoparlante o sensore Nest.
+
+Устройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
+Il dispositivo accetta Chromecast. Può essere un televisore, decoder TV, altoparlante, soundbar o lettore audio.
+
+Устройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
+Il dispositivo accetta AirPlay. Può essere un altoparlante, lettore audio, sintoamplificatore, Apple TV o televisore.
+
+Колонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
+Altoparlanti, lettori audio, sintoamplificatori e radio si collegano alla rete per riprodurre musica da internet e dal telefono. Di per sé non è segno di intrusione.{0}
+
+Холодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
+Frigoriferi, climatizzatori, lavatrici ed elettrodomestici da cucina, aspirapolvere, prese e lampade con Wi-Fi restano in contatto con la loro app, per questo si vedono in rete. Di per sé non è segno di intrusione.{0}
+
+Чтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.
+Per sapere di chi è: sul telefono apra Impostazioni, Wi-Fi, la sua rete e confronti l'indirizzo IP con {0}.
+
+Список устройств повреждён. {0}
+L'elenco dei dispositivi è danneggiato. {0}
+
+Повреждённый файл сохранён:
+Il file danneggiato è stato conservato:
+
+Сканер не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней второго раздатчика адресов. Остальное работает как обычно.
+Lo scanner non vede due cose: chi si collega alla rete in questo momento e se c'è un secondo server DHCP. Tutto il resto funziona come al solito.
+
+{0}Причина: Windows отметила эту сеть как общественную, например как в кафе, и держит входы закрытыми.
+{0}Motivo: Windows ha segnato questa rete come pubblica, come in un bar, e tiene chiuse le connessioni in entrata.
+
+Если это ваша домашняя или рабочая сеть, отметьте её как частную: Параметры, Сеть и Интернет, Свойства подключения, "Частные" (Private). Потом закройте и снова откройте сканер. В чужой сети лучше оставить как есть.
+Se è la sua rete di casa o di lavoro, la segni come privata: Impostazioni, Rete e Internet, Proprietà della connessione, "Privata". Poi chiuda e riapra lo scanner. In una rete altrui, meglio lasciare così.
+
+Сетью на этом компьютере управляет ещё и {0}. Если в нём есть список разрешённых программ, добавьте туда {1}: входящие UDP 67 и 68, только местная сеть.
+La rete di questo computer è gestita anche da {0}. Se ha un elenco di programmi consentiti, vi aggiunga {1}: UDP in entrata 67 e 68, solo rete locale.
+
+Прошлый запуск программы{0} закончился сбоем.
+L'esecuzione precedente del programma{0} è finita con un guasto.
+
+1. Откройте страницу настроек свича в браузере.
+1. Apra la pagina di impostazioni dello switch nel browser.
+
+2. Найдите раздел Diagnostics, а в нём Copper Test, Cable Test или Cable Diagnostics.
+2. Cerchi la sezione Diagnostics e dentro Copper Test, Cable Test o Cable Diagnostics.
+
+3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.
+3. Scelga la porta in cui è il cavo. Se lo switch è collegato allo scanner, la porta è indicata sulla mappa di rete.
+
+4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
+4. Avvii il test. Il collegamento su quella porta si interromperà per qualche secondo, quindi non provi la porta su cui si sta copiando qualcosa o su cui lavora questo computer.
+
+OK - кабель целый.
+OK - il cavo è integro.
+
+Open - обрыв, или на другом конце ничего не подключено. Рядом обычно указано расстояние.
+Open - un'interruzione, o dall'altra parte non è collegato nulla. Accanto di solito c'è la distanza.
+
+Short - замыкание между жилами.
+Short - un cortocircuito tra fili.
+
+Если кабель очень короткий или устройство на другом конце выключено, результат бывает неточным.
+Se il cavo è molto corto o il dispositivo dall'altra parte è spento, il risultato può essere impreciso.
+
+2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.
+2. Cerchi la sezione SNMP e dentro Communities. La sezione può essere a parte o dentro Management, System, Administration o Security.
+
+3. Включите SNMP, версия 2c.
+3. Attivi SNMP, versione 2c.
+
+4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.
+4. Inventi una parola di accesso (community) e la aggiunga solo con diritto di lettura: Read Only. Non usi una password né la parola public: la conoscono tutti, e alcuni switch ce l'hanno di fabbrica.
+
+5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.
+5. Se lo switch lo permette, consenta l'accesso solo dall'indirizzo di questo computer.
+
+6. Сохраните настройки, чтобы они остались после выключения свича.
+6. Salvi le impostazioni, così restano dopo lo spegnimento dello switch.
+
+7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
+7. Inserisca l'indirizzo dello switch e questa parola nello scanner: menu "Scansiona", "Porte dello switch...".
+
+Настройки не сохранены:
+Le impostazioni non sono state salvate:
+
+Список устройств не прочитан:
+L'elenco dei dispositivi non è stato letto:
+
+Список устройств не сохранён:
+L'elenco dei dispositivi non è stato salvato:
+
+{0} с прошлого сканирования ({1}).
+{0} dall'ultima scansione ({1}).
+
+Проверяю глубже, это займёт до полуминуты...
+Controllo più a fondo, fino a mezzo minuto...
+
+База производителей не обновлена:
+Database dei produttori non aggiornato:
+
+Прежняя база ({1}) цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес standards-oui.ieee.org, порт 443.
+Il database precedente ({1}) è integro e funziona. Controlli internet e se il firewall blocca il programma: serve standards-oui.ieee.org, porta 443.
+
+Безопаснее закрыть программу и открыть её обычным щелчком.
+È più sicuro chiudere il programma e aprirlo con un clic normale.
+
+Чтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}
+Per leggere le cartelle, Windows stesso offrirà il suo account di amministratore a ogni dispositivo. Nella propria rete di solito non è un problema. In una rete altrui o condivisa un dispositivo disonesto può provare ad approfittarne.{1}
+
+Прочитать общие папки?
+Leggere le cartelle condivise?
+
+Не открылось: {0} {1}
+Non aperto: {0} {1}
+
+Удалить из списка: {0}?
+Togliere dall'elenco: {0}?
+
+Имя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.
+Nome e commento andranno persi. Se il dispositivo è in rete, la prossima scansione lo troverà di nuovo.
+
+Файл не сохранён:
+Il file non è stato salvato:
+
+Файл не читается:
+Il file non si può leggere:
+
+Запущена без установки. Настройки и названия устройств лежат здесь: {0}
+Funziona senza installazione. Impostazioni e nomi dei dispositivi sono qui: {0}
+
+Сначала щёлкните на карте по устройству.
+Prima clicchi un dispositivo sulla mappa.
+
+Можно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
+Può annotare dove si trova: "2° piano", "soggiorno", "locale caldaia".
+
+Не сохранилось:
+Non salvato:
+
+Сохранено:
+Salvato:
+
+Открыть?
+Aprire?
+
+Принтер не найден или не отвечает.
+La stampante non è stata trovata o non risponde.
+
+Карту можно сохранить в PDF.
+La mappa si può salvare in PDF.
+
+Не напечаталось:
+Non stampato:
+
+Удалить {0}?
+Rimuovere {0}?
+
+Он уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+Pulirà tutto ciò che è suo: i suoi file, le impostazioni, i collegamenti, le voci di registro e i permessi del firewall.
+
+Список не сохранён, поэтому ничего не удаляю:
+L'elenco non è stato salvato, quindi non si rimuove nulla:
+
+Сканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+Scanner di rete dell'azienda cipriota KDG Gold. Gratuito per casa e azienda: su un numero qualsiasi di computer, senza registrazione.
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки, серийный номер.
+Non vengono inviati: l'indirizzo MAC completo, gli indirizzi della sua rete, il nome del dispositivo, i suoi nomi e commenti, le cartelle, il numero di serie.
+
+Сервер, как любой сайт, видит ваш адрес в интернете. Сам адрес он не записывает, только отпечаток, чтобы одна сеть не голосовала дважды.
+Come ogni sito, il server vede il suo indirizzo internet. Non registra l'indirizzo stesso, solo una sua impronta, perché una rete non voti due volte.
+
+Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.
+Uno switch gestibile sa cosa è collegato a ogni sua porta e a quale velocità. Lo scanner lo legge e lo mostra sulla mappa. Nello switch non cambia nulla.
+
+В настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
+Nelle impostazioni dello switch deve essere attivo SNMP versione 2c con accesso di sola lettura. La parola di accesso la inventa lei e la imposta anche lì.
+
+Браузер не открылся. Адрес страницы:
+Il browser non si è aperto. Indirizzo della pagina:
+
+Порты прочитаны, но запомнить этот свич нельзя.
+Le porte sono state lette, ma questo switch non si può ricordare.
+
+Он в другой сети, за роутером, и сканер не видит его MAC. А без этого нельзя проверить, что слово доступа получает тот же самый свич.
+È in un'altra rete, dietro un router, e lo scanner non vede il suo MAC. Senza di esso non si può verificare che la parola di accesso vada proprio allo stesso switch.
+
+Было в сети, последние сначала:
+Era in rete, dal più recente:
+
+Записывается, когда сканер проверяет сеть. Подробная история получается, если включено "Следить за сетью".
+Registrato quando lo scanner controlla la rete. Una cronologia dettagliata si tiene se è attivo "Sorveglia la rete".
+
+Сначала дайте этому компьютеру имя (F2), если он ваш.
+Prima dia un nome a questo computer (F2), se è suo.
+
+Команда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
+Il comando gli invia l'accesso del suo account Windows. Non va inviato a un dispositivo altrui o sconosciuto.
+
+{0} компьютер {1} через минуту?
+{0} il computer {1} tra un minuto?
+
+Несохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+I documenti non salvati su di esso andranno persi. Per verificare i diritti gli verrà inviato l'accesso del suo account Windows. Entro il minuto può ripensarci: clic destro, Spegni o riavvia, Annulla.
+
+{0}: команда не выполнена.
+{0}: comando non riuscito.

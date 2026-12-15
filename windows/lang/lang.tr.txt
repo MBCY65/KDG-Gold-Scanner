@@ -1,0 +1,4497 @@
+# KDG Gold Scanner: Türkçe. Pairs: Russian / translation, blank line between.
+
+Ошибка
+Hata
+
+Можно улучшить
+İyileştirilebilir
+
+К сведению
+Bilgi
+
+Вы могли не знать
+Bunu bilmiyor olabilirsiniz
+
+\nВероятная причина: {0}
+Olası neden: {0}
+
+\nЧто сделать: {0}
+Ne yapmalı: {0}
+
+{0} Гбит/с
+{0} Gbit/s
+
+{0} Мбит/с
+{0} Mbit/s
+
+карта "{0}"
+"{0}" bağdaştırıcısı
+
+Компьютер не получил адрес от роутера
+Bilgisayar router'dan adres almadı
+
+{0} подключена, но адрес у неё временный: {1}. Такой Windows назначает сама, когда раздатчик адресов молчит.
+{0}: bağlı, ama adres geçici: {1}. Hiçbir DHCP sunucusu yanıt vermediğinde Windows böyle bir adresi kendisi atar.
+
+роутер выключен или завис, кабель включён не в тот порт, или в роутере отключена раздача адресов (DHCP).
+router kapalı veya takılmış, kablo yanlış porta takılı ya da router'da adres dağıtımı (DHCP) kapalı.
+
+Проверьте, включён ли роутер, и перезапустите его. Если не помогло, переставьте кабель в другой порт роутера.
+Router'ın açık olduğunu kontrol edin ve yeniden başlatın. İşe yaramazsa kabloyu router'ın başka bir portuna takın.
+
+Кабель работает в полудуплексе
+Kablo half duplex modunda çalışıyor
+
+{0} не может одновременно передавать и принимать (полудуплекс{1}). Связь заметно медленнее обычной и с повторами.
+{0}: aynı anda gönderip alamıyor (half duplex{1}). Bağlantı normalden belirgin şekilde yavaş ve tekrarlı.
+
+скорость в настройках карты задана вручную, а не автоматически.
+bağdaştırıcı ayarlarında hız otomatik yerine elle ayarlanmış.
+
+на одном конце скорость задана вручную, на другом автоматически, или на том конце очень старое устройство.
+bir uçta hız elle, diğer uçta otomatik ayarlanmış ya da diğer uçtaki cihaz çok eski.
+
+В настройках карты, а если свич управляемый, то и на его порту поставьте автоматическое согласование. Если свич старый, его лучше заменить.
+Bağdaştırıcı ayarlarında, switch yönetilebilirse switch portunda da hızın otomatik belirlenmesini açın. Switch eskiyse değiştirmek daha iyidir.
+
+Кабель работает на {0}, хотя карта умеет {1}
+Kablo {0} hızında çalışıyor, bağdaştırıcının desteklediği hız {1}
+
+{0} подключена на {1}. Через этот кабель всё идёт не быстрее, даже если остальная сеть гигабитная.
+{0}: bağlantı {1}. Ağın geri kalanı gigabit olsa bile bu kablodan geçen hiçbir şey daha hızlı olmaz.
+
+скорость в настройках карты задана вручную.
+bağdaştırıcı ayarlarında hız elle ayarlanmış.
+
+чаще всего кабель: для гигабита нужны все восемь жил, и из-за одной повреждённой скорость падает до 100 Мбит/с. Реже на том конце старый свич или роутер, который быстрее не умеет.
+çoğu zaman sorun kablodadır: gigabit için sekiz telin hepsi gerekir, tek bir hasarlı tel hızı 100 Mbit/s'ye düşürür. Daha nadiren diğer uçta daha hızlısını desteklemeyen eski bir switch veya router vardır.
+
+Переставьте кабель в другой порт роутера или свича, затем попробуйте другой кабель, категории 5e или выше. Если скорость не изменилась, посмотрите в описании роутера или свича, какие у него порты.
+Kabloyu router'ın veya switch'in başka bir portuna takın, sonra 5e veya daha yüksek kategoride başka bir kablo deneyin. Hız değişmezse router'ın veya switch'in kılavuzundan hangi portlara sahip olduğuna bakın.
+
+старая или самая простая карта.
+eski veya çok basit ağ bağdaştırıcısı.
+
+Сетевая карта компьютера не умеет быстрее {0}
+Bu bilgisayarın ağ bağdaştırıcısının en yüksek hızı {0}
+
+{0} ({1}) подключена на {2}, это её предел.
+{0} ({1}): bağlantı {2}, bu onun sınırı.
+
+Если файлы по сети копируются медленно, поможет гигабитная карта, в том числе внешняя, в порт USB 3.
+Dosyalar ağ üzerinden yavaş kopyalanıyorsa gigabit bir ağ kartı işe yarar, USB 3 portuna takılan harici olanı da olur.
+
+это нормальная скорость, ничего чинить не нужно.
+bu normal bir hız, onarılacak bir şey yok.
+
+Карта умеет {0}, сейчас работает на {1}
+Bağdaştırıcının desteklediği hız {0}, şu anda {1} hızında çalışıyor
+
+порт роутера или свича на том конце рассчитан на {0}.
+diğer uçtaki router veya switch portunun hızı {0}.
+
+Быстрее станет, только если и свич, и второе устройство, например NAS, тоже умеют {0}.
+Yalnızca hem switch hem de diğer cihaz, örneğin bir NAS, {0} hızını desteklerse daha hızlı olur.
+
+По кабелю приходят повреждённые данные
+Kablodan bozuk veri geliyor
+
+{0}: с включения компьютера повреждённых пакетов {1} из {2}. На исправном кабеле их почти не бывает.
+{0}: bilgisayar açıldığından beri bozuk paketler: {1} / {2}. İyi bir kabloda neredeyse hiç olmaz.
+
+повреждённый кабель или плохой контакт в разъёме.
+hasarlı kablo veya konnektörde kötü temas.
+
+Вставьте кабель до щелчка с обеих сторон. Не помогло - замените кабель, потом попробуйте другой порт.
+Kabloyu iki uçta da klik sesi gelene kadar itin. İşe yaramazsa kabloyu değiştirin, sonra başka bir port deneyin.
+
+В этой сети не указан роутер
+Bu ağ için router belirtilmemiş
+
+компьютер подключён, но не знает, через какой адрес выходить в интернет (шлюз не задан).
+bilgisayar bağlı, ama internete hangi adres üzerinden çıkacağını bilmiyor (ağ geçidi yok).
+
+адрес компьютера введён вручную без шлюза, или это отдельная сеть без интернета.
+bilgisayarın adresi ağ geçidi olmadan elle yazılmış ya da bu internetsiz ayrı bir ağ.
+
+Если интернета нет, поставьте в свойствах подключения автоматическое получение адреса.
+İnternet yoksa bağlantıda adresin otomatik alınmasını ayarlayın.
+
+Компьютер подключён к одной сети и кабелем, и по Wi-Fi
+Bilgisayar aynı ağa hem kabloyla hem Wi-Fi ile bağlı
+
+Это не ошибка, но кабель быстрее и надёжнее. Если он подключён всегда, Wi-Fi на этом компьютере можно выключить.
+Bu bir hata değil, ama kablo daha hızlı ve güvenilir. Her zaman takılıysa bu bilgisayarda Wi-Fi kapatılabilir.
+
+у кабеля адрес {0}, у Wi-Fi {1}.
+kablonun adresi {0}, Wi-Fi adresi {1}.
+
+Хранилища (NAS)
+Depolama (NAS)
+
+Хранилище (NAS), похоже, подключено по Wi-Fi
+Depolama (NAS) Wi-Fi ile bağlı gibi görünüyor
+
+Подключите хранилище кабелем к роутеру или свичу: копирование станет быстрее и надёжнее для всех.
+Depolamayı router'a veya switch'e kabloyla bağlayın: kopyalama herkes için daha hızlı ve güvenilir olur.
+
+{0}. Так показывает скорость ответа, изредка она ошибается.
+{0}. Yanıt hızı bunu gösteriyor, bazen yanılır.
+
+Свободных адресов в сети почти не осталось
+Ağda neredeyse hiç boş adres kalmadı
+
+Расширьте в роутере диапазон адресов или разделите сеть на две.
+Router'da adres aralığını genişletin veya ağı ikiye bölün.
+
+занято {0} из {1}. Когда адреса закончатся, новые устройства не смогут подключиться.
+Dolu adresler: {0} / {1}. Bittiğinde yeni cihazlar bağlanamaz.
+
+Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s <карта> autoneg on.
+Bağlantı ayarlarında hızın otomatik belirlenmesini geri açın. Komutla: sudo ethtool -s <bağdaştırıcı> autoneg on.
+
+Диспетчер устройств, Сетевые адаптеры, свойства этой карты, вкладка "Дополнительно", строка "Скорость и дуплекс": выберите "Автосогласование".
+Aygıt Yöneticisi, Ağ bağdaştırıcıları, bu kartın özellikleri, "Gelişmiş" sekmesi, "Speed & Duplex" satırı: "Auto Negotiation" seçin.
+
+Можно увидеть, что включено в каждый порт свича
+Switch'in her portunda ne olduğunu görebilirsiniz
+
+устройство {0} готово рассказать о своих портах, но сканер к нему ещё не подключён.
+{0} cihazı portları hakkında bilgi verebilir, ama tarayıcı henüz ona bağlanmadı.
+
+в сети есть сетевое оборудование: {0}. Если это управляемый свич, он может рассказать о своих портах.
+ağda ağ donanımı var: {0}. Yönetilebilir bir switch ise portları hakkında bilgi verebilir.
+
+подключите его к сканеру один раз, понадобится слово доступа: вы придумываете его сами и задаёте в настройках свича.
+onu tarayıcıya bir kez bağlayın; bir erişim sözcüğü (community) gerekir: onu kendiniz uydurur ve switch'te ayarlarsınız.
+
+один раз включите эту возможность в настройках свича и подключите его к сканеру.
+switch ayarlarında bu özelliği bir kez açın ve switch'i tarayıcıya bağlayın.
+
+{0} На карте появится, какое устройство в каком порту, с какой скоростью и нет ли ошибок.
+{0} Harita hangi cihazın hangi portta, hangi hızda olduğunu ve hata olup olmadığını gösterir.
+
+Кабель можно проверить, не доставая его из стены
+Kablo duvardan sökülmeden test edilebilir
+
+в сети есть управляемый свич {0}
+ağda yönetilebilir bir switch var: {0}
+
+в сети есть сетевое оборудование: {0}
+ağda ağ donanımı var: {0}
+
+{0}. Многие управляемые свичи умеют сами найти обрыв и показать, на каком он расстоянии.
+{0}. Birçok yönetilebilir switch kopukluğu kendisi bulur ve ne kadar uzakta olduğunu gösterir.
+
+если связь пропадает или скорость упала, запустите проверку кабеля на странице настроек свича.
+bağlantı kopuyorsa veya hız düştüyse switch'in ayar sayfasında kablo testini başlatın.
+
+устройства, которые сканеру не ответили
+tarayıcıya yanıt vermeyen cihazlar
+
+несколько устройств
+birkaç cihaz
+
+порт {0} свича {1}
+switch {1}, port {0}
+
+, за ним {0}
+, arkasında {0}
+
+за ним {0}
+arkasında {0}
+
+на одном конце скорость задана вручную, на другом автоматически, или там очень старое устройство.
+bir uçta hız elle, diğer uçta otomatik ayarlanmış ya da orada çok eski bir cihaz var.
+
+Поставьте автоматическое согласование и на порту свича, и в устройстве. Если не помогло, замените кабель.
+Switch portunda ve cihazda hızın otomatik belirlenmesini açın. İşe yaramazsa kabloyu değiştirin.
+
+{0}. Передавать и принимать одновременно он не может, связь заметно медленнее.
+{0}. Aynı anda gönderip alamıyor, bağlantı belirgin şekilde yavaş.
+
+Вставьте кабель до щелчка с обеих сторон. Не помогло - замените кабель и проверьте, растёт ли число дальше.
+Kabloyu iki uçta da klik sesi gelene kadar itin. İşe yaramazsa kabloyu değiştirin ve sayının artmaya devam edip etmediğine bakın.
+
+{0}. Повреждённых пакетов {1} с тех пор, как включён свич или обнулены счётчики. На исправном кабеле их почти не бывает.
+{0}. Switch açıldığından veya sayaçlar sıfırlandığından beri bozuk paketler: {1}. İyi bir kabloda neredeyse hiç olmaz.
+
+Компьютеры и серверы
+Bilgisayarlar ve sunucular
+
+Сетевое оборудование
+Ağ donanımı
+
+KVM-консоль
+KVM konsolu
+
+Несколько устройств
+Birkaç cihaz
+
+{0} на {1} среди гигабитных портов
+{0}: gigabit portlar arasında {1}
+
+{0}. Всё, что идёт через этот порт, не быстрее.
+{0}. Bu porttan geçen hiçbir şey daha hızlı olmaz.
+
+там старый свич или точка Wi-Fi на 100 Мбит/с, или повреждён кабель.
+orada 100 Mbit/s'lik eski bir switch veya Wi-Fi erişim noktası var ya da kablo hasarlı.
+
+чаще всего кабель: для гигабита нужны все восемь жил. Реже сетевая карта самого устройства не умеет быстрее.
+çoğu zaman sorun kablodadır: gigabit için sekiz telin hepsi gerekir. Daha nadiren cihazın ağ bağdaştırıcısı daha hızlısını desteklemez.
+
+того свича или точки
+oradaki switch veya erişim noktası
+
+устройства
+cihaz
+
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании {0}, какие у него порты.
+5e veya daha yüksek kategoride başka bir kablo ve başka bir port deneyin. Hız değişmezse hangi portların olduğuna kılavuzdan bakın: {0}.
+
+Медленнее гигабита, и это нормально
+Gigabitten yavaş ve bu normal
+
+{0}. У телевизоров, принтеров, KVM-консолей и умной техники порт часто сам рассчитан на 100 Мбит/с, им этого хватает.
+{0}. Televizyonlarda, yazıcılarda, KVM konsollarında ve akıllı ev cihazlarında çoğu zaman fabrikadan 100 Mbit/s'lik port bulunur ve bu onlara yeter.
+
+не осталось ни одного
+hiç kalmadı
+
+осталось {0}
+kalan: {0}
+
+из {0} запросов к роутеру без ответа {1}, обычный отклик {2}, медленные ответы {3}.
+router'a {0} istek gönderildi, yanıtsız kalan {1}, normal yanıt {2}, yavaş yanıtlar {3}.
+
+Роутер отвечает не на все запросы
+Router her isteğe yanıt vermiyor
+
+Связь с роутером по Wi-Fi прерывается
+Router ile Wi-Fi bağlantısı sürekli kesiliyor
+
+плохой контакт или кабель, перегруженный роутер. Некоторые роутеры нарочно отвечают не на каждый запрос, тогда это не неисправность.
+kötü temas veya kablo, aşırı yüklü router. Bazı router'lar bilerek her isteğe yanıt vermez, bu durumda arıza değildir.
+
+слабый сигнал, помехи от соседних сетей или далёкая точка Wi-Fi.
+zayıf sinyal, komşu ağlardan gelen parazit veya uzak bir Wi-Fi erişim noktası.
+
+Проверьте ещё раз через несколько минут. Если повторяется и связь действительно пропадает, замените кабель и перезапустите роутер.
+Birkaç dakika sonra yeniden kontrol edin. Tekrarlıyorsa ve bağlantı gerçekten kopuyorsa kabloyu değiştirin ve router'ı yeniden başlatın.
+
+Подойдите ближе к роутеру и проверьте снова. Если стало хорошо, поможет точка Wi-Fi ближе к этому месту.
+Router'a yaklaşın ve yeniden kontrol edin. Daha iyi olduysa buraya yakın bir Wi-Fi erişim noktası işe yarar.
+
+Роутер отвечает медленно
+Router yavaş yanıt veriyor
+
+роутер или канал сейчас загружен, например кто-то качает большие файлы. Бывает, что кабель идёт через мост Wi-Fi или адаптер по электропроводке.
+router veya hat şu anda meşgul, örneğin biri büyük dosyalar indiriyor. Bazen kablo bir Wi-Fi köprüsünden veya powerline adaptöründen geçer.
+
+загруженный эфир или слабый сигнал.
+dolu kanallar veya zayıf sinyal.
+
+Если не изменилось, подойдите ближе к роутеру или перейдите на 5 ГГц.
+Hiçbir şey değişmediyse router'a yaklaşın veya 5 GHz'e geçin.
+
+Проверьте ещё раз, когда никто ничего не качает.{0}
+Kimse bir şey indirmezken yeniden kontrol edin.{0}
+
+меньше 1 мс
+1 ms'den az
+
+сеть "{0}", сигнал {1} дБм ({2}%), скорость {3}.
+"{0}" ağı, sinyal {1} dBm (%{2}), hız {3}.
+
+Компьютер держится за дальнюю точку Wi-Fi
+Bilgisayar uzak bir Wi-Fi erişim noktasında kalıyor
+
+устройство подключилось к дальней точке и само не переходит на ближнюю.
+cihaz uzak bir erişim noktasına bağlandı ve yakındakine kendiliğinden geçmiyor.
+
+Выключите и включите Wi-Fi на компьютере: он выберет ближнюю точку.
+Bilgisayarda Wi-Fi'yi kapatıp açın: en yakın erişim noktasını seçer.
+
+{0} Рядом слышна другая точка этой же сети, сильнее: {1} дБм, канал {2}.
+{0} Yakında aynı ağın daha güçlü başka bir erişim noktası duyuluyor: {1} dBm, kanal {2}.
+
+Слабый сигнал Wi-Fi
+Zayıf Wi-Fi sinyali
+
+роутер далеко, или по пути толстые стены и металл.
+router uzakta ya da arada kalın duvarlar ve metal var.
+
+Поставьте роутер выше и ближе к середине жилья. Для дальних комнат нужна ещё одна точка Wi-Fi, лучше всего подключённая кабелем. Если компьютер стоит на месте, проще провести кабель к нему.
+Router'ı daha yükseğe ve evin ortasına daha yakın koyun. Uzak odalar için bir Wi-Fi erişim noktası daha gerekir, tercihen kabloyla bağlı. Bilgisayar hep aynı yerdeyse ona kablo çekmek daha kolaydır.
+
+Компьютер на 2,4 ГГц, хотя рядом есть 5 ГГц
+Bilgisayar 2,4 GHz'de, oysa yanında 5 GHz var
+
+Переключитесь на 5 ГГц: там обычно намного быстрее и меньше помех. Выключите и включите Wi-Fi, а если не поможет, в свойствах карты Wi-Fi в Диспетчере устройств выберите предпочитаемый диапазон 5 ГГц.
+5 GHz'e geçin: genellikle çok daha hızlıdır ve daha az parazit alır. Wi-Fi'yi kapatıp açın, işe yaramazsa Aygıt Yöneticisi'nde Wi-Fi kartının özelliklerinde 5 GHz'i tercih edilen bant olarak seçin.
+
+{0} Эта же сеть на 5 ГГц слышна хорошо: {1} дБм.
+{0} Aynı ağ 5 GHz'de iyi duyuluyor: {1} dBm.
+
+переключите
+switch
+
+Ширину канала
+Kanal genişliği
+
+Wi-Fi можно перевести на более свободный канал
+Wi-Fi daha az dolu bir kanala alınabilir
+
+соседние сети работают на тех же каналах.
+komşu ağlar aynı kanalları kullanıyor.
+
+эфир вокруг сети "{0}", каким его слышит этот компьютер.
+bu bilgisayarın duyduğu haliyle "{0}" ağının çevresindeki yayın.
+
+В настройках роутера или точки доступа:\n{0}
+Router'ın veya erişim noktasının ayarlarında:\n{0}
+
+Кабель,
+Kablo,
+
+, повреждённых пакетов {0}
+, bozuk paketler {0}
+
+повреждённых пакетов {0}
+bozuk paketler {0}
+
+Роутер не найден, связь с ним не проверялась.
+Router bulunamadı, onunla bağlantı kontrol edilmedi.
+
+Роутер {0} на ping не отвечает, у многих роутеров это обычная настройка. Качество связи с ним не измерено.
+Router {0} ping'e yanıt vermiyor, birçok router'da bu normal bir ayardır. Onunla bağlantının kalitesi ölçülmedi.
+
+Роутер {0}: ответил {1} раз из {2}.
+Router {0}: yanıtlar {1} / {2}.
+
+Проверить каналы
+Kanalları kontrol et
+
+Проверить снова
+Yeniden kontrol et
+
+Эфир Wi-Fi: какая сеть ваша, понять не удалось. Выберите её на вкладке "Wi-Fi", кнопка "Проверить каналы".
+Wi-Fi yayını: hangi ağın sizin olduğu belirlenemedi. "Wi-Fi" sekmesinde, "Kanalları kontrol et" düğmesinde seçin.
+
+Эфир Wi-Fi не проверен. {0}
+Wi-Fi yayını kontrol edilmedi. {0}
+
+Эфир Wi-Fi: каналы сети "{0}".
+Wi-Fi yayını: "{0}" ağının kanalları.
+
+Список устройств: два устройства на одном адресе, второй раздатчик адресов, хранилища на Wi-Fi, свободные адреса.
+Cihaz listesi: bir adreste iki cihaz, ikinci DHCP sunucusu, Wi-Fi ile bağlı depolama, boş adresler.
+
+Список устройств пуст: сначала просканируйте сеть, тогда советов может быть больше.
+Cihaz listesi boş: önce ağı tarayın, o zaman daha fazla ipucu çıkabilir.
+
+Свич {0}: портов {1}, подключено {2}, прочитаны в {3}.
+Switch {0}: portlar {1}, bağlı {2}, okunma {3}.
+
+Скорость порта других устройств отсюда не видна: её знает только управляемый свич. Если он у вас есть: Карта сети, вкладка "По портам свича". За обычным свичом её узнать нельзя.
+Diğer cihazların port hızı buradan görünmez: onu yalnızca yönetilebilir bir switch bilir. Varsa: Ağ haritası, "Switch portlarına göre" sekmesi. Basit bir switch'in arkasında bunu öğrenmenin yolu yok.
+
+Точка Wi-Fi
+Wi-Fi erişim noktası
+
+точка
+erişim noktası
+
+роутер
+router
+
+Советы по сети
+Ağ ipuçları
+
+Скопировать
+Kopyala
+
+Скопировано
+Kopyalandı
+
+Буфер обмена занят другой программой
+Pano başka bir program tarafından kullanılıyor
+
+Проверяю сетевую карту и связь с роутером...
+Ağ bağdaştırıcısı ve router ile bağlantı kontrol ediliyor...
+
+Слушаю эфир Wi-Fi, ещё от 10 до 20 секунд...
+Wi-Fi yayını dinleniyor, 10-20 saniye daha...
+
+Проверено в {0}
+Kontrol edildi: {0}
+
+Проверка не закончена: {0}
+Kontrol tamamlanamadı: {0}
+
+Явных ошибок и узких мест не найдено.
+Belirgin hata veya darboğaz bulunamadı.
+
+Проверяю...
+Kontrol ediliyor...
+
+Что видно:
+Ne görünüyor:
+
+Замечено в {0}.
+Görüldüğü an: {0}.
+
+Вероятная причина:
+Olası neden:
+
+Что сделать:
+Ne yapmalı:
+
+Как проверить кабель
+Kablo nasıl test edilir
+
+Как это работает и как включить
+Bu nasıl çalışır ve nasıl açılır
+
+Подключить свич к сканеру...
+Switch'i tarayıcıya bağla...
+
+Что проверено\n
+Neler kontrol edildi\n
+
+других сетей не слышно
+başka ağ duyulmuyor
+
+сеть
+ağ
+
+сети
+ağ
+
+сетей
+ağ
+
+, слабая
+, zayıf
+
+слабая
+zayıf
+
+, все слабые
+, hepsi zayıf
+
+все слабые
+hepsi zayıf
+
+, считая вашу другую точку
+, diğer erişim noktanız dahil
+
+считая вашу другую точку
+diğer erişim noktanız dahil
+
+, из них слабых {0}
+, zayıf olanlar {0}
+
+из них слабых {0}
+zayıf olanlar {0}
+
+, здесь слышна лучше всех
+, burada en iyi duyulan
+
+здесь слышна лучше всех
+burada en iyi duyulan
+
+2,4 ГГц:
+2,4 GHz:
+
+5 ГГц:
+5 GHz:
+
+Других сетей на нём не слышно.
+Üzerinde başka ağ duyulmuyor.
+
+Рядом на нём {0}, но заметно более свободного канала нет.
+Üzerinde yakında {0} var, ama belirgin şekilde daha boş bir kanal yok.
+
+оставьте канал {0}. {1}
+{0}. kanalda kalın. {1}
+
+переключите с канала {0} на канал {1}. Сейчас мешают: {2}; там: {3}.
+{0}. kanal yerine {1}. kanalı seçin. Şu anda rahatsız edenler: {2}; orada: {3}.
+
+Эфир сейчас занят на {0}%, там на {1}%.
+Yayın şu anda %{0} dolu, orada %{1}.
+
+На этом канале роутер обязан уступать радарам: после включения он может минуту молчать, а изредка сам сменит канал. Это нормально.
+Bu kanalda router radarlara öncelik vermek zorundadır: açıldıktan sonra bir dakika susabilir, arada bir de kanalı kendisi değiştirir. Bu normaldir.
+
+Ширину канала поставьте 20 МГц, не "авто" и не 40: 40 МГц занимает почти весь диапазон.
+Kanal genişliğini 20 MHz yapın, "auto" veya 40 değil: 40 MHz neredeyse tüm bandı kaplar.
+
+Модуль Wi-Fi не обнаружен. Совет по каналам может дать только компьютер, который сам слышит Wi-Fi, например ноутбук. Если Wi-Fi здесь есть, проверьте, включён ли он в Диспетчере устройств и в BIOS.
+Wi-Fi modülü bulunamadı. Kanal önerilerini yalnızca Wi-Fi duyan bir bilgisayar verebilir, örneğin dizüstü. Burada Wi-Fi varsa Aygıt Yöneticisi'nde ve BIOS'ta açık olduğunu kontrol edin.
+
+Модуль Wi-Fi в компьютере есть, но он отключён. Включите его в Диспетчере устройств (Сетевые адаптеры) и нажмите "Проверить каналы".
+Bilgisayarda Wi-Fi modülü var, ama kapalı. Aygıt Yöneticisi'nde (Ağ bağdaştırıcıları) etkinleştirin ve "Kanalları kontrol et" düğmesine basın.
+
+Служба Wi-Fi в Windows не запущена (Служба автонастройки WLAN).
+Windows Wi-Fi hizmeti çalışmıyor (WLAN AutoConfig).
+
+Windows не дала доступ к Wi-Fi (ошибка {0}).
+Windows, Wi-Fi erişimi vermedi (hata {0}).
+
+Windows не показывает программам сети Wi-Fi. Разрешите доступ: Параметры, Конфиденциальность, Расположение.
+Windows, Wi-Fi ağlarını programlara göstermiyor. Erişime izin verin: Ayarlar, Gizlilik, Konum.
+
+Wi-Fi на этом компьютере выключен. Включите его (Параметры Windows, Сеть и Интернет, Wi-Fi) и нажмите "Проверить каналы".
+Bu bilgisayarda Wi-Fi kapalı. Açın (Windows Ayarları, Ağ ve İnternet, Wi-Fi) ve "Kanalları kontrol et" düğmesine basın.
+
+(ошибка {0}). Проверьте, включён ли Wi-Fi.
+(hata {0}). Wi-Fi'nin açık olduğunu kontrol edin.
+
+Сетей Wi-Fi не слышно{0}
+Hiçbir Wi-Fi ağı duyulmuyor{0}
+
+Роутер
+Router
+
+Роутер провайдера
+Sağlayıcı router'ı
+
+Коммутатор (свитч)
+Switch
+
+NAS-хранилище
+NAS depolama
+
+Сервер
+Sunucu
+
+Компьютер
+Bilgisayar
+
+Ноутбук
+Dizüstü
+
+Мини-компьютер
+Mini PC
+
+Смартфон
+Akıllı telefon
+
+Планшет
+Tablet
+
+Часы или браслет
+Saat veya fitness bilekliği
+
+Телевизор
+Televizyon
+
+ТВ-приставка
+TV kutusu
+
+Игровая приставка
+Oyun konsolu
+
+Колонка или саундбар
+Hoparlör veya soundbar
+
+Ресивер или усилитель
+Alıcı veya amplifikatör
+
+Аудиоплеер
+Müzik çalar
+
+Интернет-радио
+İnternet radyosu
+
+Принтер или МФУ
+Yazıcı veya çok işlevli cihaz
+
+Камера
+Kamera
+
+Видеорегистратор
+Video kaydedici
+
+IP-телефон
+IP telefon
+
+Умная розетка или выключатель
+Akıllı priz veya anahtar
+
+Умный свет
+Akıllı ışık
+
+Датчик
+Sensör
+
+Центр умного дома
+Akıllı ev merkezi
+
+Термостат или отопление
+Termostat veya ısıtma
+
+Кондиционер
+Klima
+
+Холодильник
+Buzdolabı
+
+Стиральная машина
+Çamaşır makinesi
+
+Кухонная техника
+Mutfak aleti
+
+Робот-пылесос
+Robot süpürge
+
+Садовая техника
+Bahçe ekipmanı
+
+Электронная книга
+E-kitap okuyucu
+
+Другое
+Diğer
+
+точка Wi-Fi
+Wi-Fi erişim noktası
+
+сервер
+sunucu
+
+телевизор
+televizyon
+
+аудиоплеер
+müzik çalar
+
+3D-принтер
+3D yazıcı
+
+принтер
+yazıcı
+
+видеорегистратор
+video kaydedici
+
+камера
+kamera
+
+смартфон
+akıllı telefon
+
+кондиционер
+klima
+
+холодильник
+buzdolabı
+
+компьютер
+bilgisayar
+
+Коммутатор
+Switch
+
+!Впишите модель с наклейки или отметьте "Не знаю модель".
+!Modeli etiketten yazın veya "Model bilinmiyor" seçin.
+
+Впишите модель с наклейки или отметьте "Не знаю модель".
+Modeli etiketten yazın veya "Model bilinmiyor" seçin.
+
+!Слишком коротко. Нужна модель целиком, как на наклейке.
+!Çok kısa. Etikette olduğu gibi tam model gerekli.
+
+Слишком коротко. Нужна модель целиком, как на наклейке.
+Çok kısa. Etikette olduğu gibi tam model gerekli.
+
+!Это описание, а не модель. Своё название впишите ниже, в "Моё название".
+!Bu bir model değil, açıklama. Kendi adınızı aşağıya, "Benim adım" alanına yazın.
+
+Это описание, а не модель. Своё название впишите ниже, в "Моё название".
+Bu bir model değil, açıklama. Kendi adınızı aşağıya, "Benim adım" alanına yazın.
+
+!Это марка, а нужна модель: посмотрите на наклейке.
+!Bu marka, model de gerekli: etikete bakın.
+
+Это марка, а нужна модель: посмотрите на наклейке.
+Bu marka, model de gerekli: etikete bakın.
+
+!Это MAC-адрес, а не модель. Модель на наклейке рядом.
+!Bu bir MAC adresi, model değil. Model etikette, yanında yazar.
+
+Это MAC-адрес, а не модель. Модель на наклейке рядом.
+Bu bir MAC adresi, model değil. Model etikette, yanında yazar.
+
+!Это IP-адрес, а не модель.
+!Bu bir IP adresi, model değil.
+
+Это IP-адрес, а не модель.
+Bu bir IP adresi, model değil.
+
+!Это серийный номер. Нужна строка Model или M/N.
+!Bu seri numarası. Model veya M/N satırı gerekli.
+
+Это серийный номер. Нужна строка Model или M/N.
+Bu seri numarası. Model veya M/N satırı gerekli.
+
+Похоже на серийный номер (S/N). Проверьте, что это строка Model или M/N.
+Seri numarasına (S/N) benziyor. Bunun Model veya M/N satırı olduğunu kontrol edin.
+
+Модель обычно пишут латинскими буквами и цифрами.
+Modeller genellikle Latin harfleri ve rakamlarla yazılır.
+
+Общая папка базы недоступна: {0}
+Ortak veritabanı klasörüne ulaşılamıyor: {0}
+
+Общая папка базы: {0}
+Ortak veritabanı klasörü: {0}
+
+Что это
+Bu nedir
+
+Марка
+Marka
+
+Модель
+Model
+
+Моё название
+Benim adım
+
+Не знаю модель
+Model bilinmiyor
+
+Сохранить
+Kaydet
+
+Что это за устройство: {0}
+Bu cihaz nedir: {0}
+
+Что это:
+Bu nedir:
+
+Марка:
+Marka:
+
+Модель перепишите с наклейки снизу или сзади: строка Model или M/N, не S/N. Например: SG108E, а не "чёрный свитч".
+Modeli alttaki veya arkadaki etiketten yazın: Model veya M/N satırı, S/N değil. Örneğin: SG108E, "siyah switch" değil.
+
+Модель:
+Model:
+
+Моё название:
+Benim adım:
+
+Любое, как вам удобно: "Телевизор в спальне". Видите только вы.
+Size nasıl uygunsa: "Yatak odası TV". Yalnızca siz görürsünüz.
+
+Убрать ответ
+Yanıtı kaldır
+
+Отмена
+İptal
+
+Да, это {0}
+Evet, bu: {0}
+
+Хорошо. В базу моделей ничего не попадёт.
+Tamam. Model veritabanına hiçbir şey gönderilmeyecek.
+
+Может быть, это {0}? Такая модель уже записана. Если нет, просто сохраните.
+{0} olabilir mi? Böyle bir model zaten var. Değilse kaydedin.
+
+Выберите из списка, что это.
+Bunun ne olduğunu listeden seçin.
+
+{0} Если верно, нажмите "Сохранить" ещё раз.
+{0} Doğruysa yeniden "Kaydet" düğmesine basın.
+
+рядом
+yakın
+
+недалеко
+uzak değil
+
+далеко
+uzak
+
+{0} ({1} дБм)
+{0} ({1} dBm)
+
+подключено к этому ПК
+bu PC'ye bağlı
+
+известно этому ПК
+bu PC tanıyor
+
+наушники
+kulaklık
+
+телефон
+telefon
+
+наушники или гарнитура
+kulaklık veya mikrofonlu kulaklık
+
+микрофон
+mikrofon
+
+автомобиль
+otomobil
+
+телевизор или приставка
+TV veya TV kutusu
+
+колонка или аудиосистема
+hoparlör veya ses sistemi
+
+клавиатура
+klavye
+
+мышь
+fare
+
+игровой джойстик
+oyun kolu
+
+клавиатура, мышь или пульт
+klavye, fare veya kumanda
+
+принтер, сканер или камера
+yazıcı, tarayıcı veya kamera
+
+часы или другое носимое
+saat veya başka giyilebilir cihaz
+
+игрушка
+oyuncak
+
+медицинский прибор
+tıbbi cihaz
+
+AirPods 4 с шумоподавлением
+Gürültü engellemeli AirPods 4
+
+AirPods 5 (беспроводная зарядка)
+AirPods 5 (kablosuz şarj)
+
+наушники {0}
+kulaklık {0}
+
+наушники, похоже на копию {0}
+kulaklık, {0} kopyasına benziyor
+
+наушники AirPods или Beats, модель не передают
+AirPods veya Beats kulaklık, modeli bildirilmedi
+
+метка AirTag
+AirTag
+
+метка или аксессуар с поиском Apple
+Apple Bul özellikli etiket veya aksesuar
+
+наушники AirPods
+AirPods kulaklık
+
+техника Apple в режиме поиска
+Bul modunda Apple cihazı
+
+радиомаячок iBeacon
+iBeacon
+
+техника Apple (iPhone, iPad, Mac, часы)
+Apple cihazı (iPhone, iPad, Mac, saat)
+
+не передают
+bildirilmedi
+
+техника Apple
+Apple cihazı
+
+пульсометр или фитнес-браслет
+nabız sensörü veya fitness bilekliği
+
+умные весы
+akıllı tartı
+
+тонометр
+tansiyon aleti
+
+велодатчик или тренажёр
+bisiklet sensörü veya egzersiz aleti
+
+метка для поиска вещей Tile
+Tile takip cihazı
+
+метка для поиска вещей Samsung SmartTag
+Samsung SmartTag takip cihazı
+
+компьютер с Windows
+Windows bilgisayar
+
+{0}, {1} - {2}, устройств: {3}
+{0}, {1} - {2}, cihazlar: {3}
+
+у того же устройства появился ещё один адрес
+aynı cihaz başka bir adres aldı
+
+этого адреса больше нет, само устройство в сети: {0}
+bu adres artık yok, cihaz çevrimiçi: {0}
+
+адрес был {0}
+önceki adres {0}
+
+MAC был {0}
+önceki MAC {0}
+
+имя в сети было {0}
+önceki ağ adı {0}
+
+открылись порты {0}
+açılan portlar: {0}
+
+не отвечают порты {0}
+yanıt vermeyen portlar: {0}
+
+Снимки сети
+Ağ anlık görüntüleri
+
+Различия
+Farklar
+
+Показать и те, что не изменились
+Değişmeyenleri de göster
+
+Сколько снимков хранить
+Saklanacak anlık görüntü sayısı
+
+Удалить отмеченные
+Seçilenleri sil
+
+Сравнить два последних
+Son ikisini karşılaştır
+
+Каждое полное сканирование сохраняется само, это снимок сети. Отметьте щелчком любые два снимка, и справа будет видно, что изменилось.
+Her tam tarama kendiliğinden kaydedilir: bu bir ağ anlık görüntüsüdür. Seçmek için herhangi iki görüntüye tıklayın, nelerin değiştiği sağda görünür.
+
+Дата и время
+Tarih ve saat
+
+Устройств
+Cihazlar
+
+Изменений
+Değişiklikler
+
+Адреса
+Adresler
+
+Что
+Ne
+
+Адрес
+Adres
+
+Вероятно, это
+Olası tür
+
+Что изменилось
+Ne değişti
+
+Имя в сети
+Ağ adı
+
+Производитель
+Üretici
+
+Из файла...
+Dosyadan...
+
+Открыть снимок из файла
+Dosyadan anlık görüntü aç
+
+Папка со снимками
+Anlık görüntü klasörü
+
+Копировать
+Kopyala
+
+Хранить последних снимков:
+Saklanacak son görüntü sayısı:
+
+для каждой сети, старые удаляются сами
+her ağ için, eskiler kendiliğinden silinir
+
+файл {0}
+dosya {0}
+
+Предыдущего снимка этой сети нет, сравнить не с чем
+Bu ağın önceki görüntüsü yok, karşılaştıracak bir şey yok
+
+Изменений с предыдущего снимка этой сети: {0}
+Bu ağın önceki görüntüsünden beri değişiklikler: {0}
+
+стало
+sonra
+
+было
+önce
+
+Удалить отмеченный
+Seçilenleri sil
+
+новое
+yeni
+
+пропало
+kayboldu
+
+изменилось
+değişti
+
+без изменений
+değişmedi
+
+Снимков ещё нет. Нажмите "Сканировать": каждое полное сканирование сохраняется само.
+Henüz görüntü yok. "Tara" düğmesine basın: her tam tarama kendiliğinden kaydedilir.
+
+Пока один снимок. Сканируйте ещё раз, и их можно будет сравнить.
+Şimdilik tek görüntü var. Bir kez daha tarayın, sonra karşılaştırabilirsiniz.
+
+Отмечено снимков: {0}. Чтобы сравнить, отметьте два.
+Seçili görüntüler: {0}. Karşılaştırmak için iki tane seçin.
+
+Было {0}, стало {1}.\nНовых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Önce {0}, sonra {1}.\nYeni: {2}, kaybolan: {3}, değişen: {4}, değişmeyen: {5}.{6}
+
+\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
+Bunlar farklı ağlar veya farklı adres aralıkları gibi görünüyor: neredeyse hepsi yeni veya kaybolmuş olacak.
+
+\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
+"Kayboldu", o sefer yanıt vermediği anlamına gelir: telefon uyuyor, bilgisayar kapalı olabilir.
+
+Хранить по {0} последних снимков каждой сети?\n\nСтарых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
+Her ağın son {0} görüntüsü mü saklansın?\n\nŞimdi silinecek eski görüntüler: {1}. Geri getirilemezler.
+
+Удалить этот снимок?
+Bu görüntü silinsin mi?
+
+Удалить эти снимки?
+Bu görüntüler silinsin mi?
+
+{0}\n\n{1}\n\nВернуть их будет нельзя.
+{0}\n\n{1}\n\nGeri getirilemezler.
+
+Снимок не удалён:\n{0}
+Görüntü silinemedi:\n{0}
+
+Снимок сети (*.xml)|*.xml
+Ağ anlık görüntüsü (*.xml)|*.xml
+
+Это не снимок сети, или файл испорчен.
+Bu bir ağ anlık görüntüsü değil veya dosya bozuk.
+
+Было: {0}
+Önce: {0}
+
+Стало: {0}
+Sonra: {0}
+
+(не прочитаны)
+(okunamadı)
+
+(читаю...)
+(okunuyor...)
+
+(нужен вход)
+(oturum açmak gerekli)
+
+{0} (закрыта)
+{0} (kapalı)
+
+нет ping
+ping yok
+
+<1 мс
+<1 ms
+
+в сети
+çevrimiçi
+
+не в сети
+çevrimdışı
+
+ещё не проверено
+henüz kontrol edilmedi
+
+Скачиваю базу производителей с сайта IEEE: файл {0} из {1}
+Üretici veritabanı IEEE sitesinden indiriliyor: dosya {0} / {1}
+
+сайт прислал не базу, а что-то другое
+site veritabanı yerine başka bir şey gönderdi
+
+файл скачался не целиком
+dosya tam indirilmedi
+
+новая база меньше прежней
+yeni veritabanı öncekinden küçük
+
+(небольшой производитель)
+(küçük üretici)
+
+(производитель скрыт)
+(üretici gizli)
+
+(виртуальный MAC)
+(sanal MAC)
+
+(случайный MAC)
+(rastgele MAC)
+
+смартфон (Android)
+akıllı telefon (Android)
+
+компьютер или принтер HP
+HP bilgisayar veya yazıcı
+
+робот-пылесос
+robot süpürge
+
+пылесос или очиститель воздуха
+süpürge veya hava temizleyici
+
+кондиционер или бытовая техника
+klima veya ev aleti
+
+термостат или отопление
+termostat veya ısıtma
+
+камера видеонаблюдения
+güvenlik kamerası
+
+весы или медприбор
+tartı veya tıbbi cihaz
+
+садовая техника
+bahçe ekipmanı
+
+умный свет
+akıllı ışık
+
+крупная бытовая техника
+büyük ev aleti
+
+мелкая бытовая техника
+küçük ev aleti
+
+устройство умного дома
+akıllı ev cihazı
+
+шлюз телефонии (IP-телефон)
+telefon ağ geçidi (IP telefon)
+
+камера или умный дом (IMILAB, Xiaomi)
+kamera veya akıllı ev (IMILAB, Xiaomi)
+
+часы или браслет
+saat veya fitness bilekliği
+
+роутер или точка Wi-Fi
+router veya Wi-Fi erişim noktası
+
+стиральная или посудомоечная машина
+çamaşır veya bulaşık makinesi
+
+похоже на бытовую технику
+ev aletine benziyor
+
+кухонная машина
+mutfak robotu
+
+бытовая техника
+ev aleti
+
+кабель
+kablo
+
+виртуальная машина
+sanal makine
+
+сетевое оборудование
+ağ donanımı
+
+роутер провайдера (вероятно)
+sağlayıcı router'ı (muhtemelen)
+
+похоже на: {0}
+şuna benziyor: {0}
+
+интернет-радио
+internet radyosu
+
+звуковой процессор
+ses işlemcisi
+
+сетевой аудиоплеер
+ağ müzik çaları
+
+колонка или саундбар
+hoparlör veya soundbar
+
+ресивер или усилитель
+alıcı veya amplifikatör
+
+интернет-радио или колонка
+internet radyosu veya hoparlör
+
+музыкальная система для дома
+müzik seti
+
+студийная или концертная аудиотехника
+stüdyo veya konser ses ekipmanı
+
+музыкальную технику
+müzik ekipmanı
+
+колонка
+hoparlör
+
+колонку Sonos
+Sonos hoparlör
+
+музыкальная система
+müzik sistemi
+
+аудиотехника
+ses ekipmanı
+
+похоже на сетевой аудиоплеер
+ağ müzik çalarına benziyor
+
+похоже на колонку Sonos
+Sonos hoparlöre benziyor
+
+похоже на ресивер или колонку Denon, Marantz
+Denon veya Marantz alıcıya ya da hoparlöre benziyor
+
+этот компьютер
+bu bilgisayar
+
+приставка PlayStation
+PlayStation konsolu
+
+приставка Xbox
+Xbox konsolu
+
+приставка Apple TV
+Apple TV
+
+колонка HomePod
+HomePod hoparlör
+
+компьютер Mac
+Mac bilgisayar
+
+iPhone или iPad
+iPhone veya iPad
+
+похоже на колонку или телевизор
+hoparlöre veya televizyona benziyor
+
+похоже на музыкальную технику
+müzik ekipmanına benziyor
+
+похоже
+şuna benziyor:
+
+Xbox или Surface
+Xbox veya Surface
+
+техника Samsung
+Samsung cihazı
+
+техника LG
+LG cihazı
+
+техника Google
+Google cihazı
+
+смартфон/планшет
+akıllı telefon/tablet
+
+есть веб-страница
+web sayfası var
+
+похоже на компьютер с Windows
+Windows bilgisayara benziyor
+
+Введите MAC-адрес целиком или его начало, не меньше 6 знаков: 30-FD-02
+MAC adresinin tamamını veya başını yazın, en az 6 karakter: 30-FD-02
+
+Виртуальный адрес: так подписываются виртуальные машины и контейнеры.
+Sanal adres: sanal makineler ve container'lar kendilerini böyle tanıtır.
+
+Это групповой адрес, у отдельного устройства такого не бывает.
+Bu bir grup adresi, tek bir cihazda olmaz.
+
+Случайный адрес: устройство придумало его само, производителя по нему не узнать.\nТак делают телефоны и планшеты, иногда ноутбуки.
+Rastgele adres: cihaz onu kendisi uydurdu, üreticisi bundan anlaşılamaz.\nTelefonlar ve tabletler böyle yapar, bazen dizüstüler de.
+
+Этот блок адресов поделён между многими небольшими фирмами.\nВведите адрес целиком или не меньше 9 знаков.
+Bu adres bloğu birçok küçük firma arasında paylaşılmış.\nTam adresi veya en az 9 karakter yazın.
+
+Производителя нет в базе от {0}.\nОбновите базу (меню Справка) или поищите в интернете.
+Üretici, {0} tarihli veritabanında yok.\nVeritabanını güncelleyin (Yardım menüsü) veya internette arayın.
+
+\nПо одному производителю вид устройства не определить.
+Yalnızca üreticiye bakarak cihazın türü belirlenemez.
+
+\nВероятно, это {0}.
+Muhtemelen {0}.
+
+телевизор или Roku
+TV veya Roku
+
+телевизор или ТВ-приставка
+TV veya TV kutusu
+
+похоже на телевизор
+televizyona benziyor
+
+похоже на телевизор или колонку
+televizyona veya hoparlöre benziyor
+
+кабелем
+kabloyla
+
+по Wi-Fi
+Wi-Fi ile
+
+: обычный отклик {0} мс.
+: normal yanıt {0} ms.
+
+обычный отклик {0} мс.
+normal yanıt {0} ms.
+
+Вы подтвердили: {0}.
+Siz onayladınız: {0}.
+
+{0}Само сообщает, что умеет: {1}.
+{0}Neler yapabildiğini kendisi bildiriyor: {1}.
+
+{0}Открытая база ({1}), {2}: {3}.
+{0}Açık veritabanı ({1}), {2}: {3}.
+
+{0}Такие MAC-адреса выдаются с {1} года, значит, устройство не старше.
+{0}Bu tür MAC adresleri {1} yılından beri veriliyor, yani cihaz daha eski değil.
+
+{0}, код {1}
+{0}, kod {1}
+
+\nСейчас не отвечает: вывод по тому, что узнали раньше.
+Şu anda yanıt vermiyor: sonuç daha önce öğrenilenlere dayanıyor.
+
+камера или видеорегистратор
+kamera veya video kaydedici
+
+сервер умного дома
+akıllı ev sunucusu
+
+домашний сервер
+ev sunucusu
+
+колонки SVS Prime Wireless
+SVS Prime Wireless hoparlörler
+
+пульт Android TV
+Android TV kumandası
+
+печать
+yazdırma
+
+умный дом Matter
+Matter akıllı ev
+
+общие папки
+paylaşılan klasörler
+
+вход SSH
+SSH ile giriş
+
+\nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.
+Nasıl kontrol edilir: Wi-Fi'ye hangi cihazları bağladığınızı hatırlayın, kapatın ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.\nHiçbiri uymuyorsa Wi-Fi parolasını değiştirin.
+
+Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
+Bunun ne olduğu belirlenemedi.\nÇoğu zaman şunlardır: akıllı priz veya lamba, ev aleti, kamera, telefon, güvenlik duvarıyla kapalı dizüstü.{0}
+
+Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.\nЧаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.
+Bunun ne olduğu belli değil: cihazın web sayfası var, çift tıklamayla açılır.\nÇoğu zaman bir router veya Wi-Fi erişim noktası, kamera, yazıcı, müzik çalar veya radyo ya da akıllı ev cihazıdır.
+
+Вероятно, его выдал провайдер: такие обычно выдают с договором.
+Muhtemelen sağlayıcı verdi: bu tür router'lar genellikle abonelikle birlikte gelir.
+
+Роутер бывает свой и от провайдера, по сети это не видно.
+Router sizin veya sağlayıcının olabilir, ağdan bu görünmez.
+
+Через этот роутер компьютер выходит в интернет.\n{0}Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+Bilgisayar internete bu router üzerinden çıkıyor.\n{0}Kesin olarak işaretlemek için: sağ tıklama, "Evet, bu..." ve "Router" (sizin) ya da "Sağlayıcı router'ı" seçin.
+
+По косвенным признакам
+Dolaylı belirtilere göre
+
+\nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
+Bu markada televizyon, telefon, buzdolabı, çamaşır makinesi, soundbar veya klima olabilir.
+
+\nУ этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
+Bu markada Mac, iPhone, iPad, Apple TV veya HomePod hoparlör olabilir.
+
+\nУ этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
+Bu markada Pixel telefon, Chromecast, Nest hoparlör veya sensör olabilir.
+
+\nУстройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
+Cihaz Chromecast kabul ediyor. Televizyon, TV kutusu, hoparlör, soundbar veya müzik çalar olabilir.
+
+\nУстройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
+Cihaz AirPlay kabul ediyor. Hoparlör, müzik çalar, alıcı, Apple TV veya televizyon olabilir.
+
+\nКолонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
+Hoparlörler, müzik çalarlar, alıcılar ve radyolar internetten ve telefondan müzik çalmak için ağa bağlanır. Bu tek başına izinsiz giriş belirtisi değildir.{0}
+
+\nКак проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+Nasıl kontrol edilir: fişini çekin ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.
+
+\nХолодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
+Buzdolapları, klimalar, çamaşır makineleri ve mutfak aletleri, süpürgeler, Wi-Fi'li prizler ve lambalar kendi uygulamalarıyla bağlantıda kalır, bu yüzden ağda görünürler. Bu tek başına izinsiz giriş belirtisi değildir.{0}
+
+\nЧтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.\nЗатем F2 на этой строке, чтобы вписать имя.
+Kime ait olduğunu anlamak için: telefonda Ayarlar, Wi-Fi, kendi ağınızı açın ve IP adresini {0} ile karşılaştırın.\nSonra ad vermek için bu satırda F2'ye basın.
+
+Загружена прошлая версия.
+Önceki sürümü yüklendi.
+
+Прошлой версии нет, список начат заново.
+Önceki sürümü yok, liste yeniden başlatıldı.
+
+Список устройств повреждён. {0}\nПовреждённый файл сохранён:\n{1}
+Cihaz listesi bozuk. {0}\nBozuk dosya saklandı:\n{1}
+
+Состояние
+Durum
+
+Моё имя
+Benim adım
+
+Уверенность
+Kesinlik
+
+Отклик
+Yanıt
+
+Порты
+Portlar
+
+Общие папки
+Paylaşılan klasörler
+
+Комментарий
+Yorum
+
+Последний раз в сети
+Son çevrimiçi
+
+Впервые замечено
+İlk görülme
+
+Место
+Konum
+
+Скорость
+Hız
+
+Порт свича
+Switch portu
+
+сертификат
+sertifika
+
+сертификат: {0}
+sertifika: {0}
+
+веб-сервер: {0}
+web sunucusu: {0}
+
+вход в: {0}
+giriş: {0}
+
+страница: {0}
+sayfa: {0}
+
+служба Windows
+Windows hizmeti
+
+папки Apple
+Apple klasörleri
+
+умный дом MQTT
+MQTT akıllı ev
+
+папки NFS
+NFS klasörleri
+
+телефония SIP
+SIP telefonu
+
+отладка Android
+Android hata ayıklama
+
+удалённый экран VNC
+VNC uzak ekran
+
+управление провайдера
+sağlayıcı yönetimi
+
+розетки TP-Link Kasa
+TP-Link Kasa prizler
+
+видеонаблюдение XMeye
+XMeye video gözetimi
+
+видеонаблюдение Dahua
+Dahua video gözetimi
+
+сканер Brother
+Brother tarayıcı
+
+лампы Yeelight
+Yeelight lambalar
+
+веб
+web
+
+папки Windows
+Windows klasörleri
+
+удалённый рабочий стол
+uzak masaüstü
+
+видео
+video
+
+похоже на IP-телефон
+IP telefona benziyor
+
+похоже на ТВ-приставку
+TV kutusuna benziyor
+
+предположительно
+tahminî
+
+точно
+kesin
+
+Место в сети
+Ağdaki yeri
+
+через него этот компьютер выходит в интернет
+bu bilgisayar internete onun üzerinden çıkıyor
+
+адрес этого компьютера
+bu bilgisayarın adresi
+
+Само называет себя
+Kendisine verdiği ad
+
+MAC-адрес
+MAC adresi
+
+случайный: так прячутся от слежки телефоны, планшеты, иногда ноутбуки
+rastgele: telefonlar, tabletler ve bazen dizüstüler izlenmemek için böyle gizlenir
+
+похоже на смартфон/планшет
+akıllı telefona/tablete benziyor
+
+Производитель по MAC
+MAC'e göre üretici
+
+Объявленные умения
+Bildirilen özellikler
+
+Страница и службы
+Sayfa ve hizmetler
+
+Открытые порты
+Açık portlar
+
+Запрос адреса (DHCP)
+Adres isteği (DHCP)
+
+Открытая база
+Açık veritabanı
+
+возможно,
+belki
+
+рядом слышно "{0}", вероятно, это же устройство
+yakında "{0}" duyuluyor, muhtemelen aynı cihaz
+
+Тип системы
+Sistem türü
+
+Linux, Android или Apple: так отвечает и почти вся бытовая техника
+Linux, Android veya Apple: ev aletlerinin neredeyse hepsi de böyle yanıt verir
+
+так отвечает Windows
+Windows böyle yanıt verir
+
+так отвечает сетевое оборудование и простая умная техника
+ağ donanımı ve basit akıllı ev cihazları böyle yanıt verir
+
+Подключение
+Bağlantı
+
+, обычный отклик {0} мс
+, normal yanıt {0} ms
+
+обычный отклик {0} мс
+normal yanıt {0} ms
+
+Своя база
+Kendi veritabanınız
+
+: так ответили на другом вашем ПК
+: diğer PC'nizde böyle yanıtlandı
+
+так ответили на другом вашем ПК
+diğer PC'nizde böyle yanıtlandı
+
+: такая же модель уже подтверждена
+: aynı model daha önce onaylandı
+
+такая же модель уже подтверждена
+aynı model daha önce onaylandı
+
+: у неё такие же порты и производитель, но это может быть и другая модель
+: aynı portlara ve aynı üreticiye sahip, ama başka bir model olabilir
+
+у неё такие же порты и производитель, но это может быть и другая модель
+aynı portlara ve aynı üreticiye sahip, ama başka bir model olabilir
+
+подтверждено вами
+siz onayladınız
+
+подтверждено на другом вашем ПК
+diğer PC'nizde onaylandı
+
+почти наверняка
+neredeyse kesin
+
+вероятно
+muhtemelen
+
+Уверенность: {0}.
+Kesinlik: {0}.
+
+Сходится: {0}.
+Uyuşanlar: {0}.
+
+\nНо есть и другой признак: {0} говорит, что это {1}.
+Ama başka bir belirti var: {0} bunun {1} olduğunu söylüyor.
+
+имя: {0}
+ad: {0}
+
+система: {0}
+sistem: {0}
+
+список: {0}
+liste: {0}
+
+система:
+sistem:
+
+список:
+liste:
+
+похоже на технику с Android
+Android cihaza benziyor
+
+порт 67 занят другой программой или вторым сканером
+67 numaralı port başka bir program veya ikinci bir tarayıcı tarafından kullanılıyor
+
+сканер запущен без установки
+tarayıcı kurulmadan çalışıyor
+
+Windows считает эту сеть общественной
+Windows bu ağı ortak ağ sayıyor
+
+никто не ответил
+kimse yanıt vermedi
+
+не удалось узнать у Windows, частная ли это сеть
+bu ağın özel olup olmadığı Windows'tan öğrenilemedi
+
+Сканер не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней второго раздатчика адресов. Остальное работает как обычно.\n\n
+Tarayıcı iki şeyi görmüyor: şu anda ağa kimin bağlandığını ve ağda ikinci bir DHCP sunucusu olup olmadığını. Geri kalan her şey her zamanki gibi çalışıyor.\n\n
+
+{0}Причина: сканер запущен без установки. Чтобы видеть и это, откройте меню Справка, "Установить на этот компьютер". Windows один раз спросит подтверждение.
+{0}Neden: tarayıcı kurulmadan çalışıyor. Bunları da görmesi için Yardım menüsünü, "Bu bilgisayara kur" seçeneğini açın. Windows bir kez onay ister.
+
+{0}Причина: Windows отметила эту сеть как общественную, например как в кафе, и держит входы закрытыми.\n\nЕсли это ваша домашняя или рабочая сеть, отметьте её как частную: Параметры, Сеть и Интернет, Свойства подключения, "Частные" (Private). Потом закройте и снова откройте сканер. В чужой сети лучше оставить как есть.
+{0}Neden: Windows bu ağı kafedeki gibi ortak ağ olarak işaretlemiş ve gelen bağlantıları kapalı tutuyor.\n\nBu ev veya iş ağınızsa özel olarak işaretleyin: Ayarlar, Ağ ve İnternet, Bağlantı özellikleri, "Özel". Sonra tarayıcıyı kapatıp yeniden açın. Yabancı bir ağda olduğu gibi bırakmak daha iyidir.
+
+\n\nСетью на этом компьютере управляет ещё и {0}. Если в нём есть список разрешённых программ, добавьте туда {1}: входящие UDP 67 и 68, только местная сеть.
+\n\nBu bilgisayarda ağı {0} da yönetiyor. İzin verilen programlar listesi varsa oraya {1} ekleyin: gelen UDP 67 ve 68, yalnızca yerel ağ.
+
+{0}Причина: {1}.{2}
+{0}Neden: {1}.{2}
+
+включить
+açılamadı
+
+ВЫКЛЮЧИТЬ, доступ мог остаться открытым
+KAPATILAMADI, erişim açık kalmış olabilir
+
+Правило брандмауэра "{0}" не удалось {1}: {2}
+"{0}" güvenlik duvarı kuralı {1}: {2}
+
+доступ в брандмауэре Windows не настроен, установите сканер заново
+Windows Güvenlik Duvarı'nda erişim ayarlanmamış, tarayıcıyı yeniden kurun
+
+служба брандмауэра Windows не отвечает
+Windows Güvenlik Duvarı hizmeti yanıt vermiyor
+
+нет задачи Windows, переустановите сканер
+Windows görevi yok, tarayıcıyı yeniden kurun
+
+доступ в брандмауэре не открылся
+güvenlik duvarında erişim açılmadı
+
+Доступ: {0}
+Erişim: {0}
+
+, установлена
+, kurulu
+
+установлена
+kurulu
+
+, без установки
+, kurulmadan
+
+без установки
+kurulmadan
+
+, 64 бита
+, 64 bit
+
+64 бита
+64 bit
+
+, 32 бита
+, 32 bit
+
+32 бита
+32 bit
+
+, жирный
+, kalın
+
+жирный
+kalın
+
+Процессор {0}, потоков {1}
+İşlemci {0}, iş parçacıkları {1}
+
+Плата {0}
+Anakart {0}
+
+Компьютер {0}
+Bilgisayar {0}
+
+Память {0} ГБ
+Bellek {0} GB
+
+Видеокарта {0}
+Ekran kartı {0}
+
+(ссылка)
+(bağlantı)
+
+(путь)
+(yol)
+
+(почта)
+(e-posta)
+
+(имя)
+(ad)
+
+(адрес)
+(adres)
+
+Причина:
+Neden:
+
+(текст убран)
+(metin çıkarıldı)
+
+Адрес для сообщений неверный.
+Mesaj adresi yanlış.
+
+Сайт не подтвердил, что сообщение получено.
+Site mesajı aldığını onaylamadı.
+
+Нет связи с сайтом.
+Siteyle bağlantı yok.
+
+Сегодня сайт принял уже слишком много сообщений. Попробуйте завтра.
+Site bugün çok fazla mesaj aldı. Yarın deneyin.
+
+Сообщение слишком большое. Уберите одну из картинок.
+Mesaj çok büyük. Resimlerden birini kaldırın.
+
+Сайт не принял сообщение ({0}).
+Site mesajı kabul etmedi ({0}).
+
+Связь с сайтом прервалась.
+Siteyle bağlantı kesildi.
+
+Неизвестный сбой
+Bilinmeyen arıza
+
+(описание убрано: список названий сейчас не прочитать)
+(açıklama çıkarıldı: ad listesi şu anda okunamıyor)
+
+Прошлый запуск программы{0} закончился сбоем.\n{1}
+Programın önceki çalışması{0} arızayla sona erdi.\n{1}
+
+Картинка к сообщению
+Mesaj için resim
+
+Чтобы скрыть лишнее, например имена или адреса, обведите это место мышью: оно закрасится чёрным.
+Bir şeyi, örneğin adları veya adresleri gizlemek için fareyle çerçeve içine alın: siyaha boyanır.
+
+Готово
+Tamam
+
+Убрать закраску
+Siyahı kaldır
+
+Не прикладывать
+Ekleme
+
+Сообщить об ошибке
+Hata bildirimi
+
+Высказать пожелание
+İyileştirme önerisi
+
+Ваше сообщение
+Mesajınız
+
+Сведения о программе
+Program hakkında bilgiler
+
+Ваша почта, если нужен ответ
+Yanıt istiyorsanız e-postanız
+
+Приложить сведения о программе. Лишнее здесь можно стереть:
+Program bilgilerini ekle. Gereksiz olanı burada silebilirsiniz:
+
+Дальше отправлять отчёты о сбоях автоматически, без этого окна
+Bundan sonra arıza raporlarını bu pencere olmadan kendisi göndersin
+
+Отправить
+Gönder
+
+Закрыть
+Kapat
+
+Добавить картинку...
+Resim ekle...
+
+Снять окно сканера
+Pencere görüntüsü
+
+Обратная связь
+Geri bildirim
+
+{0}: произошла ошибка
+{0}: bir hata oluştu
+
+или вставьте снимок: Ctrl+V
+veya ekran görüntüsü yapıştırın: Ctrl+V
+
+Ваша почта, если нужен ответ:
+Yanıt için e-posta:
+
+Уходит то же, что видно в этом окне, без вашего текста и картинок. Выключается в меню Справка
+Bu pencerede görünenler gider, metniniz ve resimler olmadan. Yardım menüsünde kapatılır
+
+В программе произошла ошибка, это наша вина. Помогите её исправить: напишите, что вы делали перед этим. Если программа ведёт себя странно, закройте её и откройте снова.
+Programda bir hata oluştu, suç bizde. Düzeltmemize yardım edin: öncesinde ne yaptığınızı yazın. Program garip davranırsa kapatıp yeniden açın.
+
+Что вы делали, что случилось и что должно было быть?
+Ne yaptınız, ne oldu ve ne olması gerekiyordu?
+
+Чего не хватает или что сделать удобнее?
+Ne eksik veya ne daha kullanışlı olabilir?
+
+Программа сама ничего не отправляет.
+Program kendiliğinden hiçbir şey göndermez.
+
+Уйдёт только то, что видно в этом окне, и только когда вы нажмёте "Отправить".
+Yalnızca bu pencerede görünenler gider, o da yalnızca siz "Gönder" düğmesine bastığınızda.
+
+Скопировано.
+Kopyalandı.
+
+Не скопировалось: буфер обмена занят другой программой. Попробуйте ещё раз.
+Kopyalanamadı: pano başka bir program tarafından kullanılıyor. Yeniden deneyin.
+
+Картинки|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+Resimler|*.png;*.jpg;*.jpeg;*.bmp;*.gif
+
+Картинки к сообщению
+Mesaj için resimler
+
+Это не картинка, или она слишком большая: {0}
+Bu bir resim değil veya çok büyük: {0}
+
+На снимке видны названия и адреса ваших устройств. Щёлкните по картинке, чтобы закрасить лишнее.
+Görüntüde cihazlarınızın adları ve adresleri görünüyor. Fazlalıkları kapatmak için resme tıklayın.
+
+Можно приложить не больше пяти картинок.
+En fazla beş resim eklenebilir.
+
+Приложенная картинка
+Eklenen resim
+
+Щёлкните, чтобы посмотреть крупно, закрасить лишнее или убрать
+Büyük görmek, kapatmak veya kaldırmak için tıklayın
+
+Отправляю...
+Gönderiliyor...
+
+{0} Текст остался в окне, можно отправить ещё раз.
+{0} Metin pencerede kaldı, yeniden gönderebilirsiniz.
+
+Если понадобится, мы ответим вам на почту.
+Gerekirse e-postanıza yanıt yazarız.
+
+Спасибо! Сообщение получено.{0}
+Teşekkürler! Mesaj ulaştı.{0}
+
+Больше не показывать эту подсказку
+Bu ipucunu bir daha gösterme
+
+Больше не показывать никакие подсказки
+İpuçlarını gösterme
+
+Вернуть можно в меню "Справка", "Показывать подсказки"
+"Yardım" menüsünden, "İpuçlarını göster" ile geri gelir
+
+Как проверить кабель, не доставая его из стены
+Kablo duvardan sökülmeden nasıl test edilir
+
+Порты свича: что это и как включить
+Switch portları: nedir ve nasıl açılır
+
+Зачем это нужно
+Ne işe yarar
+
+Если связь пропадает или скорость упала до 100 Мбит/с, часто виноват кабель. Многие управляемые свичи умеют проверить его сами. Приборы не нужны, и кабель не надо доставать из стены.
+Bağlantı kopuyorsa veya hız 100 Mbit/s'ye düştüyse çoğu zaman sorun kablodadır. Birçok yönetilebilir switch bunu kendisi test edebilir. Ölçüm cihazı gerekmez, kabloyu duvardan sökmek de gerekmez.
+
+Как это работает
+Nasıl çalışır
+
+Свич посылает в кабель короткий импульс. От обрыва или замыкания импульс возвращается, как эхо. По времени свич вычисляет, на каком расстоянии повреждение, обычно с точностью до нескольких метров.
+Switch kabloya kısa bir darbe gönderir. Kopukluktan veya kısa devreden darbe yankı gibi geri döner. Switch, geçen süreden hasarın ne kadar uzakta olduğunu hesaplar, genellikle birkaç metre hassasiyetle.
+
+Как проверить
+Nasıl kontrol edilir
+
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел Diagnostics, а в нём Copper Test, Cable Test или Cable Diagnostics.\n3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.\n4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
+1. Switch'in ayar sayfasını web tarayıcısında açın.\n2. Diagnostics bölümünü, içinde de Copper Test, Cable Test veya Cable Diagnostics öğesini bulun.\n3. Kablonun takılı olduğu portu seçin. Switch tarayıcıya bağlıysa port numarası ağ haritasında görünür.\n4. Testi başlatın. Bu porttaki bağlantı birkaç saniye kesilir, bu yüzden kopyalamanın yapıldığı veya bu bilgisayarın çalıştığı portu test etmeyin.
+
+Что означает результат
+Sonuç ne anlama gelir
+
+OK - кабель целый.\nOpen - обрыв, или на другом конце ничего не подключено. Рядом обычно указано расстояние.\nShort - замыкание между жилами.\nЕсли кабель очень короткий или устройство на другом конце выключено, результат бывает неточным.
+OK - kabloda sorun yok.\nOpen - kopukluk var veya diğer uca bir şey takılı değil. Yanında genellikle mesafe yazar.\nShort - teller arasında kısa devre.\nKablo çok kısaysa veya diğer uçtaki cihaz kapalıysa sonuç kesin olmayabilir.
+
+Если управляемого свича нет
+Yönetilebilir switch yoksa
+
+Подключите на это же место другой кабель и сканируйте снова: скорость от этого компьютера до каждого устройства видна в столбце "Скорость".
+Aynı yere başka bir kablo takın ve yeniden tarayın: bu bilgisayardan her cihaza olan hız "Hız" sütunundadır.
+
+Сканер покажет, в какой порт свича включено каждое устройство, с какой скоростью оно подключено и нет ли на порту ошибок. Так легко найти нужный кабель или понять, почему компьютер работает медленно.
+Tarayıcı her cihazın hangi switch portunda olduğunu, hangi hızla bağlandığını ve portta hata olup olmadığını gösterir. Böylece doğru kabloyu bulmak veya bir bilgisayarın neden yavaş olduğunu anlamak kolaydır.
+
+Что такое SNMP
+SNMP nedir
+
+Это общий для разных марок способ спросить у сетевого устройства о его состоянии. Сканер только читает и ничего не меняет.
+Ağ donanımına durumunu sormanın tüm markalar için ortak yolu. Tarayıcı yalnızca okur, hiçbir şeyi değiştirmez.
+
+Где он бывает
+Nerede bulunur
+
+В управляемых свичах, у которых есть своя страница настроек. В обычных свичах без настроек его нет. В домашних роутерах и роутерах провайдера его обычно тоже нет, или он закрыт провайдером.
+Kendi ayar sayfası olan yönetilebilir switch'lerde. Ayarı olmayan basit switch'lerde yoktur. Ev router'larında ve sağlayıcı router'larında da genellikle yoktur ya da sağlayıcı kapatmıştır.
+
+Как включить
+Nasıl açılır
+
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.\n3. Включите SNMP, версия 2c.\n4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.\n5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.\n6. Сохраните настройки, чтобы они остались после выключения свича.\n7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
+1. Switch'in ayar sayfasını web tarayıcısında açın.\n2. SNMP bölümünü, içinde de Communities öğesini bulun. Bölüm ayrı veya Management, System, Administration ya da Security içinde olabilir.\n3. SNMP'yi açın, sürüm 2c.\n4. Bir erişim sözcüğü (community) uydurun ve yalnızca okuma hakkıyla ekleyin: Read Only. Parolanızı veya public sözcüğünü kullanmayın: onu herkes bilir, bazı switch'lerde fabrikadan ayarlıdır.\n5. Switch izin veriyorsa erişimi yalnızca bu bilgisayarın adresinden bırakın.\n6. Switch kapatıldıktan sonra kalması için ayarları kaydedin.\n7. Switch'in adresini ve bu sözcüğü tarayıcıya yazın: "Tarama" menüsü, "Switch portları...".
+
+Подробнее о таком способе в Википедии
+Bu yöntem hakkında Wikipedia'da daha fazla bilgi
+
+Подробнее о SNMP в Википедии
+SNMP hakkında Wikipedia'da daha fazla bilgi
+
+Найти инструкцию в Google
+Google'da kılavuz ara
+
+Найти в Google инструкцию для {0}
+Google'da {0} için kılavuz ara
+
+возможно, {0}
+belki {0}
+
+модель, которую само называет
+Kendisine verdiği model
+
+имя в сети
+Ağ adı
+
+служба {0}
+Hizmet {0}
+
+вход в:
+Giriş:
+
+страница:
+Sayfa:
+
+страница устройства
+Cihaz sayfası
+
+окно входа
+Giriş penceresi
+
+веб-сервер:
+Web sunucusu:
+
+веб-сервер
+Web sunucusu
+
+запрос адреса (DHCP)
+Adres isteği (DHCP)
+
+начало MAC
+MAC başlangıcı
+
+техника
+Cihaz
+
+имя в Bluetooth
+Bluetooth adı
+
+Был в сети
+Son çevrimiçi
+
+Сканировать
+Tara
+
+Начать или остановить (F5 / Esc)
+Başlat veya durdur (F5 / Esc)
+
+Авто
+Otomatik
+
+Определить сеть этого компьютера и подставить её адреса
+Bu bilgisayarın ağını belirle ve adreslerini doldur
+
+Сравнить
+Karşılaştır
+
+Что изменилось в сети: каждое полное сканирование сохраняется само, с датой и временем. Открывается вкладка "Снимки", там можно сравнить любые два
+Ağda ne değişti: her tam tarama tarih ve saatiyle kendiliğinden kaydedilir. Herhangi iki tanesinin karşılaştırılabildiği "Görüntüler" sekmesi açılır
+
+Карта сети
+Ağ haritası
+
+Роутер в середине, устройства по видам или по местам. Можно подписать, напечатать и сохранить в PDF (Ctrl+M)
+Ortada router, cihazlar türe veya konuma göre. Not eklenebilir, yazdırılabilir ve PDF olarak kaydedilebilir (Ctrl+M)
+
+Показать папки
+Klasörleri göster
+
+Узнать и раскрыть общие папки всех устройств в сети, у которых они могут быть (порт 445). Windows войдёт на них с вашей учёткой
+Ağdaki paylaşılan klasörü olabilecek tüm cihazların (port 445) klasörlerini bul ve aç. Windows oraya sizin hesabınızla girer
+
+Показать только строки с этим текстом
+Yalnızca bu metni içeren satırları göster
+
+Только в сети
+Yalnızca çevrimiçi
+
+Все
+Tümü
+
+Кабель
+Kablo
+
+USB-приёмники
+USB alıcıları
+
+Снимки
+Görüntüler
+
+Совет по каналам Wi-Fi
+Wi-Fi kanal önerileri
+
+Ваша сеть:
+Ağınız:
+
+Ваша сеть Wi-Fi
+Wi-Fi ağınız
+
+Устройства Bluetooth
+Bluetooth cihazları
+
+Ход сканирования
+Tarama ilerlemesi
+
+&Устройство
+&Cihaz
+
+Язык (Language)
+Dil (Language)
+
+Язык сменится, когда вы закроете и снова откроете программу.
+Programı kapatıp yeniden açtığınızda dil değişecek.
+
+&Файл
+&Dosya
+
+Экспорт в CSV или HTML...
+CSV veya HTML olarak dışa aktar...
+
+Загрузить имена из файла...
+Adları dosyadan yükle...
+
+Сохранить список с именами в файл...
+Adlı listeyi dosyaya kaydet...
+
+Выход
+Çıkış
+
+&Сканирование
+&Tarama
+
+Сканировать диапазон
+Aralığı tara
+
+Остановить
+Durdur
+
+Карта сети...
+Ağ haritası...
+
+Порты свича...
+Switch portları...
+
+Советы по сети...
+Ağ ipuçları...
+
+Сравнить снимки сети
+Ağ görüntülerini karşılaştır
+
+Показать запомненные устройства, которых нет в таблице
+Tabloda olmayan hatırlanan cihazları göster
+
+Разбудить по MAC...
+MAC ile uyandır...
+
+Настройки...
+Ayarlar...
+
+&Вид
+&Görünüm
+
+Столбцы
+Sütunlar
+
+Светлая схема
+Açık tema
+
+Тёмная схема
+Koyu tema
+
+Цвет фона...
+Arka plan rengi...
+
+С&правка
+&Yardım
+
+Полезно знать
+Bilmekte yarar var
+
+Что включено в каждый порт свича...
+Her switch portunda ne var...
+
+Как проверить кабель, не доставая его из стены...
+Kablo duvardan sökülmeden nasıl test edilir...
+
+Показывать подсказки
+İpuçlarını göster
+
+Снята - программа сама ничего не показывает, или часть подсказок отключена. Щелчок возвращает все
+İşaret yoksa: program kendiliğinden hiçbir şey göstermez veya bazı ipuçları kapalıdır. Bir tıklama hepsini geri getirir
+
+Подсказки отключены
+İpuçları kapatıldı
+
+Все подсказки снова включены
+Tüm ipuçları yeniden açıldı
+
+Определить устройство по MAC...
+Cihazı MAC ile tanı...
+
+Обновить базу производителей (MAC)
+Üretici (MAC) veritabanını güncelle
+
+Сайт KDG Gold (kdggold.com)
+KDG Gold sitesi (kdggold.com)
+
+Установить на этот компьютер...
+Bu bilgisayara kur...
+
+Сообщить об ошибке или пожелании...
+Hata veya istek bildir...
+
+Отправлять отчёты о сбоях автоматически
+Arıza raporlarını otomatik gönder
+
+При сбое программа сама отправит описание ошибки и сведения о компьютере, без окна. Без имён устройств, адресов и вашего текста
+Program çökerse hata açıklamasını ve bilgisayar hakkındaki bilgileri pencere açmadan kendisi gönderir. Cihaz adları, adresler ve metniniz olmadan
+
+О программе
+Hakkında
+
+KDG Gold, Кипр. Открыть страницу программы
+KDG Gold, Kıbrıs. Programın sayfasını aç
+
+Сайт KDG Gold, Кипр
+KDG Gold sitesi, Kıbrıs
+
+Сеть:
+Ağ:
+
+От:
+İlk:
+
+До:
+Son:
+
+Фильтр:
+Filtre:
+
+Замер скорости остановлен
+Hız ölçümü durduruldu
+
+Имя
+Ad
+
+Сигнал
+Sinyal
+
+Связь с этим ПК
+Bu PC ile bağlantı
+
+В таблице сети
+Ağ tablosunda
+
+Название приёмника
+Alıcı adı
+
+Код USB
+USB kodu
+
+Спросить модель у устройства
+Cihaza modelini sor
+
+Вид MAC: через тире или через двоеточие. Так он показывается и копируется
+MAC yazımı: tire veya iki nokta ile. Böyle gösterilir ve kopyalanır
+
+Устройства сети
+Ağ cihazları
+
+Настройки не сохранены:\n{0}
+Ayarlar kaydedilemedi:\n{0}
+
+Список устройств не прочитан:\n{0}\n\n{1}
+Cihaz listesi okunamadı:\n{0}\n\n{1}
+
+Программа запущена от имени администратора. Для работы это не нужно, достаточно обычного запуска
+Program yönetici olarak çalışıyor. Buna gerek yok, normal çalıştırma yeterli
+
+Список устройств не сохранён:\n{0}\n\n{1}
+Cihaz listesi kaydedilemedi:\n{0}\n\n{1}
+
+Сеть не найдена: подключите кабель или Wi-Fi, адреса подставятся сами
+Ağ bulunamadı: kabloyu veya Wi-Fi'yi bağlayın, adresler kendiliğinden doldurulur
+
+Адреса оставлены те, что вы выбрали сами. Вся сеть - кнопка "Авто"
+Seçtiğiniz adresler kaldı. Tüm ağ: "Otomatik" düğmesi
+
+(сеть большая, взята ваша часть)
+(ağ büyük, sizin bölümünüz alındı)
+
+. Другие сети - в списке "Сеть"
+. Diğer ağlar "Ağ" listesinde
+
+Другие сети - в списке "Сеть"
+Diğer ağlar "Ağ" listesinde
+
+Начало диапазона: нужен адрес вида 192.168.1.0
+Aralığın başı: 192.168.1.0 gibi bir adres gerekli
+
+Конец диапазона: нужен адрес вида 192.168.1.255
+Aralığın sonu: 192.168.1.255 gibi bir adres gerekli
+
+Конец диапазона меньше начала
+Aralığın sonu başından önce
+
+Слишком большой диапазон: не больше 4096 адресов за раз
+Aralık çok büyük: bir seferde en fazla 4096 adres
+
+Это служебный адрес сети, устройств на нём не бывает
+Bu ağın hizmet adresi, bu adreste cihaz olmaz
+
+Нажмите "Сканировать" (F5), чтобы узнать, кто в сети
+Ağda kimlerin olduğunu görmek için "Tara" (F5) düğmesine basın
+
+Не удалось понять: {0}, они только на вкладке "Все".
+Tanınmayanlar: {0}, yalnızca "Tümü" sekmesindeler.
+
+Кабель или Wi-Fi, определено по скорости ответа и типу устройства.{0}
+Kablo veya Wi-Fi, yanıt hızına ve cihaz türüne göre.{0}
+
+Слушаю эфир Wi-Fi, от 10 до 20 секунд...
+Wi-Fi yayını dinleniyor, 10-20 saniye...
+
+Слышно точек Wi-Fi: {0}. Какая сеть ваша, понять не удалось: выберите её в списке "Ваша сеть".
+Duyulan Wi-Fi erişim noktaları: {0}. Hangi ağın sizin olduğu belirlenemedi: "Ağınız" listesinden seçin.
+
+\r\n\r\nЕсли в доме несколько своих сетей, меняйте канал у одной, а потом нажмите "Проверить каналы" снова: иначе обе могут оказаться на одном канале.
+\r\n\r\nEvde birden fazla ağınız varsa birinin kanalını değiştirin, sonra yeniden "Kanalları kontrol et" düğmesine basın: yoksa ikisi de aynı kanala düşebilir.
+
+Слушать, кто подключается к сети
+Ağa bağlananları dinle
+
+Подключаясь, устройство называет имя и тип системы. Доступ в брандмауэре открывается на это время и закрывается при выходе. Бывает, что роутер забирает такие запросы себе, тогда сканер их не услышит
+Bir cihaz bağlanırken adını ve sistem türünü söyler. Bunun için güvenlik duvarında erişim açılır, çıkışta kapanır. Bazen router bu istekleri yakalar ve tarayıcı onları duymaz
+
+выключено в меню Сканирование: "Слушать, кто подключается к сети"
+Tarama menüsünde kapalı: "Ağa bağlananları dinle"
+
+Слушать, кто подключается к сети (не вышло: {0})
+Ağa bağlananları dinle (başarısız: {0})
+
+. Такого в списке ещё не было, просканируйте сеть (F5)
+. Bu henüz listede yoktu, ağı tarayın (F5)
+
+Такого в списке ещё не было, просканируйте сеть (F5)
+Bu henüz listede yoktu, ağı tarayın (F5)
+
+Bluetooth: ищу устройства рядом, около 12 секунд...
+Bluetooth: yakındaki cihazlar aranıyor, yaklaşık 12 saniye...
+
+метка
+Etiket
+
+Bluetooth: модель можно спросить только у iPhone, iPad, Mac и часов Apple.
+Bluetooth: model yalnızca iPhone, iPad, Mac ve Apple Watch'a sorulabilir.
+
+Bluetooth: спрашиваю модель у {0}, до 30 секунд...
+Bluetooth: {0} cihazına modeli soruluyor, en fazla 30 saniye...
+
+Bluetooth: {0} ответило, модель: {1}
+Bluetooth: {0} yanıt verdi, modeli: {1}
+
+Bluetooth: {0} не ответило. Разблокируйте устройство рядом с компьютером, обновите список и спросите ещё раз.
+Bluetooth: {0} yanıt vermedi. Cihazın kilidini bilgisayarın yanında açın, listeyi yenileyin ve yeniden sorun.
+
+Bluetooth: ошибка. {0}
+Bluetooth: hata. {0}
+
+Bluetooth рядом: {0}. Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Yakındaki Bluetooth: {0}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: size bağlı değiller. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir. iPhone modeli: satıra sağ tıklayın.
+
+Bluetooth на этом компьютере выключен. Включить можно в Параметрах Windows (Устройства, Bluetooth) или в Диспетчере устройств.
+Bu bilgisayarda Bluetooth kapalı. Windows Ayarları'nda (Cihazlar, Bluetooth) veya Aygıt Yöneticisi'nde açılır.
+
+Модуль Bluetooth не обнаружен. Чтобы видеть устройства Bluetooth, нужен компьютер с ним или USB-адаптер Bluetooth.
+Bluetooth modülü bulunamadı. Bluetooth cihazlarını görmek için Bluetooth'lu bir bilgisayar veya USB Bluetooth adaptörü gerekir.
+
+Не удалось прочитать список USB. {0}
+USB listesi okunamadı. {0}
+
+Приёмников в этом компьютере нет.
+Bu bilgisayara takılı alıcı yok.
+
+{0}Мыши, клавиатуры, геймпады и гарнитуры со своим радиоканалом, это не Bluetooth. Видны только приёмники, вставленные в этот компьютер.
+{0}Bluetooth olmayan, kendi kablosuz bağlantısını kullanan fareler, klavyeler, oyun kolları ve kulaklıklar. Yalnızca bu bilgisayara takılı alıcılar görünür.
+
+(без имени)
+(adsız)
+
+Останавливаю...
+Durduruluyor...
+
+Остановлено.
+Durduruldu.
+
+Готово {0}.
+Hazır {0}.
+
+, не проверено: {0}
+, kontrol edilmeyen: {0}
+
+не проверено: {0}
+kontrol edilmeyen: {0}
+
+, новых: {0}
+, yeni: {0}
+
+новых: {0}
+yeni: {0}
+
+. База MAC устарела: Справка, Обновить базу производителей
+. MAC veritabanı eski: Yardım, Üretici veritabanını güncelle
+
+База MAC устарела: Справка, Обновить базу производителей
+MAC veritabanı eski: Yardım, Üretici veritabanını güncelle
+
+Сравнить ({0})
+Karşılaştır ({0})
+
+Ничего не изменилось
+Hiçbir şey değişmedi
+
+Изменений: {0}
+Değişiklikler: {0}
+
+{0} с прошлого сканирования ({1}).\n{2}
+{0}, son taramadan beri ({1}).\n{2}
+
+. Снимок сохранён
+. Görüntü kaydedildi
+
+Снимок сохранён
+Görüntü kaydedildi
+
+. Снимок НЕ сохранён: в папку программы нельзя писать
+. Görüntü KAYDEDİLEMEDİ: program klasörüne yazılamıyor
+
+Снимок НЕ сохранён: в папку программы нельзя писать
+Görüntü KAYDEDİLEMEDİ: program klasörüne yazılamıyor
+
+. Снимок НЕ сохранён: диск заполнен или недоступен
+. Görüntü KAYDEDİLEMEDİ: disk dolu veya erişilemiyor
+
+Снимок НЕ сохранён: диск заполнен или недоступен
+Görüntü KAYDEDİLEMEDİ: disk dolu veya erişilemiyor
+
+Определить устройство по MAC
+Cihazı MAC ile tanı
+
+Поиск откроется в браузере. Отправляется только начало адреса, по которому узнают производителя, а не номер вашего устройства.
+Arama web tarayıcısında açılır. Yalnızca adresin üreticiyi gösteren başı gönderilir, cihazınızın numarası gönderilmez.
+
+Справочник MAC
+MAC ara
+
+Поиск в Google
+Google'da ara
+
+MAC-адрес:
+MAC adresi:
+
+Признаки
+Belirtiler
+
+Признак
+Belirti
+
+Что видно
+Ne görünüyor
+
+О чём говорит
+Neye işaret ediyor
+
+Что это, определить не удалось
+Bunun ne olduğu belirlenemedi
+
+Сейчас не в сети, показано то, что узнали раньше.
+Şu anda çevrimdışı, daha önce öğrenilenler gösteriliyor.
+
+не виден
+görünmüyor
+
+(не сходится)
+(uyuşmuyor)
+
+{0}\nПроверяю глубже, это займёт до полуминуты...
+{0}\nDaha dikkatli kontrol ediliyor, en fazla yarım dakika...
+
+. На глубокую проверку не ответило.
+. Daha dikkatli kontrole yanıt vermedi.
+
+На глубокую проверку не ответило.
+Daha dikkatli kontrole yanıt vermedi.
+
+Проверить ещё раз
+Yeniden kontrol et
+
+Определить по MAC...
+MAC ile tanı...
+
+База производителей обновлена: {0}, записей {1}
+Üretici veritabanı güncellendi: {0}, kayıtlar: {1}
+
+База производителей не обновлена, работает прежняя от {0}
+Üretici veritabanı güncellenmedi, önceki çalışıyor ({0})
+
+База производителей не обновлена:\n{0}\n\nПрежняя база ({1}) цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес standards-oui.ieee.org, порт 443.
+Üretici veritabanı güncellenmedi:\n{0}\n\nÖnceki veritabanı ({1}) sağlam ve çalışıyor. İnterneti ve güvenlik duvarının programı engelleyip engellemediğini kontrol edin: standards-oui.ieee.org, port 443 gerekir.
+
+Сканирование. Подробности получены: {0} из {1}
+Tarama. Ayrıntıları alınan: {0} / {1}
+
+Добавлено запомненных устройств: {0}
+Hatırlanan cihazlar eklendi: {0}
+
+Устройств в списке: {0}
+Listedeki cihazlar: {0}
+
+Найдено устройств: {0}
+Bulunan cihazlar: {0}
+
+почти готово
+neredeyse hazır
+
+{0} мин{1}
+{0} dk{1}
+
+осталось около {0}
+yaklaşık {0} kaldı
+
+Свернуть папки
+Klasörleri daralt
+
+Измеряю скорость: 0 из {0}
+Hız ölçülüyor: 0 / {0}
+
+Измеряю скорость: {0} из {1}
+Hız ölçülüyor: {0} / {1}
+
+Число приблизительное.
+Sayı yaklaşıktır.
+
+Скорость: неизвестна, устройство не в сети.
+Hız: bilinmiyor, cihaz çevrimdışı.
+
+Скорость: измеряется, подождите немного.
+Hız: ölçülüyor, biraz bekleyin.
+
+Скорость: измерить не удалось, устройство не отвечает на большие запросы.
+Hız: ölçülemedi, cihaz büyük isteklere yanıt vermiyor.
+
+\nПорт свича {0}: {1}
+\nSwitch portu {0}: {1}
+
+Скорость: {0}, с такой скоростью этот компьютер подключён к сети.{1}
+Hız: {0}, bu bilgisayar ağa bu hızla bağlı.{1}
+
+Скорость ещё не измерена: нажмите кнопку "{0}".
+Hız henüz ölçülmedi: "{0}" düğmesine basın.
+
+Прочитать и показать общие папки только этого устройства
+Yalnızca bu cihazın paylaşılan klasörlerini oku ve göster
+
+{0}Папка закрыта: с вашей учётной записью Windows не открывается, нужны имя и пароль от {1}.
+{0}Klasör kapalı: Windows hesabınızla açılmıyor, {1} için ad ve parola gerekli.
+
+{0}Общие папки закрыты: чтобы увидеть даже их список, нужны имя и пароль от этого устройства.
+{0}Paylaşılan klasörler kapalı: listelerini görmek için bile bu cihazın adı ve parolası gerekli.
+
+Программа запущена от имени администратора.
+Program yönetici olarak çalışıyor.
+
+В этой Windows программы запускаются сразу с правами администратора, даже обычным щелчком. Так бывает, когда отключён контроль учётных записей (UAC).
+Bu Windows'ta programlar normal tıklamayla bile doğrudan yönetici haklarıyla başlıyor. Kullanıcı Hesabı Denetimi (UAC) kapalıyken böyle olur.
+
+\n\nБезопаснее закрыть программу и открыть её обычным щелчком.
+\n\nProgramı kapatıp normal tıklamayla açmak daha güvenlidir.
+
+Больше не спрашивать
+Bir daha sorma
+
+{0}\n\nЧтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}\n\nПрочитать общие папки?
+{0}\n\nKlasörleri okumak için Windows her cihaza yönetici hesabınızı kendisi sunar. Kendi ağınızda bunda genellikle sakınca yoktur. Yabancı veya ortak bir ağda kötü niyetli bir cihaz bundan yararlanmaya çalışabilir.{1}\n\nPaylaşılan klasörler okunsun mu?
+
+Папки свёрнуты
+Klasörler daraltıldı
+
+Устройств с общими папками (порт 445) не найдено
+Paylaşılan klasörü olan cihaz bulunamadı (port 445)
+
+Сначала нажмите "Сканировать": пока неизвестно, кто в сети
+Önce "Tara" düğmesine basın: ağda kimin olduğu henüz bilinmiyor
+
+Общие папки не читались
+Paylaşılan klasörler okunmadı
+
+Читаю общие папки: {0}
+Paylaşılan klasörler okunuyor: {0}
+
+. Без списка: {0}
+. Listesi yok: {0}
+
+Без списка: {0}
+Listesi yok: {0}
+
+. Закрытых папок: {0}
+. Kapalı klasörler: {0}
+
+Закрытых папок: {0}
+Kapalı klasörler: {0}
+
+Выберите устройство в таблице
+Tablodan bir cihaz seçin
+
+Расследовать: что это?
+Araştır: bu nedir?
+
+Открыть папку {0}
+{0} klasörünü aç
+
+Открыть в браузере
+Web tarayıcısında aç
+
+Диск C: (администратор, C$)
+C: diski (yönetici, C$)
+
+Вход по SSH...
+SSH ile giriş...
+
+Выключить или перезагрузить
+Kapat veya yeniden başlat
+
+Выключить через минуту...
+Bir dakika sonra kapat...
+
+Перезагрузить через минуту...
+Bir dakika sonra yeniden başlat...
+
+Отменить
+İptal et
+
+Удалённый рабочий стол (RDP)
+Uzak masaüstü (RDP)
+
+Ping без остановки
+Sürekli ping
+
+Трассировка (tracert)
+Yolu izle (tracert)
+
+Разбудить выбранные (WoL)
+Seçilenleri uyandır (WoL)
+
+Разбудить (WoL)
+Uyandır (WoL)
+
+Когда появлялось в сети...
+Ne zaman çevrimiçiydi...
+
+Моё название, место и комментарий...
+Benim adım, konum ve yorum...
+
+Место для выбранных...
+Seçilenler için konum...
+
+Строки целиком
+Tüm satırlar
+
+Удалить из списка
+Listeden kaldır
+
+Имя: {0}
+Ad: {0}
+
+Не открылось: {0} {1}\n\n{2}
+Açılamadı: {0} {1}\n\n{2}
+
+Странное имя папки, не открываю: {0}
+Garip klasör adı, açılmıyor: {0}
+
+{0}: нечего открыть (нет веб-страницы, общих папок и RDP)
+{0}: açılacak bir şey yok (web sayfası, paylaşılan klasör ve RDP yok)
+
+Пакет WoL не отправлен: нет подключения к сети
+WoL paketi gönderilmedi: ağ bağlantısı yok
+
+Пакет WoL отправлен: {0}. Проверьте через минуту ("Проверить ещё раз")
+WoL paketi gönderildi: {0}. Bir dakika sonra kontrol edin ("Yeniden kontrol et")
+
+Разбудить по MAC
+MAC ile uyandır
+
+MAC устройства:
+Cihazın MAC'i:
+
+MAC: 12 знаков, например 3C-7C-3F-00-11-22
+MAC: 12 karakter, örneğin 3C-7C-3F-00-11-22
+
+Изменить ответ, что это...
+Bunun ne olduğu yanıtını değiştir...
+
+Указать, что это...
+Bunun ne olduğunu belirt...
+
+Да, это оно...
+Evet, bu...
+
+Пакет WoL для {0} отправлен: {1}
+{0} için WoL paketi gönderildi: {1}
+
+Комментарий:
+Yorum:
+
+Устройство {0}
+Cihaz {0}
+
+Место (этаж, комната):
+Konum (kat, oda):
+
+Место для выбранных: {0}
+Seçilenler için konum: {0}
+
+Карта строится по результатам сканирования. Сначала нажмите "Сканировать".
+Harita tarama sonuçlarından oluşturulur. Önce "Tara" düğmesine basın.
+
+Сканирование ещё идёт, карта пополняется.
+Tarama sürüyor, harita tamamlanıyor.
+
+Удалить из списка: {0}?\nИмя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.
+Listeden kaldırılsın mı: {0}?\nAd ve yorum silinir. Cihaz çevrimiçiyse sonraki tarama onu yeniden bulur.
+
+Буфер обмена занят другой программой, повторите
+Pano başka bir program tarafından kullanılıyor, yeniden deneyin
+
+CSV для Excel (*.csv)|*.csv|Страница HTML (*.html)|*.html
+Excel için CSV (*.csv)|*.csv|HTML sayfası (*.html)|*.html
+
+Сеть {0}.csv
+Ağ {0}.csv
+
+Сохранено: {0}
+Kaydedildi: {0}
+
+Файл не сохранён:\n{0}
+Dosya kaydedilemedi:\n{0}
+
+Список устройств (*.xml)|*.xml
+Cihaz listesi (*.xml)|*.xml
+
+Устройства {0}.xml
+Cihazlar {0}.xml
+
+Файл не читается:\n{0}
+Dosya okunamıyor:\n{0}
+
+Загружено в память: добавлено устройств {0}, обновлено имён {1}
+Belleğe yüklendi: eklenen cihazlar: {0}, güncellenen adlar: {1}
+
+Узнавать имена устройств (DNS, NetBIOS, mDNS)
+Cihaz adlarını belirle (DNS, NetBIOS, mDNS)
+
+Настройки сканирования
+Tarama ayarları
+
+Порты:
+Portlar:
+
+Адресов одновременно (1-64):
+Aynı anda adres (1-64):
+
+Подробности одновременно (1-32):
+Aynı anda ayrıntı (1-32):
+
+Проходов поиска (1-5):
+Arama geçişleri (1-5):
+
+Ждать ping, мс:
+Ping bekleme, ms:
+
+Ждать порт, мс:
+Port bekleme, ms:
+
+Общая папка базы для своих ПК:
+PC'leriniz için ortak veritabanı klasörü:
+
+Порты: числа от 1 до 65535 через запятую
+Portlar: 1 ile 65535 arasında, virgülle ayrılmış sayılar
+
+Адресов одновременно: от 1 до 64
+Aynı anda adres: 1 ile 64 arası
+
+Подробности одновременно: от 1 до 32
+Aynı anda ayrıntı: 1 ile 32 arası
+
+Проходов поиска: от 1 до 5
+Arama geçişleri: 1 ile 5 arası
+
+Ждать ping: от 200 до 10000 мс
+Ping bekleme: 200 ile 10000 ms arası
+
+Ждать порт: от 200 до 10000 мс
+Port bekleme: 200 ile 10000 ms arası
+
+\n\nЗапущена без установки. Настройки и названия устройств лежат здесь: {0}
+\n\nKurulmadan çalışıyor. Ayarlar ve cihaz adları burada: {0}
+
+общая
+genel
+
+проводная
+kablolu
+
+порты свича
+switch portları
+
+Место не указано
+Konum belirtilmedi
+
+Телефоны и планшеты
+Telefonlar ve tabletler
+
+Телевизоры и приставки
+Televizyonlar ve TV kutuları
+
+Музыка
+Müzik
+
+Принтеры
+Yazıcılar
+
+Камеры
+Kameralar
+
+Умный дом и техника
+Akıllı ev ve ev aletleri
+
+Другие
+Diğerleri
+
+Способ неизвестен
+Yol bilinmiyor
+
+Виртуальные машины
+Sanal makineler
+
+, и ещё адресов: {0}
+, diğer adresleri: {0}
+
+и ещё адресов: {0}
+diğer adresleri: {0}
+
+Порт неизвестен
+Port bilinmiyor
+
+сосед {0}
+komşu {0}
+
+роутер и всё, что за ним
+router ve arkasındaki her şey
+
+точка Wi-Fi и кто к ней подключён
+Wi-Fi erişim noktası ve ona bağlananlar
+
+всё, что за ним
+arkasındaki her şey
+
+вероятно, здесь обычный свич
+burada muhtemelen basit bir switch var
+
+сканеру не ответило
+tarayıcıya yanıt vermedi
+
+сканеру не ответили
+tarayıcıya yanıt vermedi
+
+Неизвестное устройство
+Bilinmeyen cihaz
+
+провайдер
+sağlayıcı
+
+вероятно, провайдера
+muhtemelen sağlayıcının
+
+, не в сети
+, çevrimdışı
+
+, продолжение
+, devamı
+
+продолжение
+devamı
+
+, лист {0} из {1}
+, sayfa {0} / {1}
+
+лист {0} из {1}
+sayfa {0} / {1}
+
+устройств
+cihaz
+
+устройство
+cihaz
+
+Порт неизвестен у тех, кто давно ничего не передавал через этот свич: он помнит устройство несколько минут.
+Bu switch üzerinden uzun süredir bir şey göndermeyen cihazların portu bilinmez: switch bir cihazı birkaç dakika hatırlar.
+
+Ничего не подключено: {0}.
+Bir şey takılı değil: {0}.
+
+Обычный свич (неуправляемый, без настройки) на карте не показан, даже если он есть. У него нет своего адреса, поэтому сканеры сети его не видят или видят не всегда, а устройства за ним выглядят подключёнными прямо к роутеру. Это особенность таких свичей, а не ошибка.
+Basit bir switch (yönetilemeyen, ayarı olmayan) var olsa bile haritada görünmez. Kendi adresi yoktur, bu yüzden ağ tarayıcıları onu görmez veya her zaman görmez, arkasındaki cihazlar da doğrudan router'a bağlı gibi görünür. Bu bir hata değil, bu tür switch'lerin özelliğidir.
+
+К какой точке Wi-Fi подключено устройство, при обычном сканировании не видно: это знают только сами точки и роутер.
+Bir cihazın hangi Wi-Fi erişim noktasına bağlı olduğu normal taramada görünmez: bunu yalnızca erişim noktaları ve router bilir.
+
+Виртуальные машины работают внутри одного из компьютеров.
+Sanal makineler bilgisayarlardan birinin içinde çalışır.
+
+Этот компьютер сам подключён не кабелем, поэтому почти не различает, кто в сети на кабеле, а кто на Wi-Fi. С компьютера на кабеле карта будет точнее.
+Bu bilgisayar kabloyla bağlı değil, bu yüzden ağda kimin kabloda, kimin Wi-Fi'de olduğunu pek ayırt edemez. Kablolu bir bilgisayardan harita daha doğru olur.
+
+Кабель или Wi-Fi определяется по скорости ответа, изредка возможна ошибка.
+Kablo veya Wi-Fi yanıt hızına göre belirlenir, arada bir hata olabilir.
+
+Не показано: {0}, кабель или Wi-Fi определить не удалось. Смотрите общую карту.
+Gösterilmeyenler: {0}, kablo mu Wi-Fi mi olduğu belirlenemedi. Genel haritaya bakın.
+
+Виртуальные машины ({0}) тоже только на общей карте: они работают внутри компьютеров.
+Sanal makineler ({0}) de yalnızca genel haritadadır: bilgisayarların içinde çalışırlar.
+
+Порты прочитаны {0}.
+Portların okunması {0}.
+
+Сканирование {0}.
+Tarama {0}.
+
+Сеть {0}.
+Ağ {0}.
+
+, адресов {0}
+, adresler {0}
+
+адресов {0}
+adresler {0}
+
+, не в сети: {0}
+, çevrimdışı: {0}
+
+не в сети: {0}
+çevrimdışı: {0}
+
+Интернет
+İnternet
+
+Роутер в этой сети не найден
+Bu ağda router bulunamadı
+
+Способ подключения неизвестен
+Bağlantı türü bilinmiyor
+
+{0}, карта сети {1}
+{0}, ağ haritası {1}
+
+Место: {0}
+Konum: {0}
+
+Общая
+Genel
+
+Проводная
+Kablolu
+
+По портам свича
+Switch portlarına göre
+
+Собрать устройства
+Cihazları gruplandır
+
+Свич
+Switch
+
+И те, что не в сети
+Çevrimdışı olanlar da
+
+По видам устройств
+Cihaz türüne göre
+
+По местам
+Konuma göre
+
+Мельче
+Küçült
+
+Крупнее
+Büyüt
+
+Название и место...
+Ad ve konum...
+
+Свич...
+Switch...
+
+Сохранить в PDF...
+PDF'ye kaydet...
+
+Печать...
+Yazdır...
+
+По окну
+Pencereye sığdır
+
+Сначала щёлкните на карте по устройству.\n\nМожно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
+Önce haritada bir cihaza tıklayın.\n\nNerede durduğunu yazabilirsiniz: "2. kat", "salon", "kazan dairesi".
+
+Документ PDF (*.pdf)|*.pdf|Картинка PNG (*.png)|*.png
+PDF belgesi (*.pdf)|*.pdf|PNG resmi (*.png)|*.png
+
+Карта сети {0} {1}.pdf
+Ağ haritası {0} {1}.pdf
+
+Не сохранилось:\n{0}
+Kaydedilemedi:\n{0}
+
+Сохранено:\n{0}\n\nОткрыть?
+Kaydedildi:\n{0}\n\nAçılsın mı?
+
+Принтер не найден или не отвечает.\n{0}\n\nКарту можно сохранить в PDF.
+Yazıcı bulunamadı veya yanıt vermiyor.\n{0}\n\nHarita PDF olarak kaydedilebilir.
+
+Не напечаталось:\n{0}
+Yazdırılamadı:\n{0}
+
+Бронзовая
+Bronz
+
+Серебряная
+Gümüş
+
+Золотая
+Altın
+
+новое устройство
+yeni cihaz
+
+новых устройств
+yeni cihaz
+
+Измерить скорость
+Hızı ölç
+
+Остановить замер
+Ölçümü durdur
+
+Измерять скорость после каждого сканирования
+Her taramadan sonra hızı ölç
+
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
+Bu bilgisayardan her cihaza bağlantı hızını öğrenin: "Hız" sütunu. Her birine 10'u büyük olmak üzere 20 ping gider. Yeniden basınca baştan ölçer
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
+İşaret yoksa: tarama ağa fazladan bir şey göndermez, hız yalnızca "{0}" düğmesiyle ölçülür
+
+Скорость измерена, устройств: {0}
+Hız ölçüldü, cihazlar: {0}
+
+Скорость измерена у {0} из {1}. Остальные не отвечают на большие запросы
+Hızı ölçülen: {0} / {1}. Diğerleri büyük isteklere yanıt vermiyor
+
+от 1 Гбит/с
+1 Gbit/s ve üzeri
+
+~1 Гбит/с
+~1 Gbit/s
+
+~{0} Мбит/с
+~{0} Mbit/s
+
+Гбит
+Gbit
+
+Геймпад или другой игровой контроллер
+Oyun kolu veya başka bir oyun denetleyicisi
+
+Беспроводные наушники, гарнитура или микрофон
+Kablosuz kulaklık, mikrofonlu kulaklık veya mikrofon
+
+Мышь или клавиатура
+Fare veya klavye
+
+Мышь
+Fare
+
+Клавиатура
+Klavye
+
+Приёмник, назначение неизвестно
+Alıcı, amacı bilinmiyor
+
+(без названия)
+(başlıksız)
+
+(не ответило)
+(yanıt vermedi)
+
+(нет)
+(yok)
+
+(ошибка {0})
+(hata {0})
+
+Сканеру нужна Windows 10 или новее.
+Tarayıcı için Windows 10 veya daha yenisi gerekir.
+
+Сканеру нужен .NET Framework 4.7.2 или новее. Он приходит с обычными обновлениями Windows.
+Tarayıcı için .NET Framework 4.7.2 veya daha yenisi gerekir. Normal Windows güncellemeleriyle gelir.
+
+Установить не удалось
+Kurulamadı
+
+Нужны права администратора.
+Yönetici hakları gerekli.
+
+Программа уже стоит на своём месте.
+Program zaten yerinde.
+
+Сканер сейчас открыт. Закройте его и повторите.
+Tarayıcı şu anda açık. Kapatın ve yeniden deneyin.
+
+Доступ на время работы не настроен: {0}
+Çalışma sırasındaki erişim ayarlanmadı: {0}
+
+Папку {0} создала не установка. Она переименована: {1}
+{0} klasörünü kurulum oluşturmamış. Adı değiştirildi: {1}
+
+Папку {0} не удалось создать с нужными правами. Повторите установку.
+{0} klasörü gerekli haklarla oluşturulamadı. Kurulumu tekrarlayın.
+
+Открывает два входа в брандмауэре, только пока работает {0}
+Güvenlik duvarında iki giriş açar, yalnızca {0} çalışırken
+
+Открыто, только пока сканер слушает. Включает задача {0}
+Yalnızca tarayıcı dinlerken açık. {0} görevi açar
+
+Правила брандмауэра не убраны, его служба не отвечает: {0}
+Güvenlik duvarı kuralları kaldırılamadı, hizmeti yanıt vermiyor: {0}
+
+Сканер сейчас открыт. Закройте его и нажмите OK.
+Tarayıcı şu anda açık. Kapatın ve Tamam'a basın.
+
+Удалить не удалось
+Kaldırılamadı
+
+Правила брандмауэра не удалены: {0}
+Güvenlik duvarı kuralları kaldırılamadı: {0}
+
+{0} удалён. Спасибо, что попробовали.
+{0} kaldırıldı. Denediğiniz için teşekkürler.
+
+Удалить {0}?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+{0} kaldırılsın mı?\n\nArkasından her şeyi temizler: dosyalarını, ayarlarını, kısayollarını, kayıt defteri girdilerini ve güvenlik duvarı izinlerini.
+
+Сохранить список с моими названиями и местами в "Документы" ({0})
+Adlarımı ve konumlarımı içeren listeyi "Belgeler" klasörüne kaydet ({0})
+
+Удалить
+Kaldır
+
+{0}, мои устройства {1}.xml
+{0}, cihazlarım {1}.xml
+
+Список не сохранён, поэтому ничего не удаляю:\n{0}
+Liste kaydedilemedi, bu yüzden hiçbir şey kaldırılmıyor:\n{0}
+
+Открыть установленный
+Kurulu olanı aç
+
+{0} {1}\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+{0} {1}\nKıbrıs şirketi KDG Gold'un ağ tarayıcısı. Evde ve işte ücretsiz: istediğiniz kadar bilgisayarda, kayıt olmadan.
+
+Чем установленный сканер лучше
+Kurulu tarayıcı neden daha iyi
+
+Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Taşınabilir olan da tüm cihazları bulur. Kurulu olan iki şey daha görür: şu anda ağa kimin bağlandığını ve ağda fazladan bir router olup olmadığını. Ayrıca kısayollar ve bilgisayarın tüm kullanıcıları için tek bir cihaz listesi.
+
+Что изменится в Windows
+Windows'ta ne değişecek
+
+На время работы сканер откроет в брандмауэре два входа: только для себя и только для местной сети. Закроете сканер, закроются и они. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+Tarayıcı çalışırken güvenlik duvarında iki giriş açar: yalnızca kendisi ve yalnızca yerel ağ için. Tarayıcıyı kapatınca onlar da kapanır. Bilgisayarın diğer korumaları değişmez. Windows şimdi bir kez onay isteyecek.
+
+Удаление без следов
+İz bırakmadan kaldırma
+
+Передумаете - сканер уберёт за собой всё: файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Мусора в системе не останется.
+Fikrinizi değiştirirseniz tarayıcı arkasından her şeyi temizler: dosyaları, ayarları, kısayolları, kayıt defteri girdilerini ve güvenlik duvarı izinlerini. Sistemde çöp kalmaz.
+
+Установить
+Kur
+
+Обновить
+Güncelle
+
+Установить заново
+Yeniden kur
+
+Эта версия уже установлена.
+Bu sürüm zaten kurulu.
+
+, она новее этой.
+, bundan daha yeni.
+
+она новее этой.
+bundan daha yeni.
+
+Сканер сейчас открыт. Закройте его и нажмите ещё раз.
+Tarayıcı şu anda açık. Kapatın ve yeniden basın.
+
+Установка не началась: {0}
+Kurulum başlamadı: {0}
+
+Подтверждения не было, на компьютере ничего не изменилось.
+Onay verilmedi, bilgisayarda hiçbir şey değişmedi.
+
+Устанавливаю...
+Kuruluyor...
+
+Установка не закончена. Попробуйте ещё раз.
+Kurulum tamamlanmadı. Yeniden deneyin.
+
+Начало MAC (только производитель)
+MAC başlangıcı (yalnızca üretici)
+
+Службы (что умеет)
+Hizmetler (neler yapabilir)
+
+Адрес общей базы в настройках неверный.
+Ayarlardaki ortak veritabanı adresi yanlış.
+
+Сервер ответил: {0}
+Sunucunun yanıtı: {0}
+
+Нет связи с общей базой.
+Ortak veritabanıyla bağlantı yok.
+
+Сегодня уже принято много ответов из этой сети. Попробуйте завтра.
+Bugün bu ağdan çok sayıda yanıt kabul edildi. Yarın deneyin.
+
+База не приняла запись: проверьте марку и модель.
+Veritabanı kaydı kabul etmedi: markayı ve modeli kontrol edin.
+
+Связь с общей базой прервалась.
+Ortak veritabanıyla bağlantı kesildi.
+
+Поделиться с другими?
+Başkalarıyla paylaşılsın mı?
+
+Ваш ответ поможет сканеру узнавать такие же устройства у других людей.
+Yanıtınız, tarayıcının başkalarındaki aynı cihazları tanımasına yardımcı olur.
+
+За новые устройства - медали. Они будут видны вверху окна программы:
+Yeni cihazlar için madalya verilir. Program penceresinin üstünde görünürler:
+
+Устройство засчитывается, когда так же ответят ещё несколько человек. Поэтому медаль приходит не сразу.
+Birkaç kişi daha aynı yanıtı verince cihaz sayılır. Bu yüzden madalya hemen gelmez.
+
+Уйдёт только то, что в таблице:
+Yalnızca tablodakiler gönderilecek:
+
+Что будет отправлено
+Ne gönderilecek
+
+Значение
+Değer
+
+(ничего)
+(hiçbir şey)
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки, серийный номер.\nСервер, как любой сайт, видит ваш адрес в интернете. Сам адрес он не записывает, только отпечаток, чтобы одна сеть не голосовала дважды.
+Gönderilmeyenler: tam MAC adresi, ağınızdaki adresler, cihazın adı, sizin verdiğiniz adlar ve yorumlar, klasörler, seri numarası.\nHer site gibi sunucu da internet adresinizi görür. Adresin kendisini değil, yalnızca özetini kaydeder, böylece bir ağ iki kez oy veremez.
+
+Не отправлять
+Gönderme
+
+Отправляю ответ в общую базу...
+Yanıt ortak veritabanına gönderiliyor...
+
+Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+Teşekkürler, yanıt kabul edildi. Birkaç kişi daha aynı yanıtı verince başkaları da görecek.
+
+Ответ не отправлен. {0}
+Yanıt gönderilmedi. {0}
+
+не подключён
+takılı değil
+
+, полудуплекс
+, half duplex
+
+полудуплекс
+half duplex
+
+Адрес не из местной сети: слово доступа туда не отправляется.
+Adres yerel ağdan değil: erişim sözcüğü oraya gönderilmez.
+
+Запрос не отправлен: нет связи с этим адресом, или его не пропускает файрвол (исходящие UDP, порт 161).
+İstek gönderilemedi: bu adresle bağlantı yok veya güvenlik duvarı engelliyor (giden UDP, port 161).
+
+На этом устройстве SNMP выключен: оно ответило, что порт 161 закрыт.
+Bu cihazda SNMP kapalı: 161 numaralı portun kapalı olduğunu bildirdi.
+
+SNMP на свиче работает, но на этот запрос он не ответил. Проверьте слово доступа и чтобы в настройках SNMP был разрешён адрес этого компьютера.
+Switch'te SNMP çalışıyor, ama bu isteğe yanıt vermedi. Erişim sözcüğünü ve SNMP ayarlarında bu bilgisayarın adresine izin verildiğini kontrol edin.
+
+Свич перестал отвечать на середине чтения. Попробуйте ещё раз.
+Switch okumanın ortasında yanıt vermeyi bıraktı. Yeniden deneyin.
+
+Свич не ответил. Так бывает, когда SNMP на нём выключен, слово доступа другое или свич отвечает только определённым адресам. Бывает и файрвол на этом компьютере (исходящие UDP, порт 161).
+Switch yanıt vermedi. Switch'te SNMP kapalıysa, erişim sözcüğü farklıysa veya switch yalnızca belirli adreslere yanıt veriyorsa böyle olur. Bu bilgisayarın güvenlik duvarı da engelliyor olabilir (giden UDP, port 161).
+
+Устройство ответило, но о своих портах ничего не рассказало. Похоже, это не свич, или слову доступа закрыта таблица портов.
+Cihaz yanıt verdi, ama portları hakkında hiçbir şey söylemedi. Görünüşe göre bu bir switch değil ya da port tablosu bu erişim sözcüğüne kapalı.
+
+Адрес свича
+Switch adresi
+
+Слово доступа
+Erişim sözcüğü (community)
+
+Запомнить и читать порты после каждого сканирования
+Hatırla ve portları her taramadan sonra oku
+
+Показать слово
+Sözcüğü göster
+
+Прочитать порты
+Portları oku
+
+Забыть
+Unut
+
+Что это, зачем нужно и как включить
+Nedir, ne işe yarar ve nasıl açılır
+
+Порты управляемого свича
+Yönetilebilir switch'in portları
+
+Браузер не открылся. Адрес страницы свича: {0}
+Web tarayıcısı açılmadı. Switch sayfasının adresi: {0}
+
+Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.\n\nВ настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
+Yönetilebilir bir switch her portunda ne olduğunu ve hızını bilir. Tarayıcı bunu okuyup haritada gösterir. Switch'in kendisinde hiçbir şeyi değiştirmez.\n\nSwitch ayarlarında yalnızca okuma erişimli SNMP 2c sürümü açık olmalı. Erişim sözcüğünü kendiniz uydurur ve orada da ayarlarsınız.
+
+Адрес свича:
+Switch adresi:
+
+Слово доступа:
+Erişim sözcüğü:
+
+Слово доступа передаётся по сети открыто, поэтому не берите свой пароль. На этом компьютере оно хранится зашифрованным, прочитать его может только ваша учётная запись Windows.
+Erişim sözcüğü ağda şifrelenmeden gider, bu yüzden parolanızı yazmayın. Bu bilgisayarda şifreli saklanır, onu yalnızca sizin Windows hesabınız okuyabilir.
+
+Сетевое оборудование в списке пока не найдено. Сначала нажмите в главном окне "Сканировать".
+Listede henüz ağ donanımı bulunamadı. Önce ana pencerede "Tara" düğmesine basın.
+
+Проверяю, какие устройства умеют рассказывать о портах...
+Hangi cihazların portlarını bildirebildiği kontrol ediliyor...
+
+Слово для этого свича сохранено, вводить его снова не нужно.
+Bu switch'in sözcüğü kayıtlı, yeniden yazmanız gerekmez.
+
+Как его задать
+Nasıl ayarlanır
+
+Открыть настройки свича
+Switch ayarlarını aç
+
+Слово доступа вы придумываете сами. Сначала впишите его в настройках свича: раздел SNMP, пункт Communities (SNMP бывает отдельным разделом или внутри Management, System, Administration, Security). Потом введите то же слово здесь.\n{0}
+Erişim sözcüğünü kendiniz uydurursunuz. Önce switch'te ayarlayın: SNMP bölümü, Communities öğesi (SNMP ayrı bir bölüm veya Management, System, Administration, Security içinde olabilir). Sonra aynı sözcüğü buraya yazın.\n{0}
+
+Нужен адрес вида 192.168.1.2
+192.168.1.2 gibi bir adres gerekli
+
+Это адрес не домашней и не офисной сети. Слово доступа передаётся открыто, поэтому в интернет сканер его не отправляет.
+Bu bir ev veya iş ağı adresi değil. Erişim sözcüğü şifrelenmeden gider, bu yüzden tarayıcı onu internete göndermez.
+
+Сохранённое слово прочитать не удалось, введите его ещё раз.
+Kayıtlı sözcük okunamadı, yeniden yazın.
+
+Читаю порты...
+Portlar okunuyor...
+
+По этому адресу сейчас не тот свич, для которого сохранено слово, или он не отвечает. Если свич заменён, введите слово ещё раз.
+Bu adreste artık sözcüğün kaydedildiği switch değil, başka bir switch var ya da yanıt vermiyor. Switch değiştirildiyse sözcüğü yeniden yazın.
+
+Не получилось: {0}
+Olmadı: {0}
+
+Браузер не открылся. Адрес страницы:\n{0}\n\n{1}
+Web tarayıcısı açılmadı. Sayfanın adresi:\n{0}\n\n{1}
+
+Порты прочитаны, но запомнить этот свич нельзя.\n\nОн в другой сети, за роутером, и сканер не видит его MAC. А без этого нельзя проверить, что слово доступа получает тот же самый свич.
+Portlar okundu, ama bu switch hatırlanamaz.\n\nBaşka bir ağda, router'ın arkasında ve tarayıcı onun MAC'ini görmüyor. Bu olmadan erişim sözcüğünün aynı switch'e gittiği kontrol edilemez.
+
+не тот свич
+bu aynı switch değil
+
+. Порты свича {0} не прочитаны: он не ответил
+. {0} switch'inin portları okunamadı: yanıt vermedi
+
+Порты свича {0} не прочитаны: он не ответил
+{0} switch'inin portları okunamadı: yanıt vermedi
+
+(роутер провайдера)
+(sağlayıcı router'ı)
+
+и другие
+ve diğerleri
+
+Ни одно устройство на запрос не ответило: {0}
+İsteğe hiçbir cihaz yanıt vermedi: {0}
+
+\nНе ответили: {0}
+\nYanıt vermeyenler: {0}
+
+SNMP включён: {0}.{1}
+SNMP açık: {0}.{1}
+
+. Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
+. Büyük olasılıkla bunlarda SNMP kapalı veya desteklenmiyor. Ev router'larında ve sağlayıcı router'larında genellikle bulunmaz.
+
+Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
+Büyük olasılıkla bunlarda SNMP kapalı veya desteklenmiyor. Ev router'larında ve sağlayıcı router'larında genellikle bulunmaz.
+
+В слове есть русские или другие не латинские буквы. Если в свиче оно набрано латиницей, переключите раскладку.
+Sözcükte Kiril veya başka Latin dışı harfler var. Switch'te Latin harfleriyle yazılıysa klavye düzenini değiştirin.
+
+В начале или в конце слова стоит пробел.
+Sözcüğün başında veya sonunda boşluk var.
+
+Серый
+Gri
+
+Жёлтый
+Sarı
+
+Зелёный
+Yeşil
+
+Синий
+Mavi
+
+Фиолетовый
+Mor
+
+Красный
+Kırmızı
+
+Бирюзовый
+Turkuaz
+
+Розовый
+Pembe
+
+Коричневый
+Kahverengi
+
+Правая кнопка на ярлычке: выбрать его цвет
+Sekmeye sağ tıklama: renk seçimi
+
+Цвет ярлычка "{0}"
+"{0}" sekmesinin rengi
+
+(обычный)
+(standart)
+
+Другой цвет...
+Başka renk...
+
+Вернуть обычный
+Standart rengi geri getir
+
+Вернуть обычные у всех
+Hepsinde standart renkleri geri getir
+
+Ведите мышью: ярлычок меняется сразу
+Fareyi gezdirin: sekme hemen değişir
+
+Да
+Evet
+
+Нет
+Hayır
+
+Чёрный
+Siyah
+
+Обычный тёмный
+Standart koyu
+
+Нейтральный серый
+Nötr gri
+
+Графит
+Grafit
+
+Серо-синий
+Gri mavi
+
+Тёмно-синий
+Koyu mavi
+
+Сливовый
+Mürdüm
+
+Кофейный
+Kahve
+
+Цвет фона
+Arka plan rengi
+
+Ведите мышью: программа перекрашивается сразу
+Fareyi gezdirin: program rengini hemen değiştirir
+
+Цвет и насыщенность
+Renk ve doygunluk
+
+Яркость
+Parlaklık
+
+Готовые цвета:
+Hazır renkler:
+
+Цвет: {0}
+Renk: {0}
+
+раньше, чем сканер начал вести историю
+tarayıcı geçmiş tutmaya başlamadan önce
+
+Впервые замечено: {0}.\n
+İlk görülme: {0}.\n
+
+{0}Появления пока не записаны.
+{0}Henüz kayıtlı görülme yok.
+
+\nБыло в сети, последние сначала:\n
+\nÇevrimiçi olduğu zamanlar, en yeniden başlayarak:\n
+
+{0}\nЗаписывается, когда сканер проверяет сеть. Подробная история получается, если включено "Следить за сетью".
+{0}\nTarayıcı ağı kontrol ettiğinde kaydedilir. "Ağı izle" açıksa ayrıntılı geçmiş tutulur.
+
+одному из них адрес задан вручную, а роутер выдал такой же другому. Если это один NAS с двумя портами, всё в порядке.
+birinin adresi elle ayarlanmış, router aynısını başkasına vermiş. Bu iki portlu tek bir NAS ise sorun yok.
+
+Дайте одному из них другой адрес, лучше всего включите в нём автоматическое получение.
+Birine başka bir adres verin, en iyisi onda otomatik almayı açın.
+
+На адрес {0} отвечают два устройства
+{0} adresinde iki cihaz yanıt veriyor
+
+{0} и {1}. Из-за этого у обоих может пропадать связь.
+{0} ve {1}. Bu yüzden ikisinin de bağlantısı kopabilir.
+
+Следить за сетью и сообщать о новых устройствах
+Ağı izle ve yeni cihazları bildir
+
+Каждые 5 минут сканер смотрит, кто в сети. О новом устройстве сообщит уведомлением Windows. Если свернуть окно, сканер уйдёт к часам и продолжит следить.
+Tarayıcı 5 dakikada bir ağda kimlerin olduğuna bakar. Yeni cihazı Windows bildirimiyle haber verir. Pencereyi simge durumuna küçültürseniz tarayıcı saatin yanına gider ve izlemeye devam eder.
+
+Эта подсказка отключена. {0}
+Bu ipucu kapatıldı. {0}
+
+Подсказки отключены. {0}
+İpuçları kapatıldı. {0}
+
+Открыть
+Aç
+
+{0}: следит за сетью
+{0}: ağı izliyor
+
+Откройте сканер, они выделены в списке.
+Tarayıcıyı açın, listede vurgulanmışlardır.
+
+Подключились новые устройства: {0}
+Yeni cihazlar bağlandı: {0}
+
+Подключилось новое устройство
+Yeni bir cihaz bağlandı
+
+Подключились новые устройства
+Yeni cihazlar bağlandı
+
+похоже на телефон или планшет
+telefona veya tablete benziyor
+
+что это, неясно
+ne olduğu bilinmiyor
+
+{0}. Нажмите, чтобы узнать, что сделать.
+{0}. Ne yapacağınızı öğrenmek için tıklayın.
+
+Обратите внимание
+Not
+
+Советы
+İpuçları
+
+Ошибки и узкие места в сети: что видно, вероятная причина и что сделать. Ctrl+T
+Ağdaki hatalar ve darboğazlar: ne görünüyor, olası neden ve ne yapmalı. Ctrl+T
+
+Советы{0}
+İpuçları{0}
+
+в выбранной сети нет роутера, спрашивать некого
+seçili ağda router yok, soracak kimse yok
+
+Кто раздаёт адреса: проверяю...
+Adresleri kim dağıtıyor: kontrol ediliyor...
+
+Кто раздаёт адреса: неизвестно
+Adresleri kim dağıtıyor: bilinmiyor
+
+Адреса раздаёт: {0}
+Adresleri dağıtan: {0}
+
+Раздатчик адресов (DHCP): кто выдаёт устройствам адреса в вашей сети. Обычно это роутер, и он один
+DHCP sunucusu: ağınızdaki cihazlara adresleri o verir. Genellikle router'dır ve tektir
+
+: {0}. Нажмите, чтобы узнать больше
+: {0}. Ayrıntılar için tıklayın
+
+{0}. Нажмите, чтобы узнать больше
+{0}. Ayrıntılar için tıklayın
+
+По данным Windows: он выдал адрес этому компьютеру. Есть ли в сети второй раздатчик, сейчас не видно{0}
+Windows'a göre: bu bilgisayara adresi o verdi. Ağda ikinci bir DHCP sunucusu olup olmadığı şu anda görünmüyor{0}
+
+Причина: {0}. Нажмите, чтобы узнать больше
+Neden: {0}. Ayrıntılar için tıklayın
+
+сейчас никто не ответил, раньше отвечал {0}
+şu anda kimse yanıt vermedi, daha önce yanıt veren: {0}
+
+{0}: адреса могут быть заданы вручную или ответ закрыл файрвол
+{0}: adresler elle ayarlanmış olabilir veya güvenlik duvarı yanıtı engellemiştir
+
+к сети подключили ещё один роутер.
+ağa bir router daha bağlanmış.
+
+Во втором роутере выключите DHCP или включите режим точки доступа.
+İkinci router'da DHCP'yi kapatın veya erişim noktası modunu açın.
+
+В сети несколько раздатчиков адресов (DHCP): {0}
+Ağda birden fazla DHCP sunucusu var: {0}
+
+{0}. Обычно адреса раздаёт только роутер. Когда раздатчиков два, часть устройств может оставаться без интернета.
+{0}. Genellikle adresleri yalnızca router dağıtır. İki tane olunca bazı cihazlar internetsiz kalabilir.
+
+В этой Windows нет программы SSH. Её можно добавить: Параметры, Приложения, Дополнительные компоненты, Клиент OpenSSH.
+Bu Windows'ta SSH programı yok. Eklenebilir: Ayarlar, Uygulamalar, İsteğe bağlı özellikler, OpenSSH İstemcisi.
+
+Имя пользователя:
+Kullanıcı adı:
+
+Имя пользователя: латинские буквы, цифры, точка, дефис и подчёркивание
+Kullanıcı adı: Latin harfleri, rakamlar, nokta, tire ve alt çizgi
+
+Вход по SSH: {0}
+SSH ile giriş: {0}
+
+ноутбук
+dizüstü
+
+Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nКоманда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
+Sizinse önce bu bilgisayara bir ad verin (F2).\n\nKomut ona Windows hesabınızın oturum bilgisini gönderir. Yabancı veya bilinmeyen bir cihaza gönderilmemelidir.
+
+Выключить
+Kapat
+
+Перезагрузить
+Yeniden başlat
+
+{0} компьютер {1} через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+{0}: bilgisayar {1}, bir dakika sonra?\n\nÜzerindeki kaydedilmemiş belgeler kaybolur. Hakları kontrol etmek için ona Windows hesabınızın oturum bilgisi gönderilir. Bir dakika içinde vazgeçebilirsiniz: sağ tıklama, Kapat veya yeniden başlat, İptal et.
+
+{0} компьютер
+{0}: bilgisayar
+
+{0}: отправляю команду...
+{0}: komut gönderiliyor...
+
+На этом адресе сейчас не тот компьютер или он не отвечает. Просканируйте сеть заново (F5).
+Bu adreste artık başka bir bilgisayar var veya yanıt vermiyor. Ağı yeniden tarayın (F5).
+
+: отменено
+: iptal edildi
+
+отменено
+iptal edildi
+
+: выключится через минуту
+: bir dakika sonra kapanacak
+
+выключится через минуту
+bir dakika sonra kapanacak
+
+: перезагрузится через минуту
+: bir dakika sonra yeniden başlayacak
+
+перезагрузится через минуту
+bir dakika sonra yeniden başlayacak
+
+{0}: команда не выполнена
+{0}: komut başarısız oldu
+
+{0}: команда не выполнена.\n\n{1}
+{0}: komut başarısız oldu.\n\n{1}
+
+Компьютер не ответил за минуту.
+Bilgisayar bir dakika içinde yanıt vermedi.
+
+Отказано в доступе. Нужна учётная запись администратора с тем же именем и паролем на том компьютере.
+Erişim reddedildi. O bilgisayarda aynı ad ve parolaya sahip bir yönetici hesabı gerekir.
+
+Компьютер не принимает такие команды: выключен, закрыт файрволом или это не Windows.
+Bilgisayar bu tür komutları kabul etmiyor: kapalı, güvenlik duvarıyla engelli veya Windows değil.
+
+Отменять нечего: выключение не запланировано.
+İptal edilecek bir şey yok: planlanmış kapatma yok.
+
+Код ошибки {0}
+Hata kodu {0}
+
+двоеточие: AA:BB:CC:DD:EE:FF
+iki nokta: AA:BB:CC:DD:EE:FF
+
+тире: AA-BB-CC-DD-EE-FF
+tire: AA-BB-CC-DD-EE-FF
+
+MAC показывается и копируется через {0}
+MAC'in gösterilme ve kopyalanma ayracı {0}
+
+MAC через двоеточие
+MAC iki nokta ile
+
+{%0} мс
+{0} ms
+
+{%0} с
+{0} sn
+
+{%0} мм
+{0} mm
+
+{0} поколения
+{0}. nesil
+
+{0} {устройство|устройства|устройств}
+{0} {0|cihaz}
+
+{0} {сеть|сети|сетей}
+{0} {0|ağ}
+
+{0} {точка|точки|точек}
+{0} {0|erişim noktası}
+
+{0} {раз|раза}
+{0} {0|kez}
+
+Вкладка
+Sekme
+
+Медали:
+Madalyalar:
+
+вероятно,
+muhtemelen
+
+Ваша сеть определена: {0}
+Ağınız belirlendi: {0}
+
+{0} (сеть большая, взята ваша часть)
+{0} (ağ büyük, sizin bölümünüz alındı)
+
+Нажмите "Сканировать" (F5)
+"Tara" (F5) düğmesine basın
+
+Причина: {0}
+Neden: {0}
+
+Нажмите, чтобы узнать больше
+Ayrıntılar için tıklayın
+
+Нажмите, чтобы узнать, что сделать.
+Ne yapacağınızı öğrenmek için tıklayın.
+
+другая.
+farklı.
+
+Сеть
+Ağ
+
+Справка
+Yardım
+
+☐ {0}
+☐ {0}
+
+☑ {0}
+☑ {0}
+
+{0} (обычный)
+{0} (varsayılan)
+
+Общие папки прочитаны, устройств: {0}
+Paylaşılan klasörler okundu, cihazlar: {0}
+
+Не в сети: {0}
+Çevrimdışı: {0}
+
+Готово {#0}.
+Hazır {0}.
+
+Слово доступа вы придумываете сами. Сначала впишите его в настройках свича: раздел SNMP, пункт Communities (SNMP бывает отдельным разделом или внутри Management, System, Administration, Security). Потом введите то же слово здесь.
+Erişim sözcüğünü kendiniz uydurursunuz. Önce switch'te ayarlayın: SNMP bölümü, Communities öğesi (SNMP ayrı bir bölüm veya Management, System, Administration, Security içinde olabilir). Sonra aynı sözcüğü buraya yazın.
+
+Вероятная причина: {0}
+Olası neden: {0}
+
+Что сделать: {0}
+Ne yapmalı: {0}
+
+Что видно: {0}
+Ne görünüyor: {0}
+
+Полудуплекс: {0}
+Half duplex: {0}
+
+Повреждённые данные: {0}
+Bozuk veri: {0}
+
+Кабель, карта "{#0}"{1}.
+Kablo, "{0}" bağdaştırıcısı{1}.
+
+Wi-Fi, карта "{#0}"{1}.
+Wi-Fi, "{0}" bağdaştırıcısı{1}.
+
+повреждённых пакетов {%0}
+bozuk paketler: {0}
+
+Точка {%0} ({#1}):
+Erişim noktası {0} ({1}):
+
+Точка {%0} ({#1}, здесь слышна лучше всех):
+Erişim noktası {0} ({1}, burada en iyi duyulan):
+
+Вероятно, это {0}.
+Muhtemelen {0}.
+
+Производитель: {0}
+Üretici: {0}
+
+Подключено, вероятно, {0}
+Bağlı, muhtemelen {0}
+
+Само называет себя: {0}
+Kendisine verdiği ad: {0}
+
+Колонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.
+Hoparlörler, müzik çalarlar, alıcılar ve radyolar internetten ve telefondan müzik çalmak için ağa bağlanır. Bu tek başına izinsiz giriş belirtisi değildir.
+
+Как проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+Nasıl kontrol edilir: fişini çekin ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.
+
+Холодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.
+Buzdolapları, klimalar, çamaşır makineleri ve mutfak aletleri, süpürgeler, Wi-Fi'li prizler ve lambalar kendi uygulamalarıyla bağlantıda kalır, bu yüzden ağda görünürler. Bu tek başına izinsiz giriş belirtisi değildir.
+
+Чтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {#0}.
+Kime ait olduğunu anlamak için: telefonda Ayarlar, Wi-Fi, kendi ağınızı açın ve IP adresini {0} ile karşılaştırın.
+
+Затем F2 на этой строке, чтобы вписать имя.
+Sonra ad vermek için bu satırda F2'ye basın.
+
+Но есть и другой признак: {0} говорит, что это {1}.
+Ama başka bir belirti var: {0} bunun {1} olduğunu söylüyor.
+
+Сетью на этом компьютере управляет ещё и {#0}. Если в нём есть список разрешённых программ, добавьте туда {#1}: входящие UDP 67 и 68, только местная сеть.
+Bu bilgisayarda ağı {0} da yönetiyor. İzin verilen programlar listesi varsa oraya {1} ekleyin: gelen UDP 67 ve 68, yalnızca yerel ağ.
+
+Слышно точек Wi-Fi: {%0}. Какая сеть ваша, понять не удалось: выберите её в списке "Ваша сеть".
+Duyulan Wi-Fi erişim noktaları: {0}. Hangi ağın sizin olduğu belirlenemedi: "Ağınız" listesinden seçin.
+
+Если в доме несколько своих сетей, меняйте канал у одной, а потом нажмите "Проверить каналы" снова: иначе обе могут оказаться на одном канале.
+Evde birden fazla ağınız varsa birinin kanalını değiştirin, sonra yeniden "Kanalları kontrol et" düğmesine basın: yoksa ikisi de aynı kanala düşebilir.
+
+{0} подключается: {1}
+{0} bağlanıyor: {1}
+
+В вашем списке: {0}
+Listenizde: {0}
+
+Расследование: {0}
+Araştırma: {0}
+
+Порт свича {0}: {1}
+Switch portu {0}: {1}
+
+Скорость: {#0}, с такой скоростью этот компьютер подключён к сети.{1}
+Hız: {0}, bu bilgisayar ağa bu hızla bağlı.{1}
+
+Скорость: {#0} от этого компьютера до устройства.
+Hız: {0}, bu bilgisayardan cihaza.
+
+Измерено по времени ответа, это самое медленное место на пути.{0}
+Yanıt süresine göre ölçüldü, bu yoldaki en yavaş yerdir.{0}
+
+Скорость: неизвестна, устройство не в сети.{0}
+Hız: bilinmiyor, cihaz çevrimdışı.{0}
+
+Скорость: измеряется, подождите немного.{0}
+Hız: ölçülüyor, bekleyin.{0}
+
+Скорость: измерить не удалось, устройство не отвечает на большие запросы.{0}
+Hız: ölçülemedi, cihaz büyük isteklere yanıt vermiyor.{0}
+
+Скорость ещё не измерена: нажмите кнопку "{0}".{1}
+Hız henüz ölçülmedi: "{0}" düğmesine basın.{1}
+
+Запущена без установки. Настройки и названия устройств лежат здесь: {#0}
+Kurulmadan çalışıyor. Ayarlar ve cihaz adları burada: {0}
+
+Программа кипрской компании KDG Gold, {#0}
+Kıbrıs şirketi KDG Gold'un programı, {0}
+
+Бесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+Evde ve işte ücretsiz: istediğiniz kadar bilgisayarda, kayıt olmadan.
+
+Лицензия Apache 2.0, без гарантий.
+Apache 2.0 lisansı, garanti yok.
+
+Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
+Gerçek program imzalıdır: dosyaya sağ tıklama > Özellikler > Dijital İmzalar > {0}. İmza yoksa veya ad farklıysa sahtedir.
+
+Сама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. Пока открыта, слушает, кто просит адрес у роутера, и при сканировании спрашивает, кто в сети раздаёт адреса; доступ в брандмауэре для этого открывается на время работы и закрывается сам. В интернет обращается, только когда вы сами нажимаете "Обновить базу производителей": скачивает её с сайта IEEE. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Kendiliğinden hiçbir yere bir şey göndermez. Bir cihazı tanımak için ağınızda cihazın herkese gösterdiğini okur: ad, ana sayfa, sertifika. Hiçbir yerde oturum açmayı denemez. Açıkken router'dan kimin adres istediğini dinler, tararken de ağda adresleri kimin dağıttığını sorar; bunun için güvenlik duvarındaki erişim yalnızca çalışma süresince açılır ve kendiliğinden kapanır. İnternete yalnızca siz "Üretici veritabanını güncelle" seçtiğinizde çıkar: onu IEEE sitesinden indirir. MAC araması web tarayıcısını açar ve yalnızca adresin başını iletir.
+
+Список устройств и имён:
+Cihaz ve ad listesi:
+
+База производителей (IEEE): от {#0}, записей {%1}.
+Üretici veritabanı (IEEE): {0}, kayıtlar: {1}.
+
+Открытые базы признаков от {#0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
+Açık tanıma veritabanları, {0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
+
+Данные свича {0} ({#1}), прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
+{0} ({1}) switch'inin verileri, okunma {2}. Port hızı gösterilir: arkasında bir Wi-Fi erişim noktası veya basit switch varsa cihazların kendi hızı farklı olabilir.{3}
+
+Ничего не подключено: {#0}.
+Bir şey takılı değil: {0}.
+
+Карта сети: {0}
+Ağ haritası: {0}
+
+Порты прочитаны {#0}.
+Portların okunması {0}.
+
+Сканирование {#0}.
+Tarama {0}.
+
+Сеть {#0}.
+Ağ {0}.
+
+На карте {0}.
+Haritada: {0}.
+
+адресов {%0}
+adresler: {0}
+
+не в сети: {%0}
+çevrimdışı: {0}
+
+Сейчас установлена версия {#0}{1}
+Kurulu sürüm: {0}{1}
+
+Не ответили: {0}
+Yanıt vermeyenler: {0}
+
+Впервые замечено: {0}.
+İlk görülme: {0}.
+
+{0} ({%1})
+{0} ({1})
+
+{%0}  {1}
+{0}  {1}
+
+сборка {0}
+derleme {0}
+
+язык {0}
+dil {0}
+
+Масштаб экрана {0}
+Ekran ölçeği {0}
+
+шрифт {0}
+yazı tipi {0}
+
+2,4 ГГц: оставьте канал {%0}.
+2,4 GHz: {0}. kanalda kalın.
+
+5 ГГц: оставьте канал {%0}.
+5 GHz: {0}. kanalda kalın.
+
+2,4 ГГц: переключите с канала {%0} на канал {%1}.
+2,4 GHz: {0}. kanal yerine {1}. kanalı seçin.
+
+5 ГГц: переключите с канала {%0} на канал {%1}.
+5 GHz: {0}. kanal yerine {1}. kanalı seçin.
+
+Сейчас мешают: {0}; там: {1}.
+Şu anda rahatsız edenler: {0}; orada: {1}.
+
+По косвенным признакам {0}.
+Dolaylı belirtilere göre: {0}.
+
+{%0} ({1})
+{0} ({1})
+
+Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+Kesin işaretlemek için: sağ tık, "Evet, bu...", ardından "Router" (kendinizin) veya "Sağlayıcı router'ı" seçin.
+
+сетевой аудиоплеер WiiM или другая с модулем Linkplay
+ağ ses oynatıcısı WiiM veya Linkplay modüllü başka bir cihaz
+
+WiiM или другая с модулем Linkplay
+WiiM veya Linkplay modüllü başka bir cihaz
+
+ИБП или управляемая розетка
+UPS veya kontrollü priz
+
+автоматика здания
+bina otomasyonu
+
+аудиокодер
+ses kodlayıcı
+
+вентиляция или вентилятор
+havalandırma veya vantilatör
+
+видеокодер
+video kodlayıcı
+
+видеосвязь
+görüntülü görüşme
+
+ворота или гараж
+bahçe kapısı veya garaj
+
+зарядка электромобиля
+elektrikli araç şarjı
+
+камера или видеодомофон
+kamera veya görüntülü kapı zili
+
+контроллер Wi-Fi
+Wi-Fi denetleyicisi
+
+контроль доступа
+geçiş kontrolü
+
+медиаплеер Kodi
+Kodi medya oynatıcısı
+
+медиасервер
+medya sunucusu
+
+межсетевой экран
+güvenlik duvarı cihazı
+
+очиститель воздуха
+hava temizleyici
+
+принт-сервер
+yazdırma sunucusu
+
+промышленный контроллер
+endüstriyel denetleyici
+
+пульт управления сервером
+sunucu yönetim konsolu
+
+роутер или модем
+router veya modem
+
+сервер виртуальных машин
+sanal makine sunucusu
+
+сетевой адаптер
+ağ bağdaştırıcısı
+
+сигнализация
+alarm sistemi
+
+сканер документов
+belge tarayıcı
+
+солнечная станция или накопитель
+güneş enerjisi sistemi veya batarya
+
+счётчик энергии
+enerji sayacı
+
+телефонный шлюз
+telefon ağ geçidi
+
+техника для бассейна или сауны
+havuz veya sauna ekipmanı
+
+умный замок
+akıllı kilit
+
+хранилище данных
+veri depolama
+
+{0} не может одновременно передавать и принимать (полудуплекс). Связь заметно медленнее обычной и с повторами.
+{0}: aynı anda gönderip alamıyor (half duplex). Bağlantı normalden belirgin şekilde yavaş ve tekrarlı.
+
+Wi-Fi, карта "{#0}".
+Wi-Fi, "{0}" bağdaştırıcısı.
+
+# Построчные записи, получены из многострочных
+
+В настройках роутера или точки доступа:
+Router'ın veya erişim noktasının ayarlarında:
+
+Что проверено
+Neler kontrol edildi
+
+Было {0}, стало {1}.
+Önce {0}, sonra {1}.
+
+Новых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Yeni: {2}, kaybolan: {3}, değişen: {4}, değişmeyen: {5}.{6}
+
+Похоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
+Bunlar farklı ağlar veya farklı adres aralıkları gibi görünüyor: neredeyse hepsi yeni veya kaybolmuş olacak.
+
+Пропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
+"Kayboldu", o sefer yanıt vermediği anlamına gelir: telefon uyuyor, bilgisayar kapalı olabilir.
+
+Хранить по {0} последних снимков каждой сети?
+Her ağın son {0} görüntüsü mü saklansın?
+
+Старых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
+Şimdi silinecek eski görüntüler: {1}. Geri getirilemezler.
+
+Вернуть их будет нельзя.
+Geri getirilemezler.
+
+Снимок не удалён:
+Görüntü silinemedi:
+
+Случайный адрес: устройство придумало его само, производителя по нему не узнать.
+Rastgele adres: cihaz onu kendisi uydurdu, üreticisi bundan anlaşılamaz.
+
+Так делают телефоны и планшеты, иногда ноутбуки.
+Telefonlar ve tabletler böyle yapar, bazen dizüstüler de.
+
+Этот блок адресов поделён между многими небольшими фирмами.
+Bu adres bloğu birçok küçük firma arasında paylaşılmış.
+
+Введите адрес целиком или не меньше 9 знаков.
+Tam adresi veya en az 9 karakter yazın.
+
+Производителя нет в базе от {0}.
+Üretici, {0} tarihli veritabanında yok.
+
+Обновите базу (меню Справка) или поищите в интернете.
+Veritabanını güncelleyin (Yardım menüsü) veya internette arayın.
+
+По одному производителю вид устройства не определить.
+Yalnızca üreticiye bakarak cihazın türü belirlenemez.
+
+Сейчас не отвечает: вывод по тому, что узнали раньше.
+Şu anda yanıt vermiyor: sonuç daha önce öğrenilenlere dayanıyor.
+
+Как проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
+Nasıl kontrol edilir: Wi-Fi'ye hangi cihazları bağladığınızı hatırlayın, kapatın ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.
+
+Если ничего подходящего нет, смените пароль Wi-Fi.
+Hiçbiri uymuyorsa Wi-Fi parolasını değiştirin.
+
+Что это, определить не удалось.
+Bunun ne olduğu belirlenemedi.
+
+Чаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
+Çoğu zaman şunlardır: akıllı priz veya lamba, ev aleti, kamera, telefon, güvenlik duvarıyla kapalı dizüstü.{0}
+
+Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.
+Bunun ne olduğu belli değil: cihazın web sayfası var, çift tıklamayla açılır.
+
+Чаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.
+Çoğu zaman bir router veya Wi-Fi erişim noktası, kamera, yazıcı, müzik çalar veya radyo ya da akıllı ev cihazıdır.
+
+Через этот роутер компьютер выходит в интернет.
+Bilgisayar internete bu router üzerinden çıkıyor.
+
+{0}Чтобы пометить точно: правый щелчок, "Да, это оно...", и выбрать "Роутер" (свой) или "Роутер провайдера".
+{0}Kesin olarak işaretlemek için: sağ tıklama, "Evet, bu..." ve "Router" (sizin) ya da "Sağlayıcı router'ı" seçin.
+
+У этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
+Bu markada televizyon, telefon, buzdolabı, çamaşır makinesi, soundbar veya klima olabilir.
+
+У этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
+Bu markada Mac, iPhone, iPad, Apple TV veya HomePod hoparlör olabilir.
+
+У этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
+Bu markada Pixel telefon, Chromecast, Nest hoparlör veya sensör olabilir.
+
+Устройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
+Cihaz Chromecast kabul ediyor. Televizyon, TV kutusu, hoparlör, soundbar veya müzik çalar olabilir.
+
+Устройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
+Cihaz AirPlay kabul ediyor. Hoparlör, müzik çalar, alıcı, Apple TV veya televizyon olabilir.
+
+Колонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
+Hoparlörler, müzik çalarlar, alıcılar ve radyolar internetten ve telefondan müzik çalmak için ağa bağlanır. Bu tek başına izinsiz giriş belirtisi değildir.{0}
+
+Холодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
+Buzdolapları, klimalar, çamaşır makineleri ve mutfak aletleri, süpürgeler, Wi-Fi'li prizler ve lambalar kendi uygulamalarıyla bağlantıda kalır, bu yüzden ağda görünürler. Bu tek başına izinsiz giriş belirtisi değildir.{0}
+
+Чтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.
+Kime ait olduğunu anlamak için: telefonda Ayarlar, Wi-Fi, kendi ağınızı açın ve IP adresini {0} ile karşılaştırın.
+
+Список устройств повреждён. {0}
+Cihaz listesi bozuk. {0}
+
+Повреждённый файл сохранён:
+Bozuk dosya saklandı:
+
+Сканер не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней второго раздатчика адресов. Остальное работает как обычно.
+Tarayıcı iki şeyi görmüyor: şu anda ağa kimin bağlandığını ve ağda ikinci bir DHCP sunucusu olup olmadığını. Geri kalan her şey her zamanki gibi çalışıyor.
+
+{0}Причина: Windows отметила эту сеть как общественную, например как в кафе, и держит входы закрытыми.
+{0}Neden: Windows bu ağı kafedeki gibi ortak ağ olarak işaretlemiş ve gelen bağlantıları kapalı tutuyor.
+
+Если это ваша домашняя или рабочая сеть, отметьте её как частную: Параметры, Сеть и Интернет, Свойства подключения, "Частные" (Private). Потом закройте и снова откройте сканер. В чужой сети лучше оставить как есть.
+Bu ev veya iş ağınızsa özel olarak işaretleyin: Ayarlar, Ağ ve İnternet, Bağlantı özellikleri, "Özel". Sonra tarayıcıyı kapatıp yeniden açın. Yabancı bir ağda olduğu gibi bırakmak daha iyidir.
+
+Сетью на этом компьютере управляет ещё и {0}. Если в нём есть список разрешённых программ, добавьте туда {1}: входящие UDP 67 и 68, только местная сеть.
+Bu bilgisayarda ağı {0} da yönetiyor. İzin verilen programlar listesi varsa oraya {1} ekleyin: gelen UDP 67 ve 68, yalnızca yerel ağ.
+
+Прошлый запуск программы{0} закончился сбоем.
+Programın önceki çalışması{0} arızayla sona erdi.
+
+1. Откройте страницу настроек свича в браузере.
+1. Switch'in ayar sayfasını web tarayıcısında açın.
+
+2. Найдите раздел Diagnostics, а в нём Copper Test, Cable Test или Cable Diagnostics.
+2. Diagnostics bölümünü, içinde de Copper Test, Cable Test veya Cable Diagnostics öğesini bulun.
+
+3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.
+3. Kablonun takılı olduğu portu seçin. Switch tarayıcıya bağlıysa port numarası ağ haritasında görünür.
+
+4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
+4. Testi başlatın. Bu porttaki bağlantı birkaç saniye kesilir, bu yüzden kopyalamanın yapıldığı veya bu bilgisayarın çalıştığı portu test etmeyin.
+
+OK - кабель целый.
+OK - kabloda sorun yok.
+
+Open - обрыв, или на другом конце ничего не подключено. Рядом обычно указано расстояние.
+Open - kopukluk var veya diğer uca bir şey takılı değil. Yanında genellikle mesafe yazar.
+
+Short - замыкание между жилами.
+Short - teller arasında kısa devre.
+
+Если кабель очень короткий или устройство на другом конце выключено, результат бывает неточным.
+Kablo çok kısaysa veya diğer uçtaki cihaz kapalıysa sonuç kesin olmayabilir.
+
+2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.
+2. SNMP bölümünü, içinde de Communities öğesini bulun. Bölüm ayrı veya Management, System, Administration ya da Security içinde olabilir.
+
+3. Включите SNMP, версия 2c.
+3. SNMP'yi açın, sürüm 2c.
+
+4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.
+4. Bir erişim sözcüğü (community) uydurun ve yalnızca okuma hakkıyla ekleyin: Read Only. Parolanızı veya public sözcüğünü kullanmayın: onu herkes bilir, bazı switch'lerde fabrikadan ayarlıdır.
+
+5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.
+5. Switch izin veriyorsa erişimi yalnızca bu bilgisayarın adresinden bırakın.
+
+6. Сохраните настройки, чтобы они остались после выключения свича.
+6. Switch kapatıldıktan sonra kalması için ayarları kaydedin.
+
+7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
+7. Switch'in adresini ve bu sözcüğü tarayıcıya yazın: "Tarama" menüsü, "Switch portları...".
+
+Настройки не сохранены:
+Ayarlar kaydedilemedi:
+
+Список устройств не прочитан:
+Cihaz listesi okunamadı:
+
+Список устройств не сохранён:
+Cihaz listesi kaydedilemedi:
+
+{0} с прошлого сканирования ({1}).
+{0}, son taramadan beri ({1}).
+
+Проверяю глубже, это займёт до полуминуты...
+Daha dikkatli kontrol ediliyor, en fazla yarım dakika...
+
+База производителей не обновлена:
+Üretici veritabanı güncellenmedi:
+
+Прежняя база ({1}) цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес standards-oui.ieee.org, порт 443.
+Önceki veritabanı ({1}) sağlam ve çalışıyor. İnterneti ve güvenlik duvarının programı engelleyip engellemediğini kontrol edin: standards-oui.ieee.org, port 443 gerekir.
+
+Безопаснее закрыть программу и открыть её обычным щелчком.
+Programı kapatıp normal tıklamayla açmak daha güvenlidir.
+
+Чтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}
+Klasörleri okumak için Windows her cihaza yönetici hesabınızı kendisi sunar. Kendi ağınızda bunda genellikle sakınca yoktur. Yabancı veya ortak bir ağda kötü niyetli bir cihaz bundan yararlanmaya çalışabilir.{1}
+
+Прочитать общие папки?
+Paylaşılan klasörler okunsun mu?
+
+Не открылось: {0} {1}
+Açılamadı: {0} {1}
+
+Удалить из списка: {0}?
+Listeden kaldırılsın mı: {0}?
+
+Имя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.
+Ad ve yorum silinir. Cihaz çevrimiçiyse sonraki tarama onu yeniden bulur.
+
+Файл не сохранён:
+Dosya kaydedilemedi:
+
+Файл не читается:
+Dosya okunamıyor:
+
+Запущена без установки. Настройки и названия устройств лежат здесь: {0}
+Kurulmadan çalışıyor. Ayarlar ve cihaz adları burada: {0}
+
+Сначала щёлкните на карте по устройству.
+Önce haritada bir cihaza tıklayın.
+
+Можно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
+Nerede durduğunu yazabilirsiniz: "2. kat", "salon", "kazan dairesi".
+
+Не сохранилось:
+Kaydedilemedi:
+
+Сохранено:
+Kaydedildi:
+
+Открыть?
+Açılsın mı?
+
+Принтер не найден или не отвечает.
+Yazıcı bulunamadı veya yanıt vermiyor.
+
+Карту можно сохранить в PDF.
+Harita PDF olarak kaydedilebilir.
+
+Не напечаталось:
+Yazdırılamadı:
+
+Удалить {0}?
+{0} kaldırılsın mı?
+
+Он уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+Arkasından her şeyi temizler: dosyalarını, ayarlarını, kısayollarını, kayıt defteri girdilerini ve güvenlik duvarı izinlerini.
+
+Список не сохранён, поэтому ничего не удаляю:
+Liste kaydedilemedi, bu yüzden hiçbir şey kaldırılmıyor:
+
+Сканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
+Kıbrıs şirketi KDG Gold'un ağ tarayıcısı. Evde ve işte ücretsiz: istediğiniz kadar bilgisayarda, kayıt olmadan.
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки, серийный номер.
+Gönderilmeyenler: tam MAC adresi, ağınızdaki adresler, cihazın adı, sizin verdiğiniz adlar ve yorumlar, klasörler, seri numarası.
+
+Сервер, как любой сайт, видит ваш адрес в интернете. Сам адрес он не записывает, только отпечаток, чтобы одна сеть не голосовала дважды.
+Her site gibi sunucu da internet adresinizi görür. Adresin kendisini değil, yalnızca özetini kaydeder, böylece bir ağ iki kez oy veremez.
+
+Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.
+Yönetilebilir bir switch her portunda ne olduğunu ve hızını bilir. Tarayıcı bunu okuyup haritada gösterir. Switch'in kendisinde hiçbir şeyi değiştirmez.
+
+В настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
+Switch ayarlarında yalnızca okuma erişimli SNMP 2c sürümü açık olmalı. Erişim sözcüğünü kendiniz uydurur ve orada da ayarlarsınız.
+
+Браузер не открылся. Адрес страницы:
+Web tarayıcısı açılmadı. Sayfanın adresi:
+
+Порты прочитаны, но запомнить этот свич нельзя.
+Portlar okundu, ama bu switch hatırlanamaz.
+
+Он в другой сети, за роутером, и сканер не видит его MAC. А без этого нельзя проверить, что слово доступа получает тот же самый свич.
+Başka bir ağda, router'ın arkasında ve tarayıcı onun MAC'ini görmüyor. Bu olmadan erişim sözcüğünün aynı switch'e gittiği kontrol edilemez.
+
+Было в сети, последние сначала:
+Çevrimiçi olduğu zamanlar, en yeniden başlayarak:
+
+Записывается, когда сканер проверяет сеть. Подробная история получается, если включено "Следить за сетью".
+Tarayıcı ağı kontrol ettiğinde kaydedilir. "Ağı izle" açıksa ayrıntılı geçmiş tutulur.
+
+Сначала дайте этому компьютеру имя (F2), если он ваш.
+Sizinse önce bu bilgisayara bir ad verin (F2).
+
+Команда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
+Komut ona Windows hesabınızın oturum bilgisini gönderir. Yabancı veya bilinmeyen bir cihaza gönderilmemelidir.
+
+{0} компьютер {1} через минуту?
+{0}: bilgisayar {1}, bir dakika sonra?
+
+Несохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+Üzerindeki kaydedilmemiş belgeler kaybolur. Hakları kontrol etmek için ona Windows hesabınızın oturum bilgisi gönderilir. Bir dakika içinde vazgeçebilirsiniz: sağ tıklama, Kapat veya yeniden başlat, İptal et.
+
+{0}: команда не выполнена.
+{0}: komut başarısız oldu.
