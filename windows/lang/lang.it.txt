@@ -13,10 +13,10 @@ Per informazione
 Forse non lo sapeva
 
 \nВероятная причина: {0}
-Causa probabile: {0}
+\nCausa probabile: {0}
 
 \nЧто сделать: {0}
-Cosa fare: {0}
+\nCosa fare: {0}
 
 {0} Гбит/с
 {0} Gbit/s
@@ -30,8 +30,8 @@ scheda "{0}"
 Компьютер не получил адрес от роутера
 Il computer non ha ricevuto un indirizzo dal router
 
-{0} подключена, но адрес у неё временный: {1}. Такой Windows назначает сама, когда раздатчик адресов молчит.
-{0} è collegato, ma il suo indirizzo è provvisorio: {1}. Windows assegna da solo un indirizzo così quando nessun server DHCP risponde.
+{0} подключена, но адрес у неё временный: {1}. Такой компьютер назначает себе сам, когда раздатчик адресов молчит.
+{0} è collegato, ma il suo indirizzo è provvisorio: {1}. Il computer si assegna da solo un indirizzo così quando nessun server DHCP risponde.
 
 роутер выключен или завис, кабель включён не в тот порт, или в роутере отключена раздача адресов (DHCP).
 il router è spento o bloccato, il cavo è nella porta sbagliata oppure l'assegnazione degli indirizzi (DHCP) è disattivata nel router.
@@ -147,8 +147,8 @@ Allarghi l'intervallo di indirizzi nel router o divida la rete in due.
 занято {0} из {1}. Когда адреса закончатся, новые устройства не смогут подключиться.
 {0} su {1} sono occupati. Quando finiranno, i nuovi dispositivi non potranno collegarsi.
 
-Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s <карта> autoneg on.
-Riattivi la negoziazione automatica nelle impostazioni della connessione. Con un comando: sudo ethtool -s <scheda> autoneg on.
+Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s CARD autoneg on (вместо CARD - название карты).
+Riattivi la negoziazione automatica nelle impostazioni di connessione. Con un comando: sudo ethtool -s CARD autoneg on (al posto di CARD, il nome della scheda).
 
 Диспетчер устройств, Сетевые адаптеры, свойства этой карты, вкладка "Дополнительно", строка "Скорость и дуплекс": выберите "Автосогласование".
 Gestione dispositivi, Schede di rete, proprietà di questa scheda, scheda "Avanzate", riga "Speed & Duplex": scelga "Auto Negotiation".
@@ -300,7 +300,7 @@ Controlli di nuovo quando nessuno sta scaricando.{0}
 меньше 1 мс
 meno di 1 ms
 
-сеть "{0}", сигнал {1} дБм ({2}%), скорость {3}.
+сеть "{#0}", сигнал {1} дБм ({2}%), скорость {3}.
 rete "{0}", segnale {1} dBm ({2}%), velocità {3}.
 
 Компьютер держится за дальнюю точку Wi-Fi
@@ -378,10 +378,13 @@ Controlla di nuovo
 Эфир Wi-Fi: какая сеть ваша, понять не удалось. Выберите её на вкладке "Wi-Fi", кнопка "Проверить каналы".
 Etere Wi-Fi: impossibile capire quale rete è la sua. La scelga nella scheda "Wi-Fi", pulsante "Controlla canali".
 
+Эфир Wi-Fi не проверен.
+Etere Wi-Fi non controllato.
+
 Эфир Wi-Fi не проверен. {0}
 Etere Wi-Fi non controllato. {0}
 
-Эфир Wi-Fi: каналы сети "{0}".
+Эфир Wi-Fi: каналы сети "{#0}".
 Etere Wi-Fi: canali della rete "{0}".
 
 Список устройств: два устройства на одном адресе, второй раздатчик адресов, хранилища на Wi-Fi, свободные адреса.
@@ -511,7 +514,7 @@ qui si sente meglio
 Su di esso non si sentono altre reti.
 
 Рядом на нём {0}, но заметно более свободного канала нет.
-Vicino ci sono {0} su di esso, ma non c'è un canale chiaramente più libero.
+Vicino, sullo stesso canale: {0}, ma non c'è un canale chiaramente più libero.
 
 оставьте канал {0}. {1}
 tenere il canale {0}. {1}
@@ -709,10 +712,10 @@ Inserisca il modello dall'etichetta o spunti "Modello sconosciuto".
 Troppo corto. Serve il modello intero, come sull'etichetta.
 
 !Это описание, а не модель. Своё название впишите ниже, в "Моё название".
-!È una descrizione, non un modello. Scriva il suo nome più sotto, in "Il mio nome".
+!È una descrizione, non un modello. Scriva un nome per il dispositivo più sotto, in "Nome personale".
 
 Это описание, а не модель. Своё название впишите ниже, в "Моё название".
-È una descrizione, non un modello. Scriva il suo nome più sotto, in "Il mio nome".
+È una descrizione, non un modello. Scriva un nome per il dispositivo più sotto, in "Nome personale".
 
 !Это марка, а нужна модель: посмотрите на наклейке.
 !È una marca, ma serve il modello: guardi l'etichetta.
@@ -760,7 +763,7 @@ Marca
 Modello
 
 Моё название
-Il mio nome
+Nome personale
 
 Не знаю модель
 Modello sconosciuto
@@ -784,10 +787,10 @@ Copi il modello dall'etichetta sotto o dietro: la riga Model o M/N, non S/N. Per
 Modello:
 
 Моё название:
-Il mio nome:
+Nome personale:
 
-Любое, как вам удобно: "Телевизор в спальне". Видите только вы.
-Come le è comodo: "TV in camera". Lo vede solo lei.
+Любое, как вам удобно: "Телевизор в спальне". В интернет не уходит.
+Come le è comodo: "TV in camera". Non viene inviato in internet.
 
 Убрать ответ
 Rimuovi la risposta
@@ -1042,7 +1045,7 @@ dopo
 prima
 
 Удалить отмеченный
-Elimina selezionate
+Elimina la selezionata
 
 новое
 nuovo
@@ -1065,14 +1068,14 @@ Per ora c'è solo un'istantanea. Scansioni ancora e si potranno confrontare.
 Отмечено снимков: {0}. Чтобы сравнить, отметьте два.
 Istantanee selezionate: {0}. Per confrontare ne selezioni due.
 
-Было {0}, стало {1}.\nНовых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Было {0}, стало {1}.\nНовых: {2}, пропало: {3}, изменилось: {4}, без изменений: {5}.{6}
 Prima {0}, dopo {1}.\nNuovi: {2}, scomparsi: {3}, cambiati: {4}, invariati: {5}.{6}
 
 \nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
-Sembrano reti diverse o intervalli di indirizzi diversi: quasi tutto risulterà nuovo o scomparso.
+\nSembrano reti diverse o intervalli di indirizzi diversi: quasi tutto risulterà nuovo o scomparso.
 
 \nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
-Scomparso significa che quella volta non ha risposto: un telefono poteva dormire, un computer essere spento.
+\nScomparso significa che quella volta non ha risposto: un telefono poteva dormire, un computer essere spento.
 
 Хранить по {0} последних снимков каждой сети?\n\nСтарых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
 Conservare le ultime {0} istantanee di ogni rete?\n\nVecchie istantanee da eliminare ora: {1}. Non si possono ripristinare.
@@ -1084,7 +1087,7 @@ Eliminare questa istantanea?
 Eliminare queste istantanee?
 
 {0}\n\n{1}\n\nВернуть их будет нельзя.
-{0}\n\n{1}\n\nNon si possono ripristinare.
+{0}\n\n{1}\n\nQuesta operazione è irreversibile.
 
 Снимок не удалён:\n{0}
 L'istantanea non è stata eliminata:\n{0}
@@ -1348,10 +1351,10 @@ Questo blocco di indirizzi è diviso tra molte piccole aziende.\nInserisca l'ind
 Il produttore non è nel database del {0}.\nAggiorni il database (menu Aiuto) o cerchi in internet.
 
 \nПо одному производителю вид устройства не определить.
-Solo dal produttore non si può capire il tipo di dispositivo.
+\nSolo dal produttore non si può capire il tipo di dispositivo.
 
 \nВероятно, это {0}.
-Probabilmente {0}.
+\nProbabilmente {0}.
 
 телевизор или Roku
 TV o Roku
@@ -1393,7 +1396,7 @@ Lei ha confermato: {0}.
 {0}, codice {1}
 
 \nСейчас не отвечает: вывод по тому, что узнали раньше.
-Ora non risponde: la conclusione si basa su quanto appreso prima.
+\nOra non risponde: la conclusione si basa su quanto appreso prima.
 
 камера или видеорегистратор
 telecamera o videoregistratore
@@ -1423,7 +1426,7 @@ cartelle condivise
 accesso SSH
 
 \nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.
-Come controllare: ricordi quali dispositivi ha collegato al Wi-Fi, li spenga e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.\nSe nulla corrisponde, cambi la password del Wi-Fi.
+\nCome controllare: ricordi quali dispositivi ha collegato al Wi-Fi, li spenga e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.\nSe nulla corrisponde, cambi la password del Wi-Fi.
 
 Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
 Non è stato possibile capire cos'è.\nPiù spesso si tratta di: una presa o lampada smart, un elettrodomestico, una telecamera, un telefono, un portatile con il firewall chiuso.{0}
@@ -1444,31 +1447,31 @@ Il computer va in internet attraverso questo router.\n{0}Per segnarlo con certez
 Da indizi indiretti
 
 \nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
-Di questa marca può essere un televisore, telefono, frigorifero, lavatrice, soundbar o climatizzatore.
+\nDi questa marca può essere un televisore, telefono, frigorifero, lavatrice, soundbar o climatizzatore.
 
 \nУ этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
-Di questa marca può essere un Mac, iPhone, iPad, Apple TV o altoparlante HomePod.
+\nDi questa marca può essere un Mac, iPhone, iPad, Apple TV o altoparlante HomePod.
 
 \nУ этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
-Di questa marca può essere un telefono Pixel, Chromecast, altoparlante o sensore Nest.
+\nDi questa marca può essere un telefono Pixel, Chromecast, altoparlante o sensore Nest.
 
 \nУстройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
-Il dispositivo accetta Chromecast. Può essere un televisore, decoder TV, altoparlante, soundbar o lettore audio.
+\nIl dispositivo accetta Chromecast. Può essere un televisore, decoder TV, altoparlante, soundbar o lettore audio.
 
 \nУстройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
-Il dispositivo accetta AirPlay. Può essere un altoparlante, lettore audio, sintoamplificatore, Apple TV o televisore.
+\nIl dispositivo accetta AirPlay. Può essere un altoparlante, lettore audio, sintoamplificatore, Apple TV o televisore.
 
 \nКолонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
-Altoparlanti, lettori audio, sintoamplificatori e radio si collegano alla rete per riprodurre musica da internet e dal telefono. Di per sé non è segno di intrusione.{0}
+\nAltoparlanti, lettori audio, sintoamplificatori e radio si collegano alla rete per riprodurre musica da internet e dal telefono. Di per sé non è segno di intrusione.{0}
 
 \nКак проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
-Come controllare: lo stacchi dalla presa e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.
+\nCome controllare: lo stacchi dalla presa e scansioni di nuovo. Se la riga diventa "non in rete", è quello. Poi prema F2 per scrivere un nome.
 
 \nХолодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
-Frigoriferi, climatizzatori, lavatrici ed elettrodomestici da cucina, aspirapolvere, prese e lampade con Wi-Fi restano in contatto con la loro app, per questo si vedono in rete. Di per sé non è segno di intrusione.{0}
+\nFrigoriferi, climatizzatori, lavatrici ed elettrodomestici da cucina, aspirapolvere, prese e lampade con Wi-Fi restano in contatto con la loro app, per questo si vedono in rete. Di per sé non è segno di intrusione.{0}
 
 \nЧтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.\nЗатем F2 на этой строке, чтобы вписать имя.
-Per sapere di chi è: sul telefono apra Impostazioni, Wi-Fi, la sua rete e confronti l'indirizzo IP con {0}.\nPoi prema F2 su questa riga per scrivere un nome.
+\nPer sapere di chi è: sul telefono apra Impostazioni, Wi-Fi, la sua rete e confronti l'indirizzo IP con {0}.\nPoi prema F2 su questa riga per scrivere un nome.
 
 Загружена прошлая версия.
 È stata caricata la versione precedente.
@@ -1483,7 +1486,7 @@ L'elenco dei dispositivi è danneggiato. {0}\nIl file danneggiato è stato conse
 Stato
 
 Моё имя
-Il mio nome
+Nome personale
 
 Уверенность
 Certezza
@@ -1699,7 +1702,7 @@ Certezza: {0}.
 Coincide: {0}.
 
 \nНо есть и другой признак: {0} говорит, что это {1}.
-Ma c'è un altro indizio: {0} dice che è {1}.
+\nMa c'è un altro indizio: {0} dice che è {1}.
 
 имя: {0}
 nome: {0}
@@ -1872,8 +1875,8 @@ L'esecuzione precedente del programma{0} è finita con un guasto.\n{1}
 Картинка к сообщению
 Immagine per il messaggio
 
-Чтобы скрыть лишнее, например имена или адреса, обведите это место мышью: оно закрасится чёрным.
-Per nascondere qualcosa, per esempio nomi o indirizzi, cerchi quella zona con il mouse: verrà annerita.
+Чтобы скрыть имена или адреса, выделите их мышью: нажмите в одном углу и протяните до противоположного. Прямоугольник закрасится чёрным.
+Per nascondere nomi o indirizzi, li selezioni con il mouse: prema in un angolo e trascini fino a quello opposto. Il rettangolo verrà annerito.
 
 Готово
 Fatto
@@ -1929,8 +1932,8 @@ o incolli una schermata: Ctrl+V
 Ваша почта, если нужен ответ:
 E-mail per la risposta:
 
-Уходит то же, что видно в этом окне, без вашего текста и картинок. Выключается в меню Справка
-Si invia ciò che si vede in questa finestra, senza il suo testo né immagini. Si disattiva nel menu Aiuto
+Будут уходить описание сбоя и сведения о программе и компьютере, без вашего текста и картинок. Включится, когда вы отправите это сообщение. Выключается в меню Справка
+Verranno inviati la descrizione dell'errore e i dati sul programma e sul computer, senza il suo testo né immagini. Si attiva quando invia questo messaggio. Si disattiva nel menu Aiuto
 
 В программе произошла ошибка, это наша вина. Помогите её исправить: напишите, что вы делали перед этим. Если программа ведёт себя странно, закройте её и откройте снова.
 Nel programma si è verificato un errore, è colpa nostra. Ci aiuti a correggerlo: scriva cosa stava facendo prima. Se il programma si comporta in modo strano, lo chiuda e lo riapra.
@@ -1944,8 +1947,8 @@ Cosa manca o cosa potrebbe essere più comodo?
 Программа сама ничего не отправляет.
 Il programma non invia nulla da solo.
 
-Уйдёт только то, что видно в этом окне, и только когда вы нажмёте "Отправить".
-Si invia solo ciò che si vede in questa finestra, e solo quando preme "Invia".
+Уйдёт только то, что видно в этом окне, и номер версии программы. Только когда вы нажмёте "Отправить".
+Si inviano solo ciò che si vede in questa finestra e il numero di versione del programma. Solo quando preme "Invia".
 
 Скопировано.
 Copiato.
@@ -2436,8 +2439,8 @@ Bluetooth: {0} non ha risposto. Sblocchi il dispositivo vicino al computer, aggi
 Bluetooth: ошибка. {0}
 Bluetooth: errore. {0}
 
-Bluetooth рядом: {0}. Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
-Bluetooth nelle vicinanze: {0}. Qui si vedono anche i dispositivi di vicini e passanti: non sono collegamenti a lei. Telefoni, orologi e tag cambiano indirizzo per non essere tracciati. Modello di iPhone: clic destro sulla riga.
+Bluetooth рядом: {0}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Bluetooth nelle vicinanze: {0}. Qui si vedono anche i dispositivi di vicini e passanti: vederli non significa che siano collegati a lei. Telefoni, orologi e tag cambiano indirizzo per non essere tracciati. Modello di iPhone: clic destro sulla riga.
 
 Bluetooth на этом компьютере выключен. Включить можно в Параметрах Windows (Устройства, Bluetooth) или в Диспетчере устройств.
 Il Bluetooth è spento su questo computer. Si accende nelle Impostazioni di Windows (Dispositivi, Bluetooth) o in Gestione dispositivi.
@@ -2451,8 +2454,8 @@ Non è stato possibile leggere l'elenco USB. {0}
 Приёмников в этом компьютере нет.
 In questo computer non ci sono ricevitori inseriti.
 
-{0}Мыши, клавиатуры, геймпады и гарнитуры со своим радиоканалом, это не Bluetooth. Видны только приёмники, вставленные в этот компьютер.
-{0}Mouse, tastiere, gamepad e cuffie con radio propria, non è Bluetooth. Si vedono solo i ricevitori inseriti in questo computer.
+{0}Мыши, клавиатуры, геймпады и гарнитуры, которые работают не по Bluetooth, а через свой приёмник. Видны только приёмники, вставленные в этот компьютер.
+{0}Mouse, tastiere, gamepad e cuffie che usano un proprio ricevitore invece del Bluetooth. Si vedono solo i ricevitori inseriti in questo computer.
 
 (без имени)
 (senza nome)
@@ -2649,8 +2652,8 @@ In questo Windows i programmi si avviano subito con i diritti di amministratore,
 Больше не спрашивать
 Non chiedere più
 
-{0}\n\nЧтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}\n\nПрочитать общие папки?
-{0}\n\nPer leggere le cartelle, Windows stesso offrirà il suo account di amministratore a ogni dispositivo. Nella propria rete di solito non è un problema. In una rete altrui o condivisa un dispositivo disonesto può provare ad approfittarne.{1}\n\nLeggere le cartelle condivise?
+{0}\n\nЧтобы прочитать папки, Windows сама предъявит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети вредоносное устройство может этим воспользоваться.{1}\n\nПрочитать общие папки?
+{0}\n\nPer leggere le cartelle, Windows stesso si autenticherà su ogni dispositivo con il suo account di amministratore. Nella propria rete di solito non è un problema. In una rete altrui o condivisa un dispositivo malevolo può approfittarne.{1}\n\nLeggere le cartelle condivise?
 
 Папки свёрнуты
 Cartelle compresse
@@ -2670,8 +2673,14 @@ Leggo le cartelle condivise: {0}
 . Без списка: {0}
 . Senza elenco: {0}
 
+Папка не открыта: {0}
+Cartella non aperta: {0}
+
 Без списка: {0}
 Senza elenco: {0}
+
+. Проверены не все папки: {0}
+. Non tutte le cartelle sono state controllate: {0}
 
 . Закрытых папок: {0}
 . Cartelle chiuse: {0}
@@ -2685,7 +2694,7 @@ Selezioni un dispositivo nella tabella
 Расследовать: что это?
 Indaga: cos'è?
 
-Открыть папку {0}
+Открыть папку {#0}
 Apri cartella {0}
 
 Открыть в браузере
@@ -2728,7 +2737,7 @@ Sveglia (WoL)
 Quando era in rete...
 
 Моё название, место и комментарий...
-Il mio nome, posto e commento...
+Nome personale, posto e commento...
 
 Место для выбранных...
 Posto per i selezionati...
@@ -2824,7 +2833,7 @@ Dispositivi {0}.xml
 Il file non si può leggere:\n{0}
 
 Загружено в память: добавлено устройств {0}, обновлено имён {1}
-Caricato in memoria: {0} dispositivi aggiunti, {1} nomi aggiornati
+Caricato in memoria. Dispositivi aggiunti: {0}. Nomi aggiornati: {1}
 
 Узнавать имена устройств (DNS, NetBIOS, mDNS)
 Scopri i nomi dei dispositivi (DNS, NetBIOS, mDNS)
@@ -3228,11 +3237,11 @@ Le regole del firewall non sono state rimosse: {0}
 {0} удалён. Спасибо, что попробовали.
 {0} è stato rimosso. Grazie per averlo provato.
 
-Удалить {0}?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
-Rimuovere {0}?\n\nPulirà tutto ciò che è suo: i suoi file, le impostazioni, i collegamenti, le voci di registro e i permessi del firewall.
+Удалить {0}?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Список устройств и настройки удалятся у всех пользователей этого компьютера.
+Rimuovere {0}?\n\nPulirà tutto ciò che è suo: i suoi file, le impostazioni, i collegamenti, le voci di registro e i permessi del firewall. L'elenco dei dispositivi e le impostazioni verranno eliminati per tutti gli utenti di questo computer.
 
-Сохранить список с моими названиями и местами в "Документы" ({0})
-Salva l'elenco con i miei nomi e posti in "Documenti" ({0})
+Сохранить список устройств в "Документы" ({0}, подписано вами {1})
+Salva l'elenco dei dispositivi in "Documenti" ({0}, con nome dato da lei: {1})
 
 Удалить
 Rimuovi
@@ -3246,8 +3255,11 @@ L'elenco non è stato salvato, quindi non si rimuove nulla:\n{0}
 Открыть установленный
 Apri quello installato
 
-{0} {1}\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
-{0} {1}\nScanner di rete dell'azienda cipriota KDG Gold. Gratuito per casa e azienda: su un numero qualsiasi di computer, senza registrazione.
+{0} {1}\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nОрганизатор: Дмитрий Калиниченко
+{0} {1}\nScanner di rete dell'azienda cipriota KDG Gold. Gratuito per casa e azienda: su un numero qualsiasi di computer, senza registrazione.\nResponsabile del progetto: Dmitry Kalinichenko
+
+Организатор: Дмитрий Калиниченко
+Responsabile del progetto: Dmitry Kalinichenko
 
 Чем установленный сканер лучше
 Perché lo scanner installato è migliore
@@ -3258,14 +3270,14 @@ Anche quello portatile trova tutti i dispositivi. Quello installato vede due cos
 Что изменится в Windows
 Cosa cambierà in Windows
 
-На время работы сканер откроет в брандмауэре два входа: только для себя и только для местной сети. Закроете сканер, закроются и они. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-Mentre è in funzione, lo scanner apre due ingressi nel firewall: solo per sé e solo per la rete locale. Quando chiude lo scanner, si chiudono anch'essi. Il resto della protezione del computer non cambia. Windows ora chiederà conferma una volta.
+На время работы сканер откроет в брандмауэре два входа: только для себя и только для местных (частных) адресов. Закроете сканер, закроются и они. Открывает и закрывает их служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+Mentre è in funzione, lo scanner apre due ingressi nel firewall: solo per sé e solo per gli indirizzi locali (privati). Quando chiude lo scanner, si chiudono anch'essi. Li apre e li chiude un'attività pianificata di Windows, aggiunta dall'installazione. Il resto della protezione del computer non cambia. Windows ora chiederà conferma una volta.
 
-Удаление без следов
-Rimozione senza tracce
+Как удалить
+Come rimuoverlo
 
-Передумаете - сканер уберёт за собой всё: файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Мусора в системе не останется.
-Se cambia idea, lo scanner pulirà tutto ciò che è suo: file, impostazioni, collegamenti, voci di registro e permessi del firewall. Nel sistema non resterà sporcizia.
+Как любую программу, в параметрах Windows. Сканер уберёт за собой файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+Come ogni programma, nelle impostazioni di Windows. Lo scanner rimuoverà i suoi file, le impostazioni, i collegamenti, le voci di registro e i permessi del firewall.
 
 Установить
 Installa
@@ -3495,8 +3507,8 @@ Nessun dispositivo ha risposto alla richiesta: {0}
 \nНе ответили: {0}
 \nNon hanno risposto: {0}
 
-SNMP включён: {0}.{1}
-SNMP è attivo: {0}.{1}
+SNMP включён: {0}
+SNMP attivo: {0}
 
 . Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
 . Molto probabilmente SNMP in essi è disattivato o non supportato. I router di casa e del provider di solito non ce l'hanno.
@@ -3744,8 +3756,8 @@ Accesso SSH: {0}
 ноутбук
 portatile
 
-Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nКоманда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
-Prima dia un nome a questo computer (F2), se è suo.\n\nIl comando gli invia l'accesso del suo account Windows. Non va inviato a un dispositivo altrui o sconosciuto.
+Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nWindows предъявит ему вашу учётную запись. Чужому или незнакомому устройству эту команду посылать нельзя.
+Prima dia un nome a questo computer (F2), se è suo.\n\nWindows si autenticherà su di esso con il suo account. Non invii mai questo comando a un dispositivo altrui o sconosciuto.
 
 Выключить
 Spegnere
@@ -3753,8 +3765,8 @@ Spegnere
 Перезагрузить
 Riavviare
 
-{0} компьютер {1} через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
-{0} il computer {1} tra un minuto?\n\nI documenti non salvati su di esso andranno persi. Per verificare i diritti gli verrà inviato l'accesso del suo account Windows. Entro il minuto può ripensarci: clic destro, Spegni o riavvia, Annulla.
+{0} компьютер {1} через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав Windows предъявит ему вашу учётную запись. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+{0} il computer {1} tra un minuto?\n\nI documenti non salvati su di esso andranno persi. Per verificare i diritti, Windows si autenticherà su di esso con il suo account. Entro il minuto può ripensarci: clic destro, Spegni o riavvia, Annulla.
 
 {0} компьютер
 {0} il computer
@@ -3969,7 +3981,7 @@ Se in casa ha più reti sue, cambi il canale di una, poi prema ancora "Controlla
 {0} подключается: {1}
 {0} si collega: {1}
 
-В вашем списке: {0}
+В вашем списке: {#0}
 Nel suo elenco: {0}
 
 Расследование: {0}
@@ -3978,10 +3990,7 @@ Indagine: {0}
 Порт свича {0}: {1}
 Porta dello switch {0}: {1}
 
-Скорость: {#0}, с такой скоростью этот компьютер подключён к сети.{1}
-Velocità: {0}, a questa velocità è collegato alla rete questo computer.{1}
-
-Скорость: {#0} от этого компьютера до устройства.
+Скорость: {0} от этого компьютера до устройства.
 Velocità: {0} da questo computer al dispositivo.
 
 Измерено по времени ответа, это самое медленное место на пути.{0}
@@ -4014,8 +4023,8 @@ Licenza Apache 2.0, senza garanzia.
 Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
 Il programma autentico è firmato: clic destro sul file > Proprietà > Firme digitali > {0}. Se la firma manca o il nome è diverso, è un falso.
 
-Сама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. Пока открыта, слушает, кто просит адрес у роутера, и при сканировании спрашивает, кто в сети раздаёт адреса; доступ в брандмауэре для этого открывается на время работы и закрывается сам. В интернет обращается, только когда вы сами нажимаете "Обновить базу производителей": скачивает её с сайта IEEE. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Non invia nulla da solo. Per riconoscere un dispositivo, legge nella sua rete ciò che il dispositivo mostra a chiunque: nome, pagina iniziale, certificato. Non prova ad accedere da nessuna parte. Mentre è aperto, ascolta chi chiede un indirizzo al router, e durante la scansione chiede chi assegna gli indirizzi nella rete; per questo l'accesso nel firewall si apre solo mentre è in funzione e si chiude da solo. Va in internet solo quando lei preme "Aggiorna il database dei produttori": lo scarica dal sito IEEE. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
+Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.
+Per riconoscere un dispositivo, legge nella sua rete ciò che il dispositivo mostra a chiunque: nome, pagina iniziale, certificato. Chiede i nomi anche al server DNS impostato su questo computer. Non prova a indovinare le password.
 
 Список устройств и имён:
 Elenco dei dispositivi e dei nomi:
@@ -4026,7 +4035,7 @@ Database dei produttori (IEEE): del {0}, {1} voci.
 Открытые базы признаков от {#0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
 Database aperti di riconoscimento del {0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
 
-Данные свича {0} ({#1}), прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
+Данные свича {0} ({#1}) прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
 Dati dello switch {0} ({1}), letti alle {2}. È indicata la velocità della porta: se dietro c'è un punto di accesso Wi-Fi o uno switch semplice, quella dei dispositivi può essere diversa.{3}
 
 Ничего не подключено: {#0}.
@@ -4203,6 +4212,30 @@ archivio dati
 Wi-Fi, карта "{#0}".
 Wi-Fi, scheda "{0}".
 
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Доступ в брандмауэре для этого открывается на время работы и закрывается сам. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+Mentre è aperto, ascolta chi chiede un indirizzo al router, e all'avvio e durante la scansione chiede chi assegna gli indirizzi nella rete. Per questo l'accesso nel firewall si apre solo mentre è in funzione e si chiude da solo. Quando apre l'elenco delle cartelle condivise, Windows si autentica sul dispositivo con il suo account.
+
+Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Non invia da solo dati sulla sua rete. Va in internet solo quando lei aggiorna il database dei produttori (lo scarica dal sito IEEE), ci invia un messaggio o ha attivato i rapporti automatici sugli errori. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
+
+Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
+Ora non è possibile leggere l'elenco dei dispositivi, quindi non si può salvare:\n{0}
+
+Записанный файл не читается.
+Il file salvato non è leggibile.
+
+Список слишком большой
+L'elenco è troppo grande
+
+Файл программы изменился. Повторите.
+Il file del programma è cambiato. Riprovi.
+
+(адрес не из местной сети)
+(indirizzo fuori dalla rete locale)
+
+SNMP включён: {0}\nНе ответили: {1}
+SNMP attivo: {0}\nNon hanno risposto: {1}
+
 # Построчные записи, получены из многострочных
 
 В настройках роутера или точки доступа:
@@ -4214,7 +4247,7 @@ Cosa è stato controllato
 Было {0}, стало {1}.
 Prima {0}, dopo {1}.
 
-Новых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Новых: {2}, пропало: {3}, изменилось: {4}, без изменений: {5}.{6}
 Nuovi: {2}, scomparsi: {3}, cambiati: {4}, invariati: {5}.{6}
 
 Похоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
@@ -4230,7 +4263,7 @@ Conservare le ultime {0} istantanee di ogni rete?
 Vecchie istantanee da eliminare ora: {1}. Non si possono ripristinare.
 
 Вернуть их будет нельзя.
-Non si possono ripristinare.
+Questa operazione è irreversibile.
 
 Снимок не удалён:
 L'istantanea non è stata eliminata:
@@ -4394,8 +4427,8 @@ Il database precedente ({1}) è integro e funziona. Controlli internet e se il f
 Безопаснее закрыть программу и открыть её обычным щелчком.
 È più sicuro chiudere il programma e aprirlo con un clic normale.
 
-Чтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}
-Per leggere le cartelle, Windows stesso offrirà il suo account di amministratore a ogni dispositivo. Nella propria rete di solito non è un problema. In una rete altrui o condivisa un dispositivo disonesto può provare ad approfittarne.{1}
+Чтобы прочитать папки, Windows сама предъявит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети вредоносное устройство может этим воспользоваться.{1}
+Per leggere le cartelle, Windows stesso si autenticherà su ogni dispositivo con il suo account di amministratore. Nella propria rete di solito non è un problema. In una rete altrui o condivisa un dispositivo malevolo può approfittarne.{1}
 
 Прочитать общие папки?
 Leggere le cartelle condivise?
@@ -4445,8 +4478,8 @@ Non stampato:
 Удалить {0}?
 Rimuovere {0}?
 
-Он уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
-Pulirà tutto ciò che è suo: i suoi file, le impostazioni, i collegamenti, le voci di registro e i permessi del firewall.
+Он уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Список устройств и настройки удалятся у всех пользователей этого компьютера.
+Pulirà tutto ciò che è suo: i suoi file, le impostazioni, i collegamenti, le voci di registro e i permessi del firewall. L'elenco dei dispositivi e le impostazioni verranno eliminati per tutti gli utenti di questo computer.
 
 Список не сохранён, поэтому ничего не удаляю:
 L'elenco non è stato salvato, quindi non si rimuove nulla:
@@ -4484,14 +4517,20 @@ Registrato quando lo scanner controlla la rete. Una cronologia dettagliata si ti
 Сначала дайте этому компьютеру имя (F2), если он ваш.
 Prima dia un nome a questo computer (F2), se è suo.
 
-Команда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
-Il comando gli invia l'accesso del suo account Windows. Non va inviato a un dispositivo altrui o sconosciuto.
+Windows предъявит ему вашу учётную запись. Чужому или незнакомому устройству эту команду посылать нельзя.
+Windows si autenticherà su di esso con il suo account. Non invii mai questo comando a un dispositivo altrui o sconosciuto.
 
 {0} компьютер {1} через минуту?
 {0} il computer {1} tra un minuto?
 
-Несохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
-I documenti non salvati su di esso andranno persi. Per verificare i diritti gli verrà inviato l'accesso del suo account Windows. Entro il minuto può ripensarci: clic destro, Spegni o riavvia, Annulla.
+Несохранённые документы на нём пропадут. Для проверки прав Windows предъявит ему вашу учётную запись. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+I documenti non salvati su di esso andranno persi. Per verificare i diritti, Windows si autenticherà su di esso con il suo account. Entro il minuto può ripensarci: clic destro, Spegni o riavvia, Annulla.
 
 {0}: команда не выполнена.
 {0}: comando non riuscito.
+
+Список устройств сейчас не прочитать, сохранить его нельзя:
+Ora non è possibile leggere l'elenco dei dispositivi, quindi non si può salvare:
+
+Не ответили: {1}
+Non hanno risposto: {1}

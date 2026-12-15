@@ -13,10 +13,10 @@ Bilgi
 Bunu bilmiyor olabilirsiniz
 
 \nВероятная причина: {0}
-Olası neden: {0}
+\nOlası neden: {0}
 
 \nЧто сделать: {0}
-Ne yapmalı: {0}
+\nNe yapmalı: {0}
 
 {0} Гбит/с
 {0} Gbit/s
@@ -30,8 +30,8 @@ Ne yapmalı: {0}
 Компьютер не получил адрес от роутера
 Bilgisayar router'dan adres almadı
 
-{0} подключена, но адрес у неё временный: {1}. Такой Windows назначает сама, когда раздатчик адресов молчит.
-{0}: bağlı, ama adres geçici: {1}. Hiçbir DHCP sunucusu yanıt vermediğinde Windows böyle bir adresi kendisi atar.
+{0} подключена, но адрес у неё временный: {1}. Такой компьютер назначает себе сам, когда раздатчик адресов молчит.
+{0}: bağlı, ama adres geçici: {1}. Hiçbir DHCP sunucusu yanıt vermediğinde bilgisayar kendine böyle bir adres atar.
 
 роутер выключен или завис, кабель включён не в тот порт, или в роутере отключена раздача адресов (DHCP).
 router kapalı veya takılmış, kablo yanlış porta takılı ya da router'da adres dağıtımı (DHCP) kapalı.
@@ -147,8 +147,8 @@ Router'da adres aralığını genişletin veya ağı ikiye bölün.
 занято {0} из {1}. Когда адреса закончатся, новые устройства не смогут подключиться.
 Dolu adresler: {0} / {1}. Bittiğinde yeni cihazlar bağlanamaz.
 
-Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s <карта> autoneg on.
-Bağlantı ayarlarında hızın otomatik belirlenmesini geri açın. Komutla: sudo ethtool -s <bağdaştırıcı> autoneg on.
+Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s CARD autoneg on (вместо CARD - название карты).
+Bağlantı ayarlarında otomatik anlaşmayı yeniden açın. Komutla: sudo ethtool -s CARD autoneg on (CARD yerine kartın adı).
 
 Диспетчер устройств, Сетевые адаптеры, свойства этой карты, вкладка "Дополнительно", строка "Скорость и дуплекс": выберите "Автосогласование".
 Aygıt Yöneticisi, Ağ bağdaştırıcıları, bu kartın özellikleri, "Gelişmiş" sekmesi, "Speed & Duplex" satırı: "Auto Negotiation" seçin.
@@ -300,7 +300,7 @@ Kimse bir şey indirmezken yeniden kontrol edin.{0}
 меньше 1 мс
 1 ms'den az
 
-сеть "{0}", сигнал {1} дБм ({2}%), скорость {3}.
+сеть "{#0}", сигнал {1} дБм ({2}%), скорость {3}.
 "{0}" ağı, sinyal {1} dBm (%{2}), hız {3}.
 
 Компьютер держится за дальнюю точку Wi-Fi
@@ -378,10 +378,13 @@ Yeniden kontrol et
 Эфир Wi-Fi: какая сеть ваша, понять не удалось. Выберите её на вкладке "Wi-Fi", кнопка "Проверить каналы".
 Wi-Fi yayını: hangi ağın sizin olduğu belirlenemedi. "Wi-Fi" sekmesinde, "Kanalları kontrol et" düğmesinde seçin.
 
+Эфир Wi-Fi не проверен.
+Wi-Fi yayını kontrol edilmedi.
+
 Эфир Wi-Fi не проверен. {0}
 Wi-Fi yayını kontrol edilmedi. {0}
 
-Эфир Wi-Fi: каналы сети "{0}".
+Эфир Wi-Fi: каналы сети "{#0}".
 Wi-Fi yayını: "{0}" ağının kanalları.
 
 Список устройств: два устройства на одном адресе, второй раздатчик адресов, хранилища на Wi-Fi, свободные адреса.
@@ -709,10 +712,10 @@ Modeli etiketten yazın veya "Model bilinmiyor" seçin.
 Çok kısa. Etikette olduğu gibi tam model gerekli.
 
 !Это описание, а не модель. Своё название впишите ниже, в "Моё название".
-!Bu bir model değil, açıklama. Kendi adınızı aşağıya, "Benim adım" alanına yazın.
+!Bu bir model değil, açıklama. Cihaz için bir adı aşağıya, "Özel ad" alanına yazın.
 
 Это описание, а не модель. Своё название впишите ниже, в "Моё название".
-Bu bir model değil, açıklama. Kendi adınızı aşağıya, "Benim adım" alanına yazın.
+Bu bir model değil, açıklama. Cihaz için bir adı aşağıya, "Özel ad" alanına yazın.
 
 !Это марка, а нужна модель: посмотрите на наклейке.
 !Bu marka, model de gerekli: etikete bakın.
@@ -760,7 +763,7 @@ Marka
 Model
 
 Моё название
-Benim adım
+Özel ad
 
 Не знаю модель
 Model bilinmiyor
@@ -784,10 +787,10 @@ Modeli alttaki veya arkadaki etiketten yazın: Model veya M/N satırı, S/N değ
 Model:
 
 Моё название:
-Benim adım:
+Özel ad:
 
-Любое, как вам удобно: "Телевизор в спальне". Видите только вы.
-Size nasıl uygunsa: "Yatak odası TV". Yalnızca siz görürsünüz.
+Любое, как вам удобно: "Телевизор в спальне". В интернет не уходит.
+Size nasıl uygunsa: "Yatak odası TV". İnternete gönderilmez.
 
 Убрать ответ
 Yanıtı kaldır
@@ -1042,7 +1045,7 @@ sonra
 önce
 
 Удалить отмеченный
-Seçilenleri sil
+Seçileni sil
 
 новое
 yeni
@@ -1065,14 +1068,14 @@ Henüz görüntü yok. "Tara" düğmesine basın: her tam tarama kendiliğinden 
 Отмечено снимков: {0}. Чтобы сравнить, отметьте два.
 Seçili görüntüler: {0}. Karşılaştırmak için iki tane seçin.
 
-Было {0}, стало {1}.\nНовых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Было {0}, стало {1}.\nНовых: {2}, пропало: {3}, изменилось: {4}, без изменений: {5}.{6}
 Önce {0}, sonra {1}.\nYeni: {2}, kaybolan: {3}, değişen: {4}, değişmeyen: {5}.{6}
 
 \nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
-Bunlar farklı ağlar veya farklı adres aralıkları gibi görünüyor: neredeyse hepsi yeni veya kaybolmuş olacak.
+\nBunlar farklı ağlar veya farklı adres aralıkları gibi görünüyor: neredeyse hepsi yeni veya kaybolmuş olacak.
 
 \nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен.
-"Kayboldu", o sefer yanıt vermediği anlamına gelir: telefon uyuyor, bilgisayar kapalı olabilir.
+\n"Kayboldu", o sefer yanıt vermediği anlamına gelir: telefon uyuyor, bilgisayar kapalı olabilir.
 
 Хранить по {0} последних снимков каждой сети?\n\nСтарых снимков будет удалено сейчас: {1}. Вернуть их нельзя.
 Her ağın son {0} görüntüsü mü saklansın?\n\nŞimdi silinecek eski görüntüler: {1}. Geri getirilemezler.
@@ -1084,7 +1087,7 @@ Bu görüntü silinsin mi?
 Bu görüntüler silinsin mi?
 
 {0}\n\n{1}\n\nВернуть их будет нельзя.
-{0}\n\n{1}\n\nGeri getirilemezler.
+{0}\n\n{1}\n\nBu işlem geri alınamaz.
 
 Снимок не удалён:\n{0}
 Görüntü silinemedi:\n{0}
@@ -1348,10 +1351,10 @@ Bu adres bloğu birçok küçük firma arasında paylaşılmış.\nTam adresi ve
 Üretici, {0} tarihli veritabanında yok.\nVeritabanını güncelleyin (Yardım menüsü) veya internette arayın.
 
 \nПо одному производителю вид устройства не определить.
-Yalnızca üreticiye bakarak cihazın türü belirlenemez.
+\nYalnızca üreticiye bakarak cihazın türü belirlenemez.
 
 \nВероятно, это {0}.
-Muhtemelen {0}.
+\nMuhtemelen {0}.
 
 телевизор или Roku
 TV veya Roku
@@ -1393,7 +1396,7 @@ Siz onayladınız: {0}.
 {0}, kod {1}
 
 \nСейчас не отвечает: вывод по тому, что узнали раньше.
-Şu anda yanıt vermiyor: sonuç daha önce öğrenilenlere dayanıyor.
+\nŞu anda yanıt vermiyor: sonuç daha önce öğrenilenlere dayanıyor.
 
 камера или видеорегистратор
 kamera veya video kaydedici
@@ -1423,7 +1426,7 @@ paylaşılan klasörler
 SSH ile giriş
 
 \nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.
-Nasıl kontrol edilir: Wi-Fi'ye hangi cihazları bağladığınızı hatırlayın, kapatın ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.\nHiçbiri uymuyorsa Wi-Fi parolasını değiştirin.
+\nNasıl kontrol edilir: Wi-Fi'ye hangi cihazları bağladığınızı hatırlayın, kapatın ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.\nHiçbiri uymuyorsa Wi-Fi parolasını değiştirin.
 
 Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом.{0}
 Bunun ne olduğu belirlenemedi.\nÇoğu zaman şunlardır: akıllı priz veya lamba, ev aleti, kamera, telefon, güvenlik duvarıyla kapalı dizüstü.{0}
@@ -1444,31 +1447,31 @@ Bilgisayar internete bu router üzerinden çıkıyor.\n{0}Kesin olarak işaretle
 Dolaylı belirtilere göre
 
 \nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.
-Bu markada televizyon, telefon, buzdolabı, çamaşır makinesi, soundbar veya klima olabilir.
+\nBu markada televizyon, telefon, buzdolabı, çamaşır makinesi, soundbar veya klima olabilir.
 
 \nУ этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.
-Bu markada Mac, iPhone, iPad, Apple TV veya HomePod hoparlör olabilir.
+\nBu markada Mac, iPhone, iPad, Apple TV veya HomePod hoparlör olabilir.
 
 \nУ этой марки это может быть телефон Pixel, Chromecast, колонка Nest или датчик.
-Bu markada Pixel telefon, Chromecast, Nest hoparlör veya sensör olabilir.
+\nBu markada Pixel telefon, Chromecast, Nest hoparlör veya sensör olabilir.
 
 \nУстройство принимает Chromecast. Это может быть телевизор, ТВ-приставка, колонка, саундбар или аудиоплеер.
-Cihaz Chromecast kabul ediyor. Televizyon, TV kutusu, hoparlör, soundbar veya müzik çalar olabilir.
+\nCihaz Chromecast kabul ediyor. Televizyon, TV kutusu, hoparlör, soundbar veya müzik çalar olabilir.
 
 \nУстройство принимает AirPlay. Это может быть колонка, аудиоплеер, ресивер, Apple TV или телевизор.
-Cihaz AirPlay kabul ediyor. Hoparlör, müzik çalar, alıcı, Apple TV veya televizyon olabilir.
+\nCihaz AirPlay kabul ediyor. Hoparlör, müzik çalar, alıcı, Apple TV veya televizyon olabilir.
 
 \nКолонки, аудиоплееры, ресиверы и радио подключаются к сети, чтобы играть музыку из интернета и с телефона. Само по себе это не признак взлома.{0}
-Hoparlörler, müzik çalarlar, alıcılar ve radyolar internetten ve telefondan müzik çalmak için ağa bağlanır. Bu tek başına izinsiz giriş belirtisi değildir.{0}
+\nHoparlörler, müzik çalarlar, alıcılar ve radyolar internetten ve telefondan müzik çalmak için ağa bağlanır. Bu tek başına izinsiz giriş belirtisi değildir.{0}
 
 \nКак проверить: выключите её из розетки и просканируйте ещё раз. Строка станет "не в сети" - значит, это она. Затем F2, чтобы вписать имя.
-Nasıl kontrol edilir: fişini çekin ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.
+\nNasıl kontrol edilir: fişini çekin ve yeniden tarayın. Satır "çevrimdışı" olursa odur. Sonra ad vermek için F2'ye basın.
 
 \nХолодильники, кондиционеры, стиральные и кухонные машины, пылесосы, розетки и лампы с Wi-Fi держат связь со своим приложением, поэтому и видны в сети. Само по себе это не признак взлома.{0}
-Buzdolapları, klimalar, çamaşır makineleri ve mutfak aletleri, süpürgeler, Wi-Fi'li prizler ve lambalar kendi uygulamalarıyla bağlantıda kalır, bu yüzden ağda görünürler. Bu tek başına izinsiz giriş belirtisi değildir.{0}
+\nBuzdolapları, klimalar, çamaşır makineleri ve mutfak aletleri, süpürgeler, Wi-Fi'li prizler ve lambalar kendi uygulamalarıyla bağlantıda kalır, bu yüzden ağda görünürler. Bu tek başına izinsiz giriş belirtisi değildir.{0}
 
 \nЧтобы узнать, чей: на телефоне откройте Настройки, Wi-Fi, свою сеть и сравните IP-адрес с {0}.\nЗатем F2 на этой строке, чтобы вписать имя.
-Kime ait olduğunu anlamak için: telefonda Ayarlar, Wi-Fi, kendi ağınızı açın ve IP adresini {0} ile karşılaştırın.\nSonra ad vermek için bu satırda F2'ye basın.
+\nKime ait olduğunu anlamak için: telefonda Ayarlar, Wi-Fi, kendi ağınızı açın ve IP adresini {0} ile karşılaştırın.\nSonra ad vermek için bu satırda F2'ye basın.
 
 Загружена прошлая версия.
 Önceki sürümü yüklendi.
@@ -1483,7 +1486,7 @@ Cihaz listesi bozuk. {0}\nBozuk dosya saklandı:\n{1}
 Durum
 
 Моё имя
-Benim adım
+Özel ad
 
 Уверенность
 Kesinlik
@@ -1699,7 +1702,7 @@ Kesinlik: {0}.
 Uyuşanlar: {0}.
 
 \nНо есть и другой признак: {0} говорит, что это {1}.
-Ama başka bir belirti var: {0} bunun {1} olduğunu söylüyor.
+\nAma başka bir belirti var: {0} bunun {1} olduğunu söylüyor.
 
 имя: {0}
 ad: {0}
@@ -1872,8 +1875,8 @@ Programın önceki çalışması{0} arızayla sona erdi.\n{1}
 Картинка к сообщению
 Mesaj için resim
 
-Чтобы скрыть лишнее, например имена или адреса, обведите это место мышью: оно закрасится чёрным.
-Bir şeyi, örneğin adları veya adresleri gizlemek için fareyle çerçeve içine alın: siyaha boyanır.
+Чтобы скрыть имена или адреса, выделите их мышью: нажмите в одном углу и протяните до противоположного. Прямоугольник закрасится чёрным.
+Adları veya adresleri gizlemek için bunları fareyle seçin: bir köşede basın ve karşı köşeye kadar sürükleyin. Dikdörtgen siyaha boyanır.
 
 Готово
 Tamam
@@ -1929,8 +1932,8 @@ veya ekran görüntüsü yapıştırın: Ctrl+V
 Ваша почта, если нужен ответ:
 Yanıt için e-posta:
 
-Уходит то же, что видно в этом окне, без вашего текста и картинок. Выключается в меню Справка
-Bu pencerede görünenler gider, metniniz ve resimler olmadan. Yardım menüsünde kapatılır
+Будут уходить описание сбоя и сведения о программе и компьютере, без вашего текста и картинок. Включится, когда вы отправите это сообщение. Выключается в меню Справка
+Hata açıklaması ile program ve bilgisayar bilgileri gider, metniniz ve resimler olmadan. Bu mesajı gönderdiğinizde etkinleşir. Yardım menüsünde kapatılır
 
 В программе произошла ошибка, это наша вина. Помогите её исправить: напишите, что вы делали перед этим. Если программа ведёт себя странно, закройте её и откройте снова.
 Programda bir hata oluştu, suç bizde. Düzeltmemize yardım edin: öncesinde ne yaptığınızı yazın. Program garip davranırsa kapatıp yeniden açın.
@@ -1944,8 +1947,8 @@ Ne eksik veya ne daha kullanışlı olabilir?
 Программа сама ничего не отправляет.
 Program kendiliğinden hiçbir şey göndermez.
 
-Уйдёт только то, что видно в этом окне, и только когда вы нажмёте "Отправить".
-Yalnızca bu pencerede görünenler gider, o da yalnızca siz "Gönder" düğmesine bastığınızda.
+Уйдёт только то, что видно в этом окне, и номер версии программы. Только когда вы нажмёте "Отправить".
+Yalnızca bu pencerede görünenler ve programın sürüm numarası gönderilir. Yalnızca siz "Gönder" düğmesine bastığınızda.
 
 Скопировано.
 Kopyalandı.
@@ -2436,8 +2439,8 @@ Bluetooth: {0} yanıt vermedi. Cihazın kilidini bilgisayarın yanında açın, 
 Bluetooth: ошибка. {0}
 Bluetooth: hata. {0}
 
-Bluetooth рядом: {0}. Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
-Yakındaki Bluetooth: {0}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: size bağlı değiller. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir. iPhone modeli: satıra sağ tıklayın.
+Bluetooth рядом: {0}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Yakındaki Bluetooth: {0}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: görünmeleri size bağlı oldukları anlamına gelmez. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir. iPhone modeli: satıra sağ tıklayın.
 
 Bluetooth на этом компьютере выключен. Включить можно в Параметрах Windows (Устройства, Bluetooth) или в Диспетчере устройств.
 Bu bilgisayarda Bluetooth kapalı. Windows Ayarları'nda (Cihazlar, Bluetooth) veya Aygıt Yöneticisi'nde açılır.
@@ -2451,8 +2454,8 @@ USB listesi okunamadı. {0}
 Приёмников в этом компьютере нет.
 Bu bilgisayara takılı alıcı yok.
 
-{0}Мыши, клавиатуры, геймпады и гарнитуры со своим радиоканалом, это не Bluetooth. Видны только приёмники, вставленные в этот компьютер.
-{0}Bluetooth olmayan, kendi kablosuz bağlantısını kullanan fareler, klavyeler, oyun kolları ve kulaklıklar. Yalnızca bu bilgisayara takılı alıcılar görünür.
+{0}Мыши, клавиатуры, геймпады и гарнитуры, которые работают не по Bluetooth, а через свой приёмник. Видны только приёмники, вставленные в этот компьютер.
+{0}Bluetooth yerine kendi alıcısını kullanan fareler, klavyeler, oyun kolları ve kulaklıklar. Yalnızca bu bilgisayara takılı alıcılar görünür.
 
 (без имени)
 (adsız)
@@ -2649,8 +2652,8 @@ Bu Windows'ta programlar normal tıklamayla bile doğrudan yönetici haklarıyla
 Больше не спрашивать
 Bir daha sorma
 
-{0}\n\nЧтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}\n\nПрочитать общие папки?
-{0}\n\nKlasörleri okumak için Windows her cihaza yönetici hesabınızı kendisi sunar. Kendi ağınızda bunda genellikle sakınca yoktur. Yabancı veya ortak bir ağda kötü niyetli bir cihaz bundan yararlanmaya çalışabilir.{1}\n\nPaylaşılan klasörler okunsun mu?
+{0}\n\nЧтобы прочитать папки, Windows сама предъявит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети вредоносное устройство может этим воспользоваться.{1}\n\nПрочитать общие папки?
+{0}\n\nKlasörleri okumak için Windows her cihazda yönetici hesabınızla kendisi kimlik doğrular. Kendi ağınızda bunda genellikle sakınca yoktur. Yabancı veya ortak bir ağda kötü amaçlı bir cihaz bundan yararlanabilir.{1}\n\nPaylaşılan klasörler okunsun mu?
 
 Папки свёрнуты
 Klasörler daraltıldı
@@ -2670,8 +2673,14 @@ Paylaşılan klasörler okunuyor: {0}
 . Без списка: {0}
 . Listesi yok: {0}
 
+Папка не открыта: {0}
+Klasör açılmadı: {0}
+
 Без списка: {0}
 Listesi yok: {0}
+
+. Проверены не все папки: {0}
+. Klasörlerin hepsi denetlenmedi: {0}
 
 . Закрытых папок: {0}
 . Kapalı klasörler: {0}
@@ -2685,7 +2694,7 @@ Tablodan bir cihaz seçin
 Расследовать: что это?
 Araştır: bu nedir?
 
-Открыть папку {0}
+Открыть папку {#0}
 {0} klasörünü aç
 
 Открыть в браузере
@@ -2728,7 +2737,7 @@ Uyandır (WoL)
 Ne zaman çevrimiçiydi...
 
 Моё название, место и комментарий...
-Benim adım, konum ve yorum...
+Özel ad, konum ve yorum...
 
 Место для выбранных...
 Seçilenler için konum...
@@ -2824,7 +2833,7 @@ Cihazlar {0}.xml
 Dosya okunamıyor:\n{0}
 
 Загружено в память: добавлено устройств {0}, обновлено имён {1}
-Belleğe yüklendi: eklenen cihazlar: {0}, güncellenen adlar: {1}
+Belleğe yüklendi. Eklenen cihaz: {0}. Güncellenen ad: {1}
 
 Узнавать имена устройств (DNS, NetBIOS, mDNS)
 Cihaz adlarını belirle (DNS, NetBIOS, mDNS)
@@ -3228,11 +3237,11 @@ Güvenlik duvarı kuralları kaldırılamadı: {0}
 {0} удалён. Спасибо, что попробовали.
 {0} kaldırıldı. Denediğiniz için teşekkürler.
 
-Удалить {0}?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
-{0} kaldırılsın mı?\n\nArkasından her şeyi temizler: dosyalarını, ayarlarını, kısayollarını, kayıt defteri girdilerini ve güvenlik duvarı izinlerini.
+Удалить {0}?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Список устройств и настройки удалятся у всех пользователей этого компьютера.
+{0} kaldırılsın mı?\n\nArkasından her şeyi temizler: dosyalarını, ayarlarını, kısayollarını, kayıt defteri girdilerini ve güvenlik duvarı izinlerini. Cihaz listesi ve ayarlar bu bilgisayarın tüm kullanıcılarında silinir.
 
-Сохранить список с моими названиями и местами в "Документы" ({0})
-Adlarımı ve konumlarımı içeren listeyi "Belgeler" klasörüne kaydet ({0})
+Сохранить список устройств в "Документы" ({0}, подписано вами {1})
+Cihaz listesini "Belgeler"e kaydet ({0}, sizin adlandırdığınız: {1})
 
 Удалить
 Kaldır
@@ -3246,8 +3255,11 @@ Liste kaydedilemedi, bu yüzden hiçbir şey kaldırılmıyor:\n{0}
 Открыть установленный
 Kurulu olanı aç
 
-{0} {1}\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.
-{0} {1}\nKıbrıs şirketi KDG Gold'un ağ tarayıcısı. Evde ve işte ücretsiz: istediğiniz kadar bilgisayarda, kayıt olmadan.
+{0} {1}\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nОрганизатор: Дмитрий Калиниченко
+{0} {1}\nKıbrıs şirketi KDG Gold'un ağ tarayıcısı. Evde ve işte ücretsiz: istediğiniz kadar bilgisayarda, kayıt olmadan.\nProje yöneticisi: Dmitry Kalinichenko
+
+Организатор: Дмитрий Калиниченко
+Proje yöneticisi: Dmitry Kalinichenko
 
 Чем установленный сканер лучше
 Kurulu tarayıcı neden daha iyi
@@ -3258,14 +3270,14 @@ Taşınabilir olan da tüm cihazları bulur. Kurulu olan iki şey daha görür: 
 Что изменится в Windows
 Windows'ta ne değişecek
 
-На время работы сканер откроет в брандмауэре два входа: только для себя и только для местной сети. Закроете сканер, закроются и они. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-Tarayıcı çalışırken güvenlik duvarında iki giriş açar: yalnızca kendisi ve yalnızca yerel ağ için. Tarayıcıyı kapatınca onlar da kapanır. Bilgisayarın diğer korumaları değişmez. Windows şimdi bir kez onay isteyecek.
+На время работы сканер откроет в брандмауэре два входа: только для себя и только для местных (частных) адресов. Закроете сканер, закроются и они. Открывает и закрывает их служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
+Tarayıcı çalışırken güvenlik duvarında iki giriş açar: yalnızca kendisi ve yalnızca yerel (özel) adresler için. Tarayıcıyı kapatınca onlar da kapanır. Bunları, kurulumun eklediği zamanlanmış bir Windows görevi açıp kapatır. Bilgisayarın diğer korumaları değişmez. Windows şimdi bir kez onay isteyecek.
 
-Удаление без следов
-İz bırakmadan kaldırma
+Как удалить
+Nasıl kaldırılır
 
-Передумаете - сканер уберёт за собой всё: файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Мусора в системе не останется.
-Fikrinizi değiştirirseniz tarayıcı arkasından her şeyi temizler: dosyaları, ayarları, kısayolları, kayıt defteri girdilerini ve güvenlik duvarı izinlerini. Sistemde çöp kalmaz.
+Как любую программу, в параметрах Windows. Сканер уберёт за собой файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+Her program gibi, Windows ayarlarından. Tarayıcı dosyalarını, ayarlarını, kısayollarını, kayıt defteri girdilerini ve güvenlik duvarı izinlerini kaldırır.
 
 Установить
 Kur
@@ -3495,8 +3507,8 @@ ve diğerleri
 \nНе ответили: {0}
 \nYanıt vermeyenler: {0}
 
-SNMP включён: {0}.{1}
-SNMP açık: {0}.{1}
+SNMP включён: {0}
+SNMP açık: {0}
 
 . Скорее всего, SNMP в них выключен или не поддерживается. В домашних роутерах и роутерах провайдера его обычно нет.
 . Büyük olasılıkla bunlarda SNMP kapalı veya desteklenmiyor. Ev router'larında ve sağlayıcı router'larında genellikle bulunmaz.
@@ -3744,8 +3756,8 @@ SSH ile giriş: {0}
 ноутбук
 dizüstü
 
-Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nКоманда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
-Sizinse önce bu bilgisayara bir ad verin (F2).\n\nKomut ona Windows hesabınızın oturum bilgisini gönderir. Yabancı veya bilinmeyen bir cihaza gönderilmemelidir.
+Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nWindows предъявит ему вашу учётную запись. Чужому или незнакомому устройству эту команду посылать нельзя.
+Sizinse önce bu bilgisayara bir ad verin (F2).\n\nWindows onda sizin hesabınızla kimlik doğrular. Bu komutu yabancı veya bilinmeyen bir cihaza asla göndermeyin.
 
 Выключить
 Kapat
@@ -3753,8 +3765,8 @@ Kapat
 Перезагрузить
 Yeniden başlat
 
-{0} компьютер {1} через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
-{0}: bilgisayar {1}, bir dakika sonra?\n\nÜzerindeki kaydedilmemiş belgeler kaybolur. Hakları kontrol etmek için ona Windows hesabınızın oturum bilgisi gönderilir. Bir dakika içinde vazgeçebilirsiniz: sağ tıklama, Kapat veya yeniden başlat, İptal et.
+{0} компьютер {1} через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав Windows предъявит ему вашу учётную запись. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+{0}: bilgisayar {1}, bir dakika sonra?\n\nÜzerindeki kaydedilmemiş belgeler kaybolur. Hakları kontrol etmek için Windows onda sizin hesabınızla kimlik doğrular. Bir dakika içinde vazgeçebilirsiniz: sağ tıklama, Kapat veya yeniden başlat, İptal et.
 
 {0} компьютер
 {0}: bilgisayar
@@ -3969,7 +3981,7 @@ Evde birden fazla ağınız varsa birinin kanalını değiştirin, sonra yeniden
 {0} подключается: {1}
 {0} bağlanıyor: {1}
 
-В вашем списке: {0}
+В вашем списке: {#0}
 Listenizde: {0}
 
 Расследование: {0}
@@ -3978,10 +3990,7 @@ Araştırma: {0}
 Порт свича {0}: {1}
 Switch portu {0}: {1}
 
-Скорость: {#0}, с такой скоростью этот компьютер подключён к сети.{1}
-Hız: {0}, bu bilgisayar ağa bu hızla bağlı.{1}
-
-Скорость: {#0} от этого компьютера до устройства.
+Скорость: {0} от этого компьютера до устройства.
 Hız: {0}, bu bilgisayardan cihaza.
 
 Измерено по времени ответа, это самое медленное место на пути.{0}
@@ -4014,8 +4023,8 @@ Apache 2.0 lisansı, garanti yok.
 Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
 Gerçek program imzalıdır: dosyaya sağ tıklama > Özellikler > Dijital İmzalar > {0}. İmza yoksa veya ad farklıysa sahtedir.
 
-Сама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. Пока открыта, слушает, кто просит адрес у роутера, и при сканировании спрашивает, кто в сети раздаёт адреса; доступ в брандмауэре для этого открывается на время работы и закрывается сам. В интернет обращается, только когда вы сами нажимаете "Обновить базу производителей": скачивает её с сайта IEEE. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Kendiliğinden hiçbir yere bir şey göndermez. Bir cihazı tanımak için ağınızda cihazın herkese gösterdiğini okur: ad, ana sayfa, sertifika. Hiçbir yerde oturum açmayı denemez. Açıkken router'dan kimin adres istediğini dinler, tararken de ağda adresleri kimin dağıttığını sorar; bunun için güvenlik duvarındaki erişim yalnızca çalışma süresince açılır ve kendiliğinden kapanır. İnternete yalnızca siz "Üretici veritabanını güncelle" seçtiğinizde çıkar: onu IEEE sitesinden indirir. MAC araması web tarayıcısını açar ve yalnızca adresin başını iletir.
+Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.
+Bir cihazı tanımak için ağınızda cihazın herkese gösterdiklerini okur: ad, ana sayfa, sertifika. Adları bu bilgisayarda ayarlı DNS sunucusuna da sorar. Parola denemez.
 
 Список устройств и имён:
 Cihaz ve ad listesi:
@@ -4026,7 +4035,7 @@ Cihaz ve ad listesi:
 Открытые базы признаков от {#0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
 Açık tanıma veritabanları, {0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
 
-Данные свича {0} ({#1}), прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
+Данные свича {0} ({#1}) прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
 {0} ({1}) switch'inin verileri, okunma {2}. Port hızı gösterilir: arkasında bir Wi-Fi erişim noktası veya basit switch varsa cihazların kendi hızı farklı olabilir.{3}
 
 Ничего не подключено: {#0}.
@@ -4203,6 +4212,30 @@ veri depolama
 Wi-Fi, карта "{#0}".
 Wi-Fi, "{0}" bağdaştırıcısı.
 
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Доступ в брандмауэре для этого открывается на время работы и закрывается сам. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+Açıkken yönlendiriciden kimin adres istediğini dinler; başlarken ve tararken ağda adresleri kimin dağıttığını sorar. Bunun için güvenlik duvarı erişimi yalnızca çalışırken açılır ve kendiliğinden kapanır. Paylaşılan klasörler listesini açtığınızda Windows cihazda sizin hesabınızla kimlik doğrular.
+
+Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını güncellediğinizde (IEEE sitesinden indirir), bize mesaj gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
+
+Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
+Cihaz listesi şu anda okunamıyor, bu yüzden kaydedilemez:\n{0}
+
+Записанный файл не читается.
+Kaydedilen dosya okunamıyor.
+
+Список слишком большой
+Liste çok büyük
+
+Файл программы изменился. Повторите.
+Program dosyası değişti. Yeniden deneyin.
+
+(адрес не из местной сети)
+(adres yerel ağda değil)
+
+SNMP включён: {0}\nНе ответили: {1}
+SNMP açık: {0}\nYanıt vermeyenler: {1}
+
 # Построчные записи, получены из многострочных
 
 В настройках роутера или точки доступа:
@@ -4214,7 +4247,7 @@ Neler kontrol edildi
 Было {0}, стало {1}.
 Önce {0}, sonra {1}.
 
-Новых: {2}, пропали: {3}, изменились: {4}, без изменений: {5}.{6}
+Новых: {2}, пропало: {3}, изменилось: {4}, без изменений: {5}.{6}
 Yeni: {2}, kaybolan: {3}, değişen: {4}, değişmeyen: {5}.{6}
 
 Похоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим.
@@ -4230,7 +4263,7 @@ Her ağın son {0} görüntüsü mü saklansın?
 Şimdi silinecek eski görüntüler: {1}. Geri getirilemezler.
 
 Вернуть их будет нельзя.
-Geri getirilemezler.
+Bu işlem geri alınamaz.
 
 Снимок не удалён:
 Görüntü silinemedi:
@@ -4394,8 +4427,8 @@ Daha dikkatli kontrol ediliyor, en fazla yarım dakika...
 Безопаснее закрыть программу и открыть её обычным щелчком.
 Programı kapatıp normal tıklamayla açmak daha güvenlidir.
 
-Чтобы прочитать папки, Windows сама предложит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети недобросовестное устройство может попытаться этим воспользоваться.{1}
-Klasörleri okumak için Windows her cihaza yönetici hesabınızı kendisi sunar. Kendi ağınızda bunda genellikle sakınca yoktur. Yabancı veya ortak bir ağda kötü niyetli bir cihaz bundan yararlanmaya çalışabilir.{1}
+Чтобы прочитать папки, Windows сама предъявит каждому устройству вашу учётную запись администратора. В своей сети это обычно не страшно. В чужой или общей сети вредоносное устройство может этим воспользоваться.{1}
+Klasörleri okumak için Windows her cihazda yönetici hesabınızla kendisi kimlik doğrular. Kendi ağınızda bunda genellikle sakınca yoktur. Yabancı veya ortak bir ağda kötü amaçlı bir cihaz bundan yararlanabilir.{1}
 
 Прочитать общие папки?
 Paylaşılan klasörler okunsun mu?
@@ -4445,8 +4478,8 @@ Yazdırılamadı:
 Удалить {0}?
 {0} kaldırılsın mı?
 
-Он уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
-Arkasından her şeyi temizler: dosyalarını, ayarlarını, kısayollarını, kayıt defteri girdilerini ve güvenlik duvarı izinlerini.
+Он уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Список устройств и настройки удалятся у всех пользователей этого компьютера.
+Arkasından her şeyi temizler: dosyalarını, ayarlarını, kısayollarını, kayıt defteri girdilerini ve güvenlik duvarı izinlerini. Cihaz listesi ve ayarlar bu bilgisayarın tüm kullanıcılarında silinir.
 
 Список не сохранён, поэтому ничего не удаляю:
 Liste kaydedilemedi, bu yüzden hiçbir şey kaldırılmıyor:
@@ -4484,14 +4517,20 @@ Tarayıcı ağı kontrol ettiğinde kaydedilir. "Ağı izle" açıksa ayrıntıl
 Сначала дайте этому компьютеру имя (F2), если он ваш.
 Sizinse önce bu bilgisayara bir ad verin (F2).
 
-Команда отправляет на него вход вашей учётной записи Windows. Чужому или незнакомому устройству его посылать нельзя.
-Komut ona Windows hesabınızın oturum bilgisini gönderir. Yabancı veya bilinmeyen bir cihaza gönderilmemelidir.
+Windows предъявит ему вашу учётную запись. Чужому или незнакомому устройству эту команду посылать нельзя.
+Windows onda sizin hesabınızla kimlik doğrular. Bu komutu yabancı veya bilinmeyen bir cihaza asla göndermeyin.
 
 {0} компьютер {1} через минуту?
 {0}: bilgisayar {1}, bir dakika sonra?
 
-Несохранённые документы на нём пропадут. Для проверки прав на него уйдёт вход вашей учётной записи Windows. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
-Üzerindeki kaydedilmemiş belgeler kaybolur. Hakları kontrol etmek için ona Windows hesabınızın oturum bilgisi gönderilir. Bir dakika içinde vazgeçebilirsiniz: sağ tıklama, Kapat veya yeniden başlat, İptal et.
+Несохранённые документы на нём пропадут. Для проверки прав Windows предъявит ему вашу учётную запись. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.
+Üzerindeki kaydedilmemiş belgeler kaybolur. Hakları kontrol etmek için Windows onda sizin hesabınızla kimlik doğrular. Bir dakika içinde vazgeçebilirsiniz: sağ tıklama, Kapat veya yeniden başlat, İptal et.
 
 {0}: команда не выполнена.
 {0}: komut başarısız oldu.
+
+Список устройств сейчас не прочитать, сохранить его нельзя:
+Cihaz listesi şu anda okunamıyor, bu yüzden kaydedilemez:
+
+Не ответили: {1}
+Yanıt vermeyenler: {1}
