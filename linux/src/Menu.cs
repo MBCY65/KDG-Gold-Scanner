@@ -1,4 +1,7 @@
-﻿// Пункты меню, которым не нужно своё окно программы: MAC, имена из файла, настройки, "Полезно знать", "О программе".
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Пункты меню, которым не нужно своё окно программы: MAC, имена из файла, настройки, "Полезно знать", "О программе".
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -102,7 +105,7 @@ namespace KdgNetScanner
         {
             if (scanner != null) { state.Text = "Загрузить имена можно, когда сканирование закончится"; return; } IReadOnlyList<IStorageFile> f = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = Lang.T("Загрузить имена из файла..."), FileTypeFilter = new[] { Xml } }); if (f.Count == 0) return;
             string path = PathOf(f[0]); List<Device> l; if (path == null) { Say("Открыть можно только файл из обычной папки."); return; } try { l = Store.Load(path); } catch (Exception ex) { Say("Файл не читается:\n" + ex.Message); return; }
-            int added, named; Store.Merge(memory, l, out added, out named); try { Store.Save(Store.FileName, memory); } catch (Exception ex) { Say("Файл не сохранён:\n" + ex.Message); } Base.Own(memory); Kind.Refresh(); Rebuild(); if (map != null) map.Fresh();
+            int added, named; Store.Merge(memory, l, out added, out named); SaveList(); Base.Own(memory); Kind.Refresh(); Rebuild(); if (map != null) map.Fresh();
             state.Text = "Загружено в память: добавлено устройств " + added + ", обновлено имён " + named;
         }
         async void SaveCopy()
@@ -113,7 +116,7 @@ namespace KdgNetScanner
 
         void About()
         {
-            Say(App.Title + " " + App.Version + " для Linux\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\nСама ничего никуда не отправляет. Чтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Войти никуда не пытается. В интернет обращается, только когда вы сами нажимаете \"Обновить базу производителей\" или отправляете нам сообщение. Поиск по MAC открывает браузер и передаёт только начало адреса.\n\nСписок устройств и имён:\n" + Store.FileName +
+            Say(App.Title + " " + App.Version + " для Linux\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nДанные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или отправляете нам сообщение. Поиск по MAC открывает браузер и передаёт только начало адреса.\n\nСписок устройств и имён:\n" + Store.FileName +
                 "\n\nБаза производителей (IEEE): от " + Dates.Day(Oui.Date) + ", записей " + Oui.Count + ".\nОткрытые базы признаков от " + Dates.Day(Library.Date) + ": Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).");
         }
     }

@@ -1,4 +1,7 @@
-﻿// Цвета те же, что в версии для Windows (Theme.cs), на рисовании Avalonia.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Цвета те же, что в версии для Windows (Theme.cs), на рисовании Avalonia.
 using System;
 using Avalonia.Media;
 

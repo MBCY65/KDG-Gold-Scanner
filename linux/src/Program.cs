@@ -1,4 +1,7 @@
-﻿using System;
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+using System;
 using Avalonia;
 using Avalonia.Media;
 using System.Collections.Generic;
@@ -37,9 +40,10 @@ namespace KdgNetScanner
         {
             Adapter a = Net.Adapters().FirstOrDefault(x => x.HasGateway); if (a == null) { Console.Error.WriteLine("Network not found"); return 1; }
             uint from = a.First, to = a.Last; if (args.Length > 2 && (!Net.TryParse(args[1], out from) || !Net.TryParse(args[2], out to))) { Console.Error.WriteLine("Use addresses like 192.168.1.1"); return 1; }
+            if (to < from || to - from > 4095) { Console.Error.WriteLine("Use a range of up to 4096 addresses"); return 1; }
             Out(a + " " + Net.ToText(from) + " - " + Net.ToText(to));
-            var ips = new List<uint>(); for (uint i = from; i <= to; i++) ips.Add(i);
-            var done = new ManualResetEvent(false); var l = new List<HostResult>(); var sc = new Scanner(new Settings()); var w = System.Diagnostics.Stopwatch.StartNew();
+            var ips = new List<uint>(); for (uint i = 0; i <= to - from; i++) ips.Add(from + i);
+            var done = new ManualResetEvent(false); var l = new List<HostResult>(); var sc = new Scanner(Settings.Load()); Kind.Refresh(); var w = System.Diagnostics.Stopwatch.StartNew();
             sc.Detailed += r => { lock (l) l.Add(r); }; sc.Finished += s => done.Set(); sc.Start(ips); done.WaitOne();
             bool air; long mine = Pace.Mine(a.Ip, out air);
             foreach (HostResult r in l.OrderBy(x => x.Ip))

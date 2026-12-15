@@ -1,4 +1,7 @@
-﻿// Язык окон. Программа написана по-русски; перевод (общий Lang.cs и те же словари, что в версии для Windows) подставляется там, где текст попадает на экран.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Язык окон. Программа написана по-русски; перевод (общий Lang.cs и те же словари, что в версии для Windows) подставляется там, где текст попадает на экран.
 // В Avalonia любая надпись - это TextBlock: кнопки, меню, списки и подсказки создают его внутри себя. Поэтому хватает одного места.
 using System;
 using System.Linq;

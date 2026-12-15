@@ -1,4 +1,7 @@
-﻿// То, что на Windows делает сама система, а на Linux приходится узнавать иначе.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// То, что на Windows делает сама система, а на Linux приходится узнавать иначе.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,27 +21,28 @@ namespace KdgNetScanner
     {
         public class Entry { public string Mac = "", State = ""; }
         static readonly object gate = new object();
-        static Dictionary<uint, Entry> last = new Dictionary<uint, Entry>(); static DateTime read;
+        static Dictionary<string, Entry> last = new Dictionary<string, Entry>(); static DateTime read;
 
         /// <summary>Таблица ядра, не чаще пяти раз в секунду: её одновременно спрашивают десятки потоков.</summary>
-        public static Entry Of(uint ip)
+        public static Entry Of(uint ip, string card)
         {
             lock (gate)
             {
                 if (DateTime.UtcNow - read > TimeSpan.FromMilliseconds(200)) { last = Read(); read = DateTime.UtcNow; }
-                Entry e; return last.TryGetValue(ip, out e) ? e : null;
+                Entry e; return last.TryGetValue(ip + card, out e) ? e : null;
             }
         }
 
-        static Dictionary<uint, Entry> Read()
+        // Один и тот же адрес бывает в двух сетях сразу (кабель и Wi-Fi, VPN), поэтому ключ - адрес вместе с картой
+        static Dictionary<string, Entry> Read()
         {
-            var r = new Dictionary<uint, Entry>();
+            var r = new Dictionary<string, Entry>();
             foreach (string line in Tool.Run("ip", "-4 neigh show", 3000).Split('\n'))
             {
                 // 192.168.1.1 dev eth0 lladdr 00:11:22:33:44:55 REACHABLE
                 string[] p = line.Split(' ', StringSplitOptions.RemoveEmptyEntries); uint ip; if (p.Length < 4 || !Net.TryParse(p[0], out ip)) continue;
-                int m = Array.IndexOf(p, "lladdr"); byte[] mac = m > 0 && m + 1 < p.Length ? Net.ParseMac(p[m + 1]) : null;
-                r[ip] = new Entry { State = p[p.Length - 1], Mac = mac == null || mac.All(b => b == 0) ? "" : BitConverter.ToString(mac) };
+                int m = Array.IndexOf(p, "lladdr"), c = Array.IndexOf(p, "dev"); if (c < 0 || c + 1 >= p.Length) continue; byte[] mac = m > 0 && m + 1 < p.Length ? Net.ParseMac(p[m + 1]) : null;
+                r[ip + p[c + 1]] = new Entry { State = p[p.Length - 1], Mac = mac == null || mac.All(b => b == 0) ? "" : BitConverter.ToString(mac) };
             }
             return r;
         }
@@ -86,15 +90,15 @@ namespace KdgNetScanner
 
     public partial class Scanner
     {
-        static string Arp(uint ip, uint local)
+        static string Arp(uint ip, Adapter by)
         {
-            if (ip == local) return Own(local);
+            uint local = by.Ip; if (ip == local) return Own(local, by.Name);
             try { using (var u = new UdpClient(new IPEndPoint(Net.ToAddress(local), 0))) u.Send(new byte[1], 1, new IPEndPoint(Net.ToAddress(ip), 9)); }
             catch (SocketException) { return null; }      // нет пути до этого адреса
-            bool asked = false;
+            bool asked = false; string card = by.Name;
             for (var w = Stopwatch.StartNew(); w.ElapsedMilliseconds < 9000; Thread.Sleep(100))
             {
-                Neighbors.Entry e = Neighbors.Of(ip); if (e == null) { if (w.ElapsedMilliseconds > 3500) return null; continue; }
+                Neighbors.Entry e = Neighbors.Of(ip, card); if (e == null) { if (w.ElapsedMilliseconds > 3500) return null; continue; }
                 if (e.State == "FAILED" && w.ElapsedMilliseconds > 400) return null;
                 if (e.Mac == "") continue;
                 if (e.State == "REACHABLE" || e.State == "PERMANENT" || e.State == "NOARP") return e.Mac;
@@ -104,10 +108,10 @@ namespace KdgNetScanner
             return null;
         }
 
-        static string Own(uint ip)
+        static string Own(uint ip, string card)
         {
             foreach (var n in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-                if (n.GetIPProperties().UnicastAddresses.Any(a => a.Address.AddressFamily == AddressFamily.InterNetwork && Net.ToUint(a.Address) == ip)) { byte[] b = n.GetPhysicalAddress().GetAddressBytes(); return b.Length == 6 ? BitConverter.ToString(b) : ""; }
+                if (n.Name == card && n.GetIPProperties().UnicastAddresses.Any(a => a.Address.AddressFamily == AddressFamily.InterNetwork && Net.ToUint(a.Address) == ip)) { byte[] b = n.GetPhysicalAddress().GetAddressBytes(); return b.Length == 6 ? BitConverter.ToString(b) : ""; }
             return "";
         }
     }
@@ -119,10 +123,26 @@ namespace KdgNetScanner
         {
             string c = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"); if (string.IsNullOrEmpty(c) || !Path.IsPathRooted(c)) c = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
             string dir = Path.Combine(c, "KDG_Gold_Scanner"), f = Path.Combine(dir, "secret.key");      // не рядом с программой: её папку могут отдать другому вместе со словом доступа
-            if (File.Exists(f)) { byte[] k = File.ReadAllBytes(f); if (k.Length == 32) return k; }
-            Directory.CreateDirectory(dir); byte[] n = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
-            using (var w = new FileStream(f, new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write, UnixCreateMode = OperatingSystem.IsWindows() ? null : UnixFileMode.UserRead | UnixFileMode.UserWrite })) w.Write(n, 0, n.Length);
-            return n;
+            try { byte[] k = File.ReadAllBytes(f); if (k.Length == 32) return k; } catch (FileNotFoundException) { } catch (DirectoryNotFoundException) { }      // нет файла или его как раз чинит другая копия
+            Directory.CreateDirectory(dir); using (Lock(f + ".lock")) return Make(f);
+        }
+        // Создаёт и чинит ключ одна копия программы за раз
+        static FileStream Lock(string f)
+        {
+            for (int i = 0; ; i++) try { return new FileStream(f, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); } catch (IOException) { if (i >= 30) throw; Thread.Sleep(100); }
+        }
+        static byte[] Make(string f)
+        {
+            if (File.Exists(f))      // пока ждали, другая копия могла его уже починить
+            {
+                byte[] k = File.ReadAllBytes(f); if (k.Length == 32) return k;
+                File.Move(f, f + ".old-" + Guid.NewGuid().ToString("N"));      // испорчен: откладываем, а не стираем
+            }
+            // Готовим в стороне и ставим на место целиком: вторая копия программы не увидит недописанный ключ. Успела раньше нас - берём её ключ
+            byte[] n = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32); string part = f + ".new-" + Guid.NewGuid().ToString("N");
+            using (var w = new FileStream(part, new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, UnixCreateMode = OperatingSystem.IsWindows() ? null : UnixFileMode.UserRead | UnixFileMode.UserWrite })) { w.Write(n, 0, n.Length); w.Flush(true); }
+            try { File.Move(part, f, false); return n; }
+            catch (IOException) { File.Delete(part); byte[] k = File.ReadAllBytes(f); if (k.Length != 32) throw; return k; }
         }
         public static string Hide(string word)
         {

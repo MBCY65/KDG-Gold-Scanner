@@ -1,4 +1,7 @@
-﻿// Главное окно Linux: полоса "Проверить каналы" на вкладке Wi-Fi и значок программы в меню Linux.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Главное окно Linux: полоса "Проверить каналы" на вкладке Wi-Fi и значок программы в меню Linux.
 using System;
 using System.Collections.Generic;
 using System.IO;

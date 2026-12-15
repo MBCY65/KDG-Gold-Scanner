@@ -1,4 +1,7 @@
-﻿// Bluetooth для Linux: спрашиваем службу BlueZ программами busctl и bluetoothctl, они есть почти в каждой системе. Вид устройства определяет общий Bluetooth.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Bluetooth для Linux: спрашиваем службу BlueZ программами busctl и bluetoothctl, они есть почти в каждой системе. Вид устройства определяет общий Bluetooth.cs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -98,7 +101,7 @@ namespace KdgNetScanner
 
     partial class MainWindow
     {
-        readonly BlueSheet blue = new BlueSheet(); readonly TextBlock blueHead = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(9, 5) }; readonly DockPanel bluePanel = new DockPanel { IsVisible = false }; List<BtItem> lastBlue = new List<BtItem>(); bool blueBusy, blueDone;
+        readonly BlueSheet blue = new BlueSheet(); readonly TextBlock blueHead = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(9, 5) }; readonly DockPanel bluePanel = new DockPanel { IsVisible = false }; List<BtItem> lastBlue = new List<BtItem>(); bool blueBusy, blueDone, blueOk;      // blueOk - последний поиск удался: ничего не слышно - это тоже ответ
 
         void BuildBlue() { DockPanel.SetDock(blueHead, Dock.Top); bluePanel.Children.Add(blueHead); bluePanel.Children.Add(blue.Framed()); blue.Sorted += BlueRows; }
         void ScanBlue()
@@ -109,8 +112,8 @@ namespace KdgNetScanner
                 List<BtItem> l = null; string why; try { l = Bt.Scan(out why); } catch (Exception ex) { why = "Bluetooth: ошибка. " + ex.Message; }
                 Ui(() =>
                 {
-                    blueBusy = false; lastBlue = l ?? new List<BtItem>(); tabs.Count(TabBlue, l == null ? -1 : l.Count); if (scanner == null) Bt.Twins(lastBlue, devices); BlueRows();
-                    blueHead.Text = l == null ? why : "Рядом слышно устройств: " + l.Count + ". Здесь видна и техника соседей и прохожих: это не подключения к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.";
+                    blueBusy = false; lastBlue = l ?? new List<BtItem>(); blueOk = l != null; tabs.Count(TabBlue, l == null ? -1 : l.Count); if (scanner == null && blueOk && Bt.Twins(lastBlue, devices)) SaveList(); BlueRows();
+                    blueHead.Text = l == null ? why : "Рядом слышно устройств: " + l.Count + ". Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.";
                 });
             }) { IsBackground = true, Name = "bluetooth" }.Start();
         }

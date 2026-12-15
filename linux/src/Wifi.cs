@@ -1,4 +1,7 @@
-﻿// Эфир Wi-Fi для Linux: спрашиваем само ядро (nl80211), поэтому ничего доустанавливать не нужно. Только слушаем, никуда не подключаемся.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Эфир Wi-Fi для Linux: спрашиваем само ядро (nl80211), поэтому ничего доустанавливать не нужно. Только слушаем, никуда не подключаемся.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -69,7 +72,7 @@ namespace KdgNetScanner
         static ulong Mac(byte[] b) { ulong m = 0; for (int i = 0; i < 6 && i < b.Length; i++) m = m << 8 | b[i]; return m; }
         static bool Off()
         {
-            try { return Directory.Exists("/sys/class/rfkill") && Directory.GetDirectories("/sys/class/rfkill").Any(d => File.ReadAllText(d + "/type").Trim() == "wlan" && (File.ReadAllText(d + "/soft").Trim() == "1" || File.ReadAllText(d + "/hard").Trim() == "1")); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+            try { if (!Directory.Exists("/sys/class/rfkill")) return false; string[] l = Directory.GetDirectories("/sys/class/rfkill").Where(d => File.ReadAllText(d + "/type").Trim() == "wlan").ToArray(); return l.Length > 0 && l.All(d => (File.ReadAllText(d + "/soft").Trim() == "1" || File.ReadAllText(d + "/hard").Trim() == "1")); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
 
         static List<Bss> Heard(Kernel k, int card, out Bss on)
@@ -113,7 +116,7 @@ namespace KdgNetScanner
         /// <summary>Попросить NetworkManager послушать эфир заново. Не вышло - не страшно: он и сам делает это время от времени.</summary>
         static bool Rescan(string card)
         {
-            try { var i = new ProcessStartInfo(Tool.Find("nmcli")) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true }; foreach (string a in new[] { "device", "wifi", "rescan", "ifname", card }) i.ArgumentList.Add(a); using (Process p = Process.Start(i)) return p.WaitForExit(5000) && p.ExitCode == 0; }
+            try { var i = new ProcessStartInfo(Tool.Find("nmcli")) { UseShellExecute = false }; foreach (string a in new[] { "device", "wifi", "rescan", "ifname", card }) i.ArgumentList.Add(a); using (Process p = Process.Start(i)) { if (p.WaitForExit(5000)) return p.ExitCode == 0; try { p.Kill(true); } catch (InvalidOperationException) { } return false; } }
             catch (System.ComponentModel.Win32Exception) { return false; }
         }
 

@@ -1,4 +1,7 @@
-﻿// Слежение за сетью, предупреждения над таблицей, счётчик советов и "кто раздаёт адреса" для Linux. Журнал и правила - в общем Watch.cs
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Слежение за сетью, предупреждения над таблицей, счётчик советов и "кто раздаёт адреса" для Linux. Журнал и правила - в общем Watch.cs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -103,7 +106,7 @@ namespace KdgNetScanner
     partial class MainWindow
     {
         readonly DispatcherTimer watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
-        readonly Clash clash = new Clash(); readonly Dictionary<string, Tip> warned = new Dictionary<string, Tip>(); List<Tip> tipsNow = new List<Tip>();
+        Clash clash = new Clash(); HashSet<uint> swept = new HashSet<uint>(); readonly Dictionary<string, Tip> warned = new Dictionary<string, Tip>(); List<Tip> tipsNow = new List<Tip>();
         bool watchBusy, watchRun, scannedOnce, warnSet; DateTime watchNext = DateTime.MaxValue; Scanner sweeper; WindowState before = WindowState.Normal;
         readonly Border warnRow = new Border { IsVisible = false, Padding = new Thickness(8, 3) }; readonly TextBlock warnText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand), Background = Brushes.Transparent }; string warnKey = "";
         readonly CheckBox warnOne = new CheckBox { Content = Hints.This }, warnAll = new CheckBox { Content = Hints.All }; readonly TextBlock giver = new TextBlock { TextDecorations = TextDecorations.Underline, Cursor = new Cursor(StandardCursorType.Hand), Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) }; uint gives; bool asked;
@@ -133,12 +136,18 @@ namespace KdgNetScanner
         // Тихий проход: только кто отвечает, без портов и имён. Полная проверка достаётся лишь новым
         void WatchNow()
         {
-            if (watchBusy || scanner != null || !scannedOnce) return;
-            watchBusy = true; watchNext = DateTime.MaxValue; uint a = scanFrom, b = scanTo; var sc = new Scanner(set); sweeper = sc;
+            if (watchBusy || scanner != null) return; Moving();
+            // Сеть ещё не просмотрена целиком: первое сканирование остановили или сеть другая
+            if (!scannedOnce) { watchNext = DateTime.Now.AddMinutes(5); ScanQuiet(); return; }
+            watchBusy = true; watchNext = DateTime.MaxValue; uint a = scanFrom, b = scanTo; int run = era; var sc = new Scanner(set); sweeper = sc;
             new Thread(() =>
             {
-                Dictionary<uint, string> up = null; try { up = sc.Sweep(a, b); } catch (Exception ex) { Debug.WriteLine(ex); }
-                Ui(() => { watchBusy = false; watchNext = DateTime.Now.AddMinutes(5); if (up != null && up.Count > 0 && scanner == null && set.Watch && a == scanFrom && b == scanTo) OnSweep(up); });
+                Dictionary<uint, string> up = null; var asked = new HashSet<uint>(); try { up = sc.Sweep(a, b, asked); } catch (Exception ex) { Debug.WriteLine(ex); }
+                Ui(() =>
+                {
+                    watchBusy = false; if (run == era || watchNext == DateTime.MaxValue) watchNext = DateTime.Now.AddMinutes(5);
+                    if (run == era && up != null && up.Count > 0 && scanner == null && set.Watch) { swept = asked; OnSweep(up); }      // за это время сеть не сменилась и нового сканирования не было
+                });
             }) { IsBackground = true, Name = "watch" }.Start();
         }
 
@@ -148,7 +157,7 @@ namespace KdgNetScanner
             foreach (KeyValuePair<uint, string> x in up) { CheckClash(x.Key, x.Value); Device d = devices.FirstOrDefault(y => y.Ip == x.Key && y.Mac == x.Value); if (d == null) look.Add(x.Key); else See(d); }
             foreach (Device d in devices.Where(y => y.Online && y.Ip >= scanFrom && y.Ip <= scanTo))
             {
-                string m; if (up.TryGetValue(d.Ip, out m)) { if (m != d.Mac) d.Online = false; }
+                if (!swept.Contains(d.Ip)) continue; string m; if (up.TryGetValue(d.Ip, out m)) { if (m != d.Mac) d.Online = false; }
                 else if (++d.Missed >= 3) d.Online = false;        // телефон засыпает и пропускает одну-две проверки
             }
             if (look.Count == 0) { Rebuild(); SaveList(); return; }
@@ -157,7 +166,7 @@ namespace KdgNetScanner
 
         void AfterScan(List<Device> fresh, bool home, bool stopped)
         {
-            if (part == null && !stopped) scannedOnce = true; if (set.Watch && scannedOnce) watchNext = DateTime.Now.AddMinutes(5);
+            if (part == null && !stopped && scanEra == era) scannedOnce = true; if (set.Watch) watchNext = DateTime.Now.AddMinutes(5);
             if (!watchRun) return; watchRun = false; List<Device> l = fresh.Where(d => d.Online).ToList(); if (!home || l.Count == 0) return;
             if (l.Count > 3) { Tell("Подключились новые устройства: " + l.Count, "Откройте сканер, они выделены в списке.", l[0], Hints.NewDevice); return; }
             Tell(l.Count == 1 ? "Подключилось новое устройство" : "Подключились новые устройства", string.Join("\n", l.Select(Brief)), l[0], Hints.NewDevice);
@@ -199,11 +208,11 @@ namespace KdgNetScanner
         /// <summary>После сканирования: то, что видно сразу, без ping и эфира. Явная ошибка появляется строкой над таблицей.</summary>
         void QuickTips()
         {
-            Facts f = Known(); bool ask = !hints.Quiet && new[] { "learnports", "learncable" }.Any(x => !Learned().Contains(x) && !hints.Muted(x));      // всё уже прочитано или отключено - оборудование не опрашиваем
+            Facts f = Known(); int run = era; bool ask = !hints.Quiet && new[] { "learnports", "learncable" }.Any(x => !Learned().Contains(x) && !hints.Muted(x));      // всё уже прочитано или отключено - оборудование не опрашиваем
             new Thread(() =>
             {
                 List<Tip> l = null; try { if (ask) f.AskGear(() => false); f.Cards = Advice.Cards(); l = Advice.Of(f); } catch (Exception ex) { Debug.WriteLine(ex); }
-                if (l != null) Ui(() => { foreach (Tip t in l.Where(x => x.Weight == Weight.Bad)) Alarm(t); CountTips(l); });
+                if (l != null) Ui(() => { if (run != era) return; foreach (Tip t in l.Where(x => x.Weight == Weight.Bad)) Alarm(t); CountTips(l); });
             }) { IsBackground = true, Name = "tips" }.Start();
         }
         void TipsClosed()

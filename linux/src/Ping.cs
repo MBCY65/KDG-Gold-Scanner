@@ -1,3 +1,6 @@
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
 // Свой ping для Linux. Штатный из .NET без прав администратора запускает отдельную программу на каждый запрос:
 // это медленно, портит замер времени и не даёт отправить пакет нужного размера. Имена те же, поэтому общий код не меняется.
 using System;
@@ -15,7 +18,9 @@ namespace KdgNetScanner
         public IPStatus Status = IPStatus.TimedOut; public long RoundtripTime; public byte[] Buffer = new byte[0]; internal IPAddress From;
         public class Extra { public int Ttl; }
         /// <summary>Такой сокет не сообщает TTL, его узнаёт системная команда ping, и только когда о нём спросили.</summary>
-        public Extra Options { get { Match m = Regex.Match(Tool.Run("ping", "-n -c 1 -W 1 " + From, 2500), @"ttl=(\d+)"); return m.Success ? new Extra { Ttl = int.Parse(m.Groups[1].Value) } : null; } }
+        Extra extra; bool known;
+        public Extra Options { get { if (!known) { extra = Ask(); known = true; } return extra; } }
+        Extra Ask() { Match m = Regex.Match(Tool.Run("ping", "-n -c 1 -W 1 " + From, 2500), @"ttl=(\d+)"); return m.Success ? new Extra { Ttl = int.Parse(m.Groups[1].Value) } : null; }
     }
 
     class Ping : IDisposable

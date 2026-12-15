@@ -1,4 +1,7 @@
-﻿// Всё, что можно сделать с одним устройством на Linux: расследование, ответ "что это", SSH, ping, история, удаление, сохранение списка.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Всё, что можно сделать с одним устройством на Linux: расследование, ответ "что это", SSH, ping, история, удаление, сохранение списка.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -67,7 +70,7 @@ namespace KdgNetScanner
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("125,*"), Margin = new Thickness(16, 12) }; int n = 0;
             Action<string, Control> row = (t, c) => { g.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); var l = new TextBlock { Text = t, VerticalAlignment = VerticalAlignment.Center }; Grid.SetRow(l, n); Grid.SetRow(c, n++); Grid.SetColumn(c, 1); c.Margin = new Thickness(0, 4); c.HorizontalAlignment = HorizontalAlignment.Left; g.Children.Add(l); g.Children.Add(c); };
             row("Что это:", what); row("Марка:", brand); row("", new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Модель перепишите с наклейки снизу или сзади: строка Model или M/N, не S/N. Например: SG108E, а не \"чёрный свитч\"." });
-            row("Модель:", model); row("", unknown); row("", note); row("", take); row("Моё название:", mine); row("", new TextBlock { Text = "Любое, как вам удобно: \"Телевизор в спальне\". Видите только вы.", TextWrapping = TextWrapping.Wrap });
+            row("Модель:", model); row("", unknown); row("", note); row("", take); row("Моё название:", mine); row("", new TextBlock { Text = "Любое, как вам удобно: \"Телевизор в спальне\". В интернет не уходит.", TextWrapping = TextWrapping.Wrap });
             var ok = Act("Сохранить", Done); ok.IsDefault = true; var keys = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { ok, Act("Отмена", Close) } }; if (d.Answered) keys.Children.Add(Act("Убрать ответ", () => { Saved = Cleared = true; Close(); })); row("", keys); Content = g;
             what.ItemsSource = Base.Kinds; brand.ItemsSource = Base.BrandList(all); int sure; Known b = Base.Find(d, out sure); Match m = Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
             string maker = Base.BrandOf(m.Success ? m.Groups[2].Value : ""); if (maker == "") maker = Base.BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple"; bool sureIt = b != null && sure > 0;
@@ -93,9 +96,13 @@ namespace KdgNetScanner
     partial class MainWindow
     {
         public static string YesText(Device d) { return d.Answered ? "Изменить ответ, что это..." : d.Guess == "" ? "Указать, что это..." : "Да, это оно..."; }
-        Device One { get { return table.Picked.Count == 1 ? Own(table.Picked.First()) : null; } }
+        Device One { get { return tabs.Current < TabBlue && table.Picked.Count == 1 ? Own(table.Picked.First()) : null; } }
         static void See(Device d) { d.Online = d.Checked = true; d.Missed = 0; d.LastSeen = DateTime.Now; d.Visits = Visits.Add(d.Visits, d.LastSeen); }
-        void SaveList() { try { Store.Save(Store.FileName, memory); } catch (Exception ex) { Say("Список устройств не сохранён:\n" + Store.FileName + "\n\n" + ex.Message); } }
+        void SaveList()
+        {
+            try { Store.SaveMain(memory); } catch (Exception ex) { Say("Список устройств не сохранён:\n" + Store.FileName + "\n\n" + ex.Message); }
+            var known = new HashSet<Device>(memory); if (devices.RemoveAll(d => !known.Contains(d)) > 0) Rebuild();      // удалены в другой копии программы: иначе правка такой строки никуда бы не записалась
+        }
 
         /// <summary>Всё, что может назвать человека или его технику: эти слова убираются из описания сбоя.</summary>
         List<string> Names()
@@ -157,7 +164,7 @@ namespace KdgNetScanner
         {
             List<Device> t = Chosen(); if (t.Count == 0 || scanner != null) return;
             if (!await Ask.Sure(this, "Удалить из списка: " + (t.Count == 1 ? t[0].IpText + " " + t[0].CustomName : t.Count + " устройств") + "?\nИмя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.")) return;
-            foreach (Device d in t) { devices.Remove(d); memory.Remove(d); } SaveList(); Rebuild();
+            foreach (Device d in t) { devices.Remove(d); memory.Remove(d); } SaveList(); Rebuild(); Base.Own(memory);
         }
         void Again() { if (scanner != null) return; List<uint> l = Chosen().Where(d => d.Ip != 0).Select(d => d.Ip).Distinct().ToList(); if (l.Count > 0) Run(l, l); }
         async void Put(string s) { if (s != "" && Clipboard != null) { await Clipboard.SetTextAsync(s); state.Text = "Скопировано"; } }

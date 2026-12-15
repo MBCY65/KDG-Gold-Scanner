@@ -1,4 +1,7 @@
-﻿// Таблица, которая рисуется сама, чтобы выглядеть так же, как в версии для Windows. Sheet - любая таблица, Table - устройства.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Таблица, которая рисуется сама, чтобы выглядеть так же, как в версии для Windows. Sheet - любая таблица, Table - устройства.
 using System;
 using System.Collections.Generic;
 using System.Globalization;

@@ -1,4 +1,7 @@
-﻿// Малая часть рисования Windows (System.Drawing) поверх Avalonia: ровно то, чем пользуется карта сети.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Малая часть рисования Windows (System.Drawing) поверх Avalonia: ровно то, чем пользуется карта сети.
 // Благодаря этому Map.cs общий, и карта на Linux рисуется той же процедурой, что на Windows.
 using System.Drawing.Drawing2D;
 using System.Globalization;

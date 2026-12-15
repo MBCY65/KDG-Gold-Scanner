@@ -1,4 +1,7 @@
-﻿// Окно "Сообщить об ошибке или пожелании" для Linux. Человек видит всё, что уйдёт, и отправляет сам. Отправка и очистка от личного - в общем Feedback.cs.
+﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
+// Author and project lead: Dmitry Kalinichenko
+// SPDX-License-Identifier: Apache-2.0
+// Окно "Сообщить об ошибке или пожелании" для Linux. Человек видит всё, что уйдёт, и отправляет сам. Отправка и очистка от личного - в общем Feedback.cs.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -39,8 +42,10 @@ namespace KdgNetScanner
     }
 
     /// <summary>Картинка к сообщению. Перерисована заново: скрытых сведений из файла (место съёмки, автор) в ней не остаётся.</summary>
-    class Photo
+    class Photo : IDisposable
     {
+        public Action Changed = delegate { };      // картинку перерисовали: показать новую там, где видна прежняя
+        public void Dispose() { Changed = delegate { }; Image.Dispose(); from.Dispose(); }
         public const int Most = 5; const int Side = 2560, Heavy = 900 * 1024; public Bitmap Image; public byte[] Data; readonly Bitmap from; public readonly List<Rect> Hidden = new List<Rect>();      // закрашенное - в долях картинки
         public Photo(Bitmap b) { from = b; Draw(); }
         public void Draw()
@@ -49,8 +54,10 @@ namespace KdgNetScanner
             for (int i = 0; i < 6; i++, side *= 0.75)
             {
                 double r = Math.Min(1, side / Math.Max(from.PixelSize.Width, from.PixelSize.Height)); var size = new PixelSize(Math.Max(1, (int)(from.PixelSize.Width * r)), Math.Max(1, (int)(from.PixelSize.Height * r))); var t = new RenderTargetBitmap(size, new Vector(96, 96));
-                using (DrawingContext g = t.CreateDrawingContext()) { var all = new Rect(0, 0, size.Width, size.Height); g.FillRectangle(Brushes.White, all); g.DrawImage(from, new Rect(from.Size), all); foreach (Rect h in Hidden) g.FillRectangle(Brushes.Black, new Rect(h.X * size.Width, h.Y * size.Height, h.Width * size.Width, h.Height * size.Height)); }
-                using (var m = new MemoryStream()) { t.Save(m); Data = m.ToArray(); } Image = t; if (Data.Length <= Heavy) return;
+                using (DrawingContext g = t.CreateDrawingContext()) { var full = new Rect(0, 0, size.Width, size.Height); g.FillRectangle(Brushes.White, full); g.DrawImage(from, new Rect(from.Size), full); foreach (Rect h in Hidden) g.FillRectangle(Brushes.Black, new Rect(h.X * size.Width, h.Y * size.Height, h.Width * size.Width, h.Height * size.Height)); }
+                using (var m = new MemoryStream()) { t.Save(m); Data = m.ToArray(); }
+                if (Data.Length > Heavy && i < 5) { t.Dispose(); continue; }      // тяжёлая: пробуем меньше
+                Bitmap was = Image; Image = t; Changed(); if (was != null) Dispatcher.UIThread.Post(was.Dispose, DispatcherPriority.Background); return;      // прежнюю убираем, когда окно уже нарисовало новую
             }
         }
         /// <summary>null, если это не картинка или она слишком большая.</summary>
@@ -79,7 +86,7 @@ namespace KdgNetScanner
         }
         public PhotoWindow(Window on, Photo p) : base(on, "Картинка к сообщению", 980, 640)
         {
-            var v = new View { Of = p, Cursor = new Cursor(StandardCursorType.Cross) }; var top = new TextBlock { Text = "Чтобы скрыть лишнее, например имена или адреса, обведите это место мышью: оно закрасится чёрным.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10, 8) };
+            var v = new View { Of = p, Cursor = new Cursor(StandardCursorType.Cross) }; var top = new TextBlock { Text = "Чтобы скрыть имена или адреса, выделите их мышью: нажмите в одном углу и протяните до противоположного. Прямоугольник закрасится чёрным.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10, 8) };
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Right, Children = { Act("Не прикладывать", () => { Removed = true; Close(); }), Act("Убрать закраску", () => { p.Hidden.Clear(); p.Draw(); v.InvalidateVisual(); }), Act("Готово", Close) } };
             var d = new DockPanel(); DockPanel.SetDock(top, Dock.Top); DockPanel.SetDock(row, Dock.Bottom); d.Children.Add(top); d.Children.Add(row); d.Children.Add(v); Content = d;
         }
@@ -100,13 +107,13 @@ namespace KdgNetScanner
             box.Children.Add(ask); box.Children.Add(text); box.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { file, snap, new TextBlock { Text = "или вставьте снимок: Ctrl+V", VerticalAlignment = VerticalAlignment.Center } } }); box.Children.Add(row); box.Children.Add(add); box.Children.Add(info);
             box.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = "Ваша почта, если нужен ответ:", VerticalAlignment = VerticalAlignment.Center }, mail } }); box.Children.Add(state); box.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { send, copy, close } }); Content = box;
             info.Text = Words.Each(Feedback.About(on.RenderScaling)) + (crash == "" ? "" : "\n\n" + crash); bug.IsCheckedChanged += delegate { Prompt(); }; text.TextChanged += delegate { Ready(); }; add.IsCheckedChanged += delegate { Ready(); };
-            Closing += (s, e) => { if (busy) e.Cancel = true; }; AddHandler(KeyDownEvent, (s, e) => { if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control && !busy && !done) Paste(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            Closing += (s, e) => { if (busy) e.Cancel = true; }; Closed += delegate { row.Children.Clear(); foreach (Photo p in pics) p.Dispose(); }; AddHandler(KeyDownEvent, (s, e) => { if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control && !busy && !done) Paste(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
             Prompt(); Ready(); Opened += delegate { Dispatcher.UIThread.Post(() => text.Focus(), DispatcherPriority.Background); };
         }
         void Prompt()
         {
             ask.Text = crash != "" ? "В программе произошла ошибка, это наша вина. Помогите её исправить: напишите, что вы делали перед этим. Если программа ведёт себя странно, закройте её и откройте снова." : bug.IsChecked == true ? "Что вы делали, что случилось и что должно было быть?" : "Чего не хватает или что сделать удобнее?";
-            state.Text = "Уйдёт только то, что видно в этом окне, и только когда вы нажмёте \"Отправить\".";
+            state.Text = "Уйдёт только то, что видно в этом окне, и номер версии программы. Только когда вы нажмёте \"Отправить\".";
         }
         void Ready()
         {
@@ -126,8 +133,8 @@ namespace KdgNetScanner
         }
         void Add(Photo p)
         {
-            if (pics.Count >= Photo.Most) { state.Text = "Можно приложить не больше пяти картинок."; return; } pics.Add(p); var i = new Image { Source = p.Image, Width = 100, Height = 60, Stretch = Stretch.Uniform }; var b = new Border { Child = i, BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Look.Line), Cursor = new Cursor(StandardCursorType.Hand), Background = Brushes.Transparent };
-            ToolTip.SetTip(b, "Щёлкните, чтобы посмотреть крупно, закрасить лишнее или убрать"); b.PointerReleased += delegate { Dispatcher.UIThread.Post(async () => { if (busy || done) return; var w = new PhotoWindow(this, p); await w.ShowDialog(this); if (w.Removed) { pics.Remove(p); row.Children.Remove(b); Ready(); } else i.Source = p.Image; }); }; row.Children.Add(b); Ready();
+            if (pics.Count >= Photo.Most) { p.Dispose(); state.Text = "Можно приложить не больше пяти картинок."; return; } pics.Add(p); var i = new Image { Source = p.Image, Width = 100, Height = 60, Stretch = Stretch.Uniform }; p.Changed = () => i.Source = p.Image; var b = new Border { Child = i, BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Look.Line), Cursor = new Cursor(StandardCursorType.Hand), Background = Brushes.Transparent };
+            ToolTip.SetTip(b, "Щёлкните, чтобы посмотреть крупно, закрасить лишнее или убрать"); b.PointerReleased += delegate { Dispatcher.UIThread.Post(async () => { if (busy || done) return; var w = new PhotoWindow(this, p); await w.ShowDialog(this); if (w.Removed) { pics.Remove(p); row.Children.Remove(b); i.Source = null; p.Dispose(); Ready(); } else i.Source = p.Image; }); }; row.Children.Add(b); Ready();
         }
         void Send()
         {
