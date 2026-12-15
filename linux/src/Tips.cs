@@ -81,7 +81,7 @@ namespace KdgNetScanner
                     if (f.Air != null) f.Own = Air.Own(f.Air, on, f.Devices.Where(d => d.Online).Select(d => Net.ParseMac(d.Mac)).Where(m => m != null).Select(m => m.Aggregate(0UL, (a, x) => a << 8 | x)));
                 }
                 catch (Exception ex) { Debug.WriteLine(ex); err = ex.Message; }
-                Ui(() => { Show(f, true); again.IsEnabled = true; state.Text = err == "" ? "Проверено в " + Dates.Time(DateTime.Now) : "Проверка не закончена: " + err; done(Advice.Of(f)); });
+                Ui(() => { again.IsEnabled = true; if (!f.Same()) { state.Text = "Сеть сменилась, проверьте ещё раз"; return; } Show(f, true); state.Text = err == "" ? "Проверено в " + Dates.Time(DateTime.Now) : "Проверка не закончена: " + err; done(Advice.Of(f)); });
             }) { IsBackground = true, Name = "advice" }.Start();
         }
 

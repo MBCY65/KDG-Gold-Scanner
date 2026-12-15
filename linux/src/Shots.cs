@@ -130,7 +130,7 @@ namespace KdgNetScanner
             }
             List<Diff> l = Diff.Find(a, b); Func<Change, int> n = c => l.Count(d => d.Kind == c);
             sum.Text = "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропало: " + n(Change.Gone) + ", изменилось: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
-                (!a.Same(b) ? "\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим." : n(Change.Gone) > 0 ? "\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен." : "");
+                (!a.Same(b) ? "\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим." : n(Change.Gone) > 0 ? "\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен." : "") + Diff.Blind(a, b);
             diff.Show(l.Where(x => all.IsChecked == true || x.Kind != Change.Same).ToList());
         }
 
@@ -163,7 +163,7 @@ namespace KdgNetScanner
         async void CopyAll()
         {
             if (Was == null || Host.Clipboard == null) return;
-            var t = new List<string> { "Было: " + Was.Title, "Стало: " + Now.Title, sum.Text.Split('\n')[1], "", string.Join("\t", DiffSheet.H) };
+            var t = new List<string> { "Было: " + Was.Title, "Стало: " + Now.Title, string.Join("\n", sum.Text.Split('\n').Skip(1)), "", string.Join("\t", DiffSheet.H) };
             t.AddRange(diff.Rows.Select(d => string.Join("\t", Enumerable.Range(0, DiffSheet.H.Length).Select(c => diff.Cell(d, c))))); await Host.Clipboard.SetTextAsync(string.Join("\n", t));
         }
     }

@@ -68,9 +68,10 @@ namespace KdgNetScanner
 
         public override void Render(DrawingContext g)
         {
-            double w = Bounds.Width, h = Bounds.Height; var line = new Pen(new SolidColorBrush(Look.Line)); int[] cols = Shown.ToArray();
+            double w = Bounds.Width, h = Bounds.Height; var line = new Pen(new SolidColorBrush(Look.Dark ? Look.Line : Color.FromRgb(224, 224, 224))); int[] cols = Shown.ToArray();
             g.FillRectangle(new SolidColorBrush(Look.Back), new Rect(0, 0, w, h));
             using (g.PushClip(new Rect(0, Head, w, Math.Max(0, h - Head))))
+            {
                 for (int i = (int)(Down.Value / Row); i < Rows.Count; i++)
                 {
                     double y = Head + i * Row - Down.Value; if (y > h) break;
@@ -90,6 +91,11 @@ namespace KdgNetScanner
                     }
                     g.DrawLine(line, new Point(0, Math.Round(y + Row) - 0.5), new Point(w, Math.Round(y + Row) - 0.5));
                 }
+                // Ниже последней строки сетка продолжается, как в Windows
+                double below = Math.Max(Head, Head + Rows.Count * Row - Down.Value), at = -Side.Value;
+                for (double y = below + Row; y < h; y += Row) g.DrawLine(line, new Point(0, Math.Round(y) - 0.5), new Point(w, Math.Round(y) - 0.5));
+                if (below < h) foreach (int c in cols) { at += Widths[c]; if (at > 0 && at < w) g.DrawLine(line, new Point(Math.Round(at) - 0.5, below), new Point(Math.Round(at) - 0.5, h)); }
+            }
             g.FillRectangle(new SolidColorBrush(Look.HeadBack), new Rect(0, 0, w, Head));
             var edge = new Pen(new SolidColorBrush(Look.HeadLine)); double hx = -Side.Value;
             foreach (int c in cols)
@@ -181,7 +187,7 @@ namespace KdgNetScanner
 
         public static string Cell(Device d, int c)
         {
-            var f = d as Folder; if (f != null) return c == 0 ? (f.Closed ? Lang.T(f.Share + " (закрыта)") : f.Share) : c == 2 ? "smb://" + f.Of.IpText + "/" + f.Share : "";
+            var f = d as Folder; if (f != null) return c == 0 ? f.Of.ShareName(f.Share) : c == 2 ? "smb://" + f.Of.IpText + "/" + f.Share : "";
             switch (c)
             {
                 case 0: return d.IpText; case 1: return d.CustomName; case 2: return d.HostName; case 3: return Macs.Show(d.Mac); case 4: return Lang.T(d.Vendor); case 5: return Lang.T(d.PingText); case 6: return Lang.T(d.PortsText);

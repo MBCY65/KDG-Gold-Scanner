@@ -118,7 +118,7 @@ namespace KdgNetScanner
         {
             if (tipsOpen != null) { tipsOpen.Activate(); return; }
             // Ошибки самого компьютера проверяются заново, а одинаковые адреса замечает только слежение
-            string at = lastNet; warnRow.IsVisible = false; tipsOpen = new TipsWindow(this, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip")).ToArray()) warned.Remove(x); return Known(); }, hints, l => { if (at == lastNet) CountTips(l); }, AskSwitch); tipsOpen.Closed += delegate { TipsClosed(); }; tipsOpen.Show(this);
+            warnRow.IsVisible = false; tipsOpen = new TipsWindow(this, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip")).ToArray()) warned.Remove(x); int at = turn; Facts f = Known(); f.Same = () => at == turn; return f; }, hints, l => CountTips(l), AskSwitch); tipsOpen.Closed += delegate { TipsClosed(); }; tipsOpen.Show(this);
         }
         void CompareScans() { tabs.Go(TabShots); shots.Reload(true); }
         void ScanLook() { scan.Content = scanner == null ? "▶  " + Lang.T("Сканировать") : "■  " + Lang.T("Остановить"); scan.Foreground = new SolidColorBrush(scanner == null ? Look.Play : Look.Stop); }
@@ -145,10 +145,11 @@ namespace KdgNetScanner
         // Компьютер перешёл в другую сеть: с прежней её не сравниваем, слежение начинается с полного сканирования
         void OtherNet()
         {
-            era++; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);
+            era++; turn++; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);
             foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
             warned.Clear(); tipsNow = new List<Tip>(); warnRow.IsVisible = false; CountTips(null); Rebuild();      // предупреждения были о прежней сети
         }
+        volatile int turn;      // растёт только со сменой сети. Имени сети мало: можно уйти в другую и вернуться
         volatile int era; int scanEra;      // растёт с каждым сканированием и сменой сети: ответ, начатый раньше, уже не годится
         Adapter scanNet;      // через какую сеть оно идёт: в списке за это время могут выбрать другую
         HashSet<uint> scanIps = new HashSet<uint>();      // адреса, которые действительно проверяет полное сканирование

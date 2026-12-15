@@ -118,12 +118,12 @@ namespace KdgNetScanner
         }
         Scanner Deeper(Device d, Action<HostResult> then)
         {
-            var sc = new Scanner(set); uint ip = d.Ip; string mac = d.Mac;
+            var sc = new Scanner(set); uint ip = d.Ip; string mac = d.Mac; int at = turn;
             new Thread(() =>
             {
                 HostResult r = null; try { r = sc.Investigate(ip); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                 // Пока проверяли, адрес мог перейти к другому устройству: чужие признаки не приписываем
-                Ui(() => { if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d); SaveList(); Rebuild(); } then(r); });
+                Ui(() => { if (at != turn) r = null; if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d); SaveList(); Rebuild(); } then(r); });
             }) { IsBackground = true, Name = "case" }.Start(); return sc;
         }
         async Task Answer(Window on, Device d)

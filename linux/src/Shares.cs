@@ -42,15 +42,15 @@ namespace KdgNetScanner
         {
             List<Device> t = from.Where(d => d.Online && d.Ports.Contains(445) && d.ShareNote != Device.Reading).ToList();
             if (t.Count == 0) { state.Text = devices.Any(d => d.Online) ? "Устройств с общими папками (порт 445) не найдено" : "Сначала нажмите \"Сканировать\": пока неизвестно, кто в сети"; return; }
-            reading += t.Count; ShareLook(); int left = t.Count, net = era; int[] run = t.Select(d => { d.ShareNote = Device.Reading; return ++d.ShareRun; }).ToArray(); uint[] ip = t.Select(d => d.Ip).ToArray(); string[] mac = t.Select(d => d.Mac).ToArray(); Rebuild(); state.Text = "Читаю общие папки: " + string.Join(", ", t.Select(d => d.IpText));
+            reading += t.Count; ShareLook(); int left = t.Count, net = era; var half = new List<string>(); int[] run = t.Select(d => { d.ShareNote = Device.Reading; return ++d.ShareRun; }).ToArray(); uint[] ip = t.Select(d => d.Ip).ToArray(); string[] mac = t.Select(d => d.Mac).ToArray(); Rebuild(); state.Text = "Читаю общие папки: " + string.Join(", ", t.Select(d => d.IpText));
             ShareResult.AskAll(t, n => net == era && t[n].ShareRun == run[n], (n, r) => Ui(() =>
                     {
                         Device x = t[n]; bool mine = x.ShareRun == run[n];      // начат более новый запрос - его состояние не трогаем
                         if (mine && (r == null || net != era || !x.Online || x.Ip != ip[n] || x.Mac != mac[n])) x.DropShares();      // пока спрашивали, строка могла стать другим устройством
-                        else if (mine) { x.Shares = r.Shares; x.Locked = r.Locked; x.ShareNote = r.Note; x.Expanded = r.Shares.Count > 0; }
+                        else if (mine) { if (r.Half) half.Add(x.IpText); x.Shares = r.Shares; x.Locked = r.Locked; x.Unsure = r.Unsure; x.ShareNote = r.Note; x.Expanded = r.Shares.Count > 0; }
                         reading--; ShareLook(); Rebuild(); if (--left > 0) return;
                         List<Device> no = t.Where(q => q.Shares.Count == 0).ToList(); int closed = t.Sum(q => q.Locked.Count);
-                        state.Text = "Общие папки прочитаны, устройств: " + (t.Count - no.Count) + (closed > 0 ? ". Закрытых папок: " + closed : "") + (t.Any(q => q.Shares.Count > 0 && q.ShareNote != "") ? ". Показаны не все папки: " + string.Join(", ", t.Where(q => q.Shares.Count > 0 && q.ShareNote != "").Select(q => q.IpText)) : "") + string.Concat(no.Where(q => !q.NeedLogin).GroupBy(q => q.ShareNote.Trim('(', ')')).Select(g => ". " + Kind.Up(g.Key) + ": " + string.Join(", ", g.Select(q => q.IpText))))
+                        state.Text = "Общие папки прочитаны, устройств: " + (t.Count - no.Count) + (closed > 0 ? ". Закрытых папок: " + closed : "") + (half.Count > 0 ? ". Проверены не все папки: " + string.Join(", ", half) : "") + (t.Any(q => q.Shares.Count > 0 && q.ShareNote != "") ? ". Показаны не все папки: " + string.Join(", ", t.Where(q => q.Shares.Count > 0 && q.ShareNote != "").Select(q => q.IpText)) : "") + string.Concat(no.Where(q => !q.NeedLogin).GroupBy(q => q.ShareNote.Trim('(', ')')).Select(g => ". " + Kind.Up(g.Key) + ": " + string.Join(", ", g.Select(q => q.IpText))))
                             + (no.Any(q => q.NeedLogin) ? ". Нужны имя и пароль: " + string.Join(", ", no.Where(q => q.NeedLogin).Select(q => q.IpText)) + ". Выберите такое устройство и нажмите Enter: откроется файловый менеджер и спросит их" : "");
                     }));
         }
@@ -58,10 +58,11 @@ namespace KdgNetScanner
         /// <summary>Имя папки прислало чужое устройство: оно уходит только внутрь адреса smb:// и только закодированным.</summary>
         void OpenShare(Device d, string share)
         {
-            uint ip = d.Ip; string mac = d.Mac, url = "smb://" + d.IpText + "/" + Uri.EscapeDataString(share); state.Text = "Открываю " + d.IpText + (share == "" ? "" : ", папка " + share) + "...";
+            uint ip = d.Ip; int at = turn; string mac = d.Mac, url = "smb://" + d.IpText + "/" + Uri.EscapeDataString(share); state.Text = "Открываю " + d.IpText + (share == "" ? "" : ", папка " + share) + "...";
             new Thread(() =>
             {
                 string bad; try { bad = ShareResult.Bad(ip, mac); } catch (Exception ex) { bad = ex.Message; }
+                if (at != turn) { Ui(() => { state.Text = "Папка не открыта: сеть сменилась"; }); return; }
                 if (bad != null) { Ui(() => { state.Text = "Папка не открыта: " + Net.ToText(ip) + " " + bad; }); return; }
                 // Общий для Linux способ попросить файловый менеджер; в адресе после кодирования кавычек не бывает
                 bool ok = Run("gdbus", "call", "--session", "--timeout", "20", "--dest", "org.freedesktop.FileManager1", "--object-path", "/org/freedesktop/FileManager1", "--method", "org.freedesktop.FileManager1.ShowFolders", "['" + url.Replace("'", "%27") + "']", "") || Run("xdg-open", url);
@@ -96,7 +97,7 @@ namespace KdgNetScanner
             Device d = Own(row); var f = row as Folder; if (f != null) { m.Items.Add(Item("Открыть папку " + f.Share.Replace("_", "__"), () => OpenShare(d, f.Share))); m.Items.Add(new Separator()); }
             List<string> w = Pages(d); if (w.Count > 0) { var web = Item("Открыть в браузере", null); foreach (string u in w) { string x = u; web.Items.Add(Item(x, () => OpenWeb(x))); } m.Items.Add(web); }
             if (!d.Ports.Contains(445)) return; var s = Item("Общие папки", null); var read = Item("Показать папки", () => ReadShares(new[] { d })); read.IsEnabled = dirs.IsEnabled && d.Online; s.Items.Add(read); s.Items.Add(Item("Открыть в файловом менеджере", () => OpenShare(d, "")));
-            if (d.Shares.Count > 0) s.Items.Add(new Separator()); foreach (string q in d.Shares) { string x = q; s.Items.Add(Item(x.Replace("_", "__") + (d.Locked.Contains(x) ? " (закрыта)" : ""), () => OpenShare(d, x))); } m.Items.Add(s);
+            if (d.Shares.Count > 0) s.Items.Add(new Separator()); foreach (string q in d.Shares) { string x = q; s.Items.Add(Item(d.ShareName(x).Replace("_", "__"), () => OpenShare(d, x))); } m.Items.Add(s);
         }
     }
 }

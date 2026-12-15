@@ -60,7 +60,7 @@ namespace KdgNetScanner
                 {
                     // Отказы считаем: после трёх остальные не пробуем, иначе NAS заблокирует этот компьютер за подбор пароля
                     int code = 0; if (no < 3) { int f = smbc_opendir(at + "/" + Uri.EscapeDataString(s)); if (f >= 0) smbc_closedir(f); else code = Marshal.GetLastWin32Error(); }
-                    if (code == Denied || code == 1) no++; Console.WriteLine((code == Denied || code == 1 ? "-" : no < 3 ? "+" : "?") + s);
+                    if (code == Denied || code == 1) no++; Console.WriteLine((code == Denied || code == 1 ? "-" : no < 3 && code == 0 ? "+" : "?") + s);
                 }
                 Console.WriteLine(".");
             }
@@ -69,19 +69,21 @@ namespace KdgNetScanner
         }
 
         /// <summary>over - обращение к устройству закончилось.</summary>
-        public static ShareResult Read(uint ip, Action over) { try { return Read(ip); } finally { over(); } }
-        static ShareResult Read(uint ip)
+        public static ShareResult Read(uint ip, Func<bool> need, Action over) { try { return Read(ip, need); } finally { over(); } }
+        static ShareResult Read(uint ip, Func<bool> need)
         {
             var r = new ShareResult(); var l = new List<string>();
             using (var p = new Process { StartInfo = new ProcessStartInfo(Environment.ProcessPath) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, StandardOutputEncoding = Encoding.UTF8 } })
             {
                 p.StartInfo.ArgumentList.Add("/shares"); p.StartInfo.ArgumentList.Add(Net.ToText(ip));
                 p.OutputDataReceived += (s, e) => { if (e.Data != null) lock (l) l.Add(e.Data); }; p.ErrorDataReceived += (s, e) => { if (e.Data != null) Debug.WriteLine(e.Data); }; p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
-                if (p.WaitForExit(16000)) p.WaitForExit(); else try { p.Kill(); } catch (InvalidOperationException) { }
+                // Остановили или сеть сменилась: дочерний процесс снимаем сразу, дальше к устройству он не обращается
+                var w = Stopwatch.StartNew(); bool end; while (!(end = p.WaitForExit(200)) && w.ElapsedMilliseconds < 16000 && need()) { }
+                if (end) p.WaitForExit(); else try { p.Kill(); } catch (InvalidOperationException) { }
             }
             lock (l)
             {
-                foreach (string s in l) if (s.Length > 1 && "+-?".IndexOf(s[0]) >= 0) { r.Shares.Add(s.Substring(1)); if (s[0] == '-') r.Locked.Add(s.Substring(1)); }
+                foreach (string s in l) if (s.Length > 1 && "+-?".IndexOf(s[0]) >= 0) { r.Shares.Add(s.Substring(1)); if (s[0] == '-') r.Locked.Add(s.Substring(1)); else if (s[0] == '?') r.Unsure.Add(s.Substring(1)); }
                 string bad = l.FirstOrDefault(s => s.StartsWith("!")); int code; int.TryParse(bad == null ? "" : bad.Substring(1), out code);
                 r.Note = bad == null ? !l.Contains("=") || !l.Contains(".") ? "(не ответило)" : r.Shares.Count == 0 ? "(нет)" : "" : code == Denied || code == 1 ? "(нужен вход)" : code == NoLibrary ? "(нет библиотеки libsmbclient)" : code == 110 || code == 111 || code == 113 ? "(не ответило)" : "(ошибка " + code + ")";
             }
