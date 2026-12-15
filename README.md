@@ -24,11 +24,13 @@ How to check a download:
 
 ## Portable or installed (Windows)
 
-**Portable.** Unpack the archive and run the program. No administrator rights, and the program changes nothing in Windows. It finds all the devices. Settings and the device list are kept in the folder next to the program, so you can carry it on a USB stick. To remove it, delete the folder.
+**Portable.** Works without administrator rights, and a port in Windows Firewall can be opened only with them. So it finds all the devices, but does not see who is connecting to the network right now or who hands out addresses in it: those messages arrive at closed ports. On the other hand, it changes nothing in Windows and keeps its settings in the folder next to it, so you can carry it on a USB stick. If you no longer need it, delete the folder.
 
-**Installed.** To install, choose Help, "Install on this computer..." in the program. It does everything the portable one does and also shows who is connecting to the network right now, and whether there is an extra router handing out addresses. For this it opens two ports in Windows Firewall and closes them itself on exit. You also get shortcuts and one device list for all users of the computer.
+**Installed.** The installer runs with administrator rights: Windows asks for confirmation once. With these rights it allows the scanner to open two ports, UDP 67 and 68, while it is running. On exit the scanner closes them itself. So the installed version shows what the portable one cannot see: who is connecting to the network right now, and whether there is a second router in it that also hands out addresses. Because of such a router some devices lose the internet. After installation the program itself works with ordinary rights. Plus shortcuts and one device list for all users of the computer. To install, choose Help, "Install on this computer..." in the program.
 
 ## Uninstalling
+
+We ourselves do not like it when programs leave tons of junk in the registry and in system files. So we paid special attention to this, first of all for ourselves: after removal, the installed version is as close to the portable one in cleanliness as we could make it.
 
 Uninstall the scanner like any other program, in Windows Settings. It cleans up after itself and leaves no junk behind, in the registry or on the disk. It removes:
 
