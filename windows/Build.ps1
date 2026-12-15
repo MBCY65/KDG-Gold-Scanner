@@ -4,7 +4,8 @@
 #   -KeepLogin           не выходить из Azure после подписи (только на время серии сборок)
 param([switch]$Sign, [switch]$KeepLogin)
 $ErrorActionPreference = 'Stop'
-$root = $PSScriptRoot; $src = "$root\src"; $obj = "$root\obj"; $dist = "$root\dist"
+$root = $PSScriptRoot; $docs = if (Test-Path "$root\LICENSE") { $root } else { Split-Path $root }   # в репозитории лицензия лежит уровнем выше
+$src = "$root\src"; $obj = "$root\obj"; $dist = "$root\dist"
 $az = "$env:ProgramFiles\Microsoft SDKs\Azure\CLI2\wbin"
 try {
 New-Item -ItemType Directory -Force $obj, $dist | Out-Null
@@ -58,7 +59,7 @@ $langs = @(); foreach ($f in Get-ChildItem "$root\lang" -Filter 'lang.*.txt' -Er
 
 $exe = "$dist\KDG_Gold_Scanner.exe"
 & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /warn:4 `
-  "/out:$exe" "/win32icon:$obj\app.ico" "/resource:$obj\app.ico,app.ico" "/win32manifest:$src\app.manifest" "/resource:$obj\oui.gz,oui.gz" "/resource:$obj\library.gz,library.gz" "/resource:$root\LICENSE,LICENSE" "/resource:$root\NOTICE,NOTICE" "/resource:$root\THIRD-PARTY-NOTICES.txt,THIRD-PARTY-NOTICES.txt" `
+  "/out:$exe" "/win32icon:$obj\app.ico" "/resource:$obj\app.ico,app.ico" "/win32manifest:$src\app.manifest" "/resource:$obj\oui.gz,oui.gz" "/resource:$obj\library.gz,library.gz" "/resource:$docs\LICENSE,LICENSE" "/resource:$docs\NOTICE,NOTICE" "/resource:$docs\THIRD-PARTY-NOTICES.txt,THIRD-PARTY-NOTICES.txt" `
   /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Xml.dll /r:System.Xml.Linq.dll /r:System.Management.dll /r:System.Security.dll /r:Microsoft.CSharp.dll `
   "/r:$env:windir\System32\WinMetadata\Windows.Devices.winmd" "/r:$env:windir\System32\WinMetadata\Windows.Foundation.winmd" "/r:$env:windir\System32\WinMetadata\Windows.Storage.winmd" `
   /r:System.Runtime.dll /r:System.Runtime.InteropServices.WindowsRuntime.dll `
