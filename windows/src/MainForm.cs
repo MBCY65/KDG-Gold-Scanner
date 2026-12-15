@@ -32,33 +32,6 @@ namespace KdgNetScanner
             DoubleBuffered = true; View = View.Details; FullRowSelect = true; VirtualMode = true;
             HideSelection = false; GridLines = true; AllowColumnReorder = false;
         }
-    
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetScrollPos(IntPtr h, int bar);
-        struct RECT { public int L, T, R, B; }
-
-        // В тёмной схеме таблицу рисуем сами, а Windows рисует сетку только в светлой. Без этого пустая таблица - ровное чёрное поле
-        protected override void WndProc(ref Message m)
-        {
-            base.WndProc(ref m);
-            if (m.Msg == 0x0F && Theme.Dark && OwnerDraw && Columns.Count > 0) try { Grid(); } catch (Exception) { }
-        }
-        void Grid()
-        {
-            int top = 0; RECT hr; IntPtr head = SendMessage(Handle, 0x101F, IntPtr.Zero, IntPtr.Zero);
-            if (head != IntPtr.Zero && GetWindowRect(head, out hr)) top = hr.B - hr.T;
-            int n = VirtualMode ? VirtualListSize : Items.Count, h, y;
-            if (n > 0) { Rectangle last = GetItemRect(n - 1); h = last.Height; y = last.Bottom; }
-            else { h = Math.Max(SmallImageList == null ? 0 : SmallImageList.ImageSize.Height, Font.Height) + 3; y = top; }
-            if (h < 4 || y >= ClientSize.Height) return;
-            int x = -GetScrollPos(Handle, 0);
-            using (Graphics g = CreateGraphics()) using (var p = new Pen(Theme.Line))
-            {
-                foreach (ColumnHeader c in Columns.Cast<ColumnHeader>().OrderBy(c => c.DisplayIndex)) { if (c.Width <= 0) continue; x += c.Width; g.DrawLine(p, x - 1, y, x - 1, ClientSize.Height); }
-                for (int r = y + h - 1; r < ClientSize.Height; r += h) g.DrawLine(p, 0, r, Math.Max(x, 0), r);
-            }
-        }
     }
 
     /// <summary>Тонкая красная полоска хода, как столбик спиртового термометра.</summary>
@@ -146,11 +119,11 @@ namespace KdgNetScanner
         readonly ComboBox airNet = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Ваша сеть Wi-Fi", Visible = false, Tag = Theme.Raw };      // имена сетей - данные, не переводятся
         List<Bss> air; DateTime airTime; bool airBusy, airFill; string airChosen = "";
         readonly Label blueHead = new Label { Dock = DockStyle.Top, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        readonly ListView blue = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false, AccessibleName = "Устройства Bluetooth" };
+        readonly ListView blue = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, HideSelection = false, AccessibleName = "Устройства Bluetooth" };
         ComparePane shotPane;
         readonly Panel plugPanel = new Panel { Dock = DockStyle.Fill, Visible = false };
         readonly Label plugHead = new Label { Dock = DockStyle.Top, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        readonly ListView plugs = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false, AccessibleName = "USB-приёмники" };
+        readonly ListView plugs = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, HideSelection = false, AccessibleName = "USB-приёмники" };
         bool blueBusy, blueDone;
         readonly ToolStripStatusLabel lbCount = new ToolStripStatusLabel { BorderSides = ToolStripStatusLabelBorderSides.Right, TextAlign = ContentAlignment.MiddleLeft };   // счётчик виден всегда, сообщения его не затирают
         readonly ToolStripStatusLabel lbDhcp = new ToolStripStatusLabel { Name = "dhcp", BorderSides = ToolStripStatusLabelBorderSides.Left, TextAlign = ContentAlignment.MiddleLeft };      // кто в сети раздаёт адреса
@@ -668,10 +641,11 @@ namespace KdgNetScanner
         // Компьютер перешёл в другую сеть: с прежней её не сравниваем, слежение начинается с полного сканирования
         void OtherNet()
         {
-            era++; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);
+            era++; turn++; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);
             foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
             warned.Clear(); tipsNow = new List<Tip>(); warnRow.Visible = false; CountTips(null); Rebuild();      // предупреждения были о прежней сети
         }
+        volatile int turn;      // растёт только со сменой сети. Имени сети мало: можно уйти в другую и вернуться
         volatile int era; int scanEra;      // растёт с каждым сканированием и сменой сети: ответ, начатый раньше, уже не годится
         Adapter scanNet;      // через какую сеть оно идёт: в списке за это время могут выбрать другую
         HashSet<uint> scanIps = new HashSet<uint>();      // адреса, которые действительно проверяет полное сканирование
@@ -1117,7 +1091,7 @@ namespace KdgNetScanner
             Func<int, int> z = v => (int)(v * k);
             var w = new Form { Text = "Расследование: " + d.IpText + (d.CustomName == "" ? "" : ", " + d.CustomName), StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, ShowInTaskbar = false, Icon = Icon, Font = Font, ClientSize = new Size(z(860), z(440)), MinimumSize = new Size(z(560), z(340)) };
             var head = new Label { Name = "head", Dock = DockStyle.Top, Height = z(54), Padding = new Padding(z(10), z(8), z(10), 0), UseMnemonic = false };
-            var lv = new ListView { Name = "clues", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, ShowItemToolTips = true, AccessibleName = "Признаки" };
+            var lv = new ListView { Name = "clues", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, ShowItemToolTips = true, AccessibleName = "Признаки" };
             lv.Columns.Add("Признак", z(165)); lv.Columns.Add("Что видно", z(385)); lv.Columns.Add("О чём говорит", z(275));
             var more = new TextBox { Name = "more", Dock = DockStyle.Bottom, Height = z(122), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = SystemColors.Window };
             var row = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = z(40), Padding = new Padding(z(6), z(5), 0, 0) };
@@ -1136,7 +1110,7 @@ namespace KdgNetScanner
             {
                 again.Enabled = false; string was = head.Text.Split('\n')[0];
                 head.Text = was + "\nПроверяю глубже, это займёт до полуминуты...";
-                var sc = new Scanner(set); uint ip = d.Ip; string mac = d.Mac;
+                var sc = new Scanner(set); uint ip = d.Ip; string mac = d.Mac; int at = turn;
                 w.FormClosed += delegate { sc.Stop(); };
                 new Thread(() =>
                 {
@@ -1145,6 +1119,7 @@ namespace KdgNetScanner
                     Ui(() =>
                     {
                         // Пока проверяли, адрес мог перейти к другому устройству: чужие признаки не приписываем
+                        if (at != turn) r = null;      // или компьютер перешёл в другую сеть
                         if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d); dirty = true; Rebuild(); }
                         if (w.IsDisposed) return;
                         again.Enabled = true; show();
@@ -1282,7 +1257,7 @@ namespace KdgNetScanner
         }
 
         /// <summary>Ячейка на экране: то, что написала программа, - на языке программы; названия, место и комментарий человека - как есть.</summary>
-        static string OnScreen(int c, string v, Device d) { if (c == 7 && d.Shares.Count > 0) return string.Join(", ", d.Shares.Select(s => d.Locked.Contains(s) ? Lang.F("{0} (закрыта)", s) : s).ToArray()); return c == 1 || c == 2 || c == 8 || c == 12 || Lang.Code == "ru" ? v : Lang.T(v); }
+        static string OnScreen(int c, string v, Device d) { if (c == 7 && d.Shares.Count > 0) return string.Join(", ", d.Shares.Select(d.ShareName).ToArray()); return c == 1 || c == 2 || c == 8 || c == 12 || Lang.Code == "ru" ? v : Lang.T(v); }
 
         ListViewItem MakeItem(int i)
         {
@@ -1516,7 +1491,7 @@ namespace KdgNetScanner
                     {
                         Device x = t[n]; bool mine = x.ShareRun == run[n];      // начат более новый запрос - его состояние не трогаем
                         if (mine && (r == null || net != era || !x.Online || x.Ip != ip[n] || x.Mac != mac[n])) x.DropShares();      // пока спрашивали, строка могла стать другим устройством
-                        else if (mine) { if (r.Half) half.Add(x.IpText); x.Shares = r.Shares; x.Locked = r.Locked; x.ShareNote = r.Note; x.Expanded = r.Shares.Count > 0; }
+                        else if (mine) { if (r.Half) half.Add(x.IpText); x.Shares = r.Shares; x.Locked = r.Locked; x.Unsure = r.Unsure; x.ShareNote = r.Note; x.Expanded = r.Shares.Count > 0; }
                         reading--; ShareLook(); Rebuild();
                         if (--left > 0) return;
                         string[] no = t.Where(q => q.Shares.Count == 0).Select(q => q.IpText + " " + q.ShareNote).ToArray();
@@ -1552,7 +1527,7 @@ namespace KdgNetScanner
             ToolStripMenuItem read = Item("Показать папки", delegate { ReadShares(Selected()); });
             read.Enabled = btShares.Enabled; dirs.DropDownItems.Add(read); dirs.DropDownItems.Add(new ToolStripSeparator());
             dirs.DropDownItems.Add(Item(@"\\" + ip, delegate { OpenShare(d, ""); }));
-            foreach (string s in d.Shares) { string x = s; dirs.DropDownItems.Add(Item(d.Locked.Contains(x) ? x + " (закрыта)" : x, delegate { OpenShare(d, x); })); }
+            foreach (string s in d.Shares) { string x = s; dirs.DropDownItems.Add(Item(d.ShareName(x), delegate { OpenShare(d, x); })); }
             dirs.DropDownItems.Add(new ToolStripSeparator());
             dirs.DropDownItems.Add(Item("Диск C: (администратор, C$)", delegate { OpenShare(d, "C$"); }));
             m.Add(dirs);
@@ -1599,12 +1574,12 @@ namespace KdgNetScanner
             // Имя папки прислало чужое устройство: открываем только Проводником и только как имя папки
             if (share.IndexOfAny(new[] { '\\', '/', '"' }) >= 0) { Warn("Странное имя папки, не открываю: " + share); return; }
             if (!SharesAllowed()) { lbStatus.Text = "Общие папки не читались"; return; }
-            string path = @"\\" + d.IpText + (share == "" ? "" : @"\" + share), mac = d.Mac; uint ip = d.Ip;
+            string path = @"\\" + d.IpText + (share == "" ? "" : @"\" + share), mac = d.Mac; uint ip = d.Ip; int at = turn;
             // Проводник тоже предъявит устройству учётную запись: те же проверки, что и при чтении папок
             new Thread(() =>
             {
                 string bad; try { bad = ShareResult.Bad(ip, mac); } catch (Exception ex) { bad = ex.Message; }
-                Ui(() => { if (bad != null) lbStatus.Text = "Папка не открыта: " + Net.ToText(ip) + " " + bad; else Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + path + "\""); });
+                Ui(() => { if (at != turn) lbStatus.Text = "Папка не открыта: сеть сменилась"; else if (bad != null) lbStatus.Text = "Папка не открыта: " + Net.ToText(ip) + " " + bad; else Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + path + "\""); });
             }) { IsBackground = true, Name = "open" }.Start();
         }
 
@@ -1833,8 +1808,8 @@ namespace KdgNetScanner
 
         void About()
         {
-            Theme.Say(this, App.Title + " " + App.Version + "\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\nНастоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > " + App.Signer + ". Если подписи нет или имя другое, это подделка.\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nПока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.\n\nДанные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.\n\nСписок устройств и имён:\n" + Store.FileName +
-                (Setup.Here ? "" : "\n\nЗапущена без установки. Настройки и названия устройств лежат здесь: " + Place.Dir) + "\n\nБаза производителей (IEEE): от " + Dates.Day(Oui.Date) + ", записей " + Oui.Count + ".\nОткрытые базы признаков от " + Dates.Day(Library.Date) + ": Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information, Flag.Cyprus((int)(48 * DeviceDpi / 96f)));
+            Theme.Say(this, App.Title + " " + App.Version + "\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\n# Портативная или установленная\n\nПортативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.\n\nУстановщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.\n\n# Если решите удалить\n\nМы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.\n\nУдалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Мусора не останется ни в реестре, ни на диске. Список устройств с вашими названиями перед удалением можно сохранить.\n\n# Подпись\n\nНастоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > " + App.Signer + ". Если подписи нет или имя другое, это подделка.\n\n# Что программа делает в сети\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nПока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.\n\n# Ваши данные\n\nДанные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.\n\nСписок устройств и имён:\n" + Store.FileName +
+                (Setup.Here ? "" : "\n\nЗапущена без установки. Настройки и названия устройств лежат здесь: " + Place.Dir) + "\n\nБаза производителей (IEEE): от " + Dates.Day(Oui.Date) + ", записей " + Oui.Count + ".\nОткрытые базы признаков от " + Dates.Day(Library.Date) + ": Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information, Flag.Cyprus((int)(48 * DeviceDpi / 96f)), null, false, true);
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys key)
@@ -1934,7 +1909,7 @@ namespace KdgNetScanner
             try { known = Store.LoadMain(out note); } catch (Exception) { known = new List<Device>(); }
             Export.Write(args[1], found.Values.OrderBy(r => r.Ip).Select(r =>
             {
-                Device k = known.FirstOrDefault(x => r.Mac != "" ? x.Mac == r.Mac : x.Mac == "" && x.Ip == r.Ip && (x.HostName == "" || string.IsNullOrEmpty(r.HostName) || string.Equals(x.HostName, r.HostName, StringComparison.OrdinalIgnoreCase)));      // за роутером MAC не виден: если устройство теперь зовётся иначе, это уже другое
+                Device k = known.FirstOrDefault(x => r.Mac != "" ? x.Mac == r.Mac : x.Mac == "" && x.Ip == r.Ip && !string.IsNullOrEmpty(r.HostName) && string.Equals(x.HostName, r.HostName ?? "", StringComparison.OrdinalIgnoreCase));      // за роутером MAC не виден: если устройство теперь зовётся иначе или не назвалось, это может быть уже другое
                 return new Device
                 {
                     Ip = r.Ip, Mac = r.Mac, Ping = r.Ping, Lag = r.Lag, HostName = r.HostName ?? "", Ports = r.Ports ?? new List<int>(), AppleHint = r.AppleHint, TvPorts = r.TvPorts, Says = r.Says, Services = r.Services, Web = r.Web, Ttl = r.Ttl, Odd = r.Odd ?? new List<int>(),

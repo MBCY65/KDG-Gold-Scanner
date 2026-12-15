@@ -213,7 +213,7 @@ namespace KdgNetScanner
             if (set.ResolveNames && !r.AppleHint && !r.Ports.Contains(62078) && !r.Ports.Contains(445) && !r.Ports.Contains(3389))
             {
                 Adapter a = adapters.FirstOrDefault(x => x.Contains(r.Ip));
-                Upnp.Info f = Upnp.Ask(r.Ip, a == null ? 0 : a.Ip, r.TvPorts.Contains(8009));
+                Upnp.Info f = Upnp.Ask(r.Ip, a == null ? 0 : a.Ip, r.TvPorts.Contains(8009), () => stop);
                 if (f != null) { r.Says = f.Says; if (string.IsNullOrEmpty(r.HostName)) r.HostName = f.Name; }
             }
             if (stop) return;
@@ -299,7 +299,7 @@ namespace KdgNetScanner
                 {
                     IAsyncResult ar = s.BeginConnect(new IPEndPoint(Net.ToAddress(ip), port), null, null);
                     if (!Wait(ar.AsyncWaitHandle, set.PortTimeout, () => stop)) return false;
-                    s.EndConnect(ar);
+                    try { s.EndConnect(ar); } finally { ar.AsyncWaitHandle.Close(); }
                     return true;
                 }
             }
@@ -356,7 +356,7 @@ namespace KdgNetScanner
             {
                 IAsyncResult ar = Dns.BeginGetHostEntry(Net.ToAddress(ip), null, null);
                 if (!Scanner.Wait(ar.AsyncWaitHandle, 5000, stop)) return "";
-                string n = Dns.EndGetHostEntry(ar).HostName ?? "";
+                string n; try { n = Dns.EndGetHostEntry(ar).HostName ?? ""; } finally { ar.AsyncWaitHandle.Close(); }
                 return n == Net.ToText(ip) || n == "_gateway" ? "" : n;      // _gateway придумывает сам Linux
             }
             catch (SocketException) { return ""; }
@@ -455,7 +455,7 @@ namespace KdgNetScanner
             return Encoding.ASCII.GetBytes("M-SEARCH * HTTP/1.1\r\nHOST: " + host + ":1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: upnp:rootdevice\r\n\r\n");
         }
 
-        public static Info Ask(uint ip, uint local, bool cast)
+        public static Info Ask(uint ip, uint local, bool cast, Func<bool> stop)
         {
             var urls = new List<string>();
             string host = Net.ToText(ip);
@@ -471,13 +471,13 @@ namespace KdgNetScanner
                         try { if (local != 0) u.Send(all, all.Length, new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900)); } catch (SocketException) { }
                     }
                     var sw = Stopwatch.StartNew();
-                    while (sw.ElapsedMilliseconds < 1800 && urls.Count < 4)
+                    while (sw.ElapsedMilliseconds < 1800 && urls.Count < 4 && !stop())
                     {
-                        u.Client.ReceiveTimeout = (int)Math.Max(1, 1800 - sw.ElapsedMilliseconds);
+                        u.Client.ReceiveTimeout = (int)Math.Max(1, Math.Min(200, 1800 - sw.ElapsedMilliseconds));
                         IPEndPoint from = null;
                         byte[] r;
                         try { r = u.Receive(ref from); }
-                        catch (SocketException ex) { if (ex.SocketErrorCode == SocketError.TimedOut) break; continue; }
+                        catch (SocketException) { continue; }      // срок общий, он в условии цикла
                         if (from.Address.ToString() != host) continue;
                         foreach (string l in Encoding.ASCII.GetString(r).Split('\n'))
                             if (l.StartsWith("LOCATION:", StringComparison.OrdinalIgnoreCase)) { string x = l.Substring(9).Trim(); if (!urls.Contains(x)) urls.Add(x); }
@@ -486,7 +486,7 @@ namespace KdgNetScanner
             }
             catch (SocketException) { }
             if (cast) urls.Add("http://" + host + ":8008/ssdp/device-desc.xml");
-            foreach (string x in urls) { Info f = Parse(Get(x, host)); if (f != null) return f; }
+            foreach (string x in urls) { if (stop()) return null; Info f = Parse(Get(x, host)); if (f != null) return f; }
             return null;
         }
 
@@ -633,8 +633,8 @@ namespace KdgNetScanner
 
     public class ShareResult
     {
-        public List<string> Shares = new List<string>(); public HashSet<string> Locked = new HashSet<string>(); public string Note = "";
-        public bool Half;      // не про все папки успели узнать, открываются ли они
+        public List<string> Shares = new List<string>(); public HashSet<string> Locked = new HashSet<string>(), Unsure = new HashSet<string>(); public string Note = "";
+        public bool Half { get { return Unsure.Count > 0; } }      // не про все папки успели узнать, открываются ли они
 
         const int Few = 8; static readonly SemaphoreSlim few = new SemaphoreSlim(Few);      // сразу не больше восьми устройств
         /// <summary>Прочитать по очереди. need - нужен ли ещё ответ этого устройства: спрашиваем перед самым обращением, за это время компьютер мог перейти в другую сеть.
@@ -663,7 +663,7 @@ namespace KdgNetScanner
                 if (!need()) return null;
                 string bad = Bad(ip, mac); if (bad != null) return new ShareResult { Note = bad };
                 if (!need()) return null;
-                gave = true; return Smb.Read(ip, () => few.Release());      // место освобождает само чтение, когда действительно закончится
+                gave = true; return Smb.Read(ip, need, () => few.Release());      // место освобождает само чтение, когда действительно закончится
             }
             catch (Exception ex) { return new ShareResult { Note = "(" + ex.Message + ")" }; }
             finally { if (!gave) few.Release(); }
@@ -701,43 +701,50 @@ namespace KdgNetScanner
 
         // Папка закрыта, если её содержимое нельзя посмотреть с текущей учёткой. Папки проверяются по одной:
         // при отказе в самом входе остальные не пробуем, иначе NAS заблокирует этот компьютер за подбор пароля
-        static void FindLocked(string ip, List<string> shares, HashSet<string> locked)
+        static void FindLocked(string ip, List<string> shares, Func<bool> need, HashSet<string> locked, HashSet<string> sure)
         {
             for (int i = 0; i < shares.Count; i++)
             {
+                if (!need()) return;      // остановили, сеть сменилась или ответа уже не ждут: к следующей папке не обращаемся
                 FindData fd;
                 IntPtr h = FindFirstFile(@"\\" + ip + @"\" + shares[i] + @"\*", out fd);
                 int code = h == new IntPtr(-1) ? Marshal.GetLastWin32Error() : 0;
-                if (code == 0) { FindClose(h); continue; }
+                if (code == 0) { FindClose(h); lock (locked) sure.Add(shares[i]); continue; }
                 if (!IsDenied(code)) continue;
-                bool login = code != 5 && code != 65;
-                lock (locked) { locked.Add(shares[i]); if (login) foreach (string s in shares.Skip(i + 1)) locked.Add(s); }
-                if (login) return;
+                lock (locked) locked.Add(shares[i]);
+                if (code != 5 && code != 65) return;      // остальные останутся непроверенными
             }
         }
 
         /// <summary>over - обращение к устройству закончилось: оно может идти и после того, как мы перестали ждать.</summary>
-        public static ShareResult Read(uint ip, Action over)
+        public static ShareResult Read(uint ip, Func<bool> need, Action over)
         {
             var r = new ShareResult();
-            List<string> found = null; int code = -1; var locked = new HashSet<string>(); var got = new ManualResetEvent(false);
+            List<string> found = null; int code = -1; HashSet<string> locked = new HashSet<string>(), sure = new HashSet<string>(); bool left = false; int users = 2;
+            ManualResetEvent got = null; Thread t;
+            Action bye = () => { if (Interlocked.Decrement(ref users) == 0) got.Dispose(); };      // закрывает тот из двух потоков, который закончил последним
             // Вызов Windows нельзя прервать, поэтому ждём его в отдельном потоке не дольше 8 с
-            var t = new Thread(() =>
+            try
+            {
+                got = new ManualResetEvent(false);
+            t = new Thread(() =>
             {
                 try
                 {
                     List<string> l; int c = Enum(Net.ToText(ip), out l); found = l; code = c; got.Set();
-                    if (c == 0) FindLocked(Net.ToText(ip), l.ToList(), locked);
+                    if (c == 0) FindLocked(Net.ToText(ip), l.ToList(), () => !Volatile.Read(ref left) && need(), locked, sure);
                 }
                 catch (Exception ex) { Debug.WriteLine(ex); }
-                finally { got.Set(); over(); }
+                finally { got.Set(); bye(); over(); }
             }) { IsBackground = true, Name = "smb" };
-            try { t.Start(); } catch (Exception) { over(); throw; }      // поток не начался: место в очереди освобождаем сами
-            if (!got.WaitOne(8000)) { r.Note = "(не ответило)"; return r; }
+                t.Start();
+            }
+            catch (Exception) { if (got != null) got.Dispose(); over(); throw; }      // поток не начался: место в очереди освобождаем сами
+            bool heard = got.WaitOne(8000); bye(); if (!heard) { Volatile.Write(ref left, true); r.Note = "(не ответило)"; return r; }
             if (code == 0)
             {
                 r.Shares = found; r.Note = found.Count == 0 ? "(нет)" : "";
-                r.Half = !t.Join(8000); lock (locked) r.Locked = new HashSet<string>(locked);
+                t.Join(8000); Volatile.Write(ref left, true); lock (locked) { r.Locked = new HashSet<string>(locked); r.Unsure = new HashSet<string>(found.Where(s => !locked.Contains(s) && !sure.Contains(s))); }
             }
             else r.Note = IsDenied(code) ? "(нужен вход)" : "(ошибка " + code + ")";
             return r;
@@ -746,11 +753,10 @@ namespace KdgNetScanner
         static int Enum(string ip, out List<string> list)
         {
             list = new List<string>();
-            IntPtr buf; int read, total, resume = 0;
-            int rc = NetShareEnum(@"\\" + ip, 1, out buf, -1, out read, out total, ref resume);
-            if (rc != 0) return rc;
+            IntPtr buf = IntPtr.Zero; int read, total, resume = 0;
             try
             {
+                int rc = NetShareEnum(@"\\" + ip, 1, out buf, -1, out read, out total, ref resume); if (rc != 0) return rc;
                 int size = Marshal.SizeOf(typeof(ShareInfo1));
                 for (int i = 0; i < read; i++)
                 {
@@ -758,7 +764,7 @@ namespace KdgNetScanner
                     if ((s.Type & 0xFFFF) == 0 && (s.Type & 0x80000000) == 0 && !s.Name.EndsWith("$")) list.Add(s.Name);
                 }
             }
-            finally { NetApiBufferFree(buf); }
+            finally { if (buf != IntPtr.Zero) NetApiBufferFree(buf); }
             list.Sort(StringComparer.CurrentCultureIgnoreCase);
             return 0;
         }

@@ -187,7 +187,7 @@ namespace KdgNetScanner
         static void Paint(Control c)
         {
             Was w;
-            if (!was.TryGetValue(c, out w)) { if (c is ListView) DarkList.Attach((ListView)c); foreach (Control x in c.Controls) Paint(x); return; }       // светлую схему не трогаем
+            if (!was.TryGetValue(c, out w)) { if (c is ListView) { DarkList.Attach((ListView)c); Grid.Attach((ListView)c); } foreach (Control x in c.Controls) Paint(x); return; }       // светлую схему не трогаем
             TextBox tb = c as TextBox; ButtonBase bb = c as ButtonBase; ComboBox cb = c as ComboBox; ListView lv = c as ListView; ToolStrip ts = c as ToolStrip; Button bt = c as Button;
             c.SuspendLayout();
             bool field = tb != null || cb != null || lv != null;
@@ -209,7 +209,7 @@ namespace KdgNetScanner
                 bt.FlatStyle = Dark ? FlatStyle.Flat : w.Flat;
                 if (Dark) bt.FlatAppearance.BorderColor = Mix(Panel, Text, 0.4); else bt.UseVisualStyleBackColor = w.Visual;
             }
-            if (lv != null) { lv.GridLines = !Dark && w.Grid; DarkList.Attach(lv); lv.OwnerDraw = Dark; lv.BorderStyle = Dark ? BorderStyle.None : w.Border; DarkList.Attach(lv); }
+            if (lv != null) { lv.GridLines = !Dark && w.Grid; DarkList.Attach(lv); lv.OwnerDraw = Dark; lv.BorderStyle = Dark ? BorderStyle.None : w.Border; DarkList.Attach(lv); Grid.Attach(lv); }
             if (c is Form || tb != null || lv != null || c is RichTextBox || c is Panel && ((Panel)c).AutoScroll) Native(c);
             foreach (Control x in c.Controls) Paint(x);
             c.ResumeLayout(); c.Invalidate();
@@ -239,7 +239,7 @@ namespace KdgNetScanner
         static void Late(object s, EventArgs e) { var c = (Control)s; if (Dark || c.GetType() != typeof(TextBox)) Native(c); }
 
         /// <summary>Сообщение: как обычное окно Windows, но в цветах программы и со своей рамкой.</summary>
-        public static DialogResult Say(IWin32Window owner, string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon, Image picture = null, CheckBox tick = null, bool safe = false)
+        public static DialogResult Say(IWin32Window owner, string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon, Image picture = null, CheckBox tick = null, bool safe = false, bool scroll = false)
         {
             using (var f = new Form { Text = title, Font = SystemFonts.MessageBoxFont, FormBorderStyle = FormBorderStyle.FixedDialog, MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = owner == null, StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
             {
@@ -247,12 +247,36 @@ namespace KdgNetScanner
                 var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding((int)(12 * k)) };
                 Icon ic = icon == MessageBoxIcon.Warning ? SystemIcons.Warning : icon == MessageBoxIcon.Question ? SystemIcons.Question : SystemIcons.Information;
                 t.Controls.Add(new PictureBox { Image = picture ?? ic.ToBitmap(), SizeMode = PictureBoxSizeMode.AutoSize, Margin = new Padding(0, 0, (int)(12 * k), 0) }, 0, 0);
-                t.Controls.Add(new Label { Text = text, AutoSize = true, MaximumSize = new Size((int)(430 * k), 0), UseMnemonic = false }, 1, 0);
+                Panel roll = null;
+                if (!scroll) t.Controls.Add(new Label { Text = text, AutoSize = true, MaximumSize = new Size((int)(430 * k), 0), UseMnemonic = false }, 1, 0);
+                else
+                {
+                    // Длинный текст: прокручивается колесом и клавишами. Строка с "# " в начале - заголовок раздела
+                    roll = new Panel { AutoScroll = true, Size = new Size((int)(440 * k) + SystemInformation.VerticalScrollBarWidth, (int)(400 * k)) };
+                    var all = new TableLayoutPanel { ColumnCount = 1, AutoSize = true };
+                    foreach (string part in text.Split(new[] { "\n\n" }, StringSplitOptions.None))
+                    {
+                        bool head = part.StartsWith("# ");
+                        all.Controls.Add(new Label { Text = head ? part.Substring(2) : part, AutoSize = true, MaximumSize = new Size((int)(430 * k), 0), UseMnemonic = false, Margin = new Padding(0, head ? (int)(8 * k) : 0, 0, (int)((head ? 4 : 10) * k)), Font = head ? new Font(f.Font, FontStyle.Bold) : f.Font });
+                    }
+                    roll.Controls.Add(all); t.Controls.Add(roll, 1, 0);
+                }
                 if (tick != null) { tick.AutoSize = true; tick.Margin = new Padding(0, (int)(10 * k), 0, 0); t.Controls.Add(tick, 1, 1); }
                 var p = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Anchor = AnchorStyles.Right, Margin = new Padding(0, (int)(12 * k), 0, 0) };
                 bool ask = buttons == MessageBoxButtons.YesNo;
                 var ok = new Button { Text = ask ? "Да" : "OK", AutoSize = true, DialogResult = ask ? DialogResult.Yes : DialogResult.OK };
                 if (ask || buttons == MessageBoxButtons.OKCancel) { var no = new Button { Text = ask ? "Нет" : "Отмена", AutoSize = true, DialogResult = ask ? DialogResult.No : DialogResult.Cancel }; p.Controls.Add(no); f.CancelButton = no; if (safe) { f.AcceptButton = no; f.Shown += delegate { no.Select(); }; } } else f.CancelButton = ok;
+                if (roll != null)
+                {
+                    ok.PreviewKeyDown += (s, e) => { if (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down) e.IsInputKey = true; };
+                    ok.KeyDown += (s, e) =>
+                    {
+                        int line = ok.Font.Height * 3, page = roll.ClientSize.Height - line, now = -roll.AutoScrollPosition.Y;
+                        int to = e.KeyCode == Keys.Up ? now - line : e.KeyCode == Keys.Down ? now + line : e.KeyCode == Keys.PageUp ? now - page : e.KeyCode == Keys.PageDown ? now + page : e.KeyCode == Keys.Home ? 0 : e.KeyCode == Keys.End ? roll.DisplayRectangle.Height : -1;
+                        if (to != -1) { roll.AutoScrollPosition = new Point(0, Math.Max(0, to)); e.Handled = true; }
+                    };
+                    f.Shown += delegate { ok.Focus(); roll.AutoScrollPosition = Point.Empty; };
+                }
                 p.Controls.Add(ok); if (!safe) f.AcceptButton = ok;
                 t.Controls.Add(p, 0, 2); t.SetColumnSpan(p, 2); f.Controls.Add(t);
                 Apply(f);
@@ -476,6 +500,47 @@ namespace KdgNetScanner
                 x = ic.Left + z.Width + 1;
             }
             if (x < r.Right) TextRenderer.DrawText(e.Graphics, e.SubItem.Text, v.Font, new Rectangle(x, r.Top, r.Right - x - 2, r.Height), sel ? Theme.SelectText : it.ForeColor, Flags | Theme.Dir(e.SubItem.Text));
+        }
+    }
+
+    /// <summary>Линии всех таблиц. В светлой схеме Windows рисует сетку почти белой (#F0F0F0), поверх неё проводим такую же заметнее. В тёмной строки рисует DarkList, а здесь сетка пустого места: без неё оно выглядит ровным чёрным полем.</summary>
+    class Grid : NativeWindow
+    {
+        static readonly ConditionalWeakTable<ListView, Grid> all = new ConditionalWeakTable<ListView, Grid>();
+        static readonly Color Light = Color.FromArgb(224, 224, 224);
+        readonly ListView lv;
+        public static void Attach(ListView v) { Grid x; if (!all.TryGetValue(v, out x)) all.Add(v, new Grid(v)); }
+        Grid(ListView v)
+        {
+            lv = v; lv.HandleCreated += delegate { ReleaseHandle(); AssignHandle(lv.Handle); }; lv.HandleDestroyed += delegate { ReleaseHandle(); };
+            if (lv.IsHandleCreated) AssignHandle(lv.Handle);
+        }
+        struct Box { public int L, T, R, B; }
+        [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Box r);
+        [DllImport("user32.dll")] static extern int GetScrollPos(IntPtr h, int bar);
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg == 0x0F && lv.View == View.Details && lv.Columns.Count > 0 && !SystemInformation.HighContrast && (Theme.Dark ? lv.OwnerDraw : lv.GridLines)) try { Draw(); } catch (Exception) { }      // строку могли удалить прямо сейчас: нарисуем в следующий раз
+        }
+        void Draw()
+        {
+            int top = 0; Box hr; IntPtr head = SendMessage(lv.Handle, 0x101F, IntPtr.Zero, IntPtr.Zero); if (head != IntPtr.Zero && GetWindowRect(head, out hr)) top = hr.B - hr.T;
+            int n = lv.VirtualMode ? lv.VirtualListSize : lv.Items.Count, h, y, x = -GetScrollPos(lv.Handle, 0), end = lv.ClientSize.Height, d = Theme.Dark ? 1 : 0;      // свои линии тёмной схемы на точку левее, чем у Windows
+            if (n > 0)
+            {
+                Rectangle r = lv.GetItemRect(n - 1); h = r.Height; y = r.Bottom; if (h < 4) return;
+                if (!Theme.Dark) y = y > top ? top + (y - top) % h : top;      // светлая: по всем видимым строкам
+            }
+            else { h = Math.Max(lv.SmallImageList == null ? 0 : lv.SmallImageList.ImageSize.Height, lv.Font.Height) + 3; y = top; if (!Theme.Dark) return; }      // пустая светлая: высоту строки знает только Windows
+            using (Graphics g = Graphics.FromHwnd(lv.Handle)) using (var p = new Pen(Theme.Dark ? Theme.Line : Light))
+            {
+                g.SetClip(new Rectangle(0, top, lv.ClientSize.Width, Math.Max(0, end - top)));
+                foreach (ColumnHeader c in lv.Columns.Cast<ColumnHeader>().OrderBy(c => c.DisplayIndex)) { if (c.Width <= 0) continue; x += c.Width; if (y < end) g.DrawLine(p, x - d, Theme.Dark ? y : top, x - d, end); }
+                for (int r = Theme.Dark ? y + h - 1 : y - 1; r < end; r += h) g.DrawLine(p, 0, r, Theme.Dark ? Math.Max(x, 0) : lv.ClientSize.Width, r);
+            }
         }
     }
 

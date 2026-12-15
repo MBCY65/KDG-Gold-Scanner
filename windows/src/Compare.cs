@@ -123,11 +123,18 @@ namespace KdgNetScanner
         public Change Kind; public Seen Was, Now; public string Text = "";
         public Seen Any { get { return Now ?? Was; } }
 
+        /// <summary>Что из-за старого снимка сравнить нельзя; пусто - сравнивается всё.</summary>
+        public static string Blind(Shot was, Shot now)
+        {
+            if (was.Asked != null && now.Asked != null) return "";
+            return "\n" + (was.Asked == null && now.Asked == null ? "Оба снимка сделаны версией до 1.32.0: какие порты она проверяла, не записано, поэтому порты не сравниваются." : was.Asked == null ? "Первый снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому об открывшихся портах не сказано." : "Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.");
+        }
+
         public static List<Diff> Find(Shot was, Shot now)
         {
             var a = was.Items.ToList(); var b = now.Items.ToList(); var l = new List<Diff>();
             // Набор портов в настройках могли поменять: о непроверенном порте ничего не говорим
-            // Открывшийся порт должен был проверяться раньше, закрывшийся - сейчас. О старом снимке (до 1.32.0) этого не знаем
+            // Открывшийся порт должен был проверяться раньше, закрывшийся - сейчас. В снимке до 1.32.0 этого не записано, и окно говорит об этом (Blind)
             Action<Func<Seen, Seen, bool>> pair = same =>
             {
                 foreach (Seen x in b.ToList()) { Seen y = a.FirstOrDefault(z => same(z, x)); if (y == null) continue; a.Remove(y); b.Remove(x); l.Add(new Diff { Was = y, Now = x }); }
@@ -153,7 +160,7 @@ namespace KdgNetScanner
             if (a.Mac != b.Mac && a.Mac != "" && b.Mac != "") t.Add("MAC был " + Macs.Show(a.Mac));
             // Пустое имя значит лишь, что устройство в этот раз не ответило
             if (a.Plain != "" && b.Plain != "" && !string.Equals(a.Plain, b.Plain, StringComparison.OrdinalIgnoreCase)) t.Add("имя в сети было " + a.Host);
-            string open = Ports(b.Ports.Except(a.Ports).Where(p => first == null || first.Contains(p))), shut = Ports(a.Ports.Except(b.Ports).Where(p => second == null || second.Contains(p)));
+            string open = Ports(b.Ports.Except(a.Ports).Where(p => first != null && first.Contains(p))), shut = Ports(a.Ports.Except(b.Ports).Where(p => second != null && second.Contains(p)));
             if (open != "") t.Add("открылись порты " + open);
             if (shut != "") t.Add("не отвечают порты " + shut);
             return string.Join("; ", t.ToArray());

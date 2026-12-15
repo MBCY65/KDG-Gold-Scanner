@@ -17,8 +17,8 @@ namespace KdgNetScanner
     {
         const string On = "\u2611", Off = "\u2610";
         static readonly int[] Sizes = { 5, 10, 20, 50, 100 };
-        readonly ListView shots = new ListView { Name = "shots", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = false, HideSelection = false, ShowItemToolTips = true, AccessibleName = "Снимки сети" };
-        readonly ListView lv = new ListView { Name = "diff", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, ShowItemToolTips = true, AccessibleName = "Различия" };
+        readonly ListView shots = new ListView { Name = "shots", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, MultiSelect = false, HideSelection = false, ShowItemToolTips = true, AccessibleName = "Снимки сети" };
+        readonly ListView lv = new ListView { Name = "diff", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, ShowItemToolTips = true, AccessibleName = "Различия" };
         readonly Label sum = new Label { Name = "sum", Dock = DockStyle.Top, UseMnemonic = false }, how = new Label { Name = "how", Dock = DockStyle.Top, UseMnemonic = false };
         readonly CheckBox all = new CheckBox { Text = "Показать и те, что не изменились", AutoSize = true, Name = "all" };
         readonly ComboBox keep = new ComboBox { Name = "keep", DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Сколько снимков хранить" };
@@ -43,6 +43,9 @@ namespace KdgNetScanner
             n = new[] { "Что", "Адрес", "Моё название", "Вероятно, это", "Что изменилось", "Имя в сети", "MAC", "Производитель" }; w = new[] { 90, 110, 130, 160, 310, 130, 135, 150 };
             for (int i = 0; i < n.Length; i++) lv.Columns.Add(n[i], z(w[i]));
             sum.Height = z(58); sum.Padding = new Padding(z(8), z(6), z(8), 0);
+            // Строк бывает от двух до пяти, в узком окне они переносятся
+            EventHandler fit = delegate { int h = Math.Max(z(58), TextRenderer.MeasureText(sum.Text, sum.Font, new Size(Math.Max(z(100), sum.Width - z(20)), 9999), TextFormatFlags.WordBreak).Height + z(10)); if (sum.Height != h) sum.Height = h; };
+            sum.TextChanged += fit; sum.SizeChanged += fit;
 
             last.Click += delegate { Latest(); Show2(); };
             drop.Click += delegate { Drop(); };
@@ -135,7 +138,7 @@ namespace KdgNetScanner
             }
             List<Diff> l = Diff.Find(a, b); Func<Change, int> n = c => l.Count(d => d.Kind == c);
             sum.Text = "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропало: " + n(Change.Gone) + ", изменилось: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
-                (!a.Same(b) ? "\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим." : n(Change.Gone) > 0 ? "\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен." : "");
+                (!a.Same(b) ? "\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим." : n(Change.Gone) > 0 ? "\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен." : "") + Diff.Blind(a, b);
             lv.BeginUpdate();
             foreach (Diff d in l.Where(x => all.Checked || x.Kind != Change.Same))
             {
@@ -178,7 +181,7 @@ namespace KdgNetScanner
         void CopyAll()
         {
             if (Was == null) return;
-            var t = new List<string> { "Было: " + Was.Title, "Стало: " + Now.Title, sum.Text.Split('\n')[1], "", string.Join("\t", lv.Columns.Cast<ColumnHeader>().Select(c => c.Text).ToArray()) };
+            var t = new List<string> { "Было: " + Was.Title, "Стало: " + Now.Title, string.Join("\r\n", sum.Text.Split('\n').Skip(1).ToArray()), "", string.Join("\t", lv.Columns.Cast<ColumnHeader>().Select(c => c.Text).ToArray()) };
             t.AddRange(lv.Items.Cast<ListViewItem>().Select(i => string.Join("\t", i.SubItems.Cast<ListViewItem.ListViewSubItem>().Select(x => x.Text).ToArray())));
             try { Clipboard.SetText(string.Join("\r\n", t.ToArray())); } catch (System.Runtime.InteropServices.ExternalException) { }
         }

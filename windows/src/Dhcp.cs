@@ -115,22 +115,24 @@ namespace KdgNetScanner
         volatile bool stop;
         Mutex sign;
         UdpClient u;
-        int asking;
+        int asking; Action<uint, List<string>> next;      // next - спросили ещё раз, пока шёл прежний опрос: сеть могла смениться
 
         /// <summary>Кто раздаёт адреса (null - сеть общественная, не спрашивали). Спрашиваем каждую сеть отдельно: у проводной и Wi-Fi раздатчики могут быть разные, это не ошибка. found приходит не из потока окна.</summary>
         public void AskServers(Action<uint, List<string>> found)
         {
-            if (u == null || stop || Interlocked.Exchange(ref asking, 1) == 1) return;
+            if (u == null || stop) return;
+            if (Interlocked.Exchange(ref asking, 1) == 1) { Volatile.Write(ref next, found); if (Volatile.Read(ref asking) == 0) Again(); return; }
             new Thread(() =>
             {
                 try
                 {
                     HashSet<int> pub = Wall.Publics() ?? new HashSet<int>();
-                    foreach (Adapter a in Net.Adapters().Where(x => x.HasGateway && x.Mask < 0xFFFFFFFE)) { List<string> l = pub.Contains(a.Index) ? null : Ask(a); if (!stop) found(a.Ip, l); }
+                    foreach (Adapter a in Net.Adapters().Where(x => x.HasGateway && x.Mask < 0xFFFFFFFE)) { if (stop) return; List<string> l = pub.Contains(a.Index) ? null : Ask(a); if (!stop) found(a.Ip, l); }
                 }
-                finally { asking = 0; }
+                finally { Interlocked.Exchange(ref asking, 0); Again(); }
             }) { IsBackground = true, Name = "dhcp servers" }.Start();
         }
+        void Again() { Action<uint, List<string>> f = Interlocked.Exchange(ref next, null); if (f != null) AskServers(f); }
 
         List<string> Ask(Adapter a)
         {
@@ -170,7 +172,8 @@ namespace KdgNetScanner
                 if (err != "") { Stop(); tell(false, err); return; }
                 try
                 {
-                    var c = new UdpClient(AddressFamily.InterNetwork);
+                    using (var c = new UdpClient(AddressFamily.InterNetwork))
+                    {
                     c.Client.Bind(new IPEndPoint(IPAddress.Any, 67));
                     u = c;
                     if (stop) { c.Close(); return; }
@@ -183,6 +186,7 @@ namespace KdgNetScanner
                         catch (SocketException) { if (stop) return; Thread.Sleep(200); continue; }
                         DhcpTip t = Dhcp.Parse(r, r.Length);
                         if (t != null) heard(t);
+                    }
                     }
                 }
                 catch (ObjectDisposedException) { }
@@ -263,13 +267,19 @@ namespace KdgNetScanner
         internal const string Rule2 = "KDG Сканер сети: раздатчики адресов (DHCP)";      // ответы на вопрос "кто раздаёт адреса?", порт 68
         internal const string TaskName = "\\KDG\\NetScanner access";
 
-        static object Find(string name)
+        // Правило с таким именем мог завести и администратор. Включаем, выключаем и слушаем только под своим: то же имя, наш файл, наша группа, тот же порт
+        static bool Own(dynamic r, string name)
         {
-            object policy = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2"));
-            object rules = policy.GetType().InvokeMember("Rules", BindingFlags.GetProperty, null, policy, null);
-            return rules.GetType().InvokeMember("Item", BindingFlags.InvokeMethod, null, rules, new object[] { name });
+            return r.Name as string == name && r.Grouping as string == "KDG" && string.Equals(r.ApplicationName as string, Assembly.GetExecutingAssembly().Location, StringComparison.OrdinalIgnoreCase) &&
+                (int)r.Direction == 1 && (int)r.Action == 1 && (int)r.Protocol == 17 && r.LocalPorts as string == (name == Rule ? "67" : "68") && ((int)r.Profiles & 4) == 0;      // 4 - общественная сеть: в ней не открываем
         }
-        static bool IsOpen() { object r = Find(Rule); return (bool)r.GetType().InvokeMember("Enabled", BindingFlags.GetProperty, null, r, null); }
+        static dynamic Find(string name)
+        {
+            dynamic policy = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2")), rules = policy.Rules, first = rules.Item(name); if (Own(first, name)) return first;
+            foreach (dynamic r in rules) if (Own(r, name)) return r;      // первым попалось чужое с тем же именем
+            throw new System.IO.FileNotFoundException(name);
+        }
+        static bool IsOpen() { return (bool)Find(Rule).Enabled; }
         // Каждое правило отдельно: сбой с одним не мешает закрыть второе. Неудачу видно в журнале Windows "Приложение"
         static bool Set(bool on)
         {
@@ -289,7 +299,7 @@ namespace KdgNetScanner
         {
             try { EventLog.WriteEntry("Application", App.Title + ". " + text, EventLogEntryType.Error, 1); } catch (Exception) { }      // журнал недоступен: писать больше некуда
         }
-        static void Turn(string name, bool on) { object r = Find(name); r.GetType().InvokeMember("Enabled", BindingFlags.SetProperty, null, r, new object[] { on }); }
+        static void Turn(string name, bool on) { Find(name).Enabled = on; }
 
         /// <summary>Пустая строка - открыто.</summary>
         public static string Open(Func<bool> stop)
@@ -297,13 +307,12 @@ namespace KdgNetScanner
             try
             {
                 // Порт открываем, только когда правило наше и в этой сети действует: иначе Windows покажет человеку своё окно с вопросом
-                object rule; try { rule = Find(Rule); }
+                try { Find(Rule); }
                 catch (Exception ex)
                 {
                     if (!Setup.Here) return Wall.NoSetup;
                     return (ex.InnerException ?? ex) is System.IO.FileNotFoundException ? "доступ в брандмауэре Windows не настроен, установите сканер заново" : "служба брандмауэра Windows не отвечает";
                 }
-                if (!string.Equals(rule.GetType().InvokeMember("ApplicationName", BindingFlags.GetProperty, null, rule, null) as string, Assembly.GetExecutingAssembly().Location, StringComparison.OrdinalIgnoreCase)) return Wall.NoSetup;
                 string shut = Wall.Shut(); if (shut != "") return shut;
                 for (int i = 0; i < 40 && !stop(); i++)
                 {

@@ -67,7 +67,7 @@ namespace KdgNetScanner
                 using (var c = new TcpClient(AddressFamily.InterNetwork))
                 using (new System.Threading.Timer(x => { try { c.Close(); } catch (Exception) { } }, null, 9000, System.Threading.Timeout.Infinite))      // устройство, которое отвечает по букве, не должно держать нас вечно
                 {
-                    if (!c.BeginConnect(IPAddress.Parse(host), port, null, null).AsyncWaitHandle.WaitOne(2000) || !c.Connected) return null;
+                    if (!Reached(c.BeginConnect(IPAddress.Parse(host), port, null, null)) || !c.Connected) return null;
                     c.ReceiveTimeout = c.SendTimeout = 2500;
                     var r = new Answer();
                     Stream s = c.GetStream();
@@ -117,13 +117,14 @@ namespace KdgNetScanner
             return string.Join(", ", parts.ToArray());
         }
 
+        static bool Reached(IAsyncResult ar) { bool ok = ar.AsyncWaitHandle.WaitOne(2000); if (ok) ar.AsyncWaitHandle.Close(); return ok; }
         static string Banner(string host)
         {
             try
             {
                 using (var c = new TcpClient(AddressFamily.InterNetwork))
                 {
-                    if (!c.BeginConnect(IPAddress.Parse(host), 22, null, null).AsyncWaitHandle.WaitOne(2000) || !c.Connected) return "";
+                    if (!Reached(c.BeginConnect(IPAddress.Parse(host), 22, null, null)) || !c.Connected) return "";
                     c.ReceiveTimeout = 2000;
                     var b = new byte[255];
                     int n = c.GetStream().Read(b, 0, b.Length);
@@ -217,7 +218,7 @@ namespace KdgNetScanner
             Add("Запрос адреса (DHCP)", d.Dhcp, new Device { Dhcp = d.Dhcp });
             Hit lib = Library.Find(d);
             if (lib != null) Clues.Add(new Clue { From = "Открытая база", Text = lib.Source + ", " + lib.From, Means = lib.Weak ? "похоже на: " + lib.Text.Replace("возможно, ", "") : lib.Text });
-            if (d.BlueName != "") Clues.Add(new Clue { From = "Bluetooth", Text = "рядом слышно \"" + d.BlueName + "\", вероятно, это же устройство", Means = d.BlueGuess });
+            if (d.BlueName != "") Clues.Add(new Clue { From = "Bluetooth", Text = d.BlueAt != DateTime.MinValue && (DateTime.Now - d.BlueAt).TotalHours > 1 ? "раньше рядом было слышно \"" + d.BlueName + "\" (" + Dates.Full(d.BlueAt) + "), вероятно, это же устройство" : "рядом слышно \"" + d.BlueName + "\", вероятно, это же устройство", Means = d.BlueGuess });
             if (d.Ttl > 0) Clues.Add(new Clue { From = "Тип системы", Text = d.Ttl <= 64 ? "Linux, Android или Apple: так отвечает и почти вся бытовая техника" : d.Ttl <= 128 ? "так отвечает Windows" : "так отвечает сетевое оборудование и простая умная техника", Means = d.Ttl > 64 && d.Ttl <= 128 ? "компьютер с Windows" : "" });
             string l = Kind.Link(d);
             if (l != "") Clues.Add(new Clue { From = "Подключение", Text = (l == "кабель" ? "кабелем" : "по Wi-Fi") + (d.Lag.Length < 8 ? "" : ", обычный отклик " + d.Lag[d.Lag.Length / 4].ToString("0.0") + " мс") });

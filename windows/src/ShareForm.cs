@@ -26,7 +26,7 @@ namespace KdgNetScanner
             Controls.Add(new MedalRow { Name = "medals", Left = z(12), Top = z(60), Width = z(516), Height = z(62) });
             Controls.Add(new Label { Name = "when", Left = z(12), Top = z(128), Width = z(516), Height = z(36), UseMnemonic = false, Text = "Устройство засчитывается, когда так же ответят ещё несколько человек. Поэтому медаль приходит не сразу." });
             Controls.Add(new Label { Left = z(12), Top = z(166), Width = z(516), Height = z(18), UseMnemonic = false, Text = "Уйдёт только то, что в таблице:" });
-            var t = new ListView { Name = "table", Left = z(12), Top = z(186), Width = z(516), Height = z(168), View = View.Details, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, AccessibleName = "Что будет отправлено" };
+            var t = new ListView { Name = "table", Left = z(12), Top = z(186), Width = z(516), Height = z(168), View = View.Details, FullRowSelect = true, GridLines = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, AccessibleName = "Что будет отправлено" };
             t.Columns.Add("Что", z(220)); t.Columns.Add("Значение", z(270));
             foreach (string[] x in r) t.Items.Add(new ListViewItem(new[] { Lang.T(x[1]), x[2] == "" ? Lang.T("(ничего)") : x[2] }));
             Controls.Add(t);

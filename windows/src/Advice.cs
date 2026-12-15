@@ -30,6 +30,7 @@ namespace KdgNetScanner
     /// <summary>Всё, что известно о сети; советы считаются только отсюда, поэтому их можно проверить на придуманных данных.</summary>
     public class Facts
     {
+        public Func<bool> Same = () => true;      // мы всё ещё в той сети, о которой эти сведения
         public List<Device> Gear = new List<Device>(), Talk = new List<Device>();      // оборудование, похожее на свичи, пока ни один не подключён; Talk - ответившие на SNMP
         /// <summary>Вызывать не из потока окна, до двух секунд. Слово доступа не нужно.</summary>
         public void AskGear(Func<bool> stop)

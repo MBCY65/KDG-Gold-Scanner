@@ -204,9 +204,9 @@ namespace KdgNetScanner
 
         void ShowTips()
         {
-            warnRow.Visible = false; string at = lastNet;
+            warnRow.Visible = false;
             // Ошибки самого компьютера проверяются заново, а одинаковые адреса и второй раздатчик замечает только слежение
-            using (var w = new AdviceForm(Font, Icon, k, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip") && !x.StartsWith("dhcp")).ToArray()) warned.Remove(x); return Known(); }, l => { if (at == lastNet) CountTips(l); }, AskSwitch, Tips)) w.ShowDialog(this);
+            using (var w = new AdviceForm(Font, Icon, k, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip") && !x.StartsWith("dhcp")).ToArray()) warned.Remove(x); int at = turn; Facts f = Known(); f.Same = () => at == turn; return f; }, l => CountTips(l), AskSwitch, Tips)) w.ShowDialog(this);
             HintsChanged();
             // О возможностях напоминаем один раз: прочитанные в счётчике больше не появляются
             string[] fresh = tipsNow.Where(t => t.Weight == Weight.New).Select(t => t.Key).Except(Learned()).ToArray();
@@ -222,7 +222,7 @@ namespace KdgNetScanner
         }
 
         // Адреса в домашней сети раздаёт кто-то один. Второй раздатчик - частая причина "интернет то есть, то нет"
-        void AskDhcp() { Ears e = ears; if (e != null) e.AskServers((ip, l) => Ui(() => { if (ears == e) OnDhcp(ip, l); })); }
+        void AskDhcp() { Ears e = ears; int at = turn; if (e != null) e.AskServers((ip, l) => Ui(() => { if (ears == e && at == turn) OnDhcp(ip, l); })); }
 
         /// <summary>Внизу справа всегда видно, кто раздаёт адреса, а если не знаем, то почему.</summary>
         void ShowDhcp()

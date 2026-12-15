@@ -101,7 +101,22 @@ namespace KdgNetScanner
         readonly UdpClient u = new UdpClient(AddressFamily.InterNetwork); readonly byte[] word; readonly Func<bool> stop; int id; bool met;
         public int Tries = 3, Wait = 1500;
 
-        public Snmp(uint ip, string community, Func<bool> cancel, int port = 161) { if (!SwitchKey.Near(ip) && ip >> 24 != 127) throw new SnmpException("Адрес не из местной сети: слово доступа туда не отправляется."); word = Encoding.UTF8.GetBytes(community); stop = cancel; u.Connect(Net.ToAddress(ip), port); var r = new byte[4]; using (var g = RandomNumberGenerator.Create()) g.GetBytes(r); id = BitConverter.ToInt32(r, 0) & 0x3FFFFFFF; }
+        public Snmp(uint ip, string community, Func<bool> cancel, int port = 161) { if (!SwitchKey.Near(ip) && ip >> 24 != 127) throw new SnmpException("Адрес не из местной сети: слово доступа туда не отправляется."); word = Encoding.UTF8.GetBytes(community); stop = cancel; Through(ip); u.Connect(Net.ToAddress(ip), port); var r = new byte[4]; using (var g = RandomNumberGenerator.Create()) g.GetBytes(r); id = BitConverter.ToInt32(r, 0) & 0x3FFFFFFF; }
+        // MAC свича сверен через выбранную сеть. Если такие же адреса есть и в другой, система могла бы отправить слово туда: привязываемся к той же карте
+        void Through(uint ip)
+        {
+            List<Adapter> l = Net.Mine().Where(a => a.Contains(ip)).ToList(); if (l.Count < 2) return;
+            try
+            {
+#if LINUX
+                u.Client.SetRawSocketOption(1, 25, Encoding.ASCII.GetBytes(l[0].Name + "\0"));      // SO_BINDTODEVICE
+#else
+                if (l.Skip(1).Any(a => a.Ip == l[0].Ip)) throw new SocketException(10048);      // различить карты нечем
+#endif
+                u.Client.Bind(new IPEndPoint(Net.ToAddress(l[0].Ip), 0));
+            }
+            catch (SocketException) { u.Close(); throw new SnmpException("Компьютер подключён сразу к двум сетям с одинаковыми адресами. Слово доступа не отправлено, чтобы оно не попало не в ту сеть. Отключите одну из них и повторите."); }
+        }
         public void Dispose() { u.Close(); }
 
         /// <summary>A0 - GET, A5 - GETBULK. Других запросов программа не умеет.</summary>

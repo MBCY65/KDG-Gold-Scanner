@@ -183,22 +183,22 @@ namespace KdgNetScanner
         /// <summary>Не из главного потока. Возвращает прочитанные, в silent - адреса не ответивших.</summary>
         List<Switch> ReadAll(List<SwitchKey> l, Func<bool> stop, List<string> silent)
         {
-            var r = new List<Switch>(); string at = lastNet;      // ответ из прежней сети не показываем
+            var r = new List<Switch>(); int at = turn;      // ответ из прежней сети не показываем
             foreach (SwitchKey x in l)
-                try { string w = x.Word; if (w == "" || SwitchPorts.MacOf(x.Ip) != x.Mac) throw new SnmpException("не тот свич"); Switch s = Snmp.Read(x.Ip, w, stop); s.Mac = x.Mac; r.Add(s); Ui(() => { if (at == lastNet) Took(s); }); }
+                try { string w = x.Word; if (w == "" || SwitchPorts.MacOf(x.Ip) != x.Mac) throw new SnmpException("не тот свич"); Switch s = Snmp.Read(x.Ip, w, stop); s.Mac = x.Mac; r.Add(s); Ui(() => { if (at == turn) Took(s); }); }
                 catch (OperationCanceledException) { return r; } catch (Exception ex) { Debug.WriteLine(ex); silent.Add(Net.ToText(x.Ip)); }
             return r;
         }
 
         void ReadSwitches(Action then)
         {
-            List<SwitchKey> l = Here(); if (l.Count == 0) { then(); return; } string at = lastNet;
+            List<SwitchKey> l = Here(); if (l.Count == 0) { then(); return; } int at = turn;
             new Thread(() =>
             {
-                var silent = new List<string>(); ReadAll(l, () => IsDisposed || at != lastNet, silent);
+                var silent = new List<string>(); ReadAll(l, () => IsDisposed || at != turn, silent);
                 Ui(() =>
                 {
-                    if (at != lastNet) return;
+                    if (at != turn) return;
                     if (silent.Count > 0) { switches = switches.Where(s => !silent.Contains(Net.ToText(s.Ip))).ToList(); FillPorts(); lbStatus.Text += ". Порты свича " + string.Join(", ", silent.ToArray()) + " не прочитаны: он не ответил"; }
                     then();
                 });

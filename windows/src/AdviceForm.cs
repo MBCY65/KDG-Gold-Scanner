@@ -54,13 +54,13 @@ namespace KdgNetScanner
                     if (f.Reread != null) f.Switches = f.Reread(() => gone);      // кабель могли только что поменять
                     f.AskGear(() => gone); f.Cards = Advice.Cards(); Nic c = f.Cards.FirstOrDefault(x => x.Gateway != 0); if (f.Router == 0 && c != null) f.Router = c.Gateway;
                     if (f.Router != 0) f.Ping = Advice.Ask(f.Router, 40, () => gone, out f.Sent);
-                    f.Wifi = Air.Linked(); Ui(() => { state.Text = "Слушаю эфир Wi-Fi, ещё от 10 до 20 секунд..."; Show(f, false); });
+                    f.Wifi = Air.Linked(); Ui(() => { state.Text = "Слушаю эфир Wi-Fi, ещё от 10 до 20 секунд..."; if (f.Same()) Show(f, false); });
                     string on; if (!gone) f.Air = Air.Listen(out on, out f.AirWhy); else on = "";
                     if (f.AirWhy != "") f.Air = null;
                     if (f.Air != null) f.Own = Air.Own(f.Air, on, f.Devices.Where(d => d.Online).Select(d => Net.ParseMac(d.Mac)).Where(m => m != null).Select(m => m.Aggregate(0UL, (a, x) => a << 8 | x)));
                 }
                 catch (Exception ex) { Debug.WriteLine(ex); err = ex.Message; }
-                Ui(() => { Show(f, true); again.Enabled = true; state.Text = err == "" ? "Проверено в " + Dates.Time(DateTime.Now) : "Проверка не закончена: " + err; done(Advice.Of(f)); });
+                Ui(() => { again.Enabled = true; if (!f.Same()) { state.Text = "Сеть сменилась, проверьте ещё раз"; return; } Show(f, true); state.Text = err == "" ? "Проверено в " + Dates.Time(DateTime.Now) : "Проверка не закончена: " + err; done(Advice.Of(f)); });
             }) { IsBackground = true, Name = "advice" }.Start();
         }
         void Ui(Action a) { try { if (!gone && IsHandleCreated) BeginInvoke(a); } catch (InvalidOperationException) { } }

@@ -25,7 +25,7 @@ namespace KdgNetScanner
         public const string Site = "https://kdggold.com/";      // страницы программы на сайте ещё нет; когда появится, вписать её адрес
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
-        public const string Version = "1.32.1";
+        public const string Version = "1.32.2";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -63,13 +63,14 @@ namespace KdgNetScanner
         public List<string> Shares = new List<string>();
         public string ShareNote = "";   // почему нет списка папок
         public int ShareRun;            // номер последнего запроса папок: ответ на более ранний запрос уже не нужен
+        public HashSet<string> Unsure = new HashSet<string>();   // папки, про которые не успели узнать, открываются ли они
         public HashSet<string> Locked = new HashSet<string>();   // папки, которые с текущей учёткой не открываются
         public const string Unread = "(не прочитаны)", Reading = "(читаю...)";
         /// <summary>Папки есть, но их ещё не читали: у строки стоит плюсик.</summary>
         public bool CanRead { get { return Online && Ports.Contains(445) && Shares.Count == 0 && ShareNote == Unread; } }
         public bool NeedLogin { get { return ShareNote == "(нужен вход)"; } }
         /// <summary>Прочитанные папки больше не годятся, ответа на начатый запрос не ждём.</summary>
-        public void DropShares() { Shares = new List<string>(); Locked = new HashSet<string>(); ShareNote = Ports.Contains(445) ? Unread : ""; ShareRun++; }
+        public void DropShares() { Shares = new List<string>(); Locked = new HashSet<string>(); Unsure = new HashSet<string>(); ShareNote = Ports.Contains(445) ? Unread : ""; ShareRun++; }
         public DateTime LastSeen = DateTime.MinValue, FirstSeen = DateTime.MinValue;
         public DateTime Probed = DateTime.MinValue;      // когда узнавали порты и имя: тихий обход видит только, что устройство в сети
         public string Shared = "";      // что уже отправлено в общую базу
@@ -86,6 +87,7 @@ namespace KdgNetScanner
         public List<int> Odd = new List<int>();      // особые порты (Tuya, MikroTik, камеры...), проверяются у неопознанных и при расследовании
         public string Dhcp = "";        // как представилось, когда просило адрес: имя, система, список настроек
         public int Ttl;                 // 64 - Linux, Android, Apple; 128 - Windows; 255 - простая техника; 0 - не знаем
+        public DateTime BlueAt;      // когда его так было слышно
         public string BlueName = "", BlueGuess = "";  // похоже, то же устройство слышно по Bluetooth
         public bool AppleHint;          // случайный MAC и открыт порт 49152: так бывает у iPhone и iPad
         public bool Expanded;
@@ -94,7 +96,9 @@ namespace KdgNetScanner
         public string Vendor { get { return Oui.Find(Mac); } }
         public string Guess { get { return Kind.Full(this); } }
         public string PortsText { get { return string.Join(", ", Ports.Select(p => p.ToString()).ToArray()); } }
-        public string SharesText { get { return Shares.Count > 0 ? string.Join(", ", Shares.Select(s => Locked.Contains(s) ? s + " (закрыта)" : s).ToArray()) : ShareNote; } }
+        public string SharesText { get { return Shares.Count > 0 ? string.Join(", ", Shares.Select(s => Locked.Contains(s) ? s + " (закрыта)" : Unsure.Contains(s) ? s + " (не проверена)" : s).ToArray()) : ShareNote; } }
+        /// <summary>Имя папки - как есть, пометка - на языке программы.</summary>
+        public string ShareName(string s) { return Locked.Contains(s) ? Lang.F("{0} (закрыта)", s) : Unsure.Contains(s) ? Lang.F("{0} (не проверена)", s) : s; }
         public string PingText
         {
             get { return !Online ? "" : Ping < 0 ? "нет ping" : Ping == 0 ? "<1 мс" : Ping + " мс"; }
@@ -951,21 +955,18 @@ namespace KdgNetScanner
         }
 
         /// <summary>После установки: названия и настройки из папки рядом с программой переходят в установленную, если там ещё пусто.
-        /// Делает это сама программа без прав администратора.</summary>
-        public static void Carry()
+        /// Делает это сама программа без прав администратора. false - настройки или снимки перенеслись не все.</summary>
+        public static bool Carry()
         {
-            if (!Beside) return; string all = Path.Combine(Store.SharedDir, "devices.xml"), mine = Path.Combine(Own, "settings.xml");
+            if (!Beside) return true; string all = Path.Combine(Store.SharedDir, "devices.xml"), mine = Path.Combine(Own, "settings.xml");
             // Берём ту из двух версий, которая читается. Не записалось - скажем человеку: данные целы в папке рядом, их можно загрузить через меню Файл
             XDocument list = Store.Good(Path.Combine(dir, "devices.xml"), "devices"), set = Store.Good(Path.Combine(dir, "settings.xml"), "settings");
-            try
-            {
-                if (set != null && !File.Exists(mine)) Store.Change(mine, "settings", x => x ?? set);      // x - то, что уцелело в запасном файле: своё важнее перенесённого
-                string scans = Path.Combine(Own, "Scans");
-                foreach (string f in Shot.Files()) { string to = Path.Combine(scans, Path.GetFileName(f)); Directory.CreateDirectory(scans); if (!File.Exists(to)) File.Copy(f, to); }
-            }
-            catch (UnauthorizedAccessException) { }      // снимки и настройки окон не так важны
-            catch (IOException) { }
+            Func<Action, bool> put = a => { try { a(); return true; } catch (UnauthorizedAccessException) { return false; } catch (IOException) { return false; } };      // одна неудача не мешает остальному
+            bool ok = put(() => { if (set != null && !File.Exists(mine)) Store.Change(mine, "settings", x => x ?? set); });      // x - то, что уцелело в запасном файле: своё важнее перенесённого
+            string scans = Path.Combine(Own, "Scans");
+            foreach (string f in Shot.Files()) { string from = f, to = Path.Combine(scans, Path.GetFileName(f)); ok &= put(() => { Directory.CreateDirectory(scans); if (!File.Exists(to)) File.Copy(from, to); }); }
             if (list != null && File.Exists(all) && new FileInfo(all).Length == 0 && (!File.Exists(all + ".bak") || new FileInfo(all + ".bak").Length == 0)) Store.Change(all, "devices", x => x ?? list);      // пока проверяли, список могла записать другая учётка
+            return ok;
         }
     }
 
@@ -990,6 +991,9 @@ namespace KdgNetScanner
                     : Path.Combine(Place.Dir, "devices.xml");
             }
         }
+
+        /// <summary>Выбрать файл заново: доступ к общему списку мог измениться. Ответ - стал ли файл другим.</summary>
+        internal static bool Again() { string was = FileName; file = null; return FileName != was; }
 
         static bool Usable(string f)
         {
@@ -1097,7 +1101,7 @@ namespace KdgNetScanner
         // программы, берём её правки; что поменяли мы сами, остаётся нашим
         static byte[] print = new byte[0];      // файл, каким мы его видели в последний раз
         /// <summary>Строка списка, какой она была в файле.</summary>
-        class Row { public string Spot; public string[] Said; }
+        class Row { public string Spot; public string[] Said; public DateTime Seen; }
         static Dictionary<string, Row> before = new Dictionary<string, Row>();      // строки файла по месту и по устройству
         static Dictionary<Device, Row> origin = new Dictionary<Device, Row>();      // из какой строки взялось устройство: адрес и даже MAC у него с тех пор могли измениться
         /// <summary>Список прочитан. Пока нет, записывать вместо него нечего.</summary>
@@ -1109,7 +1113,7 @@ namespace KdgNetScanner
         static void Keep(byte[] data, IEnumerable<Device> l)
         {
             print = data ?? new byte[0]; before.Clear(); origin.Clear();
-            foreach (Device d in l) { var r = new Row { Spot = Spot(d), Said = Said(d) }; origin[d] = before[r.Spot] = before[Key(d)] = r; }
+            foreach (Device d in l) { var r = new Row { Spot = Spot(d), Said = Said(d), Seen = d.LastSeen }; origin[d] = before[r.Spot] = before[Key(d)] = r; }
             Ready = true;
         }
 
@@ -1178,8 +1182,8 @@ namespace KdgNetScanner
                 Device kin = n ?? (x.Mac == "" ? null : byMac[x.Mac].OrderByDescending(y => y.LastSeen).FirstOrDefault()); string[] old = near == null ? none : near.Said, my = Said(x);
                 if (n == null && near != null && old.SequenceEqual(my) && (o != null || kin == null))
                 {
-                    // Другая копия программы удалила эту строку. Устройство в сети - остаётся строка без названия
-                    if (!x.Online) { gone.Add(x); continue; }
+                    // Другая копия программы удалила эту строку. Мы нашли устройство уже после того, как читали список, - остаётся строка без названия
+                    if (!x.Online || x.LastSeen <= near.Seen) { gone.Add(x); continue; }
                     if (kin == null) { x.CustomName = x.Comment = x.Place = x.Shared = x.What = x.Brand = x.Model = ""; continue; }
                 }
                 if (kin == null) continue;
@@ -1202,7 +1206,7 @@ namespace KdgNetScanner
             bool later = n.LastSeen > x.LastSeen;
             if (n.Probed > x.Probed || n.Probed == x.Probed && n.Probed == DateTime.MinValue && later)
             {
-                x.Probed = n.Probed; x.HostName = n.HostName; x.Says = n.Says; x.Web = n.Web; x.Dhcp = n.Dhcp; x.BlueName = n.BlueName; x.BlueGuess = n.BlueGuess;
+                x.Probed = n.Probed; x.HostName = n.HostName; x.Says = n.Says; x.Web = n.Web; x.Dhcp = n.Dhcp; x.BlueName = n.BlueName; x.BlueGuess = n.BlueGuess; x.BlueAt = n.BlueAt;
                 x.Services = n.Services; x.Ports = n.Ports; x.TvPorts = n.TvPorts; x.Odd = n.Odd; x.Ttl = n.Ttl; if (!x.Ports.Contains(445)) x.DropShares();
             }
             x.Visits = Visits.Both(x.Visits, n.Visits);
@@ -1255,7 +1259,7 @@ namespace KdgNetScanner
                     new XAttribute("name", Clean(d.CustomName)), new XAttribute("comment", Clean(d.Comment)), new XAttribute("place", Clean(d.Place)), new XAttribute("what", d.What), new XAttribute("brand", Clean(d.Brand)), new XAttribute("model", Clean(d.Model)),
                     new XAttribute("host", Clean(d.HostName)), new XAttribute("ports", d.PortsText),
                     new XAttribute("says", Clean(d.Says)), new XAttribute("web", Clean(d.Web)), new XAttribute("can", Clean(string.Join(",", d.Services.OrderBy(x => x).ToArray()))),
-                    new XAttribute("tv", Join(d.TvPorts)), new XAttribute("odd", Join(d.Odd)), new XAttribute("ttl", d.Ttl), new XAttribute("dhcp", Clean(d.Dhcp)), new XAttribute("blue", Clean(d.BlueName)), new XAttribute("blueis", Clean(d.BlueGuess)),
+                    new XAttribute("tv", Join(d.TvPorts)), new XAttribute("odd", Join(d.Odd)), new XAttribute("ttl", d.Ttl), new XAttribute("dhcp", Clean(d.Dhcp)), new XAttribute("blue", Clean(d.BlueName)), new XAttribute("blueis", Clean(d.BlueGuess)), new XAttribute("blueat", d.BlueName == "" || d.BlueAt == DateTime.MinValue ? "" : d.BlueAt.ToString("s", CultureInfo.InvariantCulture)),
                     new XAttribute("first", d.FirstSeen == DateTime.MinValue ? "" : d.FirstSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("visits", d.Visits), new XAttribute("shared", Clean(d.Shared)),
                     new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("probed", d.Probed == DateTime.MinValue ? "" : d.Probed.ToString("s", CultureInfo.InvariantCulture))));
             return new XDocument(root);
@@ -1282,13 +1286,14 @@ namespace KdgNetScanner
         static List<Device> From(XDocument doc, out int lost)
         {
             lost = 0; if (doc == null || doc.Root == null || doc.Root.Name != "devices") return null;
-            int v; if (int.TryParse(Attr(doc.Root, "version"), NumberStyles.None, CultureInfo.InvariantCulture, out v) && v > 1) throw new InvalidDataException("devices.xml: version " + v);      // список новой программы: не читаем и, главное, не переписываем
+            int v; if (int.TryParse(Attr(doc.Root, "version"), NumberStyles.None, CultureInfo.InvariantCulture, out v)) { if (v > 1) throw new InvalidDataException("devices.xml: version " + v); }      // список новой программы: не читаем и, главное, не переписываем
+            else if (Attr(doc.Root, "version") != "") lost++;
             var list = new List<Device>();
-            foreach (XElement e in doc.Root.Elements("device"))
+            foreach (XElement e in doc.Root.Elements())
             {
                 uint ip;
-                if (!Net.TryParse(Attr(e, "ip"), out ip)) { lost++; continue; }
-                byte[] mac = Net.ParseMac(Attr(e, "mac"));
+                if (e.Name != "device" || !Net.TryParse(Attr(e, "ip"), out ip)) { lost++; continue; }      // не наша строка: файл испорчен, в запасном может быть больше
+                byte[] mac = Net.ParseMac(Attr(e, "mac")); bool bad = mac == null && Attr(e, "mac") != "";
                 var d = new Device
                 {
                     Ip = ip,
@@ -1299,16 +1304,17 @@ namespace KdgNetScanner
                     Services = new HashSet<string>(Attr(e, "can").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
                 };
                 List<int> ports;
-                if (Settings.TryPorts(Attr(e, "ports"), out ports)) d.Ports = ports;
-                if (Settings.TryPorts(Attr(e, "tv"), out ports)) d.TvPorts = ports;
-                if (Settings.TryPorts(Attr(e, "odd"), out ports)) d.Odd = ports;
+                if (Settings.TryPorts(Attr(e, "ports"), out ports)) d.Ports = ports; else bad = true;
+                if (Settings.TryPorts(Attr(e, "tv"), out ports)) d.TvPorts = ports; else bad = true;
+                if (Settings.TryPorts(Attr(e, "odd"), out ports)) d.Odd = ports; else bad = true;
                 int.TryParse(Attr(e, "ttl"), NumberStyles.None, CultureInfo.InvariantCulture, out d.Ttl);
                 DateTime t;
-                if (DateTime.TryParse(Attr(e, "seen"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.LastSeen = t;
-                if (DateTime.TryParse(Attr(e, "first"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.FirstSeen = t;
-                if (DateTime.TryParse(Attr(e, "probed"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.Probed = t;
+                if (DateTime.TryParse(Attr(e, "seen"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.LastSeen = t; else if (Attr(e, "seen") != "") bad = true;
+                if (DateTime.TryParse(Attr(e, "first"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.FirstSeen = t; else if (Attr(e, "first") != "") bad = true;
+                if (DateTime.TryParse(Attr(e, "probed"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.Probed = t; else if (Attr(e, "probed") != "") bad = true;
+                d.BlueAt = DateTime.TryParse(Attr(e, "blueat"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : d.BlueName == "" ? DateTime.MinValue : d.LastSeen;      // до 1.32.2 время не записывалось
                 d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared");
-                list.Add(d);
+                list.Add(d); if (bad) lost++;
             }
             return list;
         }
@@ -1320,7 +1326,7 @@ namespace KdgNetScanner
         static string[] Cells(Device d)
         {
             // Названия, место и комментарий человека - как есть, остальное на языке программы
-            string shares = d.Shares.Count > 0 ? string.Join(", ", d.Shares.Select(s => d.Locked.Contains(s) ? Lang.F("{0} (закрыта)", s) : s).ToArray()) : Lang.T(d.SharesText);
+            string shares = d.Shares.Count > 0 ? string.Join(", ", d.Shares.Select(d.ShareName).ToArray()) : Lang.T(d.SharesText);
             return new[] { Lang.T(d.StateText), d.IpText, d.CustomName, Lang.T(Kind.Up(d.Guess)), Lang.T(new Case(d).Level), d.HostName, Macs.Show(d.Mac), d.Vendor, Lang.T(d.PingText), d.PortsText, shares, d.Comment, Lang.T(d.SeenText), Lang.T(d.FirstText), d.Place, Lang.T(d.Speed), Lang.T(d.Socket) }.Select(Plain).ToArray();
         }
         // Метки направления нужны только окнам программы

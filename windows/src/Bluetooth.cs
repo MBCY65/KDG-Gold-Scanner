@@ -21,6 +21,7 @@ namespace KdgNetScanner
         public string Name = "", Maker = "", Guess = "";
         public int Signal;              // дБм; 0 = неизвестно
         public bool Paired, Connected, Le;
+        public DateTime Seen = DateTime.Now;      // когда нашли: сопоставлять с сетью могут и позже
         public string Twin = "";        // то же устройство в таблице сети
         public string AddressText { get { byte[] b = BitConverter.GetBytes(Address); return string.Join("-", Enumerable.Range(0, 6).Select(i => b[5 - i].ToString("X2")).ToArray()); } }
         public string SignalText { get { return Signal == 0 ? "" : (Signal > -60 ? "рядом" : Signal > -80 ? "недалеко" : "далеко") + " (" + Signal + " дБм)"; } }
@@ -258,7 +259,7 @@ namespace KdgNetScanner
                     same = devices.Where(d => { byte[] m = d.Online ? Net.ParseMac(d.Mac) : null; return m != null && !Kind.IsRandom(d.Mac) && Math.Abs((long)(m.Aggregate(0UL, (a, x) => a << 8 | x)) - (long)b.Address) <= 2; }).ToList();
                 if (same.Count != 1 || lastBlue.Count(x => Plain(x.Name) == n && n != "") > 1) same.Clear();
                 if (same.Count == 0) continue;
-                b.Twin = same[0].IpText; same[0].BlueName = called; same[0].BlueGuess = b.Guess;
+                b.Twin = same[0].IpText; same[0].BlueName = called; same[0].BlueGuess = b.Guess; same[0].BlueAt = b.Seen;
             }
             return was != string.Join("|", devices.Select(d => d.BlueName + "/" + d.BlueGuess).ToArray());
         }
