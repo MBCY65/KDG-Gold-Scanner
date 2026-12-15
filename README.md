@@ -22,6 +22,24 @@ How to check a download:
 - Windows: the program is digitally signed. Right click `KDG_Gold_Scanner.exe`, Properties, Digital Signatures: the signer must be KDG GOLD & SILVER COIN PARTNERS LTD.
 - The Linux program is not signed. Compare the SHA-256 of the archive with the one on the release page.
 
+## Portable or installed (Windows)
+
+**Portable.** Unpack the archive and run the program. No administrator rights, and the program changes nothing in Windows. It finds all the devices. Settings and the device list are kept in the folder next to the program, so you can carry it on a USB stick. To remove it, delete the folder.
+
+**Installed.** To install, choose Help, "Install on this computer..." in the program. It does everything the portable one does and also shows who is connecting to the network right now, and whether there is an extra router handing out addresses. For this it opens two ports in Windows Firewall and closes them itself on exit. You also get shortcuts and one device list for all users of the computer.
+
+## Uninstalling
+
+Uninstall the scanner like any other program, in Windows Settings. It cleans up after itself and leaves no junk behind, in the registry or on the disk. It removes:
+
+- its files, settings and shortcuts, for all users of the computer;
+- its registry entries, firewall rules and scheduled task;
+- the notes Windows itself made about the scanner: launch counters, compatibility records and Prefetch files.
+
+Before uninstalling, you can save the list of devices with the names you gave them.
+
+Windows keeps its own event log and, if a program has ever crashed, its crash reports. The scanner does not touch those.
+
 ## Source code
 
 - `windows` - C# 5, WinForms, .NET Framework 4.8. Build: `Build.ps1`
