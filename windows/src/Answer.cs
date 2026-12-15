@@ -1,0 +1,185 @@
+﻿// "Да, это оно": ответ человека, что это за устройство, и своя база таких ответов.
+// База общая для компьютеров одного хозяина через папку, в интернет ничего не уходит.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace KdgNetScanner
+{
+    /// <summary>Ответ о другом устройстве, записанный на этом или соседнем ПК.</summary>
+    public class Known
+    {
+        public string Mac = "", What = "", Brand = "", Model = "", Says = "", Ports = "", Can = "";
+        public string Text { get { return Base.Text(What, Brand, Model); } }
+    }
+
+    public static class Base
+    {
+        public static readonly string[] Kinds = {
+            "Роутер", "Роутер провайдера", "Точка Wi-Fi", "Коммутатор (свитч)", "NAS-хранилище", "Сервер", "Компьютер", "Ноутбук", "Мини-компьютер", "KVM-консоль", "Смартфон", "Планшет", "Часы или браслет",
+            "Телевизор", "ТВ-приставка", "Игровая приставка", "Колонка или саундбар", "Ресивер или усилитель", "Аудиоплеер", "Интернет-радио", "Принтер или МФУ", "Камера", "Видеорегистратор", "IP-телефон",
+            "Умная розетка или выключатель", "Умный свет", "Датчик", "Центр умного дома", "Термостат или отопление", "Кондиционер", "Холодильник", "Стиральная машина", "Кухонная техника", "Робот-пылесос", "Садовая техника", "Электронная книга", "Другое" };
+
+        // Слово из догадки программы - строка списка. Порядок важен: "точка Wi-Fi" раньше "роутера"
+        static readonly string[][] Map = {
+            new[] { "телевизор или", "" }, new[] { "или телевизор", "" }, new[] { "роутер или", "" }, new[] { "iPhone или", "" }, new[] { "Xbox или", "" },
+            new[] { "точка Wi-Fi", "Точка Wi-Fi" }, new[] { "роутер", "Роутер" }, new[] { "NAS", "NAS-хранилище" }, new[] { "KVM", "KVM-консоль" }, new[] { "Raspberry", "Мини-компьютер" }, new[] { "умного дома", "" }, new[] { "сервер", "Сервер" },
+            new[] { "телевизор", "Телевизор" }, new[] { "Apple TV", "ТВ-приставка" }, new[] { "ТВ-приставк", "ТВ-приставка" }, new[] { "PlayStation", "Игровая приставка" }, new[] { "Xbox", "Игровая приставка" }, new[] { "Nintendo", "Игровая приставка" }, new[] { "Steam Deck", "Игровая приставка" },
+            new[] { "радио", "Интернет-радио" }, new[] { "аудиоплеер", "Аудиоплеер" }, new[] { "ресивер", "Ресивер или усилитель" }, new[] { "колонк", "Колонка или саундбар" }, new[] { "3D-принтер", "Другое" }, new[] { "принтер", "Принтер или МФУ" },
+            new[] { "видеорегистратор", "" }, new[] { "камера", "Камера" }, new[] { "IP-телефон", "IP-телефон" }, new[] { "iPhone", "Смартфон" }, new[] { "iPad", "Планшет" }, new[] { "смартфон", "Смартфон" }, new[] { "часы", "Часы или браслет" },
+            new[] { "свет", "Умный свет" }, new[] { "кондиционер", "Кондиционер" }, new[] { "холодильник", "Холодильник" }, new[] { "стиральная", "Стиральная машина" }, new[] { "кухонная", "Кухонная техника" }, new[] { "пылесос", "Робот-пылесос" }, new[] { "садовая", "Садовая техника" }, new[] { "термостат", "Термостат или отопление" },
+            new[] { "компьютер", "Компьютер" } };
+        public static bool IsRouter(string what) { return what == "Роутер" || what == "Роутер провайдера"; }
+        public static string KindOf(string guess) { foreach (string[] m in Map) if (guess.IndexOf(m[0], StringComparison.OrdinalIgnoreCase) >= 0) return m[1]; return ""; }
+
+        // Марки, которые видно в названии производителя. Первое слово ищем, второе показываем
+        static readonly string[] Brands = {
+            "Apple", "Samsung", "Xiaomi", "Huawei", "Honor", "Google", "Motorola", "Nokia", "OPPO", "OnePlus", "Sony", "LG Electronics=LG", "Hisense", "Philips", "Panasonic", "TCL", "Sharp", "Roku", "Amazon",
+            "Synology", "QNAP", "TerraMaster=TerraMaster", "Asustor", "Cisco", "Ruckus", "Ubiquiti", "MikroTik", "Routerboard=MikroTik", "NETGEAR", "D-Link", "Zyxel", "TP-Link", "Tenda", "Keenetic", "AVM=AVM", "Aruba", "Sipeed", "Raspberry", 
+            "ASUSTek=ASUS", "Micro-Star=MSI", "Dell", "Lenovo", "Hewlett Packard=HP", "HP Inc=HP", "Acer", "Gigabyte", "Intel Corporate=", "Microsoft", "Nintendo", "Valve",
+            "Canon", "Brother", "Epson", "Kyocera", "Lexmark", "Xerox", "Hikvision", "Dahua", "Reolink", "Axis", "Sonos", "Bose", "Denon", "Marantz", "Yamaha", "Onkyo", "Pioneer", "WiiM", "Linkplay=", "Bosch", "Siemens", "Miele", "Dyson", "Shelly", "Yealink", "Grandstream" };
+        public static List<string> BrandList(IEnumerable<Device> mine)
+        {
+            return Brands.Select(b => b.Split('=').Last()).Concat(mine.Select(d => d.Brand)).Concat(shared.Select(x => x.Brand)).Where(b => b != "").Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(b => b, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        /// <summary>Марка по названию производителя; пусто, если это только изготовитель чипа или марка нам не известна.</summary>
+        public static string BrandOf(string s)
+        {
+            foreach (string b in Brands) { string[] p = b.Split('='); if (Regex.IsMatch(s ?? "", @"(^|[^\p{L}\d])" + Regex.Escape(p[0]) + @"($|[^\p{L}\d])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return p.Last(); }
+            return "";
+        }
+
+        public static string Text(string what, string brand, string model)
+        {
+            if (what == "Другое") what = "";
+            if (what == "Коммутатор (свитч)") what = "Коммутатор";
+            if (model.StartsWith(brand + " ", StringComparison.OrdinalIgnoreCase)) brand = "";
+            return string.Join(" ", new[] { what, brand, model }.Where(x => x != "").ToArray());
+        }
+
+        // ---------- проверка названия ----------
+        static readonly HashSet<string> Plain = new HashSet<string>(("белый белая белое беленький чёрный черный чёрная черная черненький серый серая синий старый старая новый новая большой маленький мой моя моё наш роутер модем свитч коммутатор " +
+            "хаб точка камера телевизор телик тв принтер телефон смартфон айфон ноутбук ноут компьютер комп пк кубик колонка радио плеер приставка розетка лампа лампочка холодильник чайник пылесос коробка коробочка штука устройство нас сервер вайфай wifi wi-fi " +
+            "не знаю незнаю нет без названия модель в на из для и дома офис кухня зал спальня white black grey my old new router switch hub modem camera tv printer phone laptop computer speaker unknown none test model home device").Split(' '));
+
+        public static string Norm(string s) { return Regex.Replace(s ?? "", @"[^\p{L}\d+]", "").ToUpperInvariant(); }
+
+        /// <summary>Что не так с моделью: "!" в начале - сохранить нельзя, иначе предупреждение. Пусто - всё хорошо.</summary>
+        public static string Check(string model, string brand, Device d)
+        {
+            string s = model.Trim(), n = Norm(s);
+            if (n == "") return "!Впишите модель с наклейки или отметьте \"Не знаю модель\".";
+            if (n.Length < 2) return "!Слишком коротко. Нужна модель целиком, как на наклейке.";
+            string[] w = s.ToLowerInvariant().Split(new[] { ' ', ',', '.', '-', '_', '(', ')' }, StringSplitOptions.RemoveEmptyEntries);
+            if (w.All(Plain.Contains) || Plain.Contains(s.ToLowerInvariant())) return "!Это описание, а не модель. Своё название впишите ниже, в \"Моё название\".";
+            if (n == Norm(brand)) return "!Это марка, а нужна модель: посмотрите на наклейке.";
+            uint ip; string mac = d.Mac.Replace("-", "");
+            if (Net.ParseMac(s) != null || mac != "" && n.Contains(mac)) return "!Это MAC-адрес, а не модель. Модель на наклейке рядом.";
+            if (Net.TryParse(s, out ip)) return "!Это IP-адрес, а не модель.";
+            if (Regex.IsMatch(s, @"^\s*(S/?N|serial|серийный)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return "!Это серийный номер. Нужна строка Model или M/N.";
+            if (n.Length >= 11 && n.Count(char.IsDigit) >= 8 && !s.Contains(" ")) return "Похоже на серийный номер (S/N). Проверьте, что это строка Model или M/N.";
+            if (!Regex.IsMatch(s, "[A-Za-z0-9]")) return "Модель обычно пишут латинскими буквами и цифрами.";
+            return "";
+        }
+
+        /// <summary>Похожая модель той же марки, уже записанная раньше: вероятно, опечатка.</summary>
+        public static string Near(string model, string brand, IEnumerable<string[]> known)
+        {
+            string n = Norm(model);
+            if (n.Length < 4) return "";
+            foreach (string[] k in known.Where(k => k[1] != "" && (brand == "" || k[0] == "" || Norm(k[0]) == Norm(brand))))
+            {
+                if (k[1] == model.Trim()) return "";
+            }
+            foreach (string[] k in known.Where(k => k[1] != "" && (brand == "" || k[0] == "" || Norm(k[0]) == Norm(brand))))
+                if (Norm(k[1]) == n || Distance(Norm(k[1]), n) <= (n.Length >= 8 ? 2 : 1)) return k[1];
+            return "";
+        }
+        static int Distance(string a, string b)
+        {
+            var p = Enumerable.Range(0, b.Length + 1).ToArray();
+            for (int i = 1; i <= a.Length; i++)
+            {
+                int diag = p[0]; p[0] = i;
+                for (int j = 1; j <= b.Length; j++) { int t = p[j]; p[j] = Math.Min(Math.Min(p[j], p[j - 1]) + 1, diag + (a[i - 1] == b[j - 1] ? 0 : 1)); diag = t; }
+            }
+            return p[b.Length];
+        }
+
+        // ---------- база ----------
+        static volatile Known[] shared = new Known[0];      // ответы с других ПК
+        static volatile Known[] own = new Known[0];
+        public static List<string[]> Models() { return own.Concat(shared).Select(x => new[] { x.Brand, x.Model }).ToList(); }
+
+        static string Signs(Device d) { return string.Join(",", d.Ports.Concat(d.TvPorts).Distinct().OrderBy(x => x).Select(x => x.ToString()).ToArray()); }
+        static string Abilities(Device d) { return string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
+
+        public static void Own(IEnumerable<Device> mine)
+        {
+            own = mine.Where(d => d.Answered && d.Mac != "").Select(d => new Known { Mac = d.Mac, What = d.What, Brand = d.Brand, Model = d.Model, Says = d.Says, Ports = Signs(d), Can = Abilities(d) }).ToArray();
+        }
+
+        /// <summary>Что база говорит об устройстве. sure: 2 - это же самое устройство (тот же MAC), 1 - та же модель, 0 - только похоже.</summary>
+        public static Known Find(Device d, out int sure)
+        {
+            sure = 0;
+            if (own.Length + shared.Length == 0 || d.Mac == "") return null;
+            Known k = shared.FirstOrDefault(x => x.Mac == d.Mac);
+            if (k != null) { sure = 2; return k; }
+            if (Kind.IsRandom(d.Mac) || d.Mac.Length < 8) return null;
+            string oui = d.Mac.Substring(0, 8);
+            List<Known> near = own.Concat(shared).Where(x => x.Mac != d.Mac && x.Model != "" && x.Mac.StartsWith(oui) && !Kind.IsRandom(x.Mac)).ToList();
+            if (near.Count == 0) return null;
+            // Та же модель: устройство само её называет. Одинаковые порты этого не доказывают: у всех NAS одной марки они одни и те же
+            List<Known> same = near.Where(x => d.Says != "" && x.Says == d.Says && Norm(d.Says).Contains(Norm(x.Model))).ToList();
+            if (One(same)) { sure = 1; return same[0]; }
+            string ports = Signs(d), can = Abilities(d);
+            if (ports + can == "") return null;
+            same = near.Where(x => x.Ports == ports && x.Can == can && (x.Says == d.Says || x.Says == "" || d.Says == "")).ToList();
+            return One(same) ? same[0] : null;
+        }
+        static bool One(List<Known> l) { return l.Count > 0 && l.Select(x => Norm(x.Brand + x.Model)).Distinct().Count() == 1; }
+
+        // Каждый ПК пишет в общую папку только свой файл и читает остальные: затереть друг друга они не могут
+        static string Mine { get { return "devices-" + Regex.Replace(Environment.MachineName, @"[^\w-]", "_") + ".xml"; } }
+
+        /// <summary>Записать свои ответы и прочитать чужие. Папка сетевая и может не отвечать: вызывать не из окна.</summary>
+        public static string Sync(string dir)
+        {
+            if (dir == "") { shared = new Known[0]; return ""; }
+            try
+            {
+                if (!Directory.Exists(dir)) return "Общая папка базы недоступна: " + dir;
+                var root = new XElement("known", new XAttribute("version", 1));
+                foreach (Known k in own)
+                    root.Add(new XElement("device", new XAttribute("mac", k.Mac), new XAttribute("what", k.What), new XAttribute("brand", k.Brand), new XAttribute("model", k.Model), new XAttribute("says", Store.Clean(k.Says)), new XAttribute("ports", k.Ports), new XAttribute("can", Store.Clean(k.Can))));
+                string file = Path.Combine(dir, Mine), text = root.ToString();
+                if (own.Length > 0 || File.Exists(file)) if (!File.Exists(file) || File.ReadAllText(file) != text) File.WriteAllText(file, text);
+                var l = new List<Known>();
+                foreach (FileInfo f in new DirectoryInfo(dir).GetFiles("devices-*.xml").Where(f => !f.Name.Equals(Mine, StringComparison.OrdinalIgnoreCase) && f.Length < 2000000).Take(50))
+                    try { l.AddRange(Read(f.FullName)); } catch (XmlException) { } catch (IOException) { }      // сосед как раз пишет: прочитаем в другой раз
+                shared = l.ToArray();
+                return "";
+            }
+            catch (IOException ex) { return "Общая папка базы: " + ex.Message; }
+            catch (UnauthorizedAccessException ex) { return "Общая папка базы: " + ex.Message; }
+        }
+
+        static List<Known> Read(string path)
+        {
+            using (XmlReader r = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+                return XDocument.Load(r).Root.Elements("device").Take(5000).Select(e => new Known { Mac = Get(e, "mac"), What = Kinds.Contains(Get(e, "what")) ? Get(e, "what") : "Другое", Brand = Get(e, "brand"), Model = Get(e, "model"), Says = Get(e, "says"), Ports = Get(e, "ports"), Can = Get(e, "can") })
+                    .Where(x => Net.ParseMac(x.Mac) != null && x.Text != "").ToList();
+        }
+        static string Get(XElement e, string n)
+        {
+            XAttribute a = e.Attribute(n); string s = a == null ? "" : new string(a.Value.Where(c => !char.IsControl(c)).ToArray());
+            int max = n == "what" || n == "brand" || n == "model" ? 60 : 1000; return s.Length > max ? s.Substring(0, max) : s;
+        }
+    }
+}

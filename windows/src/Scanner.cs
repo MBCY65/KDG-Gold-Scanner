@@ -1,0 +1,693 @@
+﻿// Сканирование: сначала поиск (ARP в своей сети, ping в чужой), затем подробности по найденным.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+
+namespace KdgNetScanner
+{
+    public class HostResult
+    {
+        public uint Ip;
+        public string Mac = "";
+        public long Ping = -1;
+        public double[] Lag = new double[0];
+        public bool Detailed;
+        public string HostName;
+        public bool AppleHint;
+        public string Says = "";
+        public HashSet<string> Services = new HashSet<string>();
+        public List<int> TvPorts = new List<int>();
+        public string Web = "";
+        public int Ttl;
+        public List<int> Odd;           // null = не проверяли
+        public List<int> Ports;
+    }
+
+    public partial class Scanner
+    {
+        readonly Settings set;
+        readonly List<Adapter> adapters = Net.Adapters();
+        readonly List<int> ports;
+        volatile bool stop;
+        Dictionary<uint, Mdns.Info> bonjour = new Dictionary<uint, Mdns.Info>();
+        readonly ManualResetEvent bonjourDone = new ManualResetEvent(false);
+        int checkedCount, detailedCount, foundCount;
+
+        // События приходят из рабочих потоков
+        public event Action<HostResult> Found;
+        public event Action<HostResult> Detailed;
+        public event Action<bool> Finished;   // true = остановлено человеком
+
+        public int Total { get; private set; }
+        public int Checked { get { return checkedCount; } }
+        public int FoundCount { get { return foundCount; } }
+        public int DetailedCount { get { return detailedCount; } }
+
+        public Scanner(Settings s) { set = s; ports = s.PortList(); }
+        public void Stop() { stop = true; }
+
+        public void Start(List<uint> ips)
+        {
+            Total = ips.Count * set.Tries;   // ход считаем по всем проходам, чтобы полоса шла ровно
+            new Thread(() => Run(ips)) { IsBackground = true, Name = "scan" }.Start();
+        }
+
+        /// <summary>Быстро узнать, кто отвечает в своей сети: адрес и MAC. Вызывать не из потока окна.</summary>
+        public Dictionary<uint, string> Sweep(uint from, uint to)
+        {
+            var up = new Dictionary<uint, string>(); var ips = new List<uint>();
+            for (uint i = from; i <= to && i >= from; i++) if (adapters.Any(a => a.Mask < 0xFFFFFFFE && a.Contains(i))) ips.Add(i);
+            Parallel(ips, 16, ip => { string m = Arp(ip, adapters.First(a => a.Mask < 0xFFFFFFFE && a.Contains(ip)).Ip); if (m != null) lock (up) up[ip] = m; });
+            return stop ? null : up;
+        }
+
+        void Run(List<uint> ips)
+        {
+            new Thread(() =>
+            {
+                try { if (set.ResolveNames) bonjour = Mdns.Browse(adapters.Where(a => a.Mask < 0xFFFFFFFE && ips.Any(a.Contains)).Select(a => a.Ip).ToList(), () => stop); }
+                catch (Exception ex) { Debug.WriteLine(ex); }
+                bonjourDone.Set();
+            }) { IsBackground = true, Name = "bonjour" }.Start();
+            var details = new Queue<HostResult>();
+            bool searching = true;
+            var workers = new List<Thread>();
+            for (int i = 0; i < set.DetailThreads; i++)
+            {
+                var w = new Thread(() =>
+                {
+                    while (true)
+                    {
+                        HostResult r;
+                        lock (details)
+                        {
+                            while (details.Count == 0 && searching && !stop) Monitor.Wait(details, 500);
+                            if (stop || details.Count == 0) return;
+                            r = details.Dequeue();
+                        }
+                        try { Detail(r); } catch (Exception ex) { Debug.WriteLine(ex); }
+                        Interlocked.Increment(ref detailedCount);
+                        if (!stop && Detailed != null) Detailed(r);
+                    }
+                }) { IsBackground = true };
+                w.Start(); workers.Add(w);
+            }
+
+            // Неответившие проверяются ещё раз отдельным проходом: спящий телефон или потерянный пакет
+            List<uint> left = ips;
+            for (int pass = 1; pass <= set.Tries && left.Count > 0 && !stop; pass++)
+            {
+                int skipped = set.Tries - pass;
+                var missed = new List<uint>();
+                Parallel(left, set.HostThreads, ip =>
+                {
+                    HostResult r = null;
+                    try { r = Probe(ip); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    if (r != null)
+                    {
+                        Interlocked.Increment(ref foundCount);
+                        if (Found != null) Found(r);
+                        lock (details) { details.Enqueue(r); Monitor.Pulse(details); }
+                    }
+                    else lock (missed) missed.Add(ip);
+                    Interlocked.Add(ref checkedCount, r != null ? skipped + 1 : 1);
+                });
+                missed.Sort();
+                left = missed;
+            }
+            lock (details) { searching = false; Monitor.PulseAll(details); }
+            foreach (Thread w in workers) w.Join();
+            if (Finished != null) Finished(stop);
+        }
+
+        void Parallel(List<uint> items, int threads, Action<uint> work)
+        {
+            int next = -1;
+            var list = new List<Thread>();
+            for (int i = 0; i < Math.Min(threads, items.Count); i++)
+            {
+                var t = new Thread(() =>
+                {
+                    int n;
+                    while (!stop && (n = Interlocked.Increment(ref next)) < items.Count) work(items[n]);
+                }) { IsBackground = true };
+                t.Start(); list.Add(t);
+            }
+            foreach (Thread t in list) t.Join();
+        }
+
+        /// <summary>null = устройства нет. В своей сети решает ARP: на него отвечает любое устройство, даже если ping закрыт.</summary>
+        HostResult Probe(uint ip)
+        {
+            Adapter a = adapters.FirstOrDefault(x => x.Contains(ip));
+            if (a != null && a.Mask < 0xFFFFFFFE)
+            {
+                string mac = Arp(ip, a.Ip);
+                return mac == null ? null : new HostResult { Ip = ip, Mac = mac, Ping = PingOnce(ip, 1000) };
+            }
+            long ms = PingOnce(ip, set.PingTimeout);
+            return ms < 0 ? null : new HostResult { Ip = ip, Ping = ms };
+        }
+
+        /// <summary>Глубокая проверка одного устройства. До полуминуты, вызывать не из потока окна. null - не ответило или остановлено.</summary>
+        public HostResult Investigate(uint ip)
+        {
+            try { bonjour = Mdns.Browse(adapters.Where(a => a.Mask < 0xFFFFFFFE && a.Contains(ip)).Select(a => a.Ip).ToList(), () => stop); } catch (SocketException) { }
+            bonjourDone.Set();
+            HostResult r = Probe(ip);
+            if (r != null) Detail(r, true);
+            return r != null && r.Detailed ? r : null;
+        }
+
+        void Detail(HostResult r, bool deep = false)
+        {
+            for (int i = 0; i < 2 && !stop; i++)     // первый ответ бывает медленным (сон), берём лучший
+            {
+                long ms = PingOnce(r.Ip, set.PingTimeout);
+                if (ms >= 0 && (r.Ping < 0 || ms < r.Ping)) r.Ping = ms;
+            }
+            if (stop) return;
+            r.Lag = Lags(r);
+            if (r.Lag.Length > 0) r.Ping = Math.Min(r.Ping, (long)r.Lag[0]);
+            if (stop) return;
+            r.Ports = ScanPorts(r.Ip, ports, 4);
+            if (Kind.IsRandom(r.Mac) && !r.Ports.Contains(62078)) r.AppleHint = PortOpen(r.Ip, 49152);
+            // Компьютеры и телефоны Apple уже узнаны, их лишними портами не проверяем
+            if (stop) return;
+            if (!r.AppleHint && !r.Ports.Contains(62078) && !r.Ports.Contains(445) && !r.Ports.Contains(3389)) r.TvPorts = ScanPorts(r.Ip, Kind.TvPortList, 14);
+            if (stop) return;
+            if (set.ResolveNames) r.HostName = Names.Resolve(r.Ip);
+            if (stop) return;
+            if (set.ResolveNames && !r.AppleHint && !r.Ports.Contains(62078) && !r.Ports.Contains(445) && !r.Ports.Contains(3389))
+            {
+                Adapter a = adapters.FirstOrDefault(x => x.Contains(r.Ip));
+                Upnp.Info f = Upnp.Ask(r.Ip, a == null ? 0 : a.Ip, r.TvPorts.Contains(8009));
+                if (f != null) { r.Says = f.Says; if (string.IsNullOrEmpty(r.HostName)) r.HostName = f.Name; }
+            }
+            if (stop) return;
+            bonjourDone.WaitOne(8000);
+            Mdns.Info m;
+            if (bonjour.TryGetValue(r.Ip, out m))
+            {
+                r.Services = m.Services;
+                if (r.Says == "" && m.Model != "") r.Says = m.Model + (m.Maker == "" || m.Model.IndexOf(m.Maker, StringComparison.OrdinalIgnoreCase) >= 0 ? "" : " (" + m.Maker + ")");
+                if (string.IsNullOrEmpty(r.HostName)) r.HostName = m.Name;
+                // Объявленная служба - такой же признак, как её открытый порт
+                foreach (KeyValuePair<string, int> x in Case.SamePort) if (m.Services.Contains(x.Key) && !r.TvPorts.Contains(x.Value)) r.TvPorts.Add(x.Value);
+            }
+            if (stop) return;
+            if (set.ResolveNames || deep) r.Web = Web.Read(r.Ip, r.Ports, () => stop);
+            if (stop) return;
+            if (adapters.Any(x => x.Contains(r.Ip))) r.Ttl = Ttl(r.Ip);      // через роутер число уже меньше исходного
+            if (!deep)
+            {
+                string g = Kind.Guess(new Device { Ip = r.Ip, Mac = r.Mac, HostName = r.HostName ?? "", Says = r.Says, Services = r.Services, Ports = r.Ports, TvPorts = r.TvPorts, Lag = r.Lag, Web = r.Web, Ttl = r.Ttl, AppleHint = r.AppleHint });
+                deep = g == "" || g.StartsWith("есть ") || g.StartsWith("похоже");
+            }
+            if (deep && !stop) r.Odd = ScanPorts(r.Ip, Case.OddPorts, 20);
+            if (stop) return;
+            r.Detailed = true;
+        }
+
+        // Точные времена отклика, чтобы отличить Wi-Fi от кабеля. Имеет смысл, только если сам ПК подключён кабелем и устройство в той же сети
+        double[] Lags(HostResult r)
+        {
+            Adapter a = adapters.FirstOrDefault(x => x.Contains(r.Ip));
+            if (r.Ping < 0 || a == null || !a.Wired || a.Ip == r.Ip) return new double[0];
+            var t = new List<double>();
+            int lost = 0;
+            for (int i = 0; i < 15 && lost < 3 && !stop; i++)
+            {
+                var sw = Stopwatch.StartNew();
+                long ms = PingOnce(r.Ip, 1000); if (ms < 0) { lost++; continue; }
+                // Windows сама меряет целыми мс: 0 - ответ быстрее 1 мс. Наш точный замер на занятом или медленном ПК бывает завышен, больше её числа не берём
+                if (i > 0) t.Add(Math.Min(sw.Elapsed.TotalMilliseconds, ms + 1.2));     // первый ответ может быть медленным из-за сна
+                Thread.Sleep(40);
+            }
+            t.Sort();
+            return t.ToArray();
+        }
+
+        static int Ttl(uint ip)
+        {
+            try { using (var p = new Ping()) { PingReply x = p.Send(Net.ToAddress(ip), 1500); return x.Status == IPStatus.Success && x.Options != null ? x.Options.Ttl : 0; } }
+            catch (PingException) { return 0; }
+        }
+
+        static long PingOnce(uint ip, int timeout)
+        {
+            try
+            {
+                using (var p = new Ping())
+                {
+                    PingReply x = p.Send(Net.ToAddress(ip), timeout);
+                    // "узел недоступен" присылает роутер или сам ПК, это не ответ устройства
+                    return x.Status == IPStatus.Success ? x.RoundtripTime : -1;
+                }
+            }
+            catch (PingException) { return -1; }
+        }
+
+        List<int> ScanPorts(uint ip, IEnumerable<int> which, int threads)
+        {
+            var open = new List<int>();
+            Parallel(which.Select(p => (uint)p).ToList(), threads, p =>
+            {
+                if (PortOpen(ip, (int)p)) lock (open) open.Add((int)p);
+            });
+            open.Sort();
+            return open;
+        }
+
+        bool PortOpen(uint ip, int port)
+        {
+            using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+            {
+                try
+                {
+                    IAsyncResult ar = s.BeginConnect(new IPEndPoint(Net.ToAddress(ip), port), null, null);
+                    if (!ar.AsyncWaitHandle.WaitOne(set.PortTimeout)) return false;
+                    s.EndConnect(ar);
+                    return true;
+                }
+                catch (SocketException) { return false; }
+            }
+        }
+
+#if !LINUX
+        [DllImport("iphlpapi.dll")]
+        static extern int SendARP(uint dest, uint src, byte[] mac, ref int len);
+#endif
+
+        /// <summary>MAC того, кто сейчас отвечает на адресе; пусто - не в своей сети или не отвечает. Вызывать не из потока окна.</summary>
+        public static string MacAt(uint ip)
+        {
+            Adapter a = Net.Adapters().FirstOrDefault(x => x.Mask < 0xFFFFFFFE && x.Contains(ip));
+            return a == null ? "" : Arp(ip, a.Ip) ?? "";
+        }
+
+#if !LINUX      // для Linux - в его проекте
+        static string Arp(uint ip, uint local)
+        {
+            var mac = new byte[8];
+            int len = mac.Length;
+            uint d = BitConverter.ToUInt32(Net.ToAddress(ip).GetAddressBytes(), 0);
+            uint s = BitConverter.ToUInt32(Net.ToAddress(local).GetAddressBytes(), 0);
+            if (SendARP(d, s, mac, ref len) != 0 || len != 6) return null;
+            return mac.Take(6).All(b => b == 0) ? null : BitConverter.ToString(mac, 0, 6);
+        }
+#endif
+    }
+
+    /// <summary>Имя устройства: DNS, затем NetBIOS (ПК, NAS), затем mDNS (Apple, принтеры, NAS).</summary>
+    public static class Names
+    {
+        public static string Resolve(uint ip)
+        {
+            string n = FromDns(ip);
+            if (n == "") n = FromNetBios(ip);
+            if (n == "") n = FromMdns(ip);
+            return n;
+        }
+
+        static string FromDns(uint ip)
+        {
+            try
+            {
+                IAsyncResult ar = Dns.BeginGetHostEntry(Net.ToAddress(ip), null, null);
+                if (!ar.AsyncWaitHandle.WaitOne(5000)) return "";
+                string n = Dns.EndGetHostEntry(ar).HostName ?? "";
+                return n == Net.ToText(ip) || n == "_gateway" ? "" : n;      // _gateway придумывает сам Linux
+            }
+            catch (SocketException) { return ""; }
+            catch (ArgumentException) { return ""; }
+        }
+
+        static byte[] Ask(uint ip, int port, byte[] q)
+        {
+            for (int i = 0; i < 2; i++)
+                try
+                {
+                    using (var u = new UdpClient(AddressFamily.InterNetwork))
+                    {
+                        u.Client.ReceiveTimeout = 700;
+                        u.Connect(Net.ToAddress(ip), port);
+                        u.Send(q, q.Length);
+                        IPEndPoint from = null;
+                        return u.Receive(ref from);
+                    }
+                }
+                catch (SocketException) { }
+            return null;
+        }
+
+        static string FromNetBios(uint ip)
+        {
+            var q = new byte[50];
+            q[0] = 0x4B; q[1] = 0x47; q[5] = 1; q[12] = 0x20; q[13] = (byte)'C'; q[14] = (byte)'K';
+            for (int i = 15; i < 45; i++) q[i] = (byte)'A';
+            q[47] = 0x21; q[49] = 1;
+            byte[] r = Ask(ip, 137, q);
+            if (r == null || r.Length < 57) return "";
+            for (int i = 0, o = 57; i < r[56] && o + 18 <= r.Length; i++, o += 18)
+                if (r[o + 15] == 0 && (r[o + 16] & 0x80) == 0)
+                    return Encoding.GetEncoding(866).GetString(r, o, 15).Trim(' ', '\0');
+            return "";
+        }
+
+        static string FromMdns(uint ip)
+        {
+            var q = new List<byte> { 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 };
+            byte[] a = Net.ToAddress(ip).GetAddressBytes();
+            foreach (string l in new[] { a[3].ToString(), a[2].ToString(), a[1].ToString(), a[0].ToString(), "in-addr", "arpa" })
+            { q.Add((byte)l.Length); q.AddRange(Encoding.ASCII.GetBytes(l)); }
+            q.AddRange(new byte[] { 0, 0, 12, 0, 1 });
+            byte[] r = Ask(ip, 5353, q.ToArray());
+            if (r == null || r.Length < 12) return "";
+            try
+            {
+                int o = 12, qd = r[4] << 8 | r[5], an = r[6] << 8 | r[7];
+                for (int i = 0; i < qd; i++) { ReadName(r, ref o); o += 4; }
+                for (int i = 0; i < an; i++)
+                {
+                    ReadName(r, ref o);
+                    int type = r[o] << 8 | r[o + 1], len = r[o + 8] << 8 | r[o + 9];
+                    o += 10;
+                    if (type == 12) { int p = o; return ReadName(r, ref p); }
+                    o += len;
+                }
+            }
+            catch (IndexOutOfRangeException) { }   // испорченный ответ из сети
+            catch (ArgumentException) { }
+            return "";
+        }
+
+        internal static string ReadName(byte[] r, ref int o)
+        {
+            var parts = new List<string>();
+            int p = o, jumps = 0; bool jumped = false;
+            while (r[p] != 0)
+            {
+                if ((r[p] & 0xC0) == 0xC0)
+                {
+                    if (++jumps > 20) throw new IndexOutOfRangeException();
+                    int t = (r[p] & 0x3F) << 8 | r[p + 1];
+                    if (!jumped) { o = p + 2; jumped = true; }
+                    p = t;
+                }
+                else { parts.Add(Encoding.UTF8.GetString(r, p + 1, r[p])); p += r[p] + 1; }
+            }
+            if (!jumped) o = p + 1;
+            return string.Join(".", parts.ToArray());
+        }
+    }
+
+    /// <summary>
+    /// Телевизоры, плееры, колонки, ресиверы и радио сами сообщают имя, марку и модель (UPnP).
+    /// Спрашиваем только в локальной сети; описание читаем только с того же адреса, который ответил.
+    /// </summary>
+    public static class Upnp
+    {
+        public class Info { public string Name = "", Says = ""; }
+
+        static byte[] Query(string host)
+        {
+            return Encoding.ASCII.GetBytes("M-SEARCH * HTTP/1.1\r\nHOST: " + host + ":1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: upnp:rootdevice\r\n\r\n");
+        }
+
+        public static Info Ask(uint ip, uint local, bool cast)
+        {
+            var urls = new List<string>();
+            string host = Net.ToText(ip);
+            try
+            {
+                using (var u = new UdpClient(new IPEndPoint(local == 0 ? IPAddress.Any : Net.ToAddress(local), 0)))
+                {
+                    byte[] one = Query(host), all = Query("239.255.255.250");
+                    for (int i = 0; i < 2; i++)
+                    {
+                        u.Send(one, one.Length, new IPEndPoint(Net.ToAddress(ip), 1900));
+                        // Часть техники отвечает только на общий вопрос ко всей сети
+                        try { if (local != 0) u.Send(all, all.Length, new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900)); } catch (SocketException) { }
+                    }
+                    var sw = Stopwatch.StartNew();
+                    while (sw.ElapsedMilliseconds < 1800 && urls.Count < 4)
+                    {
+                        u.Client.ReceiveTimeout = (int)Math.Max(1, 1800 - sw.ElapsedMilliseconds);
+                        IPEndPoint from = null;
+                        byte[] r;
+                        try { r = u.Receive(ref from); }
+                        catch (SocketException ex) { if (ex.SocketErrorCode == SocketError.TimedOut) break; continue; }
+                        if (from.Address.ToString() != host) continue;
+                        foreach (string l in Encoding.ASCII.GetString(r).Split('\n'))
+                            if (l.StartsWith("LOCATION:", StringComparison.OrdinalIgnoreCase)) { string x = l.Substring(9).Trim(); if (!urls.Contains(x)) urls.Add(x); }
+                    }
+                }
+            }
+            catch (SocketException) { }
+            if (cast) urls.Add("http://" + host + ":8008/ssdp/device-desc.xml");
+            foreach (string x in urls) { Info f = Parse(Get(x, host)); if (f != null) return f; }
+            return null;
+        }
+
+        public static string Get(string url, string host)
+        {
+            Uri u;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out u) || u.Scheme != "http" || u.Host != host) return "";
+            try
+            {
+                var q = (HttpWebRequest)WebRequest.Create(u);
+                q.Timeout = q.ReadWriteTimeout = 2000; q.AllowAutoRedirect = false; q.Proxy = null;
+                using (WebResponse a = q.GetResponse())
+                using (Stream s = a.GetResponseStream())
+                {
+                    var b = new byte[65536]; int n = 0, c;
+                    var sw = Stopwatch.StartNew();
+                    while (n < b.Length && sw.ElapsedMilliseconds < 3000 && (c = s.Read(b, n, b.Length - n)) > 0) n += c;
+                    return Encoding.UTF8.GetString(b, 0, n);
+                }
+            }
+            catch (WebException) { return ""; }
+            catch (IOException) { return ""; }
+            catch (ProtocolViolationException) { return ""; }
+        }
+
+        public static Info Parse(string xml)
+        {
+            string name = Tag(xml, "friendlyName"), maker = Tag(xml, "manufacturer"), model = Tag(xml, "modelName");
+            if (name == "" && model == "") return null;
+            string says = model == "" ? name : model;
+            if (maker != "" && says.IndexOf(maker, StringComparison.OrdinalIgnoreCase) < 0) says += " (" + maker + ")";
+            return new Info { Name = name, Says = says };
+        }
+
+        static string Tag(string xml, string tag)
+        {
+            Match m = Regex.Match(xml, "<" + tag + ">([^<]{1,300})</" + tag + ">", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            if (!m.Success) return "";
+            string s = new string(WebUtility.HtmlDecode(m.Groups[1].Value).Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
+            return s.Length > 60 ? s.Substring(0, 60) : s;
+        }
+    }
+
+    /// <summary>
+    /// Bonjour (mDNS): техника сама объявляет, что умеет (AirPlay, Chromecast, Spotify, печать, умный дом), и часто называет модель.
+    /// Один общий вопрос на всё сканирование, только в локальной сети.
+    /// </summary>
+    public static class Mdns
+    {
+        public class Info { public HashSet<string> Services = new HashSet<string>(); public string Name = "", Model = "", Maker = ""; }
+
+        static readonly string[] Types = { "_services._dns-sd._udp", "_airplay._tcp", "_raop._tcp", "_googlecast._tcp", "_spotify-connect._tcp", "_sonos._tcp", "_androidtvremote2._tcp", "_ipp._tcp", "_ipps._tcp", "_printer._tcp", "_pdl-datastream._tcp", "_hap._tcp", "_matter._tcp", "_device-info._tcp" };
+
+        static byte[] Query(string type)
+        {
+            var q = new List<byte> { 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0 };
+            foreach (string l in (type + ".local").Split('.')) { q.Add((byte)l.Length); q.AddRange(Encoding.ASCII.GetBytes(l)); }
+            q.AddRange(new byte[] { 0, 0, 12, 0x80, 1 });      // PTR, ответ прямо нам
+            return q.ToArray();
+        }
+
+        public static Dictionary<uint, Info> Browse(IEnumerable<uint> locals, Func<bool> stop)
+        {
+            var all = new Dictionary<uint, Info>();
+            var to = new IPEndPoint(IPAddress.Parse("224.0.0.251"), 5353);
+            foreach (uint local in locals)
+                try
+                {
+                    using (var u = new UdpClient(new IPEndPoint(Net.ToAddress(local), 0)))
+                    {
+                        var sw = Stopwatch.StartNew();
+                        for (int round = 0; round < 3 && !stop(); round++)
+                        {
+                            foreach (string t in Types) { byte[] q = Query(t); u.Send(q, q.Length, to); }
+                            while (sw.ElapsedMilliseconds < (round + 1) * 1500 && !stop())
+                            {
+                                u.Client.ReceiveTimeout = (int)Math.Max(1, (round + 1) * 1500 - sw.ElapsedMilliseconds);
+                                IPEndPoint from = null;
+                                byte[] r;
+                                try { r = u.Receive(ref from); }
+                                catch (SocketException ex) { if (ex.SocketErrorCode == SocketError.TimedOut) break; continue; }
+                                byte[] a = from.Address.GetAddressBytes(); Array.Reverse(a);
+                                uint ip = BitConverter.ToUInt32(a, 0);
+                                Info f;
+                                if (!all.TryGetValue(ip, out f)) all[ip] = f = new Info();
+                                Read(r, f);
+                            }
+                        }
+                    }
+                }
+                catch (SocketException) { }
+            return all;
+        }
+
+        public static void Read(byte[] r, Info f)
+        {
+            try
+            {
+                int o = 12, qd = r[4] << 8 | r[5], n = (r[6] << 8 | r[7]) + (r[8] << 8 | r[9]) + (r[10] << 8 | r[11]);
+                for (int i = 0; i < qd; i++) { Names.ReadName(r, ref o); o += 4; }
+                for (int i = 0; i < n; i++)
+                {
+                    string owner = Names.ReadName(r, ref o);
+                    int type = r[o] << 8 | r[o + 1], len = r[o + 8] << 8 | r[o + 9];
+                    o += 10;
+                    if (type == 12) { int p = o; AddService(f, owner.StartsWith("_services.") ? Names.ReadName(r, ref p) : owner); }
+                    if (type == 16) Text(r, o, len, owner, f);
+                    o += len;
+                }
+            }
+            catch (IndexOutOfRangeException) { }   // испорченный ответ из сети
+            catch (ArgumentException) { }
+        }
+
+        static void AddService(Info f, string s)
+        {
+            if (f.Services.Count < 60 && s.StartsWith("_") && s.IndexOf('.') > 0) f.Services.Add(s.Substring(0, s.IndexOf('.')).ToLowerInvariant());
+        }
+
+        static void Text(byte[] r, int o, int len, string owner, Info f)
+        {
+            bool air = owner.Contains("._airplay."), cast = owner.Contains("._googlecast."), ipp = owner.Contains("._ipp"), info = owner.Contains("._device-info."), hap = owner.Contains("._hap.");
+            if (!air && !cast && !ipp && !info && !hap) return;
+            if ((air || ipp) && f.Name == "") f.Name = Clean(owner.Substring(0, owner.IndexOf("._")));
+            for (int e = o + len; o < e; o += r[o] + 1)
+            {
+                string s = Encoding.UTF8.GetString(r, o + 1, r[o]);
+                int q = s.IndexOf('=');
+                if (q < 1) continue;
+                string key = s.Substring(0, q).ToLowerInvariant(), v = Clean(s.Substring(q + 1));
+                if (v == "") continue;
+                // NAS подписываются как "Xserve", чтобы Mac нарисовал им значок сервера: это не модель
+                if (air && key == "model" || cast && key == "md" || ipp && key == "ty" || hap && key == "md" && f.Model == "" || info && key == "model" && f.Model == "" && !v.StartsWith("Xserve") && !v.StartsWith("RackMac")) f.Model = v;
+                else if (air && (key == "manufacturer" || key == "integrator" && f.Maker == "")) f.Maker = v;
+                else if (cast && key == "fn") f.Name = v;
+            }
+        }
+
+        static string Clean(string s)
+        {
+            s = new string(s.Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
+            return s.Length > 60 ? s.Substring(0, 60) : s;
+        }
+    }
+
+    public class ShareResult { public List<string> Shares = new List<string>(); public HashSet<string> Locked = new HashSet<string>(); public string Note = ""; }
+
+#if !LINUX
+    /// <summary>
+    /// Список общих папок. Windows входит на устройство с текущей учёткой и отдаёт ему ответ для проверки пароля (NTLM),
+    /// поэтому при сканировании это не вызывается никогда: только по кнопке и только для выбранных устройств.
+    /// </summary>
+    public static class Smb
+    {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct ShareInfo1 { public string Name; public uint Type; public string Remark; }
+
+        [DllImport("netapi32.dll", CharSet = CharSet.Unicode)]
+        static extern int NetShareEnum(string server, int level, out IntPtr buf, int prefMax, out int read, out int total, ref int resume);
+        [DllImport("netapi32.dll")]
+        static extern int NetApiBufferFree(IntPtr buf);
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct FindData
+        {
+            public uint Attr; public long Created, Accessed, Written; public uint SizeHigh, SizeLow, R0, R1;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)] public string Alt;
+        }
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern IntPtr FindFirstFile(string path, out FindData data);
+        [DllImport("kernel32.dll")]
+        static extern bool FindClose(IntPtr h);
+
+        static bool IsDenied(int code) { return code == 5 || code == 65 || code == 86 || code == 1219 || code == 1272 || code == 1326 || code == 1327 || code == 1331 || code == 1909; }
+
+        // Папка закрыта, если её содержимое нельзя посмотреть с текущей учёткой. Папки проверяются по одной:
+        // при отказе в самом входе остальные не пробуем, иначе NAS заблокирует этот компьютер за подбор пароля
+        static void FindLocked(string ip, List<string> shares, HashSet<string> locked)
+        {
+            for (int i = 0; i < shares.Count; i++)
+            {
+                FindData fd;
+                IntPtr h = FindFirstFile(@"\\" + ip + @"\" + shares[i] + @"\*", out fd);
+                int code = h == new IntPtr(-1) ? Marshal.GetLastWin32Error() : 0;
+                if (code == 0) { FindClose(h); continue; }
+                if (!IsDenied(code)) continue;
+                bool login = code != 5 && code != 65;
+                lock (locked) { locked.Add(shares[i]); if (login) foreach (string s in shares.Skip(i + 1)) locked.Add(s); }
+                if (login) return;
+            }
+        }
+
+        public static ShareResult Read(uint ip)
+        {
+            var r = new ShareResult();
+            List<string> found = null; int code = -1;
+            // Вызов Windows нельзя прервать, поэтому ждём его в отдельном потоке не дольше 8 с
+            var t = new Thread(() => { List<string> l; int c = Enum(Net.ToText(ip), out l); found = l; code = c; }) { IsBackground = true };
+            t.Start();
+            if (!t.Join(8000)) { r.Note = "(не ответило)"; return r; }
+            if (code == 0)
+            {
+                r.Shares = found; r.Note = found.Count == 0 ? "(нет)" : "";
+                var locked = new HashSet<string>();
+                var p = new Thread(() => FindLocked(Net.ToText(ip), found, locked)) { IsBackground = true };
+                p.Start(); p.Join(8000);
+                lock (locked) r.Locked = new HashSet<string>(locked);
+            }
+            else r.Note = IsDenied(code) ? "(нужен вход)" : "(ошибка " + code + ")";
+            return r;
+        }
+
+        static int Enum(string ip, out List<string> list)
+        {
+            list = new List<string>();
+            IntPtr buf; int read, total, resume = 0;
+            int rc = NetShareEnum(@"\\" + ip, 1, out buf, -1, out read, out total, ref resume);
+            if (rc != 0) return rc;
+            try
+            {
+                int size = Marshal.SizeOf(typeof(ShareInfo1));
+                for (int i = 0; i < read; i++)
+                {
+                    var s = (ShareInfo1)Marshal.PtrToStructure(new IntPtr(buf.ToInt64() + (long)i * size), typeof(ShareInfo1));
+                    if ((s.Type & 0xFFFF) == 0 && (s.Type & 0x80000000) == 0 && !s.Name.EndsWith("$")) list.Add(s.Name);
+                }
+            }
+            finally { NetApiBufferFree(buf); }
+            list.Sort(StringComparer.CurrentCultureIgnoreCase);
+            return 0;
+        }
+    }
+#endif
+}

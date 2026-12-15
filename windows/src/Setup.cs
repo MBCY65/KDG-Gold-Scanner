@@ -1,0 +1,485 @@
+﻿// Установка и удаление. Сканер работает и без установки. Кто хочет большего, выбирает в меню "Установить на этот компьютер":
+// этот же exe показывает короткое окно, а после согласия перезапускает себя с правами администратора (/install). Подтверждение Windows одно.
+// Всё, что меняется на компьютере: папка в Program Files, список устройств в ProgramData, ярлыки, два правила брандмауэра
+// (выключенные), задача Windows, которая включает их на время работы, и запись в "Программах и компонентах".
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Threading;
+using System.Windows.Forms;
+using Microsoft.Win32;
+using Microsoft.Win32.SafeHandles;
+
+namespace KdgNetScanner
+{
+    public static class Setup
+    {
+        public static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"KDG\NetScanner");
+        public static readonly string Exe = Path.Combine(Dir, "KDG_Gold_Scanner.exe");
+        static readonly string Before = Path.Combine(Dir, "KDG_NetScanner.exe");      // так файл назывался до 1.25.0
+        static IEnumerable<Process> Running() { return new[] { Exe, Before }.SelectMany(x => Process.GetProcessesByName(Path.GetFileNameWithoutExtension(x))); }
+        public static readonly string Me = Assembly.GetExecutingAssembly().Location;
+        const string Link = "KDG Gold Scanner.lnk", OldLink = "KDG Сканер сети.lnk";      // второе имя было до 1.10.0
+        const string Reg = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\KDG Gold Scanner";
+        static readonly string[] Papers = { "LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.txt" };
+        static string Sys(string f) { return Path.Combine(Environment.SystemDirectory, f); }
+
+        /// <summary>Запущена установленная программа, а не скачанный файл.</summary>
+        public static bool Here { get { return string.Equals(Me, Exe, StringComparison.OrdinalIgnoreCase); } }
+        public static bool Admin { get { using (WindowsIdentity i = WindowsIdentity.GetCurrent()) return new WindowsPrincipal(i).IsInRole(WindowsBuiltInRole.Administrator); } }
+        public static Version Installed
+        {
+            get
+            {
+                try { FileVersionInfo v = FileVersionInfo.GetVersionInfo(File.Exists(Exe) ? Exe : Before); return new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart); }
+                catch (FileNotFoundException) { return null; }
+            }
+        }
+
+        /// <summary>Что мешает поставить программу на этот компьютер; пусто - ничего.</summary>
+        public static string Unfit()
+        {
+            if (Environment.OSVersion.Version.Major < 10) return "Сканеру нужна Windows 10 или новее.";
+            using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"))
+                if (k == null || !(k.GetValue("Release") is int) || (int)k.GetValue("Release") < 461808) return "Сканеру нужен .NET Framework 4.7.2 или новее. Он приходит с обычными обновлениями Windows.";
+            return "";
+        }
+
+        /// <summary>Открытые окна установленной программы. В нулевом сеансе работает только наша же задача, она не в счёт.</summary>
+        public static bool Open()
+        {
+            foreach (Process p in Running())
+                using (p) if (p.Id != Process.GetCurrentProcess().Id && p.SessionId != 0 && IsExe(p)) return true;
+            return false;
+        }
+        static bool Ours(string file) { return string.Equals(file, Exe, StringComparison.OrdinalIgnoreCase) || string.Equals(file, Before, StringComparison.OrdinalIgnoreCase); }
+        static bool IsExe(Process p)
+        {
+            try { return Ours(p.MainModule.FileName); }
+            catch (Win32Exception) { return false; }              // чужой процесс: проверим ещё раз с правами администратора
+            catch (InvalidOperationException) { return false; }   // успел закрыться
+        }
+
+        /// <summary>Пустая папка с одной копией этой программы. В "Загрузках" рядом с ней может лежать чужой файл, который Windows
+        /// сочла бы её частью (DLL или .config), поэтому права администратора получает копия, рядом с которой ничего нет.</summary>
+        public static string Alone()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "KDG_" + Guid.NewGuid().ToString("N")), to = Path.Combine(dir, Path.GetFileName(Me));
+            Directory.CreateDirectory(dir);
+            using (var a = new FileStream(Me, FileMode.Open, FileAccess.Read, FileShare.Read)) using (var b = new FileStream(to, FileMode.CreateNew)) a.CopyTo(b);
+            return to;
+        }
+        public static void Forget(string alone)
+        {
+            try { File.Delete(alone); Directory.Delete(Path.GetDirectoryName(alone)); } catch (UnauthorizedAccessException) { } catch (IOException) { }
+        }
+
+        /// <summary>Перезапуск с правами администратора. null - человек отказался.</summary>
+        public static Process Raise(string exe, string args)
+        {
+            try { return Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true, Verb = "runas", WorkingDirectory = Environment.SystemDirectory }); }
+            catch (Win32Exception ex) { if (ex.NativeErrorCode == 1223) return null; throw; }
+        }
+
+        /// <summary>Открыть установленную программу обычным пользователем, даже если само окно установки запущено от администратора.</summary>
+        public static void Launch() { Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + Exe + "\"") { UseShellExecute = false }); }
+
+        // ---------- установка ----------
+        public static int Install(bool quiet) { return Do(quiet, "Установить не удалось", delegate { Put(); }); }
+
+        static int Do(bool quiet, string what, Action work)
+        {
+            try
+            {
+                if (!Admin) throw new InvalidOperationException("Нужны права администратора.");
+                work(); return 0;
+            }
+            catch (Exception ex)
+            {
+                Access.Note(what + ": " + ex);
+                if (!quiet) MessageBox.Show(what + ".\n\n" + ex.Message, App.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 1;
+            }
+        }
+
+        static void Put()
+        {
+            string no = Unfit(); if (no != "") throw new InvalidOperationException(no);
+            if (Here) throw new InvalidOperationException("Программа уже стоит на своём месте.");
+            if (Open()) throw new InvalidOperationException("Сканер сейчас открыт. Закройте его и повторите.");
+            PutData();           // первым: если эта папка не даст себя создать, остальное ещё не тронуто
+            Directory.CreateDirectory(Dir);
+            string fresh = Exe + ".new";
+            using (var from = new FileStream(Me, FileMode.Open, FileAccess.Read, FileShare.Read)) using (var to = new FileStream(fresh, FileMode.Create)) from.CopyTo(to);
+            // Прежний файл может держать антивирус или не закрывшаяся копия: удалить его тогда нельзя, а переименовать можно
+            string old = Exe + "." + DateTime.Now.Ticks + ".old";
+            RemoveAccess();      // задача держит файл программы открытым
+            if (File.Exists(Exe)) File.Move(Exe, old);
+            File.Move(fresh, Exe);
+            if (File.Exists(Before)) File.Move(Before, Before + "." + DateTime.Now.Ticks + ".old");      // прежнее имя: второй программы рядом не оставляем
+            Sweep();
+            foreach (string p in Papers)
+                using (Stream from = Assembly.GetExecutingAssembly().GetManifestResourceStream(p)) using (var to = new FileStream(Path.Combine(Dir, p), FileMode.Create)) from.CopyTo(to);
+            PutLinks();
+            using (RegistryKey k = Registry.LocalMachine.CreateSubKey(Reg))
+            {
+                k.SetValue("DisplayName", App.Title); k.SetValue("DisplayVersion", App.Version); k.SetValue("Publisher", "KDG Gold"); k.SetValue("DisplayIcon", Exe);
+                k.SetValue("InstallLocation", Dir); k.SetValue("URLInfoAbout", App.Site);
+                k.SetValue("UninstallString", "\"" + Exe + "\" /uninstall"); k.SetValue("QuietUninstallString", "\"" + Exe + "\" /uninstall-run /quiet");
+                k.SetValue("EstimatedSize", (int)(new FileInfo(Exe).Length / 1024), RegistryValueKind.DWord); k.SetValue("NoModify", 1, RegistryValueKind.DWord); k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+            }
+            // Последним: служба брандмауэра может быть выключена. Сканер тогда всё равно работает и сам объясняет, чего не видит
+            try { PutAccess(); }
+            catch (Exception ex) { Access.Note("Доступ на время работы не настроен: " + ex); try { RemoveAccess(); } catch (Exception) { } }
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool MoveFileEx(string from, string to, int how);
+        static void Sweep()
+        {
+            // Не маской "exe.*": Windows считает, что под неё подходит и сам exe
+            foreach (string f in Directory.GetFiles(Dir).Where(x => x.EndsWith(".exe.new") || x.EndsWith(".exe.old") || x.EndsWith(".old") && (x.StartsWith(Exe + ".") || x.StartsWith(Before + "."))))
+                try { File.Delete(f); } catch (UnauthorizedAccessException) { MoveFileEx(f, null, 4); } catch (IOException) { MoveFileEx(f, null, 4); }      // 4 - удалить при перезагрузке
+        }
+
+        // Список устройств общий. Пользователи меняют только два готовых файла; создать, удалить или подменить ссылкой
+        // ничего не могут. Папку с таким именем мог заранее создать обычный пользователь, чтобы установка от администратора
+        // прочитала или стёрла через неё чужой файл. Поэтому чужую папку не читаем и не чистим: целиком переименовываем
+        // и создаём свою. В своей готовые файлы не трогаем совсем.
+        static readonly string[] names = { "devices.xml", "devices.xml.bak" };
+        static void PutData()
+        {
+            string dir = Store.SharedDir;
+            using (SafeFileHandle was = Hold(dir)) if (!was.IsInvalid && Ours(was)) { PutFiles(dir); return; }
+            if (Directory.Exists(dir)) { string aside = dir + ".old-" + Guid.NewGuid().ToString("N"); Directory.Move(dir, aside); Access.Note("Папку " + dir + " создала не установка. Она переименована: " + aside); }
+            var acl = new DirectorySecurity(); acl.SetOwner(Adm); acl.SetAccessRuleProtection(true, false);
+            const InheritanceFlags down = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+            acl.AddAccessRule(new FileSystemAccessRule(Sys18, FileSystemRights.FullControl, down, PropagationFlags.None, AccessControlType.Allow));
+            acl.AddAccessRule(new FileSystemAccessRule(Adm, FileSystemRights.FullControl, down, PropagationFlags.None, AccessControlType.Allow));
+            acl.AddAccessRule(new FileSystemAccessRule(Users, FileSystemRights.ReadAndExecute, down, PropagationFlags.None, AccessControlType.Allow));
+            Directory.CreateDirectory(dir, acl);
+            using (SafeFileHandle now = Hold(dir))      // между шагами папку могли подставить
+            {
+                if (now.IsInvalid || !Ours(now)) throw new InvalidOperationException("Папку " + dir + " не удалось создать с нужными правами. Повторите установку.");
+                PutFiles(dir);
+            }
+        }
+        // Папка в это время удержана: её нельзя ни переименовать, ни удалить
+        static void PutFiles(string dir)
+        {
+            foreach (string n in names)
+            {
+                string p = Path.Combine(dir, n); if (File.Exists(p)) continue;
+                new FileStream(p, FileMode.CreateNew).Dispose();
+                FileSecurity s = File.GetAccessControl(p);
+                s.AddAccessRule(new FileSystemAccessRule(Users, FileSystemRights.Read | FileSystemRights.Write, AccessControlType.Allow));
+                File.SetAccessControl(p, s);
+            }
+        }
+
+        // ---------- уборка за собой ----------
+        // Папки в профиле принадлежат пользователю, а убираем мы с правами администратора. Чтобы вместо нашей папки нам не
+        // подставили ссылку на чужую, удерживаем её, сверяем настоящий путь и стираем только свои файлы по именам
+        static IEnumerable<string> Homes()
+        {
+            var l = new List<string>();
+            using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList"))
+                foreach (string s in k.GetSubKeyNames()) using (RegistryKey p = k.OpenSubKey(s)) { string d = p.GetValue("ProfileImagePath") as string; if (!string.IsNullOrEmpty(d)) l.Add(d); }
+            return l;
+        }
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern int GetFinalPathNameByHandle(SafeFileHandle h, System.Text.StringBuilder s, int n, int how);
+        static void Sweep(string dir, params string[] files)
+        {
+            using (SafeFileHandle h = Hold(dir))
+            {
+                if (!Real(h, dir)) return;
+                foreach (string m in files) foreach (string f in Directory.GetFiles(dir, m)) try { File.Delete(f); } catch (UnauthorizedAccessException) { } catch (IOException) { }
+            }
+        }
+        // Удаляем именно ту папку, чей настоящий путь сверили: по дескриптору, а не по имени, которое могли перенаправить.
+        // Непустую Windows так не удалит, отсутствующую не откроет
+        static void DropEmpty(string dir)
+        {
+            using (SafeFileHandle h = CreateFile(dir, 0x10080, 3, IntPtr.Zero, 3, 0x02200000, IntPtr.Zero))
+                if (Real(h, dir)) { byte yes = 1; SetFileInformationByHandle(h, 4, ref yes, 1); }
+        }
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetFileInformationByHandle(SafeFileHandle h, int what, ref byte data, int size);
+        /// <summary>Это настоящая папка, и лежит она именно там, без ссылок по дороге.</summary>
+        static bool Real(SafeFileHandle h, string dir)
+        {
+            FileInfoNow i; if (h.IsInvalid || !GetFileInformationByHandle(h, out i) || (i.Attributes & 0x10) == 0 || (i.Attributes & 0x400) != 0) return false;
+            var real = new System.Text.StringBuilder(1024); int n = GetFinalPathNameByHandle(h, real, real.Capacity, 0);
+            return n > 0 && n < real.Capacity && string.Equals(real.ToString(), @"\\?\" + dir, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Windows сама запоминает в реестре, как зовут запускавшиеся программы. Стираем только строки о нашем файле
+        static readonly string[] Notes = { @"_Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache", @"\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility Assistant\Store", @"\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers" };
+        static bool OurName(string file) { return file.StartsWith("KDG_NetScanner", StringComparison.OrdinalIgnoreCase) || file.StartsWith("KDG Gold Scanner", StringComparison.OrdinalIgnoreCase) || file.StartsWith("KDG_Gold_Scanner", StringComparison.OrdinalIgnoreCase); }
+        static string Back13(string s) { return new string(s.Select(c => c >= 'a' && c <= 'z' ? (char)((c - 'a' + 13) % 26 + 'a') : c >= 'A' && c <= 'Z' ? (char)((c - 'A' + 13) % 26 + 'A') : c).ToArray()); }
+        static void ForgetNames()
+        {
+            foreach (string sid in Registry.Users.GetSubKeyNames().Where(x => x.StartsWith("S-1-") && !x.EndsWith("_Classes")))
+                foreach (string n in Notes)
+                    try { using (RegistryKey k = Registry.Users.OpenSubKey(sid + n, true)) if (k != null) foreach (string v in k.GetValueNames()) if (OurName(v.Substring(v.LastIndexOf('\\') + 1))) k.DeleteValue(v, false); }
+                    catch (UnauthorizedAccessException) { } catch (SecurityException) { } catch (IOException) { }
+            // Счётчик запусков для меню "Пуск". Имена Windows хранит сдвинутыми на 13 букв
+            foreach (string sid in Registry.Users.GetSubKeyNames().Where(x => x.StartsWith("S-1-") && !x.EndsWith("_Classes")))
+                try
+                {
+                    using (RegistryKey u = Registry.Users.OpenSubKey(sid + @"\Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist")) if (u != null)
+                        foreach (string g in u.GetSubKeyNames()) using (RegistryKey k = u.OpenSubKey(g + @"\Count", true)) if (k != null)
+                            foreach (string v in k.GetValueNames()) { string n = Back13(v); if (OurName(n.Substring(n.LastIndexOf('\\') + 1))) k.DeleteValue(v, false); }
+                }
+                catch (UnauthorizedAccessException) { } catch (SecurityException) { } catch (IOException) { }
+            // Сюда Windows записывает каждую программу, которая ходила в интернет
+            foreach (string n in new[] { @"SOFTWARE\Microsoft\Tracing", @"SOFTWARE\WOW6432Node\Microsoft\Tracing" })
+                try { using (RegistryKey k = Registry.LocalMachine.OpenSubKey(n, true)) if (k != null) foreach (string v in k.GetSubKeyNames()) if (OurName(v)) k.DeleteSubKeyTree(v, false); }
+                catch (UnauthorizedAccessException) { } catch (SecurityException) { } catch (IOException) { }
+        }
+
+        static readonly SecurityIdentifier Sys18 = new SecurityIdentifier("S-1-5-18"), Adm = new SecurityIdentifier("S-1-5-32-544"), Users = new SecurityIdentifier("S-1-5-32-545");
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr sec, uint how, uint flags, IntPtr like);
+        [StructLayout(LayoutKind.Sequential)] struct FileInfoNow { public uint Attributes, A, B, C, D, E, F, G, H, I, J, K, L; }
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetFileInformationByHandle(SafeFileHandle h, out FileInfoNow i);
+        [DllImport("advapi32.dll", SetLastError = true)] static extern bool GetKernelObjectSecurity(SafeFileHandle h, int what, byte[] sd, int size, out int need);
+
+        // Сама папка, а не то, куда она ведёт; пока держим, удалить или переименовать её нельзя
+        static SafeFileHandle Hold(string dir) { return CreateFile(dir, 0x20081, 3, IntPtr.Zero, 3, 0x02200000, IntPtr.Zero); }
+        /// <summary>Настоящая папка, её владелец - администраторы или система, остальным можно только читать.</summary>
+        static bool Ours(SafeFileHandle h)
+        {
+            FileInfoNow i; if (!GetFileInformationByHandle(h, out i) || (i.Attributes & 0x10) == 0 || (i.Attributes & 0x400) != 0) return false;
+            int need; GetKernelObjectSecurity(h, 5, null, 0, out need); var b = new byte[need];
+            if (need == 0 || !GetKernelObjectSecurity(h, 5, b, need, out need)) return false;
+            var sd = new RawSecurityDescriptor(b, 0);
+            if (sd.Owner == null || sd.Owner != Adm && sd.Owner != Sys18 || sd.DiscretionaryAcl == null || (sd.ControlFlags & ControlFlags.DiscretionaryAclProtected) == 0) return false;
+            foreach (GenericAce g in sd.DiscretionaryAcl)
+            {
+                var c = g as CommonAce; if (c == null) return false;
+                if (c.AceQualifier == AceQualifier.AccessAllowed && c.SecurityIdentifier != Adm && c.SecurityIdentifier != Sys18 && (c.AccessMask & ~0x1200A9) != 0) return false;
+            }
+            return true;
+        }
+
+        static IEnumerable<string> LinkDirs() { yield return Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory); yield return Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms); }
+        static void PutLinks()
+        {
+            dynamic ws = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            foreach (string d in LinkDirs())
+            {
+                File.Delete(Path.Combine(d, OldLink)); File.Delete(Path.Combine(d, Link));
+                dynamic s = ws.CreateShortcut(Path.Combine(d, Link));
+                s.TargetPath = Exe; s.WorkingDirectory = Dir; s.Description = App.Title; s.Save();
+                SHChangeNotify(0x2000, 0x1005, Path.Combine(d, Link), null);      // SHCNE_UPDATEITEM: иначе Windows показывает на столе значок прошлой версии
+            }
+            SHChangeNotify(0x2000, 0x1005, Exe, null); SHChangeNotify(0x8000000, 0x1005, null, null);      // SHCNE_ASSOCCHANGED: перечитать значки
+        }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern void SHChangeNotify(int what, uint how, string a, string b);
+
+        // ---------- доступ на время работы ----------
+        // Правила создаются ВЫКЛЮЧЕННЫМИ, включает и выключает их задача от SYSTEM (этот же exe с ключом /access).
+        // Запускать задачу могут все, менять - только администраторы.
+        static dynamic Rules() { dynamic p = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2")); return p.Rules; }
+        static void PutAccess()
+        {
+            dynamic rules = Rules();
+            // 0.0.0.0 - адреса у подключающегося устройства ещё нет
+            AddRule(rules, Access.Rule, "67", "*", "LocalSubnet,0.0.0.0");
+            // Лишний роутер может быть с адресом из другой сети, поэтому отправитель - любая частная сеть, но только с порта раздатчика 67
+            AddRule(rules, Access.Rule2, "68", "67", "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16");
+            string[] t = Access.TaskName.Split('\\');
+            dynamic svc = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")); svc.Connect();
+            dynamic folder;
+            try { folder = svc.GetFolder("\\" + t[1]); } catch (Exception) { folder = svc.GetFolder("\\").CreateFolder(t[1]); }
+            string xml = "<Task version=\"1.3\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><RegistrationInfo><Author>KDG Gold</Author><Description>" + SecurityElement.Escape("Открывает два входа в брандмауэре, только пока работает " + App.Title) + "</Description></RegistrationInfo>" +
+                "<Triggers><BootTrigger><Enabled>true</Enabled></BootTrigger></Triggers><Principals><Principal id=\"Author\"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>" +
+                "<Settings><MultipleInstancesPolicy>Queue</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Enabled>true</Enabled></Settings>" +
+                "<Actions Context=\"Author\"><Exec><Command>" + SecurityElement.Escape("\"" + Exe + "\"") + "</Command><Arguments>/access</Arguments></Exec></Actions></Task>";
+            const string who = "D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;GRGX;;;BU)";
+            dynamic task = folder.RegisterTask(t[2], xml, 6, null, null, 5, who);      // 6 - создать или заменить, 5 - служебная учётка
+            task.SetSecurityDescriptor(who, 0);
+        }
+        static void AddRule(dynamic rules, string name, string local, string remote, string from)
+        {
+            dynamic r = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FWRule"));
+            r.Name = name; r.Description = "Открыто, только пока сканер слушает. Включает задача " + Access.TaskName; r.Grouping = "KDG"; r.ApplicationName = Exe;
+            r.Protocol = 17; r.LocalPorts = local; r.RemotePorts = remote; r.RemoteAddresses = from;
+            r.Direction = 1; r.Action = 1; r.Profiles = 3; r.Enabled = false;      // вход, разрешить, частная и доменная сеть
+            rules.Add(r);
+        }
+        static void RemoveAccess(bool last = false)
+        {
+            string[] t = Access.TaskName.Split('\\');
+            dynamic svc = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")); svc.Connect();
+            dynamic folder = null, task = null;
+            try { folder = svc.GetFolder("\\" + t[1]); task = folder.GetTask(t[2]); } catch (FileNotFoundException) { } catch (DirectoryNotFoundException) { }
+            if (task != null) { task.Stop(0); folder.DeleteTask(t[2], 0); }
+            if (last && folder != null) try { folder = null; svc.GetFolder("\\").DeleteFolder(t[1], 0); } catch (Exception) { }      // в папке есть чужие задачи - остаётся
+            foreach (Process p in Running())
+                using (p) if (p.SessionId == 0 && p.Id != Process.GetCurrentProcess().Id && IsExe(p) && !p.WaitForExit(8000)) { p.Kill(); p.WaitForExit(5000); }
+            try
+            {
+                dynamic rules = Rules();
+                foreach (string name in new[] { Access.Rule, Access.Rule2 })
+                    for (int i = 0; i < 50; i++) { try { object was = rules.Item(name); } catch (FileNotFoundException) { break; } rules.Remove(name); }
+            }
+            catch (COMException ex) { Access.Note("Правила брандмауэра не убраны, его служба не отвечает: " + ex.Message); }
+        }
+
+        // ---------- удаление ----------
+        /// <summary>Из "Программ и компонентов": спросить и перезапуститься с правами администратора.</summary>
+        public static int Uninstall()
+        {
+            while (Open()) if (Theme.Say(null, "Сканер сейчас открыт. Закройте его и нажмите OK.", App.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 0;
+            using (var ask = new ByeForm()) if (ask.ShowDialog() != DialogResult.OK) return 0;
+            using (Process p = Raise(Me, "/uninstall-run")) return 0;      // не ждём: пока мы работаем, файл программы не удалить
+        }
+        /// <summary>Убирает всё, что добавила установка и что программа создала за время работы. keep - оставить общий список устройств.</summary>
+        public static int Remove(bool quiet, bool keep)
+        {
+            return Do(quiet, "Удалить не удалось", delegate
+            {
+                for (int i = 0; i < 10 && Open(); i++) Thread.Sleep(300);      // окно, которое спросило согласие, ещё закрывается
+                if (Open()) throw new InvalidOperationException("Сканер сейчас открыт. Закройте его и повторите.");
+                RemoveAccess(true);
+                // Запреты, которые Windows записала сама, если человек когда-то закрыл её окно "Разрешить доступ"
+                try
+                {
+                    dynamic rules = Rules(); var ours = new List<string>();
+                    foreach (dynamic r in rules) if (Ours(r.ApplicationName as string)) ours.Add((string)r.Name);
+                    foreach (string n in ours) rules.Remove(n);
+                }
+                catch (Exception ex) { Access.Note("Правила брандмауэра не удалены: " + ex.Message); }      // служба выключена: ошибка бывает разная, удалению программы она не мешает
+                foreach (string d in LinkDirs()) File.Delete(Path.Combine(d, Link));
+                Registry.LocalMachine.DeleteSubKeyTree(Reg, false);
+                if (!keep) using (SafeFileHandle h = Hold(Store.SharedDir)) if (!h.IsInvalid && Ours(h)) foreach (string n in names) File.Delete(Path.Combine(Store.SharedDir, n));
+                if (!keep) DropEmpty(Store.SharedDir);
+                foreach (string home in Homes())
+                {
+                    string own = Path.Combine(home, @"AppData\Roaming\KDG\NetScanner");
+                    if (!keep) Sweep(own, "settings.xml", "settings.xml.bak", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices-повреждён-*.xml", "crash.txt"); string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
+                    string logs = Path.Combine(home, @"AppData\Local\Microsoft\CLR_v4.0\UsageLogs");      // журнал .NET о запуске программы
+                    Sweep(logs, "KDG*Scanner*.exe.log"); DropEmpty(logs); DropEmpty(Path.GetDirectoryName(logs));
+                }
+                ForgetNames();
+                if (!Directory.Exists(Dir)) return;
+                Sweep(); foreach (string p in Papers) File.Delete(Path.Combine(Dir, p));
+                if (!quiet) Theme.Say(null, App.Title + " удалён. Спасибо, что попробовали.", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // Работающая программа не может удалить свой файл: это делает командная строка, когда мы закроемся. Папки удалятся, только если пусты
+                string up = Path.GetDirectoryName(Dir);
+                // В счётчик запусков Windows дописывает и само окно удаления, когда оно закрылось
+                string count = "";
+                foreach (string sid in Registry.Users.GetSubKeyNames().Where(x => x.StartsWith("S-1-5-21-") && !x.EndsWith("_Classes")))
+                    foreach (string file in new[] { Exe, Before }) count += " & reg delete \"HKU\\" + sid + @"\Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count" + "\" /v \"" + Back13(@"{6D809377-6AF0-444B-8957-A3773F02200E}\KDG\NetScanner\" + Path.GetFileName(file)) + "\" /f >nul 2>nul";
+                // Заметку для ускорения запуска (Prefetch) Windows пишет через несколько секунд после закрытия, поэтому её стираем дважды
+                string pf = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Prefetch"), clean = "del /q \"" + pf + "\\KDG_GOLD_SCANNER.EXE-*.pf\" \"" + pf + "\\KDG_NETSCANNER.EXE-*.pf\" \"" + pf + "\\KDG GOLD SCANNER.EXE-*.pf\" 2>nul";
+                Process.Start(new ProcessStartInfo(Sys("cmd.exe"), "/d /c \"for /l %i in (1,1,30) do @if exist \"" + Exe + "\" (del /f /q \"" + Exe + "\" & ping -n 2 127.0.0.1 >nul) & rd \"" + Dir + "\" & rd \"" + up + "\" & " + clean + " & ping -n 15 127.0.0.1 >nul & " + clean + count + "\"")
+                    { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory });
+            });
+        }
+    }
+
+    /// <summary>Окно перед удалением.</summary>
+    class ByeForm : Form
+    {
+        readonly CheckBox save = new CheckBox { AutoSize = true, UseMnemonic = false };
+        public ByeForm()
+        {
+            Text = App.Title; Font = SystemFonts.MessageBoxFont; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Icon = Mark.Icon;
+            float k; using (Graphics g = CreateGraphics()) k = g.DpiX / 96f;
+            var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding((int)(14 * k)) };
+            t.Controls.Add(new PictureBox { Image = SystemIcons.Question.ToBitmap(), SizeMode = PictureBoxSizeMode.AutoSize, Margin = new Padding(0, 0, (int)(12 * k), 0) }, 0, 0);
+            t.Controls.Add(new Label { Text = "Удалить " + App.Title + "?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.", AutoSize = true, MaximumSize = new Size((int)(430 * k), 0), UseMnemonic = false }, 1, 0);
+            int named = 0; try { string note; named = Store.LoadMain(out note).Count(d => d.CustomName != "" || d.Place != ""); } catch (Exception) { }
+            save.Text = "Сохранить список с моими названиями и местами в \"Документы\" (" + named + ")"; save.Checked = named > 0; save.Margin = new Padding(0, (int)(12 * k), 0, 0);
+            if (named > 0) t.Controls.Add(save, 1, 1);
+            var p = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Anchor = AnchorStyles.Right, Margin = new Padding(0, (int)(14 * k), 0, 0) };
+            var ok = new Button { Text = "Удалить", AutoSize = true }; var no = new Button { Text = "Отмена", AutoSize = true, DialogResult = DialogResult.Cancel };
+            p.Controls.Add(no); p.Controls.Add(ok); t.Controls.Add(p, 0, 2); t.SetColumnSpan(p, 2); Controls.Add(t); CancelButton = no; AcceptButton = no;
+            ok.Click += delegate
+            {
+                if (save.Checked) try { File.Copy(Store.FileName, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), App.Title + ", мои устройства " + Dates.File(DateTime.Now) + ".xml"), true); }
+                    catch (Exception ex) { Theme.Say(this, "Список не сохранён, поэтому ничего не удаляю:\n" + ex.Message, App.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                DialogResult = DialogResult.OK;
+            };
+            Theme.Apply(this);
+            Load += delegate { CenterToScreen(); }; Shown += delegate { Activate(); };
+        }
+    }
+
+    /// <summary>Окно перед установкой: что изменится и зачем.</summary>
+    class SetupForm : Form
+    {
+        [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+        readonly Button yes = new Button { AutoSize = true, FlatStyle = FlatStyle.System, Padding = new Padding(6, 0, 6, 0) }, run = new Button { Text = "Открыть установленный", AutoSize = true }, no = new Button { Text = "Закрыть", AutoSize = true, DialogResult = DialogResult.Cancel };
+        readonly Label note = new Label { AutoSize = true, UseMnemonic = false };
+        readonly Bitmap flag;
+        /// <summary>Установленная программа открыта, эта больше не нужна.</summary>
+        public bool Done;
+
+        public SetupForm()
+        {
+            Text = App.Title; Font = SystemFonts.MessageBoxFont; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Icon = Mark.Icon;
+            float k; using (Graphics g = CreateGraphics()) k = g.DpiX / 96f;
+            int wide = (int)(470 * k); Func<int, int> px = n => (int)(n * k);
+            var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(px(14)) };
+            flag = Flag.Cyprus(px(32));
+            t.Controls.Add(new PictureBox { Image = flag, SizeMode = PictureBoxSizeMode.AutoSize, Margin = new Padding(0, px(3), px(12), 0) }, 0, 0);
+            t.Controls.Add(Words(App.Title + " " + App.Version + "\nСканер сети кипрской компании KDG Gold. Бесплатен и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.", wide, FontStyle.Regular, 0), 1, 0);
+            Version was = Setup.Installed, mine = new Version(App.Version);
+            t.Controls.Add(Words("Чем установленный сканер лучше", wide, FontStyle.Bold, px(14)), 1, 1);
+            t.Controls.Add(Words("Портативный тоже находит все устройства. Установленный видит ещё две вещи: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Плюс ярлыки и один список устройств для всех пользователей компьютера.", wide, FontStyle.Regular, px(6)), 1, 2);
+            t.Controls.Add(Words("Что изменится в Windows", wide, FontStyle.Bold, px(12)), 1, 3);
+            t.Controls.Add(Words("На время работы сканер откроет в брандмауэре два входа: только для себя и только для местной сети. Закроете сканер, закроются и они. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.", wide, FontStyle.Regular, px(6)), 1, 4);
+            t.Controls.Add(Words("Удаление без следов", wide, FontStyle.Bold, px(12)), 1, 5);
+            t.Controls.Add(Words("Передумаете - сканер уберёт за собой всё: файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Мусора в системе не останется.", wide, FontStyle.Regular, px(6)), 1, 6);
+            note.MaximumSize = new Size(wide, 0); note.Margin = new Padding(0, px(10), 0, 0); t.Controls.Add(note, 1, 7);
+            yes.Text = was == null ? "Установить" : was < mine ? "Обновить" : "Установить заново";
+            run.Visible = was != null;
+            if (was != null) note.Text = was == mine ? "Эта версия уже установлена." : "Сейчас установлена версия " + was + (was > mine ? ", она новее этой." : ".");
+            var p = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Anchor = AnchorStyles.Right, Margin = new Padding(0, px(14), 0, 0), WrapContents = false };
+            p.Controls.Add(no); p.Controls.Add(run); p.Controls.Add(yes); t.Controls.Add(p, 0, 8); t.SetColumnSpan(p, 2);
+            Controls.Add(t); CancelButton = no; AcceptButton = yes;
+            yes.Click += delegate { Go(); };
+            run.Click += delegate { Setup.Launch(); Done = true; Close(); };
+            yes.HandleCreated += delegate { SendMessage(yes.Handle, 0x160C, IntPtr.Zero, (IntPtr)1); };      // щит: Windows спросит подтверждение
+            string bad = Setup.Unfit(); if (bad != "") { note.Text = bad; yes.Enabled = false; }
+            Theme.Apply(this);
+            // Размер окна известен только сейчас: ставим посередине и больше не трогаем
+            Load += delegate { if (Owner == null) CenterToScreen(); else CenterToParent(); };
+            Shown += delegate { Activate(); yes.Focus(); };
+        }
+
+        static Label Words(string s, int wide, FontStyle st, int top) { return new Label { Text = s, AutoSize = true, MaximumSize = new Size(wide, 0), UseMnemonic = false, Font = new Font(SystemFonts.MessageBoxFont, st), Margin = new Padding(0, top, 0, 0) }; }
+        protected override void Dispose(bool all) { if (all) flag.Dispose(); base.Dispose(all); }
+
+        void Go()
+        {
+            if (Setup.Open()) { note.Text = "Сканер сейчас открыт. Закройте его и нажмите ещё раз."; return; }
+            Process p = null; string alone = null;
+            try { alone = Setup.Alone(); p = Setup.Raise(alone, "/install"); }
+            catch (Exception ex) { note.Text = "Установка не началась: " + ex.Message; if (alone != null) Setup.Forget(alone); return; }
+            if (p == null) { Setup.Forget(alone); note.Text = "Подтверждения не было, на компьютере ничего не изменилось."; return; }
+            yes.Enabled = run.Enabled = no.Enabled = false; note.Text = "Устанавливаю...";
+            new Thread(() =>
+            {
+                p.WaitForExit(); int code = p.ExitCode; p.Dispose(); Setup.Forget(alone);
+                BeginInvoke(new Action(() =>
+                {
+                    if (code == 0) { Place.Carry(); Setup.Launch(); Done = true; yes.Enabled = run.Enabled = no.Enabled = true; Close(); return; }
+                    yes.Enabled = run.Enabled = no.Enabled = true; note.Text = "Установка не закончена. Попробуйте ещё раз.";
+                }));
+            }) { IsBackground = true, Name = "install" }.Start();
+        }
+        protected override void OnFormClosing(FormClosingEventArgs e) { if (!no.Enabled && e.CloseReason == CloseReason.UserClosing && Setup.Installed == null) e.Cancel = true; base.OnFormClosing(e); }
+    }
+}
