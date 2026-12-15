@@ -1,0 +1,9 @@
+KDG Gold Scanner
+Copyright 2026 KDG Gold
+https://kdggold.com/
+
+The name "KDG Gold Scanner" and the KDG Gold name are not licensed under the Apache License (section 6, Trademarks).
+
+src/oui.txt is derived from the public IEEE registration authority lists (https://standards-oui.ieee.org/).
+
+src/library.txt is derived from Home Assistant, Recog (Rapid7), Bluetooth Numbers Database (Nordic Semiconductor), AppleDB, mac-tracker (runZero) and the USB ID database (linux-usb.org). See THIRD-PARTY-NOTICES.txt.
