@@ -3135,8 +3135,8 @@ Stop measuring
 Измерять скорость после каждого сканирования
 Measure speed after every scan
 
-Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
-Find out the link speed from this computer to each device: "Speed" column. Each one gets 20 pings, 10 of them large. Click again to measure anew
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Во время замера этот пункт его останавливает
+Find out the link speed from this computer to each device: "Speed" column. Each one gets 20 pings, 10 of them large. While measuring, this item stops it
 
 Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
 Unticked - scanning sends nothing extra into the network, speed is measured only with the "{0}" button
@@ -4292,6 +4292,21 @@ Not all settings or scan snapshots were carried over. They are safe in the folde
 
 Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
 The program folder {0} can be changed not only by an administrator, so the installation was stopped. The previous version, if it was installed, has not been touched.
+
+Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить
+Speed test: from this computer to each device, 20 pings, 10 of them large. Click again to stop
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".
+Speed not measured yet: click the speedometer button in the "Speed" column header.
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".{0}
+Speed not measured yet: click the speedometer button in the "Speed" column header.{0}
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой со спидометром в заголовке столбца "Скорость" или пунктом меню "{0}"
+Unticked - scanning sends nothing extra into the network, speed is measured only with the speedometer button in the "Speed" column header or the "{0}" menu item
+
+Измерять нечего: в списке нет включённых устройств из сети этого компьютера
+Nothing to measure: the list has no powered-on devices from this computer's network
 
 # Построчные записи, получены из многострочных
 

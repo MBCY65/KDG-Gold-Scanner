@@ -3135,8 +3135,8 @@ Ferma misura
 Измерять скорость после каждого сканирования
 Misura la velocità dopo ogni scansione
 
-Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
-Scopre la velocità di collegamento da questo computer a ogni dispositivo: colonna "Velocità". Ognuno riceve 20 ping, di cui 10 grandi. Un altro clic ripete la misura
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Во время замера этот пункт его останавливает
+Scopre la velocità di collegamento da questo computer a ogni dispositivo: colonna "Velocità". Ognuno riceve 20 ping, di cui 10 grandi. Durante la misura questa voce la interrompe
 
 Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
 Senza spunta: la scansione non invia nulla di più nella rete, la velocità si misura solo con il pulsante "{0}"
@@ -4292,6 +4292,21 @@ Non tutte le impostazioni o le istantanee sono state trasferite. Sono intatte ne
 
 Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
 La cartella del programma {0} può essere modificata non solo da un amministratore, perciò l'installazione è stata interrotta. La versione precedente, se installata, non è stata toccata.
+
+Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить
+Test di velocità: da questo computer a ogni dispositivo, 20 ping, di cui 10 grandi. Prema di nuovo per fermare
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".
+Velocità non ancora misurata: prema il tachimetro nell'intestazione della colonna "Velocità".
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".{0}
+Velocità non ancora misurata: prema il tachimetro nell'intestazione della colonna "Velocità".{0}
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой со спидометром в заголовке столбца "Скорость" или пунктом меню "{0}"
+Senza spunta: la scansione non invia nulla di più nella rete, la velocità si misura solo con il tachimetro nell'intestazione della colonna "Velocità" o con la voce di menu "{0}"
+
+Измерять нечего: в списке нет включённых устройств из сети этого компьютера
+Niente da misurare: nell'elenco non ci sono dispositivi accesi della rete di questo computer
 
 # Построчные записи, получены из многострочных
 

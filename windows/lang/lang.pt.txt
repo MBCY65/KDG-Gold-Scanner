@@ -3135,8 +3135,8 @@ Parar medição
 Измерять скорость после каждого сканирования
 Medir a velocidade após cada análise
 
-Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
-Saber a velocidade de ligação deste computador a cada dispositivo: coluna "Velocidade". Cada um recebe 20 pings, 10 deles grandes. Outro clique volta a medir
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Во время замера этот пункт его останавливает
+Saber a velocidade de ligação deste computador a cada dispositivo: coluna "Velocidade". Cada um recebe 20 pings, 10 deles grandes. Durante a medição, este item interrompe-a
 
 Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
 Sem visto: a análise não envia nada a mais para a rede, a velocidade só se mede com o botão "{0}"
@@ -4292,6 +4292,21 @@ Nem todas as definições ou instantâneos foram transferidos. Estão intactos n
 
 Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
 A pasta do programa {0} pode ser alterada não só por um administrador, por isso a instalação foi interrompida. A versão anterior, se estava instalada, não foi alterada.
+
+Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить
+Teste de velocidade: deste computador para cada dispositivo, 20 pings, 10 deles grandes. Prima de novo para parar
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".
+Velocidade ainda não medida: prima o velocímetro no cabeçalho da coluna "Velocidade".
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".{0}
+Velocidade ainda não medida: prima o velocímetro no cabeçalho da coluna "Velocidade".{0}
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой со спидометром в заголовке столбца "Скорость" или пунктом меню "{0}"
+Sem visto: a análise não envia nada a mais para a rede, a velocidade só se mede com o velocímetro no cabeçalho da coluna "Velocidade" ou com o menu "{0}"
+
+Измерять нечего: в списке нет включённых устройств из сети этого компьютера
+Nada para medir: a lista não tem dispositivos ligados da rede deste computador
 
 # Построчные записи, получены из многострочных
 

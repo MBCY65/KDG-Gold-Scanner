@@ -3135,8 +3135,8 @@ Zatrzymaj pomiar
 Измерять скорость после каждого сканирования
 Mierz prędkość po każdym skanowaniu
 
-Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
-Poznaj prędkość połączenia od tego komputera do każdego urządzenia: kolumna "Prędkość". Każde dostaje 20 pingów, w tym 10 dużych. Kolejne kliknięcie mierzy od nowa
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Во время замера этот пункт его останавливает
+Poznaj prędkość połączenia od tego komputera do każdego urządzenia: kolumna "Prędkość". Każde dostaje 20 pingów, w tym 10 dużych. W trakcie pomiaru ta pozycja go zatrzymuje
 
 Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
 Bez znaczka: skanowanie nie wysyła do sieci niczego dodatkowego, prędkość mierzy się tylko przyciskiem "{0}"
@@ -4292,6 +4292,21 @@ Nie wszystkie ustawienia lub migawki zostały przeniesione. Są nienaruszone w f
 
 Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
 Folder programu {0} może zmieniać nie tylko administrator, dlatego instalacja została przerwana. Poprzednia wersja, jeśli była zainstalowana, nie została zmieniona.
+
+Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить
+Pomiar prędkości: z tego komputera do każdego urządzenia, 20 pingów, w tym 10 dużych. Kliknij ponownie, aby zatrzymać
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".
+Prędkości jeszcze nie zmierzono: kliknij prędkościomierz w nagłówku kolumny "Prędkość".
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".{0}
+Prędkości jeszcze nie zmierzono: kliknij prędkościomierz w nagłówku kolumny "Prędkość".{0}
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой со спидометром в заголовке столбца "Скорость" или пунктом меню "{0}"
+Bez znaczka: skanowanie nie wysyła do sieci niczego dodatkowego, prędkość mierzy się tylko prędkościomierzem w nagłówku kolumny "Prędkość" lub poleceniem menu "{0}"
+
+Измерять нечего: в списке нет включённых устройств из сети этого компьютера
+Nie ma czego mierzyć: na liście nie ma włączonych urządzeń z sieci tego komputera
 
 # Построчные записи, получены из многострочных
 

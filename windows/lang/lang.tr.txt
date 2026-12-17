@@ -3135,8 +3135,8 @@ Hızı ölç
 Измерять скорость после каждого сканирования
 Her taramadan sonra hızı ölç
 
-Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
-Bu bilgisayardan her cihaza bağlantı hızını öğrenin: "Hız" sütunu. Her birine 10'u büyük olmak üzere 20 ping gider. Yeniden basınca baştan ölçer
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Во время замера этот пункт его останавливает
+Bu bilgisayardan her cihaza bağlantı hızını öğrenin: "Hız" sütunu. Her birine 10'u büyük olmak üzere 20 ping gider. Ölçüm sırasında bu öğe ölçümü durdurur
 
 Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
 İşaret yoksa: tarama ağa fazladan bir şey göndermez, hız yalnızca "{0}" düğmesiyle ölçülür
@@ -4292,6 +4292,21 @@ Ayarların veya tarama görüntülerinin tümü aktarılamadı. Tarayıcıyı a�
 
 Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
 {0} program klasörünü yalnızca yönetici değil, başkaları da değiştirebilir, bu yüzden kurulum durduruldu. Önceki sürüm kuruluysa ona dokunulmadı.
+
+Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить
+Hız ölçümü: bu bilgisayardan her cihaza, 10'u büyük olmak üzere 20 ping. Durdurmak için yeniden basın
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".
+Hız henüz ölçülmedi: "Hız" sütun başlığındaki hız göstergesi düğmesine basın.
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".{0}
+Hız henüz ölçülmedi: "Hız" sütun başlığındaki hız göstergesi düğmesine basın.{0}
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой со спидометром в заголовке столбца "Скорость" или пунктом меню "{0}"
+İşaret yoksa: tarama ağa fazladan bir şey göndermez, hız yalnızca "Hız" sütun başlığındaki hız göstergesi düğmesiyle veya "{0}" menü öğesiyle ölçülür
+
+Измерять нечего: в списке нет включённых устройств из сети этого компьютера
+Ölçülecek bir şey yok: listede bu bilgisayarın ağından açık cihaz yok
 
 # Построчные записи, получены из многострочных
 

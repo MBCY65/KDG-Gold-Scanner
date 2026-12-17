@@ -3135,8 +3135,8 @@ Detener medición
 Измерять скорость после каждого сканирования
 Medir velocidad tras cada escaneo
 
-Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы измерить заново
-Averiguar la velocidad de conexión desde este ordenador a cada dispositivo: columna "Velocidad". Cada uno recibe 20 pings, 10 de ellos grandes. Otro clic vuelve a medir
+Узнать скорость связи от этого компьютера до каждого устройства: столбец "Скорость". Каждому посылаются 20 ping, из них 10 крупных. Во время замера этот пункт его останавливает
+Averiguar la velocidad de conexión desde este ordenador a cada dispositivo: columna "Velocidad". Cada uno recibe 20 pings, 10 de ellos grandes. Durante la medición, esta opción la detiene
 
 Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой "{0}"
 Sin marcar: el escaneo no envía nada de más a la red, la velocidad solo se mide con el botón "{0}"
@@ -4292,6 +4292,21 @@ No se han trasladado todos los ajustes o instantáneas. Están intactos en la ca
 
 Папку программы {0} может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута.
 La carpeta del programa {0} la puede modificar alguien más que el administrador, por eso la instalación se ha detenido. La versión anterior, si estaba instalada, no se ha tocado.
+
+Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить
+Prueba de velocidad: de este equipo a cada dispositivo, 20 pings, 10 de ellos grandes. Pulse de nuevo para detener
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".
+Velocidad aún sin medir: pulse el velocímetro en el encabezado de la columna "Velocidad".
+
+Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца "Скорость".{0}
+Velocidad aún sin medir: pulse el velocímetro en el encabezado de la columna "Velocidad".{0}
+
+Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой со спидометром в заголовке столбца "Скорость" или пунктом меню "{0}"
+Sin marcar: el escaneo no envía nada de más a la red, la velocidad solo se mide con el velocímetro del encabezado de la columna "Velocidad" o el menú "{0}"
+
+Измерять нечего: в списке нет включённых устройств из сети этого компьютера
+Nada que medir: la lista no tiene dispositivos encendidos de la red de este equipo
 
 # Построчные записи, получены из многострочных
 
