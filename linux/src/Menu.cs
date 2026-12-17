@@ -39,10 +39,11 @@ namespace KdgNetScanner
 
     partial class MainWindow
     {
-        bool ouiBusy;
+        bool ouiBusy; MenuItem paceItem;      // пункт замера: название и доступность меняются вместе с кнопкой, а не при открытии меню
 
         void FillScan(MenuItem go)
         {
+            paceItem = Item(Pace.Go, PaceClick); paceItem.IsEnabled = false; ToolTip.SetTip(paceItem, Pace.About); go.Items.Add(paceItem);      // меню строится раньше кнопки, дальше их сводят PaceLook и смена доступности
             MenuItem after = Item(Pace.After, () => { set.SpeedAfter = !set.SpeedAfter; try { set.Save(); } catch (Exception ex) { Say("Настройки не сохранены:\n" + ex.Message); } }); after.ToggleType = MenuItemToggleType.CheckBox; ToolTip.SetTip(after, Pace.AfterAbout); go.SubmenuOpened += (s, e) => { if (e.Source == go) after.IsChecked = set.SpeedAfter; }; go.Items.Add(new Separator()); go.Items.Add(after);
             BuildWatch(go); go.Items.Add(new Separator()); go.Items.Add(Item("Разбудить по MAC...", WakeByMac)); go.Items.Add(new Separator()); go.Items.Add(Item("Настройки...", EditSettings));
         }

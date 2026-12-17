@@ -33,6 +33,9 @@ namespace KdgNetScanner
         public T Current;
         public int SortCol; public bool SortDown;
         public event Action Sorted, Activated, Resized; public event Action<T> Clicked;
+        // Кнопка действия в заголовке столбца (замер скорости): выпуклая, со спидометром. Нажатие не сортирует
+        public int ActCol = -1; public Func<bool> ActBusy, ActCan; public Action ActPress; public string ActHint; bool actOver; static readonly Cursor Hand = new Cursor(StandardCursorType.Hand), SizeWE = new Cursor(StandardCursorType.SizeWestEast), Arrow = new Cursor(StandardCursorType.Arrow);
+        public const double ActSize = 20, ActRoom = 2 * (ActSize + 8) + 4;
         public readonly ScrollBar Down = new ScrollBar { Orientation = Avalonia.Layout.Orientation.Vertical, AllowAutoHide = false }, Side = new ScrollBar { Orientation = Avalonia.Layout.Orientation.Horizontal, AllowAutoHide = false };
 
         const double Row = 22, Head = 28, FontSize = 13;
@@ -101,10 +104,33 @@ namespace KdgNetScanner
             foreach (int c in cols)
             {
                 double cw = Widths[c]; string s = Lang.T(Heads[c]) + (CanSort && c == SortCol ? SortDown ? "  ▼" : "  ▲" : "");
-                FormattedText t = Say(s, true, Look.HeadText, cw - 8); g.DrawText(t, new Point(hx + Math.Max(4, (cw - t.Width) / 2), (Head - t.Height) / 2)); hx += cw;
+                FormattedText t = Say(s, true, Look.HeadText, cw - 8); g.DrawText(t, new Point(hx + Math.Max(4, (cw - t.Width) / 2), (Head - t.Height) / 2));
+                if (c == ActCol) { Rect b = ActBox(hx, cw, t.Width); if (b.Width > 0) Gauge(g, b); }
+                hx += cw;
                 g.DrawLine(edge, new Point(Math.Round(hx) - 0.5, 0), new Point(Math.Round(hx) - 0.5, Head));
             }
             g.DrawLine(edge, new Point(0, Head - 0.5), new Point(w, Head - 0.5));
+        }
+
+        /// <summary>Ширина столбца, при которой видны название, знак сортировки и кнопка.</summary>
+        public double ActNeed() { return ActCol < 0 ? 0 : Math.Ceiling(Width(Lang.T(Heads[ActCol]) + "  ▼", true)) + ActRoom; }
+        Rect ActBox(double x, double cw, double text) { return cw < ActRoom + text ? new Rect() : new Rect(x + cw - 6 - ActSize, (Head - ActSize) / 2, ActSize, ActSize); }
+        Rect ActAt() { double x = -Side.Value; foreach (int c in Shown) { if (c == ActCol) return ActBox(x, Widths[c], Width(Lang.T(Heads[c]) + (CanSort && c == SortCol ? SortDown ? "  ▼" : "  ▲" : ""), true)); x += Widths[c]; } return new Rect(); }
+        void Gauge(DrawingContext g, Rect p)
+        {
+            bool on = ActBusy(), off = !on && !ActCan();
+            Color face = on ? Look.HeadText : Look.Mix(Look.HeadBack, Colors.White, Look.Dark ? 0.18 : 0.75), ink = on ? Look.HeadBack : off ? Look.Mix(Look.HeadBack, Look.HeadText, 0.4) : Look.HeadText;
+            Color hi = Look.Mix(face, Colors.White, 0.7), lo = Look.Mix(Look.HeadLine, Colors.Black, 0.3);
+            g.FillRectangle(new SolidColorBrush(face), p);
+            var a = new Pen(new SolidColorBrush(on ? lo : hi)); var z = new Pen(new SolidColorBrush(on ? hi : lo));
+            g.DrawLine(a, new Point(p.Left + 0.5, p.Top + 0.5), new Point(p.Right - 0.5, p.Top + 0.5)); g.DrawLine(a, new Point(p.Left + 0.5, p.Top + 0.5), new Point(p.Left + 0.5, p.Bottom - 0.5));
+            g.DrawLine(z, new Point(p.Left + 0.5, p.Bottom - 0.5), new Point(p.Right - 0.5, p.Bottom - 0.5)); g.DrawLine(z, new Point(p.Right - 0.5, p.Top + 0.5), new Point(p.Right - 0.5, p.Bottom - 0.5));
+            var brush = new SolidColorBrush(ink); double s = Math.Max(1.2, p.Width / 11), cx = p.X + p.Width / 2, cy = p.Y + p.Height * 0.66, r = p.Width * 0.34;
+            var arc = new StreamGeometry(); using (var q = arc.Open()) { q.BeginFigure(new Point(cx - r, cy), false); q.ArcTo(new Point(cx + r, cy), new Size(r, r), 0, false, SweepDirection.Clockwise); q.EndFigure(false); }
+            g.DrawGeometry(null, new Pen(brush, s), arc);
+            foreach (double d in new[] { 180.0, 225, 270, 315, 360 }) { double k = d * Math.PI / 180; g.DrawLine(new Pen(brush, Math.Max(1, s * 0.8)), new Point(cx + Math.Cos(k) * r * 0.62, cy + Math.Sin(k) * r * 0.62), new Point(cx + Math.Cos(k) * r * 0.9, cy + Math.Sin(k) * r * 0.9)); }
+            double n = 300 * Math.PI / 180; g.DrawLine(new Pen(brush, s, lineCap: PenLineCap.Round), new Point(cx, cy), new Point(cx + Math.Cos(n) * r * 0.85, cy + Math.Sin(n) * r * 0.85));
+            g.DrawEllipse(brush, null, new Point(cx, cy), s, s);
         }
 
         int Edge(double x) { double at = -Side.Value; foreach (int c in Shown) { at += Widths[c]; if (Math.Abs(x - at) < 5) return c; } return -1; }
@@ -118,6 +144,7 @@ namespace KdgNetScanner
             if (p.Y < Head)
             {
                 if (!left) return;
+                if (ActCol >= 0 && ActAt().Contains(p)) { if (ActBusy() || ActCan()) ActPress(); InvalidateVisual(); return; }
                 int c = Edge(p.X); if (c >= 0) { sizing = c; sizeFrom = p.X; sizeWas = Widths[c]; e.Pointer.Capture(this); return; }
                 c = ColumnAt(p.X); if (c < 0 || !CanSort) return; if (SortCol == c) SortDown = !SortDown; else { SortCol = c; SortDown = false; }
                 if (Sorted != null) Sorted(); return;
@@ -133,7 +160,9 @@ namespace KdgNetScanner
         {
             base.OnPointerMoved(e); Point p = e.GetPosition(this);
             if (sizing >= 0) { Widths[sizing] = Math.Max(30, sizeWas + p.X - sizeFrom); Bars(Bounds.Size); InvalidateVisual(); return; }
-            Cursor = new Cursor(p.Y < Head && Edge(p.X) >= 0 ? StandardCursorType.SizeWestEast : StandardCursorType.Arrow);
+            bool act = ActCol >= 0 && p.Y < Head && ActAt().Contains(p);
+            if (act != actOver) { actOver = act; ToolTip.SetTip(this, act ? Lang.T(ActHint) : null); ToolTip.SetIsOpen(this, act); }
+            Cursor = act ? Hand : p.Y < Head && Edge(p.X) >= 0 ? SizeWE : Arrow;
         }
         protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); if (sizing < 0) return; sizing = -1; e.Pointer.Capture(null); if (Resized != null) Resized(); }
         protected override void OnPointerWheelChanged(PointerWheelEventArgs e)

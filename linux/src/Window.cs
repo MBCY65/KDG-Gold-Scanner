@@ -46,7 +46,7 @@ namespace KdgNetScanner
         readonly ToggleButtonRow tabs; readonly Grid main; readonly ShotPane shots; readonly Panel root = new Panel(); readonly WrapPanel tools = new WrapPanel { Margin = new Thickness(5, 2) };
         readonly Menu menu = new Menu(); readonly Border foot = new Border { Padding = new Thickness(8, 4) }, top = new Border();
         readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) }; readonly Stopwatch time = new Stopwatch();
-        List<uint> part; Scanner scanner; uint scanFrom, scanTo; int paceRun; bool pacing; readonly Button pace; string whole = "";
+        List<uint> part; Scanner scanner; uint scanFrom, scanTo; volatile int paceRun; bool pacing; readonly Button pace; string whole = "";
 
         public MainWindow()
         {
@@ -56,8 +56,15 @@ namespace KdgNetScanner
             string[] w = set.Columns.Split(','); for (int i = 0; i < w.Length && i < table.Widths.Length; i++) if (int.TryParse(w[i], out n) && n >= 30) table.Widths[i] = n;
             tabs = new ToggleButtonRow("Все", "Кабель", "Wi-Fi", "Bluetooth", "Снимки") { Changed = Turn };
             hints = new Hints(set, () => { try { set.Save(); } catch (Exception) { } }); tips.Click += delegate { ShowTips(); }; BuildMenu();
-            foreach (Control c in new Control[] { Word("Сеть:"), nets, Act("Авто", () => FindNet(true)), Word("От:"), from, Word("До:"), to, scan, dirs = Act("Показать папки", Folders), Act("Карта сети", ShowMap), tips, Act("Сравнить", CompareScans), pace = Act(Pace.Go, PaceClick), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { Word("Фильтр:"), filter } }, online }) { c.VerticalAlignment = VerticalAlignment.Center; c.Margin = new Thickness(3, 2); tools.Children.Add(c); } from.Left(); to.Left();
-            top.Child = new StackPanel { Children = { menu, tools, warnRow, tabs } };
+            foreach (Control c in new Control[] { Word("Сеть:"), nets, Act("Авто", () => FindNet(true)), Word("От:"), from, Word("До:"), to, scan, dirs = Act("Показать папки", Folders), Act("Карта сети", ShowMap), tips, Act("Сравнить", CompareScans), pace = Act(Pace.Go, PaceClick) }) { c.VerticalAlignment = VerticalAlignment.Center; c.Margin = new Thickness(3, 2); tools.Children.Add(c); } from.Left(); to.Left();
+            tools.Children.Remove(pace);      // замер: кнопка-спидометр в заголовке "Скорость" и пункт меню, кнопка остаётся как состояние
+            // Фильтр прижат к правому краю строки
+            var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 2, 8, 2), Children = { Word("Фильтр:"), filter, online } }; online.Margin = new Thickness(6, 0, 0, 0);
+            var toolRow = new DockPanel(); DockPanel.SetDock(right, Dock.Right); toolRow.Children.Add(right); toolRow.Children.Add(tools);
+            table.ActCol = 13; table.ActBusy = () => pacing; table.ActCan = () => pace.IsEnabled; table.ActPress = PaceClick; table.ActHint = "Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить";
+            pace.PropertyChanged += (s, e) => { if (e.Property == IsEnabledProperty) { table.InvalidateVisual(); if (paceItem != null) paceItem.IsEnabled = pace.IsEnabled; } };
+            table.Widths[13] = Math.Max(table.Widths[13], table.ActNeed());
+            top.Child = new StackPanel { Children = { menu, toolRow, warnRow, tabs } };
             work.Children.Add(bar); Grid.SetColumn(left, 1); left.Margin = new Thickness(10, 0, 0, 0); work.Children.Add(left);
             var line = new DockPanel { Children = { count, giver, state } }; DockPanel.SetDock(giver, Dock.Right); count.Margin = new Thickness(0, 0, 14, 0); state.TextWrapping = TextWrapping.Wrap; state.MaxLines = 3; foot.Child = new StackPanel { Children = { work, line } };
             main = table.Framed(); shots = new ShotPane(m => { Device d = memory.FirstOrDefault(x => x.Mac == m && x.CustomName != ""); return d == null ? "" : d.CustomName; }, () => { set.Shots = Shot.Keep; try { set.Save(); } catch (Exception) { } }) { IsVisible = false };
@@ -145,7 +152,7 @@ namespace KdgNetScanner
         // Компьютер перешёл в другую сеть: с прежней её не сравниваем, слежение начинается с полного сканирования
         void OtherNet()
         {
-            era++; turn++; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);
+            era++; turn++; if (pacing) state.Text = "Замер скорости остановлен"; paceRun++; PaceLook(false); pace.IsEnabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
             foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
             warned.Clear(); tipsNow = new List<Tip>(); warnRow.IsVisible = false; CountTips(null); Rebuild();      // предупреждения были о прежней сети
         }
@@ -263,21 +270,21 @@ namespace KdgNetScanner
             if (blueOk) { Bt.Twins(lastBlue, devices); BlueRows(); } SaveList();
             if (!stopped && part == null) try { Adapter a = scanNet; var now = new Shot(devices.Where(d => seen.Contains(d.Ip) && scanIps.Contains(d.Ip)), scanFrom, scanTo, a != null && a.HasGateway ? a.Gateway : 0, sc.Ports); if (now.Items.Count > 0) { now.Save(); kept = ". Снимок сохранён"; if (tabs.Current == TabShots) shots.Reload(true); } } catch (UnauthorizedAccessException) { kept = ". Снимок НЕ сохранён: в папку программы нельзя писать"; } catch (IOException) { kept = ". Снимок НЕ сохранён: диск заполнен или недоступен"; }
             Rebuild(); int nw = devices.Count(x => x.IsNew && x.Online);
-            state.Text = (stopped ? "Остановлено. " : "Готово " + Dates.Time(DateTime.Now) + ". ") + "Не в сети: " + devices.Count(x => !x.Online && x.Checked) + (nw > 0 ? ", новых: " + nw : "") + kept; if (!stopped && part == null) { Measure(set.SpeedAfter); int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); } AfterScan(fresh, home, stopped); if (other && set.Watch) watchNext = DateTime.Now.AddSeconds(3); if (part == null) AskGiver(); pace.IsEnabled = devices.Any(d => d.Online);
+            state.Text = (stopped ? "Остановлено. " : "Готово " + Dates.Time(DateTime.Now) + ". ") + "Не в сети: " + devices.Count(x => !x.Online && x.Checked) + (nw > 0 ? ", новых: " + nw : "") + kept; if (!stopped && part == null) { Measure(set.SpeedAfter); int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); } AfterScan(fresh, home, stopped); if (other && set.Watch) watchNext = DateTime.Now.AddSeconds(3); if (part == null) AskGiver(); pace.IsEnabled = Pace.Where(devices) != null;
         }
 
-        void PaceLook(bool on) { pacing = on; pace.Content = on ? Pace.Halt : Pace.Go; }
+        void PaceLook(bool on) { pacing = on; pace.Content = on ? Pace.Halt : Pace.Go; if (paceItem != null) paceItem.Header = pace.Content; table.InvalidateVisual(); }
         void PaceClick() { if (pacing) { paceRun++; PaceLook(false); state.Text = "Замер скорости остановлен"; } else Measure(true); }
         /// <summary>Скорость своей карты узнаём всегда, это бесплатно; до устройств - по кнопке или если человек попросил в меню. По очереди, чтобы замеры не мешали друг другу.</summary>
         void Measure(bool all)
         {
-            int run = ++paceRun, done = 0, good = 0; Adapter a = Net.Adapters().FirstOrDefault(x => devices.Any(d => d.Online && d.Ip != x.Ip && x.Contains(d.Ip))); if (a == null) return;
+            int run = ++paceRun, done = 0, good = 0; Adapter a = Pace.Where(devices); if (a == null) { if (all) { pace.IsEnabled = false; state.Text = Pace.Nothing; } return; }
             List<Device> l = all ? devices.Where(d => d.Online && d.Ip != a.Ip && a.Contains(d.Ip)).OrderBy(d => d.Ip).ToList() : new List<Device>(); if (l.Count > 0) { foreach (Device d in devices) d.Path = ""; FillPorts(); PaceLook(true); state.Text = "Измеряю скорость: 0 из " + l.Count; }
             new Thread(() =>
             {
                 try
                 {
-                    bool air; List<Nic> now = Advice.Cards(); long mine = Pace.Mine(a.Ip, out air); Func<bool> stop = () => run != paceRun; Ui(() => { cards = now; FillPorts(); });
+                    bool air; List<Nic> now = Advice.Cards(); long mine = Pace.Mine(a.Ip, out air); Func<bool> stop = () => run != paceRun; Ui(() => { if (run != paceRun) return; cards = now; FillPorts(); });
                     foreach (Device x in l) { Device d = x; double v = Pace.Measure(d.Ip, stop); if (stop()) return; Ui(() => { if (run != paceRun) return; d.Path = Pace.Tell(v, mine, air || Kind.Link(d) == "Wi-Fi"); if (d.Path != "") good++; FillPorts(); state.Text = ++done < l.Count ? "Измеряю скорость: " + done + " из " + l.Count : Pace.Sum(good, done); }); }
                 }
                 catch (Exception ex) { Debug.WriteLine(ex); }
