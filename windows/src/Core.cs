@@ -25,7 +25,7 @@ namespace KdgNetScanner
         public const string Site = "https://kdggold.com/";      // страницы программы на сайте ещё нет; когда появится, вписать её адрес
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
-        public const string Version = "1.32.3";
+        public const string Version = "1.32.4";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>

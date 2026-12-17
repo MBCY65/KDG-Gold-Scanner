@@ -324,19 +324,47 @@ namespace KdgNetScanner
         [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
 
         // Переключатель из двух знаков в заголовке столбца
-        int column = -1; Func<bool> second; Action flip; string hint; ToolTip tip; bool over;
-        public static void Switch(ListView v, int col, Func<bool> isSecond, Action click, string about) { Attach(v); DarkList x; all.TryGetValue(v, out x); x.column = col; x.second = isSecond; x.flip = click; x.hint = about; x.tip = new ToolTip(); v.Disposed += delegate { x.tip.Dispose(); }; }
+        int column = -1, shown = -1; Func<bool> second; Action flip; string hint; ToolTip tip; bool over;
+        public static void Switch(ListView v, int col, Func<bool> isSecond, Action click, string about) { Attach(v); DarkList x; all.TryGetValue(v, out x); x.column = col; x.second = isSecond; x.flip = click; x.hint = about; x.Tip(); }
+        // Кнопка действия в заголовке другого столбца (замер скорости): выпуклая, со своим значком
+        int act = -1; Func<bool> busy, can; Action press; string actHint;
+        public static void Button(ListView v, int col, Func<bool> running, Func<bool> allowed, Action click, string about) { Attach(v); DarkList x; all.TryGetValue(v, out x); x.act = col; x.busy = running; x.can = allowed; x.press = click; x.actHint = about; x.Tip(); }
+        void Tip() { if (tip != null) return; tip = new ToolTip(); lv.Disposed += delegate { tip.Dispose(); }; }
+        /// <summary>Место кнопки действия: справа в заголовке. Пустое, если столбец слишком узкий.</summary>
+        Rectangle Act(Rectangle r) { int w = Bold.Height + 5; return r.Width < 2 * (w + 8) + TextRenderer.MeasureText(lv.Columns[act].Text, Bold).Width ? Rectangle.Empty : new Rectangle(r.Right - 6 - w, r.Top + (r.Height - 1 - w) / 2, w, w); }
+        /// <summary>Ширина, которую столбцу с кнопкой нужно под название и кнопку.</summary>
+        public static int ButtonRoom(Font f) { using (var b = new Font(f, FontStyle.Bold)) return 2 * (b.Height + 5 + 8) + 4; }
+        void Gauge(Graphics g, Rectangle r)
+        {
+            Rectangle p = Act(r); if (p.IsEmpty) return; bool on = busy(), off = !on && !can();
+            Color face = on ? HeadText : Own ? SystemColors.Control : Theme.Mix(HeadBack, Color.White, Theme.Dark ? 0.18 : 0.75), ink = on ? HeadBack : off ? Theme.Mix(HeadBack, HeadText, 0.4) : HeadText;
+            using (var f = new SolidBrush(face)) g.FillRectangle(f, p);
+            // Выпуклая: светлый край сверху и слева, тёмный снизу и справа. Нажатая (идёт замер) - наоборот
+            Color hi = Own ? SystemColors.ControlLightLight : Theme.Mix(face, Color.White, 0.7), lo = Own ? SystemColors.ControlDark : Theme.Mix(HeadLine, Color.Black, Theme.Dark ? 0.3 : 0.35);
+            using (var a = new Pen(on ? lo : hi)) { g.DrawLine(a, p.Left, p.Top, p.Right - 1, p.Top); g.DrawLine(a, p.Left, p.Top, p.Left, p.Bottom - 1); }
+            using (var a = new Pen(on ? hi : lo)) { g.DrawLine(a, p.Left, p.Bottom - 1, p.Right - 1, p.Bottom - 1); g.DrawLine(a, p.Right - 1, p.Top, p.Right - 1, p.Bottom - 1); }
+            // Спидометр: дуга, деления и стрелка вправо-вверх
+            var sm = g.SmoothingMode; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            float s = Math.Max(1.2f, p.Width / 11f), cx = p.X + p.Width / 2f, cy = p.Y + p.Height * 0.66f, rad = p.Width * 0.34f;
+            using (var a = new Pen(ink, s)) g.DrawArc(a, cx - rad, cy - rad, 2 * rad, 2 * rad, 180, 180);
+            using (var a = new Pen(ink, Math.Max(1f, s * 0.8f)))
+                foreach (double d in new[] { 180.0, 225, 270, 315, 360 }) { double q = d * Math.PI / 180; g.DrawLine(a, cx + (float)Math.Cos(q) * rad * 0.62f, cy + (float)Math.Sin(q) * rad * 0.62f, cx + (float)Math.Cos(q) * rad * 0.9f, cy + (float)Math.Sin(q) * rad * 0.9f); }
+            using (var a = new Pen(ink, s) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round }) { double q = 300 * Math.PI / 180; g.DrawLine(a, cx, cy, cx + (float)Math.Cos(q) * rad * 0.85f, cy + (float)Math.Sin(q) * rad * 0.85f); }
+            using (var f = new SolidBrush(ink)) g.FillEllipse(f, cx - s, cy - s, 2 * s, 2 * s);
+            g.SmoothingMode = sm;
+        }
         public static void Redraw(ListView v) { DarkList x; if (all.TryGetValue(v, out x) && x.Handle != IntPtr.Zero) InvalidateRect(x.Handle, IntPtr.Zero, false); }
         [DllImport("user32.dll")] static extern bool InvalidateRect(IntPtr h, IntPtr r, bool erase);
         /// <summary>Место кнопки в заголовке: 0 - слева от названия, 1 - справа. Пустое, если столбец слишком узкий.</summary>
         Rectangle Toggle(Rectangle r, int i) { int w = Bold.Height + 3; return r.Width < 2 * (w + 8) + TextRenderer.MeasureText(lv.Columns[column].Text, Bold).Width ? Rectangle.Empty : new Rectangle(i == 0 ? r.Left + 6 : r.Right - 7 - w, r.Top + (r.Height - 1 - w) / 2, w, w); }
-        /// <summary>Какая кнопка под мышью; -1 - никакая.</summary>
+        /// <summary>Какая кнопка под мышью: 0 и 1 - переключатель, 2 - кнопка действия, -1 - никакая.</summary>
         int Hit(IntPtr l)
         {
-            if (column < 0 || column >= lv.Columns.Count) return -1;
-            var r = new Box(); if (SendBox(Handle, GetBox, (IntPtr)column, ref r) == IntPtr.Zero || r.R <= r.L) return -1;
-            int v = (int)(l.ToInt64() & 0xFFFFFFFF); var p = new Point((short)(v & 0xFFFF), (short)(v >> 16)); Rectangle all = Rectangle.FromLTRB(r.L, r.T, r.R, r.B);
-            return Toggle(all, 0).Contains(p) ? 0 : Toggle(all, 1).Contains(p) ? 1 : -1;
+            int v = (int)(l.ToInt64() & 0xFFFFFFFF); var p = new Point((short)(v & 0xFFFF), (short)(v >> 16)); var r = new Box();
+            if (column >= 0 && column < lv.Columns.Count && SendBox(Handle, GetBox, (IntPtr)column, ref r) != IntPtr.Zero && r.R > r.L)
+            { Rectangle all = Rectangle.FromLTRB(r.L, r.T, r.R, r.B); if (Toggle(all, 0).Contains(p)) return 0; if (Toggle(all, 1).Contains(p)) return 1; }
+            if (act >= 0 && act < lv.Columns.Count && SendBox(Handle, GetBox, (IntPtr)act, ref r) != IntPtr.Zero && r.R > r.L && Act(Rectangle.FromLTRB(r.L, r.T, r.R, r.B)).Contains(p)) return 2;
+            return -1;
         }
         void Signs(Graphics g, Rectangle r)
         {
@@ -414,6 +442,7 @@ namespace KdgNetScanner
             using (var p = new Pen(HeadLine)) g.DrawLine(p, r.Right - 1, r.Top, r.Right - 1, r.Bottom);
             TextRenderer.DrawText(g, s, Bold, new Rectangle(r.Left + 2, r.Top, r.Width - 5, r.Height - 1), HeadText, Flags | TextFormatFlags.HorizontalCenter | Theme.Dir(s));
             if (col == column) Signs(g, r);
+            if (col == act) Gauge(g, r);
         }
 
         // Таблица спрашивает, сколько места занять шапке: просим выше обычного, чтобы заголовок отличался от строки
@@ -434,14 +463,19 @@ namespace KdgNetScanner
         // Место шапки правее последнего столбца
         protected override void WndProc(ref Message m)
         {
-            if (column >= 0)
+            if (column >= 0 || act >= 0)
             {
-                if ((m.Msg == 0x201 || m.Msg == 0x203) && Hit(m.LParam) >= 0) { tip.Hide(lv); if (second() != (Hit(m.LParam) == 1)) flip(); return; }      // нажатие на переключатель не сортирует
+                if (m.Msg == 0x201 || m.Msg == 0x203)
+                {
+                    int h = Hit(m.LParam);
+                    if (h == 2) { tip.Hide(lv); if (busy() || can()) press(); InvalidateRect(Handle, IntPtr.Zero, false); return; }      // кнопка действия не сортирует
+                    if (h >= 0) { tip.Hide(lv); if (second() != (h == 1)) flip(); return; }      // нажатие на переключатель не сортирует
+                }
                 if (m.Msg == 0x200)
                 {
-                    bool now = Hit(m.LParam) >= 0;
-                    if (now && !over) { var r = new Box(); SendBox(Handle, GetBox, (IntPtr)column, ref r); tip.Show(hint, lv, r.L - GetScrollPos(lv.Handle, 0), r.B + 4, 6000); } else if (!now && over) tip.Hide(lv);
-                    over = now;
+                    int h = Hit(m.LParam); bool now = h >= 0;
+                    if (now && (!over || h != shown)) { var r = new Box(); SendBox(Handle, GetBox, (IntPtr)(h == 2 ? act : column), ref r); tip.Show(Lang.T(h == 2 ? actHint : hint), lv, r.L - GetScrollPos(lv.Handle, 0), r.B + 4, 6000); } else if (!now && over) tip.Hide(lv);
+                    over = now; shown = h;
                 }
                 if (m.Msg == 0x2A3 && over) { over = false; tip.Hide(lv); }
                 if (m.Msg == 0x20 && over) { Cursor.Current = Cursors.Hand; m.Result = (IntPtr)1; return; }

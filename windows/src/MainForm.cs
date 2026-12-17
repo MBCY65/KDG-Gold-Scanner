@@ -101,7 +101,7 @@ namespace KdgNetScanner
         readonly ToolStripButton btDiff = new ToolStripButton("Сравнить") { DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T(DiffTip) };
         const string DiffTip = "Что изменилось в сети: каждое полное сканирование сохраняется само, с датой и временем. Открывается вкладка \"Снимки\", там можно сравнить любые два";
         readonly ToolStripButton btMap = new ToolStripButton("Карта сети") { DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T("Роутер в середине, устройства по видам или по местам. Можно подписать, напечатать и сохранить в PDF (Ctrl+M)") };
-        readonly ToolStripButton btPace = new ToolStripButton(Pace.Go) { Name = "pace", DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T(Pace.About), Enabled = false };
+        readonly ToolStripMenuItem btPace = new ToolStripMenuItem(Pace.Go) { Name = "pace", ToolTipText = Lang.T(Pace.About), Enabled = false };      // замер: кнопка-спидометр в заголовке "Скорость" и пункт меню
         readonly ToolStripButton btShares = new ToolStripButton("Показать папки") { DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T("Узнать и раскрыть общие папки всех устройств в сети, у которых они могут быть (порт 445). Windows войдёт на них с вашей учёткой") };
         readonly ToolStripTextBox tbFilter = new ToolStripTextBox { AutoSize = false, Width = 130, ToolTipText = Lang.T("Показать только строки с этим текстом") };
         readonly CheckBox btOnline = new CheckBox { Text = "Только в сети", AutoSize = true, BackColor = Color.Transparent };
@@ -207,6 +207,7 @@ namespace KdgNetScanner
             scan.DropDownItems.Add(Item("Порты свича...", delegate { ShowMap(true); }));
             scan.DropDownItems.Add(Item("Советы по сети...", delegate { ShowTips(); }, "Ctrl+T"));
             scan.DropDownItems.Add(Item("Сравнить снимки сети", delegate { CompareScans(); }, "Ctrl+D"));
+            scan.DropDownItems.Add(btPace);
             scan.DropDownItems.Add(Item("Показать запомненные устройства, которых нет в таблице", delegate { ShowMemory(); }));
             scan.DropDownItems.Add(Item("Разбудить по MAC...", delegate { WakeByMac(); }));
             scan.DropDownItems.Add(new ToolStripSeparator());
@@ -251,8 +252,10 @@ namespace KdgNetScanner
             var ts = new ToolStrip { RenderMode = ToolStripRenderMode.System, GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(4, 2, 4, 2) };
             ts.Items.AddRange(new ToolStripItem[] {
                 new ToolStripLabel("Сеть:"), cbNet, btAuto, new ToolStripSeparator(),
-                new ToolStripLabel("От:"), tbFrom, new ToolStripLabel("До:"), tbTo, btScan, new ToolStripSeparator(), btShares, btMap, btTips, btDiff, btPace, new ToolStripSeparator(),
-                new ToolStripLabel("Фильтр:"), tbFilter, new ToolStripControlHost(btOnline) { Margin = new Padding(8, 0, 0, 0) } });
+                new ToolStripLabel("От:"), tbFrom, new ToolStripLabel("До:"), tbTo, btScan, new ToolStripSeparator(), btShares, btMap, btTips, btDiff,
+                // Фильтр прижат к правому краю: справа налево идут в порядке списка
+                new ToolStripControlHost(btOnline) { Margin = new Padding(8, 0, 2, 0), Alignment = ToolStripItemAlignment.Right }, tbFilter, new ToolStripLabel("Фильтр:") { Alignment = ToolStripItemAlignment.Right } });
+            tbFilter.Alignment = ToolStripItemAlignment.Right;
             btScan.Overflow = ToolStripItemOverflow.Never;      // главная кнопка видна и в узком окне
             btScan.Click += delegate { if (scanner == null) StartScan(); else StopScan(); };
             btAuto.Click += delegate { FindNet(true); };
@@ -330,13 +333,15 @@ namespace KdgNetScanner
                 int x;
                 if (w.Length <= i || !int.TryParse(w[i], out x) || x < 10) x = (int)(ColWidths[i] * k * wide);
                 if (whole.ContainsKey(i)) x = Math.Max(x, TextRenderer.MeasureText(whole[i], Font).Width + (int)((i == 0 ? 36 : 8) * k));
-                using (var b = new Font(Font, FontStyle.Bold)) x = Math.Max(x, TextRenderer.MeasureText(Lang.T(ColNames[i]), b).Width + (int)(8 * k));      // заголовок виден целиком
+                using (var b = new Font(Font, FontStyle.Bold)) x = Math.Max(x, TextRenderer.MeasureText(Lang.T(ColNames[i]), b).Width + (int)(8 * k) + (i == 13 ? DarkList.ButtonRoom(Font) : 0));      // заголовок виден целиком, у скорости и кнопка замера
                 list.Columns.Add(ColNames[i], x);
             }
             list.Columns[3].DisplayIndex = 1; list.Columns[10].DisplayIndex = 3; list.Columns[12].DisplayIndex = 4; list.Columns[13].DisplayIndex = 8;
             SetupColumns();
             TabColor.Keep = delegate { set.TabColors = TabColor.Text; SaveSettings(); }; tabs.Paints(0, 1, 2, 3, 4, 6);
             DarkList.Switch(list, 3, () => Macs.Colon, FlipMac, "Вид MAC: через тире или через двоеточие. Так он показывается и копируется");
+            DarkList.Button(list, 13, () => pacing, () => btPace.Enabled, () => btPace.PerformClick(), "Замер скорости: от этого компьютера до каждого устройства, 20 ping, из них 10 крупных. Нажмите ещё раз, чтобы остановить");
+            btPace.EnabledChanged += delegate { DarkList.Redraw(list); };
             list.SmallImageList = BuildImages();
             list.RetrieveVirtualItem += (s, e) => { e.Item = MakeItem(e.ItemIndex); };
             list.ColumnClick += (s, e) =>
@@ -641,7 +646,7 @@ namespace KdgNetScanner
         // Компьютер перешёл в другую сеть: с прежней её не сравниваем, слежение начинается с полного сканирования
         void OtherNet()
         {
-            era++; turn++; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);
+            era++; turn++; if (pacing) lbStatus.Text = "Замер скорости остановлен"; paceRun++; Pacing(false); btPace.Enabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
             foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
             warned.Clear(); tipsNow = new List<Tip>(); warnRow.Visible = false; CountTips(null); Rebuild();      // предупреждения были о прежней сети
         }
@@ -1007,7 +1012,7 @@ namespace KdgNetScanner
             Twins(); SaveList(); CheckSwitches(); Rebuild(); AfterScan(fresh, home, stopped); if (moved && set.Watch) watchNext = DateTime.Now.AddSeconds(3);
             string kept = rangeScan && !stopped ? KeepScan(sc.Ports) : "";
             if (rangeScan && !stopped) { int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); }
-            btPace.Enabled = devices.Any(d => d.Online); if (rangeScan && !stopped && set.SpeedAfter) MeasureSpeed();
+            btPace.Enabled = Pace.Where(devices) != null; if (rangeScan && !stopped && set.SpeedAfter) MeasureSpeed();
             int off = devices.Count(x => !x.Online && x.Checked), un = devices.Count(x => !x.Online && !x.Checked), nw = devices.Count(x => x.IsNew && x.Online);
             lbStatus.Text = (stopped ? "Остановлено. " : "Готово " + Dates.Time(DateTime.Now) + ". ") +
                 "Не в сети: " + off + (un > 0 ? ", не проверено: " + un : "") + (nw > 0 ? ", новых: " + nw : "") + kept +
@@ -1336,12 +1341,12 @@ namespace KdgNetScanner
             tipText = t; tip.SetToolTip(list, t);
         }
 
-        int paceRun; bool pacing, paced;      // paced - после последнего сканирования скорость уже измеряли
-        void Pacing(bool on) { pacing = on; btPace.Text = on ? Pace.Halt : Pace.Go; }
+        volatile int paceRun; bool pacing, paced;      // paced - после последнего сканирования скорость уже измеряли
+        void Pacing(bool on) { pacing = on; btPace.Text = on ? Pace.Halt : Pace.Go; DarkList.Redraw(list); }
         /// <summary>Скорость до каждого устройства своей сети, по очереди, чтобы замеры не мешали друг другу. Новое сканирование прерывает.</summary>
         void MeasureSpeed()
         {
-            int run = ++paceRun; Adapter a = Net.Adapters().FirstOrDefault(x => devices.Any(d => d.Online && d.Ip != x.Ip && x.Contains(d.Ip))); if (a == null) return;
+            int run = ++paceRun; Adapter a = Pace.Where(devices); if (a == null) { btPace.Enabled = false; lbStatus.Text = Pace.Nothing; return; }
             List<Device> l = devices.Where(d => d.Online && d.Ip != a.Ip && a.Contains(d.Ip)).OrderBy(d => d.Ip).ToList();
             foreach (Device d in devices) d.Path = ""; FillPorts();
             if (l.Count == 0) return; int done = 0, good = 0; Pacing(true); lbStatus.Text = "Измеряю скорость: 0 из " + l.Count;
@@ -1367,7 +1372,7 @@ namespace KdgNetScanner
             string port = d.Socket == "" || d.SocketRate == "" ? "" : "\nПорт свича " + d.Socket + ": " + d.SocketRate;
             if (d.Speed != "" && d.Speed != d.Path) return "Скорость: " + d.Speed + ", с такой скоростью этот компьютер подключён к сети." + port;
             if (d.Speed != "") return "Скорость: " + d.Speed + " от этого компьютера до устройства.\nИзмерено по времени ответа, это самое медленное место на пути." + (d.Speed[0] == '~' ? " Число приблизительное." : "") + port;
-            return (!d.Online ? "Скорость: неизвестна, устройство не в сети." : pacing ? "Скорость: измеряется, подождите немного." : !paced ? "Скорость ещё не измерена: нажмите кнопку \"" + Pace.Go + "\"." : "Скорость: измерить не удалось, устройство не отвечает на большие запросы.") + port;
+            return (!d.Online ? "Скорость: неизвестна, устройство не в сети." : pacing ? "Скорость: измеряется, подождите немного." : !paced ? "Скорость ещё не измерена: нажмите кнопку со спидометром в заголовке столбца \"Скорость\"." : "Скорость: измерить не удалось, устройство не отвечает на большие запросы.") + port;
         }
 
         // Уже на языке программы: текст ячейки (cut) может быть написан человеком, его не переводим
