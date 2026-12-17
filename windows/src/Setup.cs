@@ -479,6 +479,16 @@ namespace KdgNetScanner
                 try { using (File.Open(Path.Combine(Store.SharedDir, f), FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)) { } } catch (FileNotFoundException) { } catch (DirectoryNotFoundException) { }
             try { return Directory.GetFiles(Place.Dir, "devices-повреждён-*.xml"); } catch (DirectoryNotFoundException) { return new string[0]; }
         }
+        // Личный список в профиле, если программа сейчас работает с другим (общим). Он мог остаться с тех пор, как общий был закрыт
+        // или программа работала без установки. Удаление сотрёт и его, поэтому сохраняем независимо от того, какой список выбран сейчас
+        static string[] Spare(string own)
+        {
+            var list = new List<string>();
+            if (Store.FileName != own) list.Add(own);
+            string mine = Path.Combine(Place.Dir, "devices.xml");
+            if (!Place.Beside && Store.FileName != mine && !list.Contains(mine)) list.Add(mine);
+            return list.Where(f => File.Exists(f) || File.Exists(f + ".bak")).ToArray();      // каждый - вместе со своей копией .bak
+        }
         public ByeForm()
         {
             Text = App.Title; Font = SystemFonts.MessageBoxFont; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Icon = Mark.Icon;
@@ -489,7 +499,7 @@ namespace KdgNetScanner
             // Список сохраняем тот, который прочитали: сам файл может быть испорчен, а прочитана прошлая версия
             List<Device> mine = new List<Device>(); string bad = "", note = null, own = Store.FileName; try { mine = Store.LoadMain(out note); } catch (Exception ex) { bad = ex.Message; }
             // Испорченные копии прежних списков: в них могли уцелеть имена, даже если сам список сейчас исправен и пуст
-            bool more; try { more = Torn().Length > 0; } catch (Exception ex) { more = true; if (bad == "") bad = ex.Message; }      // не узнать: предлагаем сохранить, а при сохранении ошибка остановит удаление
+            bool more; try { more = Torn().Length > 0 || Spare(own).Length > 0; } catch (Exception ex) { more = true; if (bad == "") bad = ex.Message; }      // не узнать: предлагаем сохранить, а при сохранении ошибка остановит удаление
             int named = mine.Count(d => d.CustomName != "" || d.Place != "" || d.Comment != "" || d.Answered);
             save.Text = "Сохранить список устройств в \"Документы\" (" + mine.Count + ", подписано вами " + named + ")"; save.Checked = named > 0 || note != null || more; save.Margin = new Padding(0, (int)(12 * k), 0, 0);
             if (mine.Count > 0 || note != null || more) t.Controls.Add(save, 1, 1);
@@ -501,13 +511,13 @@ namespace KdgNetScanner
             {
                 if (save.Checked) try
                     {
-                        string[] torn = Torn(); Store.Again(); bool other = Store.FileName != own; if (other || note == null) { mine = Store.LoadMain(out note); bad = ""; torn = Torn(); }      // пока окно стояло, список мог измениться. Не читается - не удаляем
+                        string[] torn = Torn(); Store.Again(); if (Store.FileName != own || note == null) { mine = Store.LoadMain(out note); bad = ""; torn = Torn(); }      // пока окно стояло, список мог измениться. Не читается - не удаляем
                         string to = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Lang.T(App.Title + ", мои устройства " + Dates.File(DateTime.Now) + ".xml"));
                         Store.Save(to, mine); if (Store.Load(to).Count != mine.Count) throw new IOException("Записанный файл не читается.");
                         // Файл был испорчен, сейчас или раньше, и прочиталась прошлая версия: исходные кладём рядом, в них могли уцелеть имена, которых в ней нет
                         foreach (string f in note == null ? torn : torn.Concat(new[] { Store.FileName, Store.FileName + ".bak" })) try { File.Copy(f, Path.ChangeExtension(to, null) + " - " + Path.GetFileName(f), true); } catch (FileNotFoundException) { }
-                        // Общий список открыли, пока окно стояло: личный, с которым работали до этого, тоже сохраняем
-                        if (other) foreach (string f in new[] { own, own + ".bak" }) try { File.Copy(f, Path.ChangeExtension(to, null) + " - 2 - " + Path.GetFileName(f), true); } catch (FileNotFoundException) { } catch (DirectoryNotFoundException) { }
+                        // Второй список: тот, с которым работали при открытии окна, и личный в профиле, если сейчас выбран не он
+                        int n = 2; foreach (string s in Spare(own)) { foreach (string f in new[] { s, s + ".bak" }) try { File.Copy(f, Path.ChangeExtension(to, null) + " - " + n + " - " + Path.GetFileName(f), true); } catch (FileNotFoundException) { } catch (DirectoryNotFoundException) { } n++; }
                     }
                     catch (Exception ex) { Theme.Say(this, "Список не сохранён, поэтому ничего не удаляю:\n" + ex.Message, App.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
                 DialogResult = DialogResult.OK;
