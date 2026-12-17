@@ -35,7 +35,7 @@ namespace KdgNetScanner
         public event Action Sorted, Activated, Resized; public event Action<T> Clicked;
         // Кнопка действия в заголовке столбца (замер скорости): выпуклая, со спидометром. Нажатие не сортирует
         public int ActCol = -1; public Func<bool> ActBusy, ActCan; public Action ActPress; public string ActHint; bool actOver; static readonly Cursor Hand = new Cursor(StandardCursorType.Hand), SizeWE = new Cursor(StandardCursorType.SizeWestEast), Arrow = new Cursor(StandardCursorType.Arrow);
-        public const double ActSize = 20, ActRoom = 2 * (ActSize + 8) + 4;
+        public const double ActSize = 23, ActGap = 6, ActRoom = ActSize + ActGap + 16;
         public readonly ScrollBar Down = new ScrollBar { Orientation = Avalonia.Layout.Orientation.Vertical, AllowAutoHide = false }, Side = new ScrollBar { Orientation = Avalonia.Layout.Orientation.Horizontal, AllowAutoHide = false };
 
         const double Row = 22, Head = 28, FontSize = 13;
@@ -99,13 +99,15 @@ namespace KdgNetScanner
                 for (double y = below + Row; y < h; y += Row) g.DrawLine(line, new Point(0, Math.Round(y) - 0.5), new Point(w, Math.Round(y) - 0.5));
                 if (below < h) foreach (int c in cols) { at += Widths[c]; if (at > 0 && at < w) g.DrawLine(line, new Point(Math.Round(at) - 0.5, below), new Point(Math.Round(at) - 0.5, h)); }
             }
+            if (ActCol >= 0) Blink(ActBusy());
             g.FillRectangle(new SolidColorBrush(Look.HeadBack), new Rect(0, 0, w, Head));
             var edge = new Pen(new SolidColorBrush(Look.HeadLine)); double hx = -Side.Value;
             foreach (int c in cols)
             {
                 double cw = Widths[c]; string s = Lang.T(Heads[c]) + (CanSort && c == SortCol ? SortDown ? "  ▼" : "  ▲" : "");
-                FormattedText t = Say(s, true, Look.HeadText, cw - 8); g.DrawText(t, new Point(hx + Math.Max(4, (cw - t.Width) / 2), (Head - t.Height) / 2));
-                if (c == ActCol) { Rect b = ActBox(hx, cw, t.Width); if (b.Width > 0) Gauge(g, b); }
+                FormattedText t = Say(s, true, Look.HeadText, cw - 8); Rect b = c == ActCol ? ActBox(hx, cw, t.Width) : new Rect();
+                g.DrawText(t, new Point(b.Width > 0 ? b.X - ActGap - t.Width : hx + Math.Max(4, (cw - t.Width) / 2), (Head - t.Height) / 2));      // у столбца с кнопкой название и кнопка - одна группа по центру
+                if (b.Width > 0) Gauge(g, b);
                 hx += cw;
                 g.DrawLine(edge, new Point(Math.Round(hx) - 0.5, 0), new Point(Math.Round(hx) - 0.5, Head));
             }
@@ -114,23 +116,35 @@ namespace KdgNetScanner
 
         /// <summary>Ширина столбца, при которой видны название, знак сортировки и кнопка.</summary>
         public double ActNeed() { return ActCol < 0 ? 0 : Math.Ceiling(Width(Lang.T(Heads[ActCol]) + "  ▼", true)) + ActRoom; }
-        Rect ActBox(double x, double cw, double text) { return cw < ActRoom + text ? new Rect() : new Rect(x + cw - 6 - ActSize, (Head - ActSize) / 2, ActSize, ActSize); }
+        Rect ActBox(double x, double cw, double text) { double all = text + ActGap + ActSize; return cw < all + 12 ? new Rect() : new Rect(Math.Round(x + (cw - all) / 2 + text + ActGap), Math.Round((Head - ActSize) / 2), ActSize, ActSize); }
         Rect ActAt() { double x = -Side.Value; foreach (int c in Shown) { if (c == ActCol) return ActBox(x, Widths[c], Width(Lang.T(Heads[c]) + (CanSort && c == SortCol ? SortDown ? "  ▼" : "  ▲" : ""), true)); x += Widths[c]; } return new Rect(); }
+        /// <summary>Выпуклая кнопка со спидометром, как в Windows: светлая с тёмным значком в любой схеме, во время замера синяя с белым.</summary>
+        // Во время замера в правом верхнем углу кнопки мигает красная точка, как лампочка тревоги (идея Тима)
+        Avalonia.Threading.DispatcherTimer blink; bool lit;
+        void Blink(bool on)
+        {
+            if (!on) { if (blink != null) blink.Stop(); lit = false; return; }
+            if (blink == null) { blink = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; blink.Tick += delegate { if (!ActBusy()) { blink.Stop(); lit = false; } else lit = !lit; InvalidateVisual(); }; }
+            if (!blink.IsEnabled) { lit = true; blink.Start(); }
+        }
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { base.OnDetachedFromVisualTree(e); Blink(false); }
         void Gauge(DrawingContext g, Rect p)
         {
             bool on = ActBusy(), off = !on && !ActCan();
-            Color face = on ? Look.HeadText : Look.Mix(Look.HeadBack, Colors.White, Look.Dark ? 0.18 : 0.75), ink = on ? Look.HeadBack : off ? Look.Mix(Look.HeadBack, Look.HeadText, 0.4) : Look.HeadText;
-            Color hi = Look.Mix(face, Colors.White, 0.7), lo = Look.Mix(Look.HeadLine, Colors.Black, 0.3);
+            Color face = on ? Color.FromRgb(0, 102, 204) : Look.Dark ? Color.FromRgb(232, 236, 242) : Colors.White, ink = on ? Colors.White : Color.FromRgb(20, 45, 80);
+            if (off) ink = Look.Mix(face, ink, 0.4);
+            Color edge = on ? Color.FromRgb(0, 60, 130) : Color.FromRgb(70, 95, 130), hi = on ? Color.FromRgb(0, 60, 130) : Colors.White, lo = on ? Color.FromRgb(90, 160, 230) : Color.FromRgb(150, 165, 185);
             g.FillRectangle(new SolidColorBrush(face), p);
-            var a = new Pen(new SolidColorBrush(on ? lo : hi)); var z = new Pen(new SolidColorBrush(on ? hi : lo));
-            g.DrawLine(a, new Point(p.Left + 0.5, p.Top + 0.5), new Point(p.Right - 0.5, p.Top + 0.5)); g.DrawLine(a, new Point(p.Left + 0.5, p.Top + 0.5), new Point(p.Left + 0.5, p.Bottom - 0.5));
-            g.DrawLine(z, new Point(p.Left + 0.5, p.Bottom - 0.5), new Point(p.Right - 0.5, p.Bottom - 0.5)); g.DrawLine(z, new Point(p.Right - 0.5, p.Top + 0.5), new Point(p.Right - 0.5, p.Bottom - 0.5));
-            var brush = new SolidColorBrush(ink); double s = Math.Max(1.2, p.Width / 11), cx = p.X + p.Width / 2, cy = p.Y + p.Height * 0.66, r = p.Width * 0.34;
-            var arc = new StreamGeometry(); using (var q = arc.Open()) { q.BeginFigure(new Point(cx - r, cy), false); q.ArcTo(new Point(cx + r, cy), new Size(r, r), 0, false, SweepDirection.Clockwise); q.EndFigure(false); }
-            g.DrawGeometry(null, new Pen(brush, s), arc);
-            foreach (double d in new[] { 180.0, 225, 270, 315, 360 }) { double k = d * Math.PI / 180; g.DrawLine(new Pen(brush, Math.Max(1, s * 0.8)), new Point(cx + Math.Cos(k) * r * 0.62, cy + Math.Sin(k) * r * 0.62), new Point(cx + Math.Cos(k) * r * 0.9, cy + Math.Sin(k) * r * 0.9)); }
-            double n = 300 * Math.PI / 180; g.DrawLine(new Pen(brush, s, lineCap: PenLineCap.Round), new Point(cx, cy), new Point(cx + Math.Cos(n) * r * 0.85, cy + Math.Sin(n) * r * 0.85));
+            Rect q = p.Deflate(1.5); var a = new Pen(new SolidColorBrush(hi)); var z = new Pen(new SolidColorBrush(lo));
+            g.DrawLine(a, q.TopLeft, q.TopRight); g.DrawLine(a, q.TopLeft, q.BottomLeft); g.DrawLine(z, q.BottomLeft, q.BottomRight); g.DrawLine(z, q.TopRight, q.BottomRight);
+            g.DrawRectangle(null, new Pen(new SolidColorBrush(edge)), p.Deflate(0.5));
+            var brush = new SolidColorBrush(ink); double s = Math.Max(2, Math.Round(p.Width / 12)), cx = p.X + Math.Round(p.Width / 2), cy = p.Y + Math.Round(p.Height * 0.66), r = Math.Round(p.Width * 0.36);
+            var arc = new StreamGeometry(); using (var c = arc.Open()) { c.BeginFigure(new Point(cx - r, cy), false); c.ArcTo(new Point(cx + r, cy), new Size(r, r), 0, false, SweepDirection.Clockwise); c.EndFigure(false); }
+            g.DrawGeometry(null, new Pen(brush, s, lineCap: PenLineCap.Round), arc);
+            foreach (double d in new[] { 225.0, 270, 315 }) { double k = d * Math.PI / 180; g.DrawLine(new Pen(brush, Math.Max(1.5, s * 0.75)), new Point(cx + Math.Cos(k) * (r - s - 3), cy + Math.Sin(k) * (r - s - 3)), new Point(cx + Math.Cos(k) * (r - s), cy + Math.Sin(k) * (r - s))); }
+            double n = 305 * Math.PI / 180; g.DrawLine(new Pen(brush, s, lineCap: PenLineCap.Round), new Point(cx, cy), new Point(cx + Math.Cos(n) * (r - s - 1), cy + Math.Sin(n) * (r - s - 1)));
             g.DrawEllipse(brush, null, new Point(cx, cy), s, s);
+            if (on && lit) { double d = Math.Max(5, p.Width / 4.5); var o = new Point(p.Right - 2 - d / 2, p.Top + 2 + d / 2); g.DrawEllipse(new SolidColorBrush(face), null, o, d / 2 + 1.5, d / 2 + 1.5); g.DrawEllipse(new SolidColorBrush(Color.FromRgb(255, 40, 40)), new Pen(new SolidColorBrush(Color.FromRgb(150, 0, 0))), o, d / 2, d / 2); }
         }
 
         int Edge(double x) { double at = -Side.Value; foreach (int c in Shown) { at += Widths[c]; if (Math.Abs(x - at) < 5) return c; } return -1; }

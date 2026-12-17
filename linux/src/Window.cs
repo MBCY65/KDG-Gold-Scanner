@@ -139,7 +139,7 @@ namespace KdgNetScanner
         }
         void End()
         {
-            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= NetChanged; netTimer.Stop(); paceRun++; if (scanner != null) scanner.Stop(); if (sweeper != null) sweeper.Stop(); Notify.Clear(); set.LastFrom = from.Text ?? ""; set.LastTo = to.Text ?? ""; set.Columns = string.Join(",", table.Widths.Select(x => ((int)x).ToString()));
+            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= NetChanged; netTimer.Stop(); paceRun++; pacing = false; if (scanner != null) scanner.Stop(); if (sweeper != null) sweeper.Stop(); Notify.Clear(); set.LastFrom = from.Text ?? ""; set.LastTo = to.Text ?? ""; set.Columns = string.Join(",", table.Widths.Select(x => ((int)x).ToString()));
             try { set.Save(); } catch (Exception) { } try { if (memory.Count > 0) Store.SaveMain(memory); } catch (Exception) { }
         }
 
