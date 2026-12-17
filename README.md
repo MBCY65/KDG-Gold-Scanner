@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.32.2, 12 languages.
+Local network scanner for Windows and Linux. Version 1.32.3, 12 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -32,7 +32,7 @@ How to check a download:
 
 We ourselves do not like it when programs leave tons of junk in the registry and in system files. So we paid special attention to this, first of all for ourselves: after removal, the installed version is as close to the portable one in cleanliness as we could make it.
 
-Uninstall the scanner like any other program, in Windows Settings. It cleans up after itself and leaves no junk behind, in the registry or on the disk. It removes:
+Uninstall the scanner like any other program, in Windows Settings. It cleans up after itself. It removes:
 
 - its files, settings and shortcuts, for all users of the computer;
 - its registry entries, firewall rules and scheduled task;
@@ -40,7 +40,7 @@ Uninstall the scanner like any other program, in Windows Settings. It cleans up 
 
 Before uninstalling, you can save the list of devices with the names you gave them.
 
-Windows keeps its own event log, where the scanner writes its errors too, and a background activity list, which Windows clears by itself. Those stay. If another user of the computer is not signed in during removal, the notes Windows made in their part of the registry stay there.
+Only entries in the Windows event log remain, and the Windows list of background activity, which Windows clears by itself. If another user of the computer is not signed in, notes Windows made about the scanner will remain in their part of the registry.
 
 ## Source code
 
