@@ -329,28 +329,50 @@ namespace KdgNetScanner
         // Кнопка действия в заголовке другого столбца (замер скорости): выпуклая, со своим значком
         int act = -1; Func<bool> busy, can; Action press; string actHint;
         public static void Button(ListView v, int col, Func<bool> running, Func<bool> allowed, Action click, string about) { Attach(v); DarkList x; all.TryGetValue(v, out x); x.act = col; x.busy = running; x.can = allowed; x.press = click; x.actHint = about; x.Tip(); }
+        // Во время замера в правом верхнем углу кнопки мигает красная точка, как лампочка тревоги (идея Тима)
+        Timer blink; bool lit;
+        void Blink(bool on)
+        {
+            if (!on) { if (blink != null && blink.Enabled) blink.Stop(); lit = false; return; }
+            if (blink == null) { blink = new Timer { Interval = 500 }; blink.Tick += delegate { if (lv.IsDisposed || !busy()) { blink.Stop(); lit = false; } else lit = !lit; if (Handle != IntPtr.Zero) InvalidateRect(Handle, IntPtr.Zero, false); }; lv.Disposed += delegate { blink.Dispose(); }; }
+            if (!blink.Enabled) { lit = true; blink.Start(); }
+        }
         void Tip() { if (tip != null) return; tip = new ToolTip(); lv.Disposed += delegate { tip.Dispose(); }; }
-        /// <summary>Место кнопки действия: справа в заголовке. Пустое, если столбец слишком узкий.</summary>
-        Rectangle Act(Rectangle r) { int w = Bold.Height + 5; return r.Width < 2 * (w + 8) + TextRenderer.MeasureText(lv.Columns[act].Text, Bold).Width ? Rectangle.Empty : new Rectangle(r.Right - 6 - w, r.Top + (r.Height - 1 - w) / 2, w, w); }
+        /// <summary>Название и кнопка - одна группа по центру столбца: название, промежуток, кнопка. Пустое место, если столбец слишком узкий.</summary>
+        const int ActGap = 6;
+        int ActSize { get { return Bold.Height + 7; } }
+        int ActText() { return TextRenderer.MeasureText(lv.Columns[act].Text, Bold, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width; }
+        Rectangle Act(Rectangle r)
+        {
+            int w = ActSize, all = ActText() + ActGap + w; if (r.Width < all + 12) return Rectangle.Empty;
+            int x = r.Left + (r.Width - all) / 2 + ActText() + ActGap; return new Rectangle(x, r.Top + (r.Height - 1 - w) / 2, w, w);
+        }
         /// <summary>Ширина, которую столбцу с кнопкой нужно под название и кнопку.</summary>
-        public static int ButtonRoom(Font f) { using (var b = new Font(f, FontStyle.Bold)) return 2 * (b.Height + 5 + 8) + 4; }
+        public static int ButtonRoom(Font f) { using (var b = new Font(f, FontStyle.Bold)) return b.Height + 7 + ActGap + 16; }
+        /// <summary>Выпуклая кнопка со спидометром. Цвета контрастные в любой схеме: светлая кнопка с тёмным значком, во время замера - синяя с белым.</summary>
         void Gauge(Graphics g, Rectangle r)
         {
-            Rectangle p = Act(r); if (p.IsEmpty) return; bool on = busy(), off = !on && !can();
-            Color face = on ? HeadText : Own ? SystemColors.Control : Theme.Mix(HeadBack, Color.White, Theme.Dark ? 0.18 : 0.75), ink = on ? HeadBack : off ? Theme.Mix(HeadBack, HeadText, 0.4) : HeadText;
+            Rectangle p = Act(r); bool on = busy(), off = !on && !can(); Blink(on); if (p.IsEmpty) return;
+            Color face = Own ? (on ? SystemColors.Highlight : SystemColors.Control) : on ? Color.FromArgb(0, 102, 204) : Theme.Dark ? Color.FromArgb(232, 236, 242) : Color.White;
+            Color ink = Own ? (on ? SystemColors.HighlightText : off ? SystemColors.GrayText : SystemColors.ControlText) : on ? Color.White : Color.FromArgb(20, 45, 80);
+            if (off && !Own) ink = Theme.Mix(face, ink, 0.4);
+            Color edge = Own ? SystemColors.ControlText : on ? Color.FromArgb(0, 60, 130) : Color.FromArgb(70, 95, 130);
             using (var f = new SolidBrush(face)) g.FillRectangle(f, p);
-            // Выпуклая: светлый край сверху и слева, тёмный снизу и справа. Нажатая (идёт замер) - наоборот
-            Color hi = Own ? SystemColors.ControlLightLight : Theme.Mix(face, Color.White, 0.7), lo = Own ? SystemColors.ControlDark : Theme.Mix(HeadLine, Color.Black, Theme.Dark ? 0.3 : 0.35);
-            using (var a = new Pen(on ? lo : hi)) { g.DrawLine(a, p.Left, p.Top, p.Right - 1, p.Top); g.DrawLine(a, p.Left, p.Top, p.Left, p.Bottom - 1); }
-            using (var a = new Pen(on ? hi : lo)) { g.DrawLine(a, p.Left, p.Bottom - 1, p.Right - 1, p.Bottom - 1); g.DrawLine(a, p.Right - 1, p.Top, p.Right - 1, p.Bottom - 1); }
-            // Спидометр: дуга, деления и стрелка вправо-вверх
+            // Выпуклая: светлый край сверху и слева, тень снизу и справа; нажатая (идёт замер) - наоборот. Снаружи тонкая рамка
+            Color hi = Own ? SystemColors.ControlLightLight : on ? Color.FromArgb(0, 60, 130) : Color.White, lo = Own ? SystemColors.ControlDark : on ? Color.FromArgb(90, 160, 230) : Color.FromArgb(150, 165, 185);
+            Rectangle q = Rectangle.Inflate(p, -1, -1);
+            using (var a = new Pen(hi)) { g.DrawLine(a, q.Left, q.Top, q.Right - 1, q.Top); g.DrawLine(a, q.Left, q.Top, q.Left, q.Bottom - 1); }
+            using (var a = new Pen(lo)) { g.DrawLine(a, q.Left, q.Bottom - 1, q.Right - 1, q.Bottom - 1); g.DrawLine(a, q.Right - 1, q.Top, q.Right - 1, q.Bottom - 1); }
+            using (var a = new Pen(edge)) g.DrawRectangle(a, p.X, p.Y, p.Width - 1, p.Height - 1);
+            // Спидометр: толстая дуга, три деления, стрелка и ось. Целые пиксели и толщина от 2 px - без размытия
             var sm = g.SmoothingMode; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            float s = Math.Max(1.2f, p.Width / 11f), cx = p.X + p.Width / 2f, cy = p.Y + p.Height * 0.66f, rad = p.Width * 0.34f;
-            using (var a = new Pen(ink, s)) g.DrawArc(a, cx - rad, cy - rad, 2 * rad, 2 * rad, 180, 180);
-            using (var a = new Pen(ink, Math.Max(1f, s * 0.8f)))
-                foreach (double d in new[] { 180.0, 225, 270, 315, 360 }) { double q = d * Math.PI / 180; g.DrawLine(a, cx + (float)Math.Cos(q) * rad * 0.62f, cy + (float)Math.Sin(q) * rad * 0.62f, cx + (float)Math.Cos(q) * rad * 0.9f, cy + (float)Math.Sin(q) * rad * 0.9f); }
-            using (var a = new Pen(ink, s) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round }) { double q = 300 * Math.PI / 180; g.DrawLine(a, cx, cy, cx + (float)Math.Cos(q) * rad * 0.85f, cy + (float)Math.Sin(q) * rad * 0.85f); }
+            float s = Math.Max(2f, (float)Math.Round(p.Width / 12f)), cx = p.X + p.Width / 2, cy = p.Y + (int)Math.Round(p.Height * 0.66), rad = (float)Math.Round(p.Width * 0.36);
+            using (var a = new Pen(ink, s) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round }) g.DrawArc(a, cx - rad, cy - rad, 2 * rad, 2 * rad, 180, 180);
+            using (var a = new Pen(ink, Math.Max(1.5f, s * 0.75f)))
+                foreach (double d in new[] { 225.0, 270, 315 }) { double k = d * Math.PI / 180; g.DrawLine(a, cx + (float)Math.Cos(k) * (rad - s - 3), cy + (float)Math.Sin(k) * (rad - s - 3), cx + (float)Math.Cos(k) * (rad - s), cy + (float)Math.Sin(k) * (rad - s)); }
+            using (var a = new Pen(ink, s) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Triangle }) { double k = 305 * Math.PI / 180; g.DrawLine(a, cx, cy, cx + (float)Math.Cos(k) * (rad - s - 1), cy + (float)Math.Sin(k) * (rad - s - 1)); }
             using (var f = new SolidBrush(ink)) g.FillEllipse(f, cx - s, cy - s, 2 * s, 2 * s);
+            if (on && lit) { float d = Math.Max(5f, p.Width / 4.5f), x = p.Right - 2 - d, y = p.Top + 2; using (var f = new SolidBrush(face)) g.FillEllipse(f, x - 1.5f, y - 1.5f, d + 3, d + 3); using (var f = new SolidBrush(Own ? SystemColors.HighlightText : Color.FromArgb(255, 40, 40))) g.FillEllipse(f, x, y, d, d); using (var a = new Pen(Own ? SystemColors.Highlight : Color.FromArgb(150, 0, 0))) g.DrawEllipse(a, x, y, d, d); }
             g.SmoothingMode = sm;
         }
         public static void Redraw(ListView v) { DarkList x; if (all.TryGetValue(v, out x) && x.Handle != IntPtr.Zero) InvalidateRect(x.Handle, IntPtr.Zero, false); }
@@ -440,7 +462,9 @@ namespace KdgNetScanner
         {
             string s = lv.Columns[col].Text;
             using (var p = new Pen(HeadLine)) g.DrawLine(p, r.Right - 1, r.Top, r.Right - 1, r.Bottom);
-            TextRenderer.DrawText(g, s, Bold, new Rectangle(r.Left + 2, r.Top, r.Width - 5, r.Height - 1), HeadText, Flags | TextFormatFlags.HorizontalCenter | Theme.Dir(s));
+            Rectangle b = col == act ? Act(r) : Rectangle.Empty;
+            if (!b.IsEmpty) TextRenderer.DrawText(g, s, Bold, new Rectangle(b.Left - ActGap - ActText(), r.Top, ActText() + 2, r.Height - 1), HeadText, Flags | TextFormatFlags.NoPadding | Theme.Dir(s));      // название слева от кнопки, вместе по центру
+            else TextRenderer.DrawText(g, s, Bold, new Rectangle(r.Left + 2, r.Top, r.Width - 5, r.Height - 1), HeadText, Flags | TextFormatFlags.HorizontalCenter | Theme.Dir(s));
             if (col == column) Signs(g, r);
             if (col == act) Gauge(g, r);
         }
