@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.32.5, 12 languages.
+Local network scanner for Windows and Linux. Version 1.34.0, 12 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -9,6 +9,17 @@ Project lead: Dmitry Kalinichenko
 The Windows program is digitally signed by KDG GOLD & SILVER COIN PARTNERS LTD through Microsoft Artifact Signing. The certificate was issued by Microsoft after verifying the company.
 
 Licensed under the Apache License 2.0, see LICENSE and NOTICE.
+
+## What it recognises
+
+- Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and, in the Windows version, USB wireless receivers (2,191 receiver IDs).
+- For network devices: 54,750 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
+- A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a HomeKit device reports.
+- In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer.
+- iPhone and iPad (Windows version): right click, "Find the model via Bluetooth...". The scanner asks nearby iPhones and iPads for their model, only when you choose this, and you confirm which one it is.
+- Shared device database (Windows version, from 1.33): if you name a device yourself, you can choose to share the answer. It is added after people from several different networks give the same answer and we check it. Help, "Update the shared device database" downloads the checked database; the file is signed by KDG.
+
+What is sent when you share an answer: exactly the rows shown in the window (type, brand, model, the first half of the MAC address, ports, services, program version). Not sent: the full MAC address, addresses in your network, device names, your own names and comments. Like any website, the server sees your internet address, and the hosting keeps a technical log of requests. The answer stores only a short network fingerprint, to count answers from different networks. Sharing is off unless you press Send each time. The Linux version does not have the shared database yet.
 
 ## Download
 
