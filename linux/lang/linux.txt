@@ -637,3 +637,16 @@ el=. Δεν εμφανίζονται όλοι οι φάκελοι: {0}
 tr=. Klasörlerin hepsi gösterilmiyor: {0}
 he=. לא כל התיקיות מוצגות: {0}
 hy=. Ցուցադրված են ոչ բոլոր թղթապանակները՝ {0}
+
+Рядом слышно устройств: {%0}. Модуль этого компьютера: Bluetooth {#1}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.
+en=Devices heard nearby: {0}. This computer's adapter: Bluetooth {1}. Devices of neighbours and passers-by are visible here too: being visible does not mean being connected to you. Phones, watches and tags change their address to protect against tracking.
+de=Geräte in der Nähe: {0}. Modul dieses Computers: Bluetooth {1}. Hier sind auch Geräte von Nachbarn und Passanten zu sehen: sichtbar heißt nicht, dass sie mit Ihnen verbunden sind. Telefone, Uhren und Anhänger wechseln ihre Adresse zum Schutz vor Verfolgung.
+es=Dispositivos detectados cerca: {0}. Módulo de este equipo: Bluetooth {1}. Aquí se ven también dispositivos de vecinos y transeúntes: que se vean no significa que estén conectados a usted. Teléfonos, relojes y etiquetas cambian su dirección para no ser rastreados.
+fr=Appareils détectés à proximité : {0}. Module de cet ordinateur : Bluetooth {1}. On voit aussi ici les appareils des voisins et des passants : être visible ne veut pas dire être connecté à vous. Les téléphones, montres et balises changent d'adresse pour échapper au suivi.
+it=Dispositivi rilevati nelle vicinanze: {0}. Modulo di questo computer: Bluetooth {1}. Qui si vedono anche i dispositivi di vicini e passanti: vederli non significa che siano collegati a lei. Telefoni, orologi e tag cambiano indirizzo per non essere tracciati.
+pt=Dispositivos detetados por perto: {0}. Módulo deste computador: Bluetooth {1}. Aqui veem-se também dispositivos de vizinhos e de quem passa: serem visíveis não significa que estejam ligados a si. Telefones, relógios e etiquetas mudam de endereço para não serem seguidos.
+pl=Urządzenia słyszane w pobliżu: {0}. Moduł tego komputera: Bluetooth {1}. Widać tu też urządzenia sąsiadów i przechodniów: widoczne nie znaczy połączone z Tobą. Telefony, zegarki i lokalizatory zmieniają adres, aby nie dać się śledzić.
+el=Συσκευές που ακούγονται κοντά: {0}. Μονάδα αυτού του υπολογιστή: Bluetooth {1}. Εδώ φαίνονται και συσκευές γειτόνων και περαστικών: το ότι φαίνονται δεν σημαίνει ότι είναι συνδεδεμένες με εσάς. Τηλέφωνα, ρολόγια και ετικέτες αλλάζουν διεύθυνση για να μην παρακολουθούνται.
+tr=Yakında duyulan cihazlar: {0}. Bu bilgisayarın modülü: Bluetooth {1}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: görünmeleri size bağlı oldukları anlamına gelmez. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir.
+he=מכשירים שנקלטים בקרבת מקום: {0}. המתאם של המחשב הזה: Bluetooth {1}. כאן רואים גם מכשירים של שכנים ועוברי אורח: העובדה שרואים אותם לא אומרת שהם מחוברים אליכם. אצל טלפונים, שעונים ותגים הכתובת משתנה כהגנה ממעקב.
+hy=Մոտակայքում լսվող սարքեր՝ {0}։ Այս համակարգչի մոդուլը՝ Bluetooth {1}։ Այստեղ երևում է նաև հարևանների և անցորդների տեխնիկան. երևալը չի նշանակում, որ դրանք միացված են ձեզ։ Հեռախոսների, ժամացույցների և պիտակների հասցեն փոխվում է՝ հետևումից պաշտպանվելու համար։
