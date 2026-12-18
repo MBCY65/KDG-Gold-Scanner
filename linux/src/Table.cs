@@ -214,7 +214,7 @@ namespace KdgNetScanner
 
     class Table : Sheet<Device>
     {
-        public static readonly string[] Names = { "IP", "Моё название", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Был в сети", "Вероятно, это", "Впервые замечено", "Место", "Скорость" };
+        public static readonly string[] Names = { "IP", "Моё название", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Был в сети", "Что это", "Впервые замечено", "Место", "Скорость" };
         static readonly int[] OnScreen = { 0, 3, 1, 10, 12, 2, 4, 5, 13, 6, 7, 8, 9, 11 };      // порядок на экране
         public Table() { Widths = new double[] { 150, 145, 130, 145, 170, 70, 130, 145, 110, 140, 180, 140, 100, 95 }; Widen(); }
         protected override string[] Heads { get { return Names; } }
@@ -234,7 +234,7 @@ namespace KdgNetScanner
             switch (c)
             {
                 case 0: return d.IpText; case 1: return d.CustomName; case 2: return d.HostName; case 3: return Macs.Show(d.Mac); case 4: return Lang.T(d.Vendor); case 5: return Lang.T(d.PingText); case 6: return Lang.T(d.PortsText);
-                case 7: return Lang.T(d.SharesText); case 8: return d.Comment; case 10: return Lang.T(Kind.Up(d.Guess)); case 11: return Lang.T(d.FirstText); case 12: return d.Place; case 13: return Lang.T(d.Speed); default: return Lang.T(d.SeenText);
+                case 7: return Lang.T(d.SharesText); case 8: return d.Comment; case 10: return d.Doubt ? Kind.Mark(d) : Lang.T(Kind.Up(d.Guess)); case 11: return Lang.T(d.FirstText); case 12: return d.Place; case 13: return Lang.T(d.Speed); default: return Lang.T(d.SeenText);
             }
         }
 

@@ -45,7 +45,7 @@ namespace KdgNetScanner
         void Fill()
         {
             var c = new Case(d); string known = Kind.FromBase(d, c.Guess), say = known == "" ? c.Guess : known; yes.Content = MainWindow.YesText(d);
-            head.Text = say == "" ? "Что это, определить не удалось" : Kind.Up(say) + (c.Level == "" || say == Kind.Provider ? "" : " - " + c.Level); sub.Text = (d.Online ? "" : "Сейчас не в сети, показано то, что узнали раньше. ") + "MAC: " + (d.Mac == "" ? "не виден" : d.Mac);
+            head.Text = say == "" ? "Что это, определить не удалось" : Kind.Up(say) + (c.Level == "" ? "" : " - " + c.Level); sub.Text = (d.Online ? "" : "Сейчас не в сети, показано то, что узнали раньше. ") + "MAC: " + (d.Mac == "" ? "не виден" : d.Mac);
             list.Of = c; list.Show(c.Clues); more.Text = Kind.Hint(d);
         }
         string Story() { return head.Text + "\n" + sub.Text + "\n\n" + string.Join("\n", new Case(d).Clues.Select(x => x.From + ": " + x.Text + (x.Means == "" ? "" : " -> " + x.Means))); }
@@ -75,7 +75,7 @@ namespace KdgNetScanner
             what.ItemsSource = Base.Kinds; brand.ItemsSource = Base.BrandList(all); int sure; Known b = Base.Find(d, out sure); Match m = Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
             string maker = Base.BrandOf(m.Success ? m.Groups[2].Value : ""); if (maker == "") maker = Base.BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple"; bool sureIt = b != null && sure > 0;
             what.SelectedItem = d.Answered ? d.What : sureIt ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Base.KindOf(Kind.Guess(d)); brand.Text = d.Answered ? d.Brand : sureIt ? b.Brand : maker;
-            model.Text = d.Answered ? d.Model : sureIt ? b.Model : m.Success && Base.BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : ""; unknown.IsChecked = d.Answered && d.Model == ""; mine.Text = d.CustomName;
+            model.Text = d.Answered ? d.Model : sureIt ? b.Model : m.Success && d.SaysModel == m.Groups[1].Value && Base.BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : ""; unknown.IsChecked = d.Answered && d.Model == ""; mine.Text = d.CustomName;
             model.TextChanged += delegate { Check(); }; brand.TextChanged += delegate { Check(); }; unknown.IsCheckedChanged += delegate { Check(); }; Check();
             Opened += delegate { Dispatcher.UIThread.Post(() => { if (what.SelectedIndex < 0) what.Focus(); else if (Brand == "") brand.Focus(); else model.Focus(); }, DispatcherPriority.Background); };
         }

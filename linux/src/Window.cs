@@ -255,7 +255,7 @@ namespace KdgNetScanner
         }
         static void Apply(Device d, HostResult r)
         {
-            d.Probed = DateTime.Now; d.Ping = r.Ping; d.Lag = r.Lag; d.Ports = r.Ports; d.AppleHint = r.AppleHint; d.TvPorts = r.TvPorts; if (r.Says != "") d.Says = r.Says; if (r.Web != "") d.Web = r.Web; if (r.Services.Count > 0) d.Services = r.Services;
+            d.Probed = DateTime.Now; d.Ping = r.Ping; d.Lag = r.Lag; d.Ports = r.Ports; d.AppleHint = r.AppleHint; d.TvPorts = r.TvPorts; if (r.Says != "") { d.Says = r.Says; d.SaysModel = r.SaysModel; } if (r.Web != "") d.Web = r.Web; if (r.Services.Count > 0) d.Services = r.Services;
             if (r.Ttl > 0) d.Ttl = r.Ttl; if (r.Odd != null) d.Odd = r.Odd; if (!d.Ports.Contains(445)) d.DropShares(); else if (d.Shares.Count == 0 && d.ShareNote == "") d.ShareNote = Device.Unread; if (!string.IsNullOrEmpty(r.HostName)) d.HostName = r.HostName;
         }
 
@@ -314,6 +314,7 @@ namespace KdgNetScanner
 
         void Rebuild()
         {
+            Kind.Era++;      // уверенность в догадках пересчитывается
             string f = (filter.Text ?? "").Trim();
             List<Device> view = devices.Where(d => (online.IsChecked != true || d.Online) && (tabs.Current == 0 || tabs.Current >= TabBlue || Tab(d) == tabs.Current) && (f == "" || Macs.Like(d.Mac, f) || Enumerable.Range(0, Table.Names.Length).Any(c => Table.Cell(d, c).IndexOf(f, StringComparison.CurrentCultureIgnoreCase) >= 0))).ToList();
             view.Sort(Compare); table.Show(WithFolders(view)); Count(); List<Device> on = devices.Where(d => online.IsChecked != true || d.Online).ToList(); tabs.Counts(on.Count, on.Count(d => Tab(d) == 1), on.Count(d => Tab(d) == 2));
