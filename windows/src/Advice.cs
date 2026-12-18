@@ -25,7 +25,7 @@ namespace KdgNetScanner
     }
 
     /// <summary>Подключение этого компьютера к Wi-Fi.</summary>
-    public class WifiLink { public string Ssid = ""; public ulong Mac; public int Quality, Down, Up; }     // качество в процентах, скорость в Мбит/с
+    public class WifiLink { public string Ssid = ""; public ulong Mac; public int Quality, Down, Up, Rssi; public bool NoDbm; }     // качество в процентах, скорость в Мбит/с, Rssi - измеренная сила в дБм, если NoDbm = false
 
     /// <summary>Всё, что известно о сети; советы считаются только отсюда, поэтому их можно проверить на придуманных данных.</summary>
     public class Facts
@@ -157,12 +157,12 @@ namespace KdgNetScanner
         static void Wireless(Facts f, Action<Weight, string, string, string, string, string> add)
         {
             WifiLink w = f.Wifi; int weak = -100;
-            if (w != null)
+            Bss me = w == null || f.Air == null ? null : f.Air.Where(b => b.Mac == w.Mac && !b.NoDbm).OrderByDescending(b => b.Rssi).FirstOrDefault();
+            if (w != null && (me != null || !w.NoDbm))      // сила сигнала не измерена: советов о ней не даём
             {
-                Bss me = f.Air == null ? null : f.Air.Where(b => b.Mac == w.Mac).OrderByDescending(b => b.Rssi).FirstOrDefault();
-                int now = me != null ? me.Rssi : w.Quality / 2 - 100; weak = now;      // так Windows сама переводит проценты в силу сигнала
-                Bss near = f.Air == null ? null : f.Air.Where(b => b.Ssid == w.Ssid && b.Mac != w.Mac && b.Rssi >= -67 && b.Rssi >= now + 12 && (me == null || b.Is5 || me.Is24) && (me == null || !b.SameRadio(me))).OrderByDescending(b => b.Rssi).FirstOrDefault();
-                Bss five = me == null || !me.Is24 ? null : f.Air.Where(b => b.Ssid == w.Ssid && b.Is5 && b.Rssi >= -67).OrderByDescending(b => b.Rssi).FirstOrDefault();
+                int now = w.NoDbm ? me.Rssi : w.Rssi; weak = now;
+                Bss near = f.Air == null ? null : f.Air.Where(b => !b.NoDbm && b.Ssid == w.Ssid && b.Mac != w.Mac && b.Rssi >= -67 && b.Rssi >= now + 12 && (me == null || b.Is5 || me.Is24) && (me == null || !b.SameRadio(me))).OrderByDescending(b => b.Rssi).FirstOrDefault();
+                Bss five = me == null || !me.Is24 ? null : f.Air.Where(b => !b.NoDbm && b.Ssid == w.Ssid && b.Is5 && b.Rssi >= -67).OrderByDescending(b => b.Rssi).FirstOrDefault();
                 string see = "сеть \"" + w.Ssid + "\", сигнал " + now + " дБм (" + w.Quality + "%), скорость " + Rate(w.Down) + ".";
                 if (near != null && now < -67)
                     add(Weight.Better, "roam", "Компьютер держится за дальнюю точку Wi-Fi", see + " Рядом слышна другая точка этой же сети, сильнее: " + near.Rssi + " дБм, канал " + near.Channel + ".", "устройство подключилось к дальней точке и само не переходит на ближнюю.", "Выключите и включите Wi-Fi на компьютере: он выберет ближнюю точку.");
@@ -172,7 +172,7 @@ namespace KdgNetScanner
                     add(Weight.Better, "five", "Компьютер на 2,4 ГГц, хотя рядом есть 5 ГГц", see + " Эта же сеть на 5 ГГц слышна хорошо: " + five.Rssi + " дБм.", "", "Переключитесь на 5 ГГц: там обычно намного быстрее и меньше помех. Выключите и включите Wi-Fi, а если не поможет, в свойствах карты Wi-Fi в Диспетчере устройств выберите предпочитаемый диапазон 5 ГГц.");
             }
             if (f.Air == null || f.Own == "") return;
-            string s = Air.Advise(f.Air.Select(b => new Bss { Ssid = b.Ssid, Mac = b.Mac, Rssi = b.Rssi, Mhz = b.Mhz, Lo = b.Lo, Hi = b.Hi, Load = b.Load, Allowed = b.Allowed }).ToList(), f.Own);
+            string s = Air.Advise(f.Air.Select(b => b.Copy()).ToList(), f.Own);
             if (s.Contains("переключите") || s.Contains("Ширину канала"))
                 add(Weight.Better, "chan", "Wi-Fi можно перевести на более свободный канал", "эфир вокруг сети \"" + f.Own + "\", каким его слышит этот компьютер.", "соседние сети работают на тех же каналах.", "В настройках роутера или точки доступа:\n" + s.Replace("\r\n", "\n"));
         }

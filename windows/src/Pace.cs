@@ -81,7 +81,7 @@ namespace KdgNetScanner
         {
             air = false;
             foreach (NetworkInterface n in NetworkInterface.GetAllNetworkInterfaces())
-                try { if (n.GetIPProperties().UnicastAddresses.Any(x => x.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && Net.ToUint(x.Address) == ip)) { air = n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211; return n.Speed <= 0 || n.Speed > 1000000000000 ? 0 : n.Speed / 1000000; } }
+                try { if (n.GetIPProperties().UnicastAddresses.Any(x => x.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && Net.ToUint(x.Address) == ip)) { air = Net.OnAir(n); return n.Speed <= 0 || n.Speed > 1000000000000 ? 0 : n.Speed / 1000000; } }
                 catch (NetworkInformationException) { }
             return 0;
         }

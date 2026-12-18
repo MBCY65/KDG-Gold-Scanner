@@ -225,7 +225,7 @@ namespace KdgNetScanner
             if (d.BlueName != "") Clues.Add(new Clue { From = "Bluetooth", Text = d.BlueAt != DateTime.MinValue && (DateTime.Now - d.BlueAt).TotalHours > 1 ? "раньше рядом было слышно \"" + d.BlueName + "\" (" + Dates.Full(d.BlueAt) + "), вероятно, это же устройство" : "рядом слышно \"" + d.BlueName + "\", вероятно, это же устройство", Means = d.BlueGuess });
             if (d.Ttl > 0) Clues.Add(new Clue { From = "Тип системы", Text = d.Ttl <= 64 ? "Linux, Android или Apple: так отвечает и почти вся бытовая техника" : d.Ttl <= 128 ? "так отвечает Windows" : "так отвечает сетевое оборудование и простая умная техника", Means = d.Ttl > 64 && d.Ttl <= 128 ? "компьютер с Windows" : "" });
             string l = Kind.Link(d);
-            if (l != "") Clues.Add(new Clue { From = "Подключение", Text = (l == "кабель" ? "кабелем" : "по Wi-Fi") + (d.Lag.Length < 8 ? "" : ", обычный отклик " + d.Lag[d.Lag.Length / 4].ToString("0.0") + " мс") });
+            if (l != "") Clues.Add(new Clue { From = "Подключение", Text = (l == "кабель" ? "кабелем" : "по Wi-Fi") + (d.Lag.Length < 8 || !d.Online ? "" : ", обычный отклик " + d.Lag[d.Lag.Length / 4].ToString("0.0") + " мс") });
 
             HashSet<string> me = Family(Guess);
             if (me.Count > 0)

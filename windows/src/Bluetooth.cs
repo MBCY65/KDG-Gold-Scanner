@@ -21,8 +21,12 @@ namespace KdgNetScanner
         public string Name = "", Maker = "", Guess = "";
         public int Signal;              // дБм; 0 = неизвестно
         public bool Paired, Connected, Le;
+        public string Version = "";     // версия Bluetooth или её нижняя граница; пусто - узнать нельзя
         public DateTime Seen = DateTime.Now;      // когда нашли: сопоставлять с сетью могут и позже
+        public int Battery = -1;        // заряд в процентах, если система его знает
+        public DateTime Used = DateTime.MinValue;      // когда этот компьютер подключался к нему
         public string Twin = "";        // то же устройство в таблице сети
+        public BtItem Copy() { return (BtItem)MemberwiseClone(); }
         public string AddressText { get { byte[] b = BitConverter.GetBytes(Address); return string.Join("-", Enumerable.Range(0, 6).Select(i => b[5 - i].ToString("X2")).ToArray()); } }
         public string SignalText { get { return Signal == 0 ? "" : (Signal > -60 ? "рядом" : Signal > -80 ? "недалеко" : "далеко") + " (" + Signal + " дБм)"; } }
         public string StateText { get { return Connected ? "подключено к этому ПК" : Paired ? "известно этому ПК" : ""; } }
@@ -30,6 +34,11 @@ namespace KdgNetScanner
 
     public static partial class Bt
     {
+        public const string Since4 = "4.0 или новее", Since5 = "5.0 или новее";
+        static readonly string[] Cores = { "", "1.1", "1.2", "2.0", "2.1", "3.0", "4.0", "4.1", "4.2", "5.0", "5.1", "5.2", "5.3", "5.4", "6.0", "6.1", "6.2", "6.3", "7.0" };
+        /// <summary>Номер протокола из таблицы Bluetooth SIG - версия словами. 0 и незнакомый номер - неизвестно.</summary>
+        public static string Core(long lmp) { return lmp > 0 && lmp < Cores.Length ? Cores[lmp] : ""; }
+
 #if !LINUX      // на Linux то же самое узнаём у службы BlueZ
         [StructLayout(LayoutKind.Sequential)]
         struct SysTime { public ushort Y, M, W, D, H, N, S, Ms; }
@@ -93,6 +102,35 @@ namespace KdgNetScanner
             return l;
         }
 
+        [StructLayout(LayoutKind.Sequential)] struct PropKey { public Guid Set; public int Id; }
+        [DllImport("setupapi.dll", CharSet = CharSet.Unicode)] static extern bool SetupDiGetDevicePropertyW(IntPtr s, byte[] info, ref PropKey key, out int type, byte[] buf, int size, IntPtr need, int flags);
+
+        /// <summary>Версия Bluetooth модуля этого компьютера, как её записал драйвер; пусто - неизвестна.</summary>
+        public static string Own()
+        {
+            var cls = new Guid("e0cbf06c-cd8b-4647-bb8a-263b43f0f974"); IntPtr s = SetupDiGetClassDevs(ref cls, null, IntPtr.Zero, 2); if (s == new IntPtr(-1)) return "";
+            try
+            {
+                int size = IntPtr.Size == 8 ? 32 : 28, type; var info = new byte[size]; info[0] = (byte)size; var b = new byte[8];
+                var key = new PropKey { Set = new Guid("a92f26ca-eda7-4b1d-9db2-27b68aa5a2eb"), Id = 4 };      // DEVPKEY_Bluetooth_RadioLmpVersion
+                for (int i = 0; SetupDiEnumDeviceInfo(s, i, info); i++)
+                    if (SetupDiGetDevicePropertyW(s, info, ref key, out type, b, b.Length, IntPtr.Zero, 0) && Core(b[0]) != "") return Core(b[0]);
+                return "";
+            }
+            finally { SetupDiDestroyDeviceInfoList(s); }
+        }
+
+        /// <summary>Точную версию устройство называет при подключении, и Windows её запоминает. Кто к этому компьютеру не подключался, о том известна только нижняя граница.</summary>
+        public static void Tell(BtItem x)
+        {
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices\" + x.Address.ToString("x12")))
+                { object v = k == null ? null : k.GetValue("LmpVersion"); string s = v is int ? Core((int)v) : ""; if (s != "") x.Version = s; }
+            }
+            catch (Exception ex) { if (!(ex is System.Security.SecurityException || ex is UnauthorizedAccessException || ex is System.IO.IOException)) throw; }
+        }
+
         /// <summary>Около 12 секунд. Вызывать не из потока окна.</summary>
         public static List<BtItem> Scan()
         {
@@ -101,7 +139,37 @@ namespace KdgNetScanner
             low.Start();
             Classic(all);
             low.Join(15000);
-            lock (all) return all.Values.OrderByDescending(x => x.Connected).ThenByDescending(x => x.Signal == 0 ? -200 : x.Signal).ToList();
+            try { Charge(all); } catch (Exception) { }
+            // Запоздалое объявление может прийти и после поиска: отдаём копии, чтобы оно не меняло уже показанное
+            lock (all) return all.Values.Select(x => { x = x.Copy(); Tell(x); return x; }).OrderByDescending(x => x.Connected).ThenByDescending(x => x.Signal == 0 ? -200 : x.Signal).ToList();
+        }
+
+        /// <summary>Заряд подключённых мышей, клавиатур, наушников: Windows уже спросила его сама, читаем готовое число.</summary>
+        static void Charge(Dictionary<ulong, BtItem> all)
+        {
+            foreach (string bus in new[] { "BTHENUM", "BTHLE", "BTHLEDEVICE", "BTHHFENUM" })
+                foreach (var p in Levels(bus))
+                    lock (all) { BtItem x; if (all.TryGetValue(p.Key, out x) && x.Connected) x.Battery = p.Value; }
+        }
+        /// <summary>Адрес Bluetooth в имени устройства Windows: DEV_AABBCCDDEEFF или ...&AABBCCDDEEFF_...</summary>
+        public static ulong AddressIn(string id) { var m = System.Text.RegularExpressions.Regex.Match(id, "(?:DEV_|[&_])([0-9A-F]{12})(?![0-9A-F])", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return m.Success ? Convert.ToUInt64(m.Groups[1].Value, 16) : 0; }
+        [DllImport("setupapi.dll", CharSet = CharSet.Unicode, EntryPoint = "SetupDiGetClassDevsW")] static extern IntPtr SetupDiGetBus(IntPtr cls, string e, IntPtr w, int flags);
+        static List<KeyValuePair<ulong, int>> Levels(string bus)
+        {
+            var l = new List<KeyValuePair<ulong, int>>(); IntPtr s = SetupDiGetBus(IntPtr.Zero, bus, IntPtr.Zero, 6); if (s == new IntPtr(-1)) return l;
+            try
+            {
+                int size = IntPtr.Size == 8 ? 32 : 28, type; var info = new byte[size]; info[0] = (byte)size; var b = new byte[16];
+                var key = new PropKey { Set = new Guid("104ea319-6ee2-4701-bd47-8ddbf425bbe5"), Id = 2 };
+                for (int i = 0; SetupDiEnumDeviceInfo(s, i, info); i++)
+                {
+                    var id = new System.Text.StringBuilder(512); if (!SetupDiGetDeviceInstanceId(s, info, id, 512, IntPtr.Zero)) continue;
+                    ulong a = AddressIn(id.ToString()); if (a == 0 || !SetupDiGetDevicePropertyW(s, info, ref key, out type, b, b.Length, IntPtr.Zero, 0) || type != 3 || b[0] > 100) continue;
+                    l.Add(new KeyValuePair<ulong, int>(a, b[0]));
+                }
+            }
+            finally { SetupDiDestroyDeviceInfoList(s); }
+            return l;
         }
 
         static void Classic(Dictionary<ulong, BtItem> all)
@@ -115,8 +183,9 @@ namespace KdgNetScanner
                 lock (all)
                 {
                     BtItem x = Get(all, d.Address);
-                    if (!string.IsNullOrEmpty(d.Name)) x.Name = d.Name;
+                    string own = Names.Tidy(d.Name); if (own != "") x.Name = own;
                     x.Paired = d.Authenticated != 0 || d.Remembered != 0; x.Connected = d.Connected != 0;
+                    if (x.Paired && d.Used.Y > 2000) try { x.Used = new DateTime(d.Used.Y, d.Used.M, d.Used.D, d.Used.H, d.Used.N, d.Used.S, DateTimeKind.Utc).ToLocalTime(); } catch (ArgumentException) { }
                     string g = ByClass(d.Class);
                     if (g != "") x.Guess = g;
                     Finish(x);
@@ -239,7 +308,7 @@ namespace KdgNetScanner
         /// <summary>Услышали объявление Bluetooth LE.</summary>
         static void Hear(BtItem x, int signal, string name, ushort company, byte[] data, List<ushort> ids)
         {
-            x.Le = true; if (signal > -127 && signal < 20) x.Signal = signal; if (!string.IsNullOrEmpty(name)) x.Name = name; string mk;
+            x.Le = true; if (signal > -127 && signal < 20) x.Signal = signal; name = Names.Tidy(name); if (name != "") x.Name = name; string mk;
             if (data.Length > 0) { if (Makers.TryGetValue(company, out mk)) x.Maker = mk; else if (x.Maker == "") x.Maker = Library.Firm(company); }
             string q = ByAdvert(company, data, ids); if (Weight(q) > Weight(x.Guess)) x.Guess = q; Finish(x);
         }
@@ -270,12 +339,15 @@ namespace KdgNetScanner
         static void LowEnergy(Dictionary<ulong, BtItem> all)
         {
             var w = new BluetoothLEAdvertisementWatcher { ScanningMode = BluetoothLEScanningMode.Active };
+            try { Far(w); } catch (Exception) { }       // Windows до 2004 длинных объявлений не знает
             w.Received += (s, e) =>
             {
                 try
                 {
                     ushort company = 0; byte[] data = new byte[0];
                     foreach (BluetoothLEManufacturerData m in e.Advertisement.ManufacturerData) { company = m.CompanyId; data = new byte[m.Data.Length]; DataReader dr = DataReader.FromBuffer(m.Data); for (int i = 0; i < data.Length; i++) data[i] = dr.ReadByte(); break; }
+                    bool far = false; try { far = IsFar(e); } catch (Exception) { }
+                    lock (all) { BtItem it = Get(all, e.BluetoothAddress); if (far) it.Version = Since5; else if (it.Version == "") it.Version = Since4; }      // такие объявления появились в 4.0, длинные - в 5.0
                     lock (all) Hear(Get(all, e.BluetoothAddress), e.RawSignalStrengthInDBm, e.Advertisement.LocalName, company, data, Short(e.Advertisement.ServiceUuids.Select(g => g.ToString())));
                 }
                 catch (Exception) { }      // одно непонятное объявление не должно прерывать поиск
@@ -284,6 +356,8 @@ namespace KdgNetScanner
             Thread.Sleep(11000);
             w.Stop();
         }
+        [MethodImpl(MethodImplOptions.NoInlining)] static void Far(BluetoothLEAdvertisementWatcher w) { w.AllowExtendedAdvertisements = true; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static bool IsFar(BluetoothLEAdvertisementReceivedEventArgs e) { return e.AdvertisementType == BluetoothLEAdvertisementType.Extended; }
 #endif
     }
 }

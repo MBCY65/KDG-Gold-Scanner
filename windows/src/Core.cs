@@ -26,7 +26,7 @@ namespace KdgNetScanner
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
         public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
-        public const string Version = "1.34.0";
+        public const string Version = "1.36.0";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -136,7 +136,8 @@ namespace KdgNetScanner
         public bool Contains(uint ip) { return (ip & Mask) == (Ip & Mask); }
         public override string ToString() { return Name + "  (" + Net.ToText(Ip) + "/" + Net.Bits(Mask) + ")"; }
         /// <summary>Чем эта сеть отличается от другой с такими же адресами.</summary>
-        public string Sign { get { return Index + "|" + ToString() + "|" + Net.ToText(Gateway) + "|" + Net.ToText(Dhcp); } }
+        public string Id = "", Wifi = "";        // номер карты и имя сети Wi-Fi: дома и в гостях адреса бывают одинаковые
+        public string Sign { get { return Index + "|" + Wifi + "|" + ToString() + "|" + Net.ToText(Gateway) + "|" + Net.ToText(Dhcp); } }
     }
 
     public static class Net
@@ -169,6 +170,7 @@ namespace KdgNetScanner
         }
 
         /// <summary>Сетевые карты с IPv4; первой идёт та, через которую есть выход (шлюз).</summary>
+        static readonly Dictionary<string, KeyValuePair<int, string>> lastWifi = new Dictionary<string, KeyValuePair<int, string>>();
         public static List<Adapter> Adapters()
         {
             var list = new List<Adapter>();
@@ -188,11 +190,30 @@ namespace KdgNetScanner
                     if (u.Address.AddressFamily != AddressFamily.InterNetwork || u.IPv4Mask == null) continue;
                     uint mask = ToUint(u.IPv4Mask);
                     if (mask == 0) continue;
-                    list.Add(new Adapter { Name = ni.Name, Index = v4 == null ? 0 : v4.Index, Dhcp = giver == null ? 0 : ToUint(giver), Ip = ToUint(u.Address), Mask = mask, Gateway = gw, HasGateway = gw != 0, Wired = ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet || ni.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet });
+                    list.Add(new Adapter { Id = ni.Id, Name = ni.Name, Index = v4 == null ? 0 : v4.Index, Dhcp = giver == null ? 0 : ToUint(giver), Ip = ToUint(u.Address), Mask = mask, Gateway = gw, HasGateway = gw != 0, Wired = (ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet || ni.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet) && !OnAir(ni) });
                 }
+            }
+            foreach (Adapter a in list.Where(x => !x.Wired))
+            {
+                // Не ответили - считаем, что сеть прежняя: случайная заминка не должна выглядеть как переход в другую сеть
+                KeyValuePair<int, string> was; int now = Environment.TickCount; lock (lastWifi) if (lastWifi.TryGetValue(a.Id, out was) && (uint)(now - was.Key) < 1500) { a.Wifi = was.Value; continue; }
+                WifiLink w = null; try { w = Air.Linked(a.Id); } catch (Exception) { }
+                lock (lastWifi) { if (w != null && w.Ssid != "") a.Wifi = w.Ssid; else if (lastWifi.TryGetValue(a.Id, out was)) a.Wifi = was.Value; lastWifi[a.Id] = new KeyValuePair<int, string>(now, a.Wifi); }
             }
             return list.OrderByDescending(a => a.HasGateway).ToList();
         }
+
+        /// <summary>Карта Wi-Fi? На Linux .NET называет её обычной проводной, поэтому спрашиваем саму систему.</summary>
+        public static bool OnAir(NetworkInterface ni)
+        {
+#if LINUX
+            return Directory.Exists("/sys/class/net/" + ni.Name + "/wireless") || Directory.Exists("/sys/class/net/" + ni.Name + "/phy80211");
+#else
+            return ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211;
+#endif
+        }
+        /// <summary>К каким Wi-Fi подключён компьютер. Изменилось - услышанное раньше и советы по нему уже не годятся, даже если работаем по кабелю.</summary>
+        public static string AirSign(IEnumerable<Adapter> l) { return string.Join("\n", l.Where(a => !a.Wired).Select(a => a.Id + " " + a.Wifi).OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
 
         /// <summary>Сеть, которую человек выбрал в окне (Adapter.Sign).</summary>
         public static volatile string Chosen = "";

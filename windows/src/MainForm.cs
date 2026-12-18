@@ -97,7 +97,7 @@ namespace KdgNetScanner
         readonly ToolStripButton btScan = new ToolStripButton("Сканировать") { DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, ToolTipText = Lang.T("Начать или остановить (F5 / Esc)") };
         readonly ToolStripButton btAuto = new ToolStripButton("Авто") { Name = "auto", DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T("Определить сеть этого компьютера и подставить её адреса") };
         string autoRange = "";       // какой диапазон подставила программа: отличается - значит, правил человек
-        System.Windows.Forms.Timer netTimer;
+        System.Windows.Forms.Timer netTimer, wifiTimer;
         readonly ToolStripButton btDiff = new ToolStripButton("Сравнить") { DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T(DiffTip) };
         const string DiffTip = "Что изменилось в сети: каждое полное сканирование сохраняется само, с датой и временем. Открывается вкладка \"Снимки\", там можно сравнить любые два";
         readonly ToolStripButton btMap = new ToolStripButton("Карта сети") { DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T("Роутер в середине, устройства по видам или по местам. Можно подписать, напечатать и сохранить в PDF (Ctrl+M)") };
@@ -105,9 +105,9 @@ namespace KdgNetScanner
         readonly ToolStripButton btShares = new ToolStripButton("Показать папки") { DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Lang.T("Узнать и раскрыть общие папки всех устройств в сети, у которых они могут быть (порт 445). Windows войдёт на них с вашей учёткой") };
         readonly ToolStripTextBox tbFilter = new ToolStripTextBox { AutoSize = false, Width = 130, ToolTipText = Lang.T("Показать только строки с этим текстом") };
         readonly CheckBox btOnline = new CheckBox { Text = "Только в сети", AutoSize = true, BackColor = Color.Transparent };
-        // Вкладки: 0 - вся сеть, 1 - кабель, 2 - Wi-Fi, 3 - Bluetooth, 4 - USB-приёмники. Первые три - один и тот же список, показанный частями
+        // Вкладки: 0 - вся сеть, 1 - кабель, 2 - Wi-Fi, 3 - Bluetooth, 4 - USB. Первые три - один и тот же список, показанный частями
         const int TabWire = 1, TabAir = 2, TabBlue = 3, TabPlug = 4, TabShots = 5;
-        readonly TabBar tabs = new TabBar("Все", "Кабель", "Wi-Fi", "Bluetooth", "USB-приёмники", "Снимки") { Dock = DockStyle.Top };
+        readonly TabBar tabs = new TabBar("Все", "Кабель", "Wi-Fi", "Bluetooth", "USB", "Снимки") { Dock = DockStyle.Top };
         readonly Label tabNote = new Label { Dock = DockStyle.Top, AutoSize = false, Visible = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
         readonly Panel bluePanel = new Panel { Dock = DockStyle.Fill, Visible = false };
         // Совет по каналам над списком на вкладке Wi-Fi
@@ -117,14 +117,22 @@ namespace KdgNetScanner
         readonly Button airGo = new Button { Text = "Проверить каналы" };
         readonly Label airAsk = new Label { Text = "Ваша сеть:", AutoSize = true, Visible = false };
         readonly ComboBox airNet = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Ваша сеть Wi-Fi", Visible = false, Tag = Theme.Raw };      // имена сетей - данные, не переводятся
+        // Все услышанные сети таблицей: между советом и списком устройств
+        readonly Panel netPanel = new Panel { Dock = DockStyle.Top, Visible = false };
+        readonly Label netHead = new Label { Dock = DockStyle.Top, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
+        readonly ListView netList = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, HideSelection = false, AccessibleName = "Сети Wi-Fi вокруг" };
+        readonly Splitter netSplit = new Splitter { Dock = DockStyle.Top, Visible = false };
+        int netCol = -1; bool netDown, netMoved;
         List<Bss> air; DateTime airTime; bool airBusy, airFill; string airChosen = "";
         readonly Label blueHead = new Label { Dock = DockStyle.Top, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
         readonly ListView blue = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, HideSelection = false, AccessibleName = "Устройства Bluetooth" };
         ComparePane shotPane;
         readonly Panel plugPanel = new Panel { Dock = DockStyle.Fill, Visible = false };
         readonly Label plugHead = new Label { Dock = DockStyle.Top, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-        readonly ListView plugs = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, HideSelection = false, AccessibleName = "USB-приёмники" };
-        bool blueBusy, blueDone;
+        readonly ListView plugs = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true, HideSelection = false, AccessibleName = "Устройства USB" };
+        // Карточка внизу: всё об устройстве, по строке которого щёлкнули
+        CardPane card; Splitter cardSplit; Links deviceLinks, netLinks, blueLinks, plugLinks; int cardTab; bool cardShut;
+        bool blueBusy, blueDone; string blueOwn = "";
         readonly ToolStripStatusLabel lbCount = new ToolStripStatusLabel { BorderSides = ToolStripStatusLabelBorderSides.Right, TextAlign = ContentAlignment.MiddleLeft };   // счётчик виден всегда, сообщения его не затирают
         readonly ToolStripStatusLabel lbDhcp = new ToolStripStatusLabel { Name = "dhcp", BorderSides = ToolStripStatusLabelBorderSides.Left, TextAlign = ContentAlignment.MiddleLeft };      // кто в сети раздаёт адреса
         readonly ToolStripStatusLabel lbStatus = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
@@ -294,12 +302,17 @@ namespace KdgNetScanner
             airText.GotFocus += delegate { airText.Select(0, 0); };
             airNet.SelectedIndexChanged += delegate { if (!airFill) { airChosen = airNet.SelectedItem as string ?? ""; ShowAir(); } };
             tabs.Changed += delegate { ShowTab(); };
+            netHead.Height = (int)(22 * k); netHead.Padding = new Padding((int)(4 * k), 0, 0, 0); netHead.BackColor = netSplit.BackColor = SystemColors.MenuBar;
+            using (var head = new Font(Font, FontStyle.Bold)) for (int i = 0; i < Bss.Heads.Length; i++) netList.Columns.Add(Bss.Heads[i], Math.Max((int)(Bss.Widths[i] * k), TextRenderer.MeasureText(Lang.T(Bss.Heads[i]), head).Width + (int)(24 * k)));
+            netPanel.Controls.Add(netList); netPanel.Controls.Add(netHead); netSplit.Height = (int)(5 * k); netSplit.MinExtra = (int)(90 * k); netSplit.MinSize = (int)(80 * k);
+            netSplit.SplitterMoved += delegate { if (netSplit.Focused || netSplit.Capture) netMoved = true; };
+            netList.ColumnClick += (s, e) => { netDown = netCol == e.Column && !netDown; netCol = e.Column; ShowNets(); };
             blueHead.Height = (int)(22 * k); blueHead.Padding = new Padding((int)(4 * k), 0, 0, 0); blueHead.BackColor = SystemColors.MenuBar;
-            string[] bn = { "Имя", "Вероятно, это", "Производитель", "Сигнал", "Связь с этим ПК", "В таблице сети", "Адрес" }; int[] bw = { 230, 290, 210, 140, 150, 150, 130 };
+            string[] bn = { "Имя", "Вероятно, это", "Производитель", "Версия Bluetooth", "Сигнал", "Связь с этим ПК", "В таблице сети", "Адрес" }; int[] bw = { 230, 270, 190, 120, 140, 150, 150, 130 };
             using (var head = new Font(Font, FontStyle.Bold)) for (int i = 0; i < bn.Length; i++) blue.Columns.Add(bn[i], Math.Max((int)(bw[i] * k), TextRenderer.MeasureText(Lang.T(bn[i]), head).Width + (int)(24 * k)));
             bluePanel.Controls.Add(blue); bluePanel.Controls.Add(blueHead);
             plugHead.Height = (int)(22 * k); plugHead.Padding = new Padding((int)(4 * k), 0, 0, 0); plugHead.BackColor = SystemColors.MenuBar;
-            string[] pn = { "Название приёмника", "Вероятно, это", "Производитель", "Код USB" }; int[] pw = { 300, 340, 210, 130 };
+            string[] pn = { "Название", "Что это", "Производитель", "Версия USB", "Работает сейчас", "Код USB" }; int[] pw = { 260, 300, 190, 110, 260, 100 };
             for (int i = 0; i < pn.Length; i++) plugs.Columns.Add(pn[i], (int)(pw[i] * k));
             plugPanel.Controls.Add(plugs); plugPanel.Controls.Add(plugHead);
             var askIt = new ToolStripMenuItem("Спросить модель у устройства");
@@ -309,9 +322,14 @@ namespace KdgNetScanner
             blue.DoubleClick += delegate { AskModel(); };
             Controls.Add(list); Controls.Add(bluePanel); Controls.Add(plugPanel);
             shotPane = new ComparePane(k, m => { Device d = memory.FirstOrDefault(x => x.Mac == m && x.CustomName != ""); return d == null ? "" : d.CustomName; }, delegate { set.Shots = Shot.Keep; SaveSettings(); }) { Dock = DockStyle.Fill, Visible = false }; Controls.Add(shotPane);
-            Controls.Add(tabNote); Controls.Add(airPanel); Controls.Add(warnRow); Controls.Add(barRow); Controls.Add(tabs); Controls.Add(ts); Controls.Add(ms); Controls.Add(ss);
+            card = new CardPane(Font, k); cardSplit = new Splitter { Dock = DockStyle.Bottom, Height = (int)(5 * k), MinExtra = (int)(120 * k), MinSize = (int)(80 * k), Visible = false, BackColor = SystemColors.MenuBar };
+            card.Closed += delegate { cardShut = true; HideCard(); };
+            deviceLinks = new Links(list, (i, link) => { if (i < rows.Count && rows[i].Share == null) OpenCard(rows[i].D, link); }, p => PlusAt(p) != null || MarkAt(p) != null);
+            netLinks = new Links(netList, (i, link) => OpenCard(netList.Items[i].Tag, link)); blueLinks = new Links(blue, (i, link) => OpenCard(blue.Items[i].Tag, link)); plugLinks = new Links(plugs, (i, link) => OpenCard(plugs.Items[i].Tag, link));
+            foreach (ListView v in new[] { list, netList, blue, plugs }) { ListView q = v; q.SelectedIndexChanged += delegate { FollowCard(q); }; }
+            strips = new Control[] { cardSplit, card, tabNote, netSplit, netPanel, airPanel, warnRow, barRow, tabs, ts, ms, ss }; Controls.AddRange(strips);
             Feedback.Auto = set.CrashAuto; Feedback.AutoSet = v => Ui(() => { set.CrashAuto = v; SaveSettings(); });
-            foreach (Label l in new[] { tabNote, blueHead, plugHead }) { Label q = l; int low = q.Height; EventHandler grow = delegate { FitNote(q, low); }; q.TextChanged += grow; q.SizeChanged += grow; q.FontChanged += grow; }
+            foreach (Label l in new[] { tabNote, netHead, blueHead, plugHead }) { Label q = l; int low = q.Height; EventHandler grow = delegate { FitNote(q, low); }; q.TextChanged += grow; q.SizeChanged += grow; q.FontChanged += grow; }
             Frame.Attach(this);
         }
 
@@ -384,7 +402,7 @@ namespace KdgNetScanner
             if (dark) blueMenu.Renderer = new DarkStrip(); else blueMenu.RenderMode = ToolStripRenderMode.ManagerRenderMode;
             tip.OwnerDraw = dark; tip.BackColor = dark ? Theme.Panel : SystemColors.Info; tip.ForeColor = dark ? Theme.Text : SystemColors.InfoText;
             DrawGlyphs();
-            Rebuild(); ShowBlueRows(); shotPane.Repaint();
+            Rebuild(); ShowBlueRows(); shotPane.Repaint(); if (air != null) ShowNets(); if (plugs.Items.Count > 0) FillPlugs(lastPlugs, ""); card.Repaint();
         }
 
         void SaveSettings() { try { set.Save(); Feedback.Auto = set.CrashAuto; } catch (Exception ex) { Warn("Настройки не сохранены:\n" + ex.Message); } }
@@ -562,6 +580,14 @@ namespace KdgNetScanner
             netTimer = new System.Windows.Forms.Timer { Interval = 2000 };
             netTimer.Tick += delegate { netTimer.Stop(); FindNet(false); if (set.Listen && ears == null) Listen(); else { dhcpBy.Clear(); dhcpSaid = dhcpWhy = ""; ShowDhcp(); AskDhcp(); } };
             System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += NetChanged;
+            // Другой Wi-Fi может выдать те же адреса, и Windows о смене не скажет: имя сети сверяем сами
+            wifiTimer = new System.Windows.Forms.Timer { Interval = 10000 };
+            wifiTimer.Tick += delegate
+            {
+                if (!cbNet.Items.Cast<Adapter>().Any(q => !q.Wired)) return; string was = Signs(cbNet.Items.Cast<Adapter>()); wifiTimer.Stop();
+                System.Threading.ThreadPool.QueueUserWorkItem(delegate { string now = was; try { now = Signs(Net.Adapters()); } catch (Exception) { } Ui(() => { wifiTimer.Start(); if (now != was && was == Signs(cbNet.Items.Cast<Adapter>()) && !netTimer.Enabled) netTimer.Start(); }); });
+            };
+            wifiTimer.Start();
             try
             {
                 string note;
@@ -576,7 +602,7 @@ namespace KdgNetScanner
 
         void OnStop()
         {
-            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= NetChanged; if (netTimer != null) netTimer.Dispose();
+            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= NetChanged; if (netTimer != null) netTimer.Dispose(); if (wifiTimer != null) wifiTimer.Dispose();
             if (ears != null) ears.Stop();
             if (scanner != null) scanner.Stop();
             if (sweeper != null) sweeper.Stop();
@@ -615,27 +641,30 @@ namespace KdgNetScanner
             autoRange = tbFrom.Text + "-" + tbTo.Text;
         }
 
+        static string Signs(IEnumerable<Adapter> l) { return string.Join("\n", l.Select(x => x.Sign).ToArray()); }
         void NetChanged(object s, EventArgs e) { Ui(() => { netTimer.Stop(); netTimer.Start(); }); }
 
         /// <summary>Находит сети этого ПК и подставляет адреса. Диапазон, который человек сузил сам, остаётся, пока он внутри сети; по кнопке "Авто" берётся вся сеть.</summary>
         void FindNet(bool asked)
         {
-            List<Adapter> ad = Net.Adapters();
+            List<Adapter> ad = Net.Adapters(); AirMoved(ad);
             string[] now = ad.Select(x => x.ToString()).ToArray(), was = cbNet.Items.Cast<object>().Select(x => x.ToString()).ToArray();
             // Дома и в офисе адреса бывают одинаковые, поэтому сверяем и роутер
             bool same = ad.Select(x => x.Sign).SequenceEqual(cbNet.Items.Cast<Adapter>().Select(x => x.Sign));
             if (same && !asked && now.Length > 0) return;
             string from = tbFrom.Text, to = tbTo.Text, chosen = cbNet.SelectedItem == null ? "" : cbNet.SelectedItem.ToString();
-            uint a, b;
+            uint a, b; var picked = cbNet.SelectedItem as Adapter;
             // До 1.18.4 вся сеть записывалась как .1 - .254: это не выбор человека, берём её по-новому
             if (!asked && Net.TryParse(from, out a) && Net.TryParse(to, out b) && ad.Any(x => x.Contains(a) && a == (x.Last - x.First > 1022 ? (x.Ip & 0xFFFFFF00) + 1 : x.First) && b == (x.Last - x.First > 1022 ? (x.Ip & 0xFFFFFF00) + 254 : x.Last))) autoRange = from + "-" + to;
-            Adapter hand = !asked && from + "-" + to != autoRange && Net.TryParse(from, out a) && Net.TryParse(to, out b) ? ad.FirstOrDefault(x => x.Contains(a) && x.Contains(b)) : null;
+            Adapter hand = !asked && from + "-" + to != autoRange && Net.TryParse(from, out a) && Net.TryParse(to, out b) ? ad.Where(x => x.Contains(a) && x.Contains(b)).OrderByDescending(x => picked != null && x.Id == picked.Id).FirstOrDefault() : null;      // адреса подходят двум картам - остаёмся на выбранной
             // Чужая сеть за роутером, вписанная руками во время работы: не трогаем, сканирует человек именно её
             bool far = hand == null && !asked && was.Length > 0 && autoRange != "" && from + "-" + to != autoRange && Net.TryParse(from, out a) && Net.TryParse(to, out b) && b >= a;
             cbNet.Items.Clear(); cbNet.Items.AddRange(ad.Cast<object>().ToArray());
             if (ad.Count == 0) { lbStatus.Text = "Сеть не найдена: подключите кабель или Wi-Fi, адреса подставятся сами"; return; }
             // Сеть, выбранную человеком, не меняем, пока она есть; кнопка "Авто" возвращает ту, через которую идёт интернет
-            int i = hand != null ? ad.IndexOf(hand) : asked ? 0 : Math.Max(0, Array.IndexOf(now, chosen));
+            // Той же карте выдали другой адрес - остаёмся на ней, если только она не потеряла выход в интернет
+            int i = hand != null ? ad.IndexOf(hand) : asked ? 0 : Array.IndexOf(now, chosen);
+            if (i < 0 && picked != null) i = ad.FindIndex(x => x.Id == picked.Id && (x.HasGateway || !picked.HasGateway)); if (i < 0) i = 0;
             cbNet.SelectedIndex = i; UseAdapter(ad[i]);
             string whole = autoRange;
             if (hand != null || far) { tbFrom.Text = from; tbTo.Text = to; }
@@ -648,10 +677,13 @@ namespace KdgNetScanner
         // Компьютер перешёл в другую сеть: с прежней её не сравниваем, слежение начинается с полного сканирования
         void OtherNet()
         {
-            era++; turn++; if (pacing) lbStatus.Text = "Замер скорости остановлен"; paceRun++; Pacing(false); btPace.Enabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
+            era++; turn++; DropAir(); if (pacing) lbStatus.Text = "Замер скорости остановлен"; paceRun++; Pacing(false); btPace.Enabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
             foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
             warned.Clear(); tipsNow = new List<Tip>(); warnRow.Visible = false; CountTips(null); Rebuild();      // предупреждения были о прежней сети
         }
+        void DropAir() { airTurn++; air = null; airTime = DateTime.MinValue; airChosen = ""; airText.Text = ""; airAsk.Visible = airNet.Visible = netPanel.Visible = netSplit.Visible = false; NetCard(); if (tabs.Current == TabAir) CheckAir(); }
+        volatile int airTurn; string lastAir;      // растёт со сменой Wi-Fi, в том числе когда выбрана сеть по кабелю
+        void AirMoved(List<Adapter> ad) { string s = Net.AirSign(ad); if (lastAir != null && s != lastAir) { DropAir(); tipsNow = new List<Tip>(); CountTips(null); } lastAir = s; }
         volatile int turn;      // растёт только со сменой сети. Имени сети мало: можно уйти в другую и вернуться
         volatile int era; int scanEra;      // растёт с каждым сканированием и сменой сети: ответ, начатый раньше, уже не годится
         Adapter scanNet;      // через какую сеть оно идёт: в списке за это время могут выбрать другую
@@ -685,10 +717,20 @@ namespace KdgNetScanner
             Run(ips, true);
         }
 
+        Control[] strips;      // полосы окна снизу вверх
+        /// <summary>Скрытая полоса, когда её показывают, встаёт не на своё место: Windows Forms меняет порядок. Возвращаем.</summary>
+        void Stack()
+        {
+            Control p = tabs.Parent; if (p == null) return; int[] at = strips.Select(c => p.Controls.GetChildIndex(c)).ToArray();
+            if (Enumerable.Range(1, at.Length - 1).All(i => at[i] > at[i - 1])) return;
+            p.SuspendLayout(); foreach (Control c in strips) p.Controls.SetChildIndex(c, p.Controls.Count - 1); p.ResumeLayout(true);
+        }
+
         void ShowTab()
         {
             int t = tabs.Current;
-            list.Visible = t < TabBlue; bluePanel.Visible = t == TabBlue; plugPanel.Visible = t == TabPlug; shotPane.Visible = t == TabShots; airPanel.Visible = t == TabAir; tabNote.Visible = t == TabAir || t == TabWire; ShareLook();
+            list.Visible = t < TabBlue; bluePanel.Visible = t == TabBlue; plugPanel.Visible = t == TabPlug; shotPane.Visible = t == TabShots; airPanel.Visible = t == TabAir; netPanel.Visible = netSplit.Visible = t == TabAir && air != null && air.Count > 0; tabNote.Visible = t == TabAir || t == TabWire; Stack(); ShareLook();
+            if (card.Key != null && (card.Key is Device ? t >= TabBlue : t != cardTab)) HideCard();
             Rebuild();
             if (t == TabPlug) ShowPlugs();
             if (t == TabShots) shotPane.Reload(false);
@@ -712,12 +754,12 @@ namespace KdgNetScanner
         void CheckAir()
         {
             if (airBusy) return;
-            airBusy = true; airGo.Enabled = false; AirSay("Слушаю эфир Wi-Fi, от 10 до 20 секунд...");
+            airBusy = true; airGo.Enabled = false; AirSay("Слушаю эфир Wi-Fi, от 10 до 20 секунд..."); int at = airTurn;
             new Thread(() =>
             {
                 List<Bss> found = null; string on = "", err = "";
                 try { found = Air.Listen(out on, out err); } catch (Exception ex) { err = ex.Message; }
-                Ui(() => { airBusy = false; airGo.Enabled = true; FillAir(found, on, err); });
+                Ui(() => { airBusy = false; airGo.Enabled = true; if (at == airTurn) FillAir(found, on, err); else if (tabs.Current == TabAir) CheckAir(); });      // пока слушали, компьютер перешёл в другую сеть
             }) { IsBackground = true, Name = "wifi" }.Start();
         }
 
@@ -725,8 +767,8 @@ namespace KdgNetScanner
         {
             bool ok = err == "" && found != null;
             air = ok ? found : null; airTime = DateTime.Now;
-            airAsk.Visible = airNet.Visible = ok;
-            if (!ok) { AirSay(err); return; }
+            airAsk.Visible = airNet.Visible = ok; netPanel.Visible = netSplit.Visible = ok && found.Count > 0 && tabs.Current == TabAir; Stack();
+            if (!ok) { NetCard(); AirSay(err); return; }
             string own = airChosen != "" && found.Any(b => b.Ssid == airChosen) ? airChosen
                 : Air.Own(found, on, devices.Where(d => d.Online).Select(d => Net.ParseMac(d.Mac)).Where(m => m != null).Select(m => m.Aggregate(0UL, (a, x) => a << 8 | x)));
             airFill = true;
@@ -748,12 +790,34 @@ namespace KdgNetScanner
             airPanel.Height = airTop.Height + Math.Min(need, Math.Max((int)(60 * k), ClientSize.Height / 3));
         }
 
+        // Карточка сети: точка та же, если тот же её адрес; канал мог смениться
+        void NetCard()
+        {
+            Bss old = card.Key as Bss; if (old == null) return; Bss now = air == null ? null : air.Where(b => b.Mac == old.Mac).OrderBy(b => b.Mhz != old.Mhz).FirstOrDefault();
+            if (now != null) FillCard(now); else HideCard();
+        }
+
+        void ShowNets()
+        {
+            if (air == null) return; string own = airNet.SelectedItem as string ?? "";
+            netLinks.Clear(); netList.BeginUpdate(); netList.Items.Clear();
+            foreach (Bss b in Bss.Sorted(air, own, netCol, netDown))
+            {
+                Bss x = b; var it = new ListViewItem(Enumerable.Range(0, Bss.Heads.Length).Select(i => x.Cell(i)).ToArray()) { Tag = b };
+                if (own != "" && b.Ssid == own) { it.BackColor = Theme.Mix(netList.BackColor, TabColor.Get(TabAir), 0.4); it.ForeColor = Theme.On(it.BackColor); }
+                netList.Items.Add(netLinks.Mark(it));
+            }
+            netList.EndUpdate(); NetCard();
+            netHead.Text = "Сети Wi-Fi вокруг: " + air.Count + ". " + (own == "" ? "" : "Цветом выделена сеть из списка \"Ваша сеть\". ") + "Пустая ячейка: данных нет.";
+            if (!netMoved) netPanel.Height = netHead.Height + Math.Min((int)((28 + 19 * air.Count + 20) * k), Math.Max((int)(110 * k), ClientSize.Height / 3));
+        }
+
         void ShowAir()
         {
-            if (air == null) return;
-            List<Bss> copy = air.Select(b => new Bss { Ssid = b.Ssid, Mac = b.Mac, Rssi = b.Rssi, Mhz = b.Mhz, Lo = b.Lo, Hi = b.Hi, Load = b.Load, Allowed = b.Allowed }).ToList();
+            if (air == null) return; ShowNets();
+            List<Bss> copy = air.Select(b => b.Copy()).ToList();
             string s = airNet.SelectedIndex < 0 ? "" : Air.Advise(copy, airNet.SelectedItem as string ?? "");
-            AirSay(s == "" ? "Слышно точек Wi-Fi: " + Air.Radios(air).Count + ". Какая сеть ваша, понять не удалось: выберите её в списке \"Ваша сеть\"."
+            AirSay(s == "" ? Air.Silent(air, airNet.SelectedItem as string ?? "")
                 : s + (s.Contains("переключите") && airNet.Items.Count > 1 ? "\r\n\r\nЕсли в доме несколько своих сетей, меняйте канал у одной, а потом нажмите \"Проверить каналы\" снова: иначе обе могут оказаться на одном канале." : "") + "\r\n\r\nПроверено в " + Dates.Time(airTime) + " с места, где стоит этот компьютер. Обстановка меняется: если рядом появятся новые мощные сети Wi-Fi или соседи сменят канал, проверьте ещё раз. Канал меняют в настройках роутера или точки доступа.");
         }
 
@@ -808,9 +872,9 @@ namespace KdgNetScanner
             blueHead.Text = "Bluetooth: ищу устройства рядом, около 12 секунд...";
             new Thread(() =>
             {
-                List<BtItem> found = null; string err = "";
-                try { if (Bt.Available()) found = Bt.Scan(); } catch (Exception ex) { err = ex.Message; }
-                Ui(() => { blueBusy = false; FillBlue(found, err); });
+                List<BtItem> found = null; string err = "", own = "";
+                try { if (Bt.Available()) { own = Bt.Own(); found = Bt.Scan(); } } catch (Exception ex) { err = ex.Message; }
+                Ui(() => { blueOwn = own; blueBusy = false; FillBlue(found, err); });
             }) { IsBackground = true, Name = "bluetooth" }.Start();
         }
 
@@ -834,7 +898,7 @@ namespace KdgNetScanner
                 Ui(() =>
                 {
                     blueBusy = false;
-                    if (m != "") { asked[x.Address] = m; x.Guess = m; ShowBlueRows(); }
+                    if (m != "") { asked[x.Address] = m; x.Guess = m; } Bt.Tell(x); ShowBlueRows();
                     blueHead.Text = m != "" ? "Bluetooth: " + Macs.Show(x.AddressText) + " ответило, модель: " + m : "Bluetooth: " + Macs.Show(x.AddressText) + " не ответило. Разблокируйте устройство рядом с компьютером, обновите список и спросите ещё раз.";
                 });
             }) { IsBackground = true, Name = "bluetooth model" }.Start();
@@ -851,7 +915,7 @@ namespace KdgNetScanner
             if (scanner == null) { if (Twins()) SaveList(); } else ShowBlueRows();
             blueHead.Text = err != "" ? "Bluetooth: ошибка. " + err
                 : found == null ? NoBlue(Bt.HasModule(Bt.Modules()))
-                : "Bluetooth рядом: " + found.Count + ". Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.";
+                : "Bluetooth рядом: " + found.Count + ". " + (blueOwn == "" ? "" : "Модуль этого компьютера: Bluetooth " + blueOwn + ". ") + "Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.";
         }
 
         static string NoBlue(bool module)
@@ -860,26 +924,41 @@ namespace KdgNetScanner
                 : "Модуль Bluetooth не обнаружен. Чтобы видеть устройства Bluetooth, нужен компьютер с ним или USB-адаптер Bluetooth.";
         }
 
-        // Приёмники беспроводных мышей, клавиатур, геймпадов: вставленные в этот ПК, ответ сразу
+        // Всё, что вставлено в USB этого компьютера. Обычно миллисекунды, но неисправный разветвитель может молчать долго, поэтому не в потоке окна
+        List<UsbItem> lastPlugs = new List<UsbItem>(); bool plugBusy;
         void ShowPlugs()
         {
-            List<string[]> l; string err = "";
-            try { l = Receivers.List(); } catch (Exception ex) { l = new List<string[]>(); err = ex.Message; }
-            plugs.BeginUpdate(); plugs.Items.Clear();
-            foreach (string[] r in l) plugs.Items.Add(new ListViewItem(r.Select((s, i) => i == 0 && s != "(без названия)" ? s : Lang.T(s)).ToArray()));
-            plugs.EndUpdate();
+            if (plugBusy) return; plugBusy = true;
+            new Thread(() =>
+            {
+                List<UsbItem> l; string err = ""; try { l = Receivers.All(); } catch (Exception ex) { l = new List<UsbItem>(); err = ex.Message; }
+                Ui(() => { plugBusy = false; FillPlugs(l, err); });
+            }) { IsBackground = true, Name = "usb" }.Start();
+        }
+        void FillPlugs(List<UsbItem> l, string err)
+        {
+            lastPlugs = l; plugLinks.Clear(); plugs.BeginUpdate(); plugs.Items.Clear();
+            foreach (UsbItem u in l)
+            {
+                ListViewItem it = plugLinks.Mark(new ListViewItem(new[] { u.NameText, u.WhatText, u.Maker, Lang.T(u.Version), Lang.T(u.RateText), u.Code }) { Tag = u });
+                if (u.Slow) it.SubItems[4].ForeColor = Theme.Warm;
+                plugs.Items.Add(it);
+            }
+            plugs.EndUpdate(); UsbItem old = card.Key as UsbItem, now = old == null ? null : l.FirstOrDefault(u => u.Code == old.Code && u.Serial == old.Serial && u.Driver == old.Driver);
+            if (now != null) FillCard(now); else if (old != null) HideCard();
             tabs.Count(TabPlug, l.Count);
             plugHead.Text = err != "" ? "Не удалось прочитать список USB. " + err
-                : (l.Count == 0 ? "Приёмников в этом компьютере нет. " : "") + "Мыши, клавиатуры, геймпады и гарнитуры, которые работают не по Bluetooth, а через свой приёмник. Видны только приёмники, вставленные в этот компьютер.";
+                : "Подключено к USB этого компьютера: " + l.Count + "." + (l.Any(u => u.Slow) ? " Работают медленнее, чем умеют: " + l.Count(u => u.Slow) + "." : "");
         }
 
         void ShowBlueRows()
         {
-            blue.BeginUpdate();
+            blueLinks.Clear(); blue.BeginUpdate();
             blue.Items.Clear();
             foreach (BtItem x in lastBlue)
-                blue.Items.Add(new ListViewItem(new[] { x.Name == "" ? Lang.T("(без имени)") : x.Name, Lang.T(Kind.Up(x.Guess)), x.Maker, Lang.T(x.SignalText), Lang.T(x.StateText), x.Twin == "" ? "" : Lang.T("вероятно,") + " " + x.Twin, Macs.Show(x.AddressText) }) { Tag = x });
-            blue.EndUpdate();
+                blue.Items.Add(blueLinks.Mark(new ListViewItem(new[] { x.Name == "" ? Lang.T("(без имени)") : x.Name, Lang.T(Kind.Up(x.Guess)), x.Maker, Lang.T(x.Version), Lang.T(x.SignalText), Lang.T(x.StateText), x.Twin == "" ? "" : Lang.T("вероятно,") + " " + x.Twin, Macs.Show(x.AddressText) }) { Tag = x }));
+            blue.EndUpdate(); BtItem old = card.Key as BtItem, now = old == null ? null : lastBlue.FirstOrDefault(x => x.Address == old.Address);
+            if (now != null) FillCard(now); else if (old != null) HideCard();
         }
 
         void Run(List<uint> ips, bool range)
@@ -1289,6 +1368,10 @@ namespace KdgNetScanner
         ListViewItem MakeItem(int i)
         {
             if (i >= rows.Count) return new ListViewItem(new string[ColNames.Length]);
+            return rows[i].Share != null ? Line(i) : deviceLinks.Mark(Line(i), i);
+        }
+        ListViewItem Line(int i)
+        {
             Row r = rows[i]; Device d = r.D;
             ListViewItem it;
             if (r.Share != null)
@@ -1352,6 +1435,34 @@ namespace KdgNetScanner
                     if (sel.Contains(Tuple.Create(rows[i].D, rows[i].Share))) list.SelectedIndices.Add(i);
             list.EndUpdate();
             list.Invalidate();
+            Device shown = card.Key as Device; if (shown != null) { if (rows.Any(r => r.D == shown)) FillCard(shown); else HideCard(); }
+        }
+
+        // ---------- карточка устройства ----------
+        /// <summary>Щёлкнули по строке. Закрытую человеком карточку открывает снова только сама ссылка.</summary>
+        void OpenCard(object key, bool link)
+        {
+            if (key == null || cardShut && !link) return; cardShut = false; cardTab = tabs.Current; FillCard(key);
+            if (card.Visible) return; card.Height = Math.Min(card.Height, Math.Max((int)(120 * k), ClientSize.Height / 2));
+            card.Visible = cardSplit.Visible = true; Stack();
+            if (key is Device && list.FocusedItem != null) list.EnsureVisible(list.FocusedItem.Index);      // карточка могла закрыть нижнюю строку
+        }
+        // Открыта ли карточка, говорит Key: в трее Visible ложно и у открытой
+        void HideCard() { card.Visible = cardSplit.Visible = false; card.Key = null; }
+        void FillCard(object key)
+        {
+            Device d = key as Device; BtItem b = key as BtItem; Bss w = key as Bss; UsbItem u = key as UsbItem;
+            if (d != null) card.Put(d, d.CustomName != "" ? d.CustomName + ", " + d.IpText : d.HostName != "" ? d.HostName + ", " + d.IpText : d.IpText, Story.Of(d));
+            else if (b != null) card.Put(b, b.Name == "" ? Lang.T("(без имени)") : b.Name, Story.Of(b));
+            else if (w != null) card.Put(w, w.Cell(0), Story.Of(w));
+            else if (u != null) card.Put(u, u.NameText, Story.Of(u));
+        }
+        /// <summary>Открытая карточка идёт за выбранной строкой: таблицу листают и стрелками.</summary>
+        void FollowCard(ListView v)
+        {
+            if (!card.Visible || !v.Focused || v.SelectedIndices.Count != 1) return; int i = v.SelectedIndices[0];
+            object key = v != list ? v.Items[i].Tag : i < rows.Count && rows[i].Share == null ? rows[i].D : null;
+            if (key != null && !ReferenceEquals(key, card.Key)) { cardTab = tabs.Current; FillCard(key); }
         }
 
         // Подсказка на всей строке: полный текст ячейки, если он не поместился, и догадка, что это за устройство
@@ -1424,6 +1535,7 @@ namespace KdgNetScanner
             if (speed && r.D.Checked) return Lang.T(SpeedTip(r.D));
             string hint = Kind.Hint(r.D);
             if (r.D.NeedLogin) hint += (hint == "" ? "" : "\n") + "Общие папки закрыты: чтобы увидеть даже их список, нужны имя и пароль от этого устройства.";
+            if (list.Cursor == Cursors.Hand) return Lang.T("Щёлкните, чтобы увидеть всё об этом устройстве");
             return string.Join("\n", new[] { cut, Lang.T(r.D.IpText + ": " + r.D.StateText), Lang.T(hint) }.Where(z => z != "").ToArray());
         }
 
@@ -1431,17 +1543,22 @@ namespace KdgNetScanner
         void AskByClick(MouseEventArgs e)
         {
             if (e.Button != MouseButtons.Left || Control.ModifierKeys != Keys.None) return;
+            Device d = MarkAt(e.Location); if (d == null) return;
+            var m = new ContextMenuStrip(); AddYesNo(m.Items, d);
+            Theme.Apply(m); m.Show(list, e.Location);
+        }
+        /// <summary>У какого устройства под мышью знак вопроса.</summary>
+        Device MarkAt(Point e)
+        {
             ListViewItem it = list.GetItemAt(e.X, e.Y);
-            if (it == null || it.Index >= rows.Count || rows[it.Index].Share != null || !rows[it.Index].D.Doubt) return;
+            if (it == null || it.Index >= rows.Count || rows[it.Index].Share != null || !rows[it.Index].D.Doubt) return null;
             Rectangle c = it.SubItems[10].Bounds; string s = it.SubItems[10].Text; s = s.Substring(0, s.IndexOf('?') + 1);      // до знака вопроса включительно
             const TextFormatFlags tf = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
             int w = TextRenderer.MeasureText(s, list.Font, Size.Empty, tf).Width, q = TextRenderer.MeasureText("?", list.Font, Size.Empty, tf).Width;
             int at = c.Left + (int)(6 * k) + w;      // правый край знака
-            if (c.Width <= 0 || at > c.Right - (int)(2 * k) || !c.Contains(e.Location)) return;      // столбец скрыт или знак обрезан - не видно, не щёлкаем
-            if (e.X < at - q - (int)(4 * k) || e.X > at + (int)(6 * k)) return;
-            Device d = rows[it.Index].D;
-            var m = new ContextMenuStrip(); AddYesNo(m.Items, d);
-            Theme.Apply(m); m.Show(list, e.Location);
+            if (c.Width <= 0 || at > c.Right - (int)(2 * k) || !c.Contains(e)) return null;      // столбец скрыт или знак обрезан - не видно, не щёлкаем
+            if (e.X < at - q - (int)(4 * k) || e.X > at + (int)(6 * k)) return null;
+            return rows[it.Index].D;
         }
 
         /// <summary>Модель iPhone или iPad: спросить по Bluetooth у тех, кто рядом (только по нажатию). Связать ответ со строкой сети сам сканер не может:
@@ -1628,6 +1745,7 @@ namespace KdgNetScanner
             bool many = Selected().Count > 1;
             if (row.Share != null) { string s = row.Share; m.Add(Item("Открыть папку " + s, delegate { OpenShare(d, s); }, "Enter")); m.Add(new ToolStripSeparator()); }
 
+            if (!many && row.Share == null) m.Add(Item("Всё об этом устройстве", delegate { OpenCard(d, true); }));
             ToolStripMenuItem inv = Item("Расследовать: что это?", delegate { Investigate(); }, "F3"); inv.Enabled = scanner == null; m.Add(inv);
             if (!many && d.Doubt) AddYesNo(m, d);
             if (!many && (d.Answered ? (d.Brand == "Apple" || d.Brand == "") && d.Model == "" && (d.What == "Смартфон" || d.What == "Планшет") : System.Text.RegularExpressions.Regex.IsMatch(Kind.Guess(d), "iPhone|iPad"))) m.Add(Item("Узнать модель по Bluetooth...", delegate { AskApple(d); }));
@@ -1969,7 +2087,7 @@ namespace KdgNetScanner
                 case Keys.Control | Keys.D1: case Keys.Control | Keys.D2: case Keys.Control | Keys.D3: case Keys.Control | Keys.D4: case Keys.Control | Keys.D5: case Keys.Control | Keys.D6: tabs.Current = (key & Keys.KeyCode) - Keys.D1; return true;
                 case Keys.F5: if (scanner == null) StartScan(); return true;
                 case Keys.Escape:
-                    if (tbFilter.Focused && tbFilter.Text != "") tbFilter.Text = ""; else StopScan();
+                    if (tbFilter.Focused && tbFilter.Text != "") tbFilter.Text = ""; else if (scanner == null && card.Visible) { cardShut = true; HideCard(); } else StopScan();
                     return true;
                 case Keys.Control | Keys.S: DoExport(); return true;
                 case Keys.Control | Keys.D: CompareScans(); return true;

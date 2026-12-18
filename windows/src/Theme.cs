@@ -79,6 +79,9 @@ namespace KdgNetScanner
             return to;
         }
 
+        /// <summary>Синий цвет ссылки, читаемый на этом фоне.</summary>
+        public static Color Link(Color bg) { return SystemInformation.HighContrast ? SystemColors.HotTrack : Read(Best(bg).R > 128 ? Color.FromArgb(110, 180, 255) : Color.FromArgb(0, 90, 200), bg, 4.5); }
+
         // ---------- применение к окну ----------
         class Was { public Color Back, Fore; public BorderStyle Border; public FlatStyle Flat; public bool Visual, Grid; }
         static readonly ConditionalWeakTable<Control, Was> was = new ConditionalWeakTable<Control, Was>();
@@ -135,7 +138,7 @@ namespace KdgNetScanner
         public static void Words(Control c)
         {
             bool first = Hook(c);
-            if (!(c is TextBoxBase) && !(c is ListControl) && !(c is NumericUpDown))
+            if (!(c is TextBoxBase) && !(c is ListControl) && !(c is NumericUpDown) && !ReferenceEquals(c.Tag, Raw))
             {
                 c.Text = Lang.T(c.Text);
                 if (first && !(c is LinkLabel)) c.TextChanged += Again;      // надпись, которую программа меняет потом; у ссылок места ссылок считает сам код
@@ -557,7 +560,7 @@ namespace KdgNetScanner
                 e.Graphics.Restore(was);
                 x = ic.Left + z.Width + 1;
             }
-            if (x < r.Right) TextRenderer.DrawText(e.Graphics, e.SubItem.Text, v.Font, new Rectangle(x, r.Top, r.Right - x - 2, r.Height), sel ? Theme.SelectText : it.ForeColor, Flags | Theme.Dir(e.SubItem.Text));
+            if (x < r.Right) TextRenderer.DrawText(e.Graphics, e.SubItem.Text, it.UseItemStyleForSubItems ? v.Font : e.SubItem.Font, new Rectangle(x, r.Top, r.Right - x - 2, r.Height), sel ? Theme.SelectText : it.UseItemStyleForSubItems ? it.ForeColor : e.SubItem.ForeColor, Flags | Theme.Dir(e.SubItem.Text));
         }
     }
 
