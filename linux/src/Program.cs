@@ -29,8 +29,9 @@ namespace KdgNetScanner
         /// <summary>Эфир без окна: KDG_Gold_Scanner /wifi</summary>
         static int Wifi_()
         {
-            string on, err; WifiLink w = Air.Linked(); List<Bss> l = Air.Listen(out on, out err); if (err != "") Out(err); if (w != null) Out("connected: " + w.Ssid + ", " + w.Quality + "%, down " + w.Down + ", up " + w.Up + " Mbit/s");
-            if (l != null) { foreach (Bss b in l.OrderByDescending(x => x.Rssi)) Out(Macs.Show(Air.MacText(b.Mac)) + " | " + b.Ssid + " | channel " + b.Channel + " | " + b.Wide + " MHz | " + b.Rssi + " | load " + b.Load + " | " + b.Lo + "-" + b.Hi); Out(Air.Advise(l, on)); }
+            string on, err; WifiLink w = Air.Linked(); List<Bss> l = Air.Listen(out on, out err); if (err != "") Out(err); if (w != null) Console.WriteLine("connected: " + w.Ssid + ", " + (w.Quality < 0 ? "?" : w.Quality + "") + "%, down " + w.Down + ", up " + w.Up + " Mbit/s");
+            if (l != null) { foreach (Bss b in Bss.Sorted(l, "", -1, false)) Console.WriteLine(string.Join(" | ", Enumerable.Range(0, Bss.Heads.Length).Select(c => b.Cell(c))));      // имя сети - чужой текст, не переводится
+ Out(Air.Advise(l, on)); }
             return 0;
         }
 

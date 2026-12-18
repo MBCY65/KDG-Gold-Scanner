@@ -178,7 +178,7 @@ namespace KdgNetScanner
             foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
             {
                 string d = "/sys/class/net/" + ni.Name + "/"; if (!Directory.Exists(d + "device") || File1(d + "operstate") != "up") continue;
-                var n = new Nic { Name = ni.Name, Model = Model(d), Wired = !Directory.Exists(d + "wireless"), Speed = Num(d + "speed"), Packets = Num(d + "statistics/rx_packets"), Errors = Num(d + "statistics/rx_errors") };
+                var n = new Nic { Name = ni.Name, Model = Model(d), Wired = !Net.OnAir(ni), Speed = Num(d + "speed"), Packets = Num(d + "statistics/rx_packets"), Errors = Num(d + "statistics/rx_errors") };
                 if (n.Wired) { n.Half = n.Speed > 0 && File1(d + "duplex") == "half"; Limits(n, Tool.Run("ethtool", ni.Name, 3000)); }
                 var p = ni.GetIPProperties(); var u = p.UnicastAddresses.FirstOrDefault(x => x.Address.AddressFamily == AddressFamily.InterNetwork); if (u != null) { n.Ip = Net.ToUint(u.Address); n.Mask = Net.ToUint(u.IPv4Mask); }
                 var g = p.GatewayAddresses.FirstOrDefault(x => x.Address.AddressFamily == AddressFamily.InterNetwork && !x.Address.Equals(IPAddress.Any)); if (g != null) n.Gateway = Net.ToUint(g.Address);

@@ -15,10 +15,11 @@ namespace KdgNetScanner
 {
     static class Words
     {
+        public const string Raw = "raw";      // чужое имя, например сети Wi-Fi: не переводится
         public static void Start(Application app)
         {
             if (Lang.Code == "ru") return;
-            TextBlock.TextProperty.Changed.AddClassHandler<TextBlock>((t, e) => { string s = e.NewValue as string; if (Russian(s)) t.SetCurrentValue(TextBlock.TextProperty, Lang.T(s)); });
+            TextBlock.TextProperty.Changed.AddClassHandler<TextBlock>((t, e) => { string s = e.NewValue as string; if (Russian(s) && !t.Classes.Contains(Raw)) t.SetCurrentValue(TextBlock.TextProperty, Lang.T(s)); });
             Run.TextProperty.Changed.AddClassHandler<Run>((t, e) => { string s = e.NewValue as string; if (Russian(s)) t.SetCurrentValue(Run.TextProperty, Lang.T(s)); });
             Window.TitleProperty.Changed.AddClassHandler<Window>((t, e) => { string s = e.NewValue as string; if (Russian(s)) t.SetCurrentValue(Window.TitleProperty, Lang.T(s)); });
             // Иврит: окна справа налево целиком; таблицы, карта и адреса остаются слева направо (Left)

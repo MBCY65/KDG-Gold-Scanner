@@ -42,6 +42,8 @@ namespace KdgNetScanner
             Color soft = Rgb(230, 230, 230), dark = Rgb(20, 20, 20), best = Contrast(soft, c) >= Contrast(dark, c) ? soft : dark;
             return Contrast(best, c) >= 7 ? best : Contrast(Colors.White, c) >= Contrast(Colors.Black, c) ? Colors.White : Colors.Black;
         }
+        /// <summary>Синий цвет ссылки, читаемый на этом фоне.</summary>
+        public static Color Link(Color on) { return Read(Best(on).R > 128 ? Rgb(110, 180, 255) : Rgb(0, 90, 200), on, 4.5); }
         static Color Read(Color c, Color on, double need)
         {
             Color to = Contrast(Colors.White, on) >= Contrast(Colors.Black, on) ? Colors.White : Colors.Black;

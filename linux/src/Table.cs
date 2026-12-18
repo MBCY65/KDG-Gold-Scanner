@@ -23,6 +23,16 @@ namespace KdgNetScanner
         /// <summary>Фон строки; null - обычный.</summary>
         protected virtual Color? Fill(T d) { return null; }
         protected virtual Color Ink(T d) { Color? f = Fill(d); return f == null ? Look.Text : Look.Best(f.Value); }
+        protected virtual Color CellInk(T d, int c, Color usual) { return usual; }
+        // Первый столбец как ссылка: синий, под мышью подчёркнут. Щелчок по строке открывает карточку; второе слово - щёлкнули ли по самой ссылке
+        public bool Links; public event Action<T, bool> Linked; T hot;
+        protected virtual bool IsLink(T d) { return Links; }
+        T LinkAt(Point p)
+        {
+            T d = Links ? RowAt(p) : null; if (d == null || !IsLink(d)) return null; double at = -Side.Value; foreach (int c in Shown) { if (c == 0) break; at += Widths[c]; }
+            double from = at + LinkPad; return p.X >= from && p.X <= Math.Min(at + Widths[0], from + Width(Text(d, 0), false)) ? d : null;
+        }
+        protected virtual double LinkPad { get { return 6; } }
         /// <summary>Рисунок в начале ячейки; возвращает отступ для текста.</summary>
         protected virtual double Lead(DrawingContext g, double x, double y, T d, int c) { return 6; }
         public double[] Widths; public bool CanSort = true;
@@ -87,7 +97,7 @@ namespace KdgNetScanner
                         if (x + cw > 0 && x < w)
                         {
                             double pad = Lead(g, x, y, d, c);
-                            string s = Text(d, c); if (!string.IsNullOrEmpty(s)) { FormattedText t = Say(s, false, text, cw - pad - 4); using (g.PushClip(new Rect(x, y, cw - 1, Row))) g.DrawText(t, new Point(x + pad, y + (Row - t.Height) / 2)); }
+                            string s = Text(d, c); if (!string.IsNullOrEmpty(s)) { bool link = c == 0 && Links && IsLink(d); FormattedText t = Say(s, false, on ? text : link ? Look.Link(fill ?? Look.Back) : CellInk(d, c, text), cw - pad - 4); if (link && d == hot) t.SetTextDecorations(TextDecorations.Underline); using (g.PushClip(new Rect(x, y, cw - 1, Row))) g.DrawText(t, new Point(x + pad, y + (Row - t.Height) / 2)); }
                             g.DrawLine(line, new Point(Math.Round(x + cw) - 0.5, y), new Point(Math.Round(x + cw) - 0.5, y + Row));
                         }
                         x += cw;
@@ -168,7 +178,7 @@ namespace KdgNetScanner
             if (d != null && shift && Current != null) { int a = Rows.IndexOf(Current), b = Rows.IndexOf(d); if (!ctrl) Picked.Clear(); for (int i = Math.Min(a, b); i <= Math.Max(a, b); i++) Picked.Add(Rows[i]); }
             else if (d != null && ctrl) { if (!Picked.Remove(d)) Picked.Add(d); Current = d; }
             else { Picked.Clear(); if (d != null) Picked.Add(d); Current = d; }
-            InvalidateVisual(); if (left && d != null && Clicked != null) Clicked(d); if (left && d != null && e.ClickCount == 2 && Activated != null) Activated();
+            InvalidateVisual(); if (left && d != null && Clicked != null) Clicked(d); if (left && d != null && !ctrl && !shift && e.ClickCount == 1 && Linked != null) Linked(d, LinkAt(p) != null); if (left && d != null && e.ClickCount == 2 && Activated != null) Activated();
         }
         protected override void OnPointerMoved(PointerEventArgs e)
         {
@@ -176,8 +186,10 @@ namespace KdgNetScanner
             if (sizing >= 0) { Widths[sizing] = Math.Max(30, sizeWas + p.X - sizeFrom); Bars(Bounds.Size); InvalidateVisual(); return; }
             bool act = ActCol >= 0 && p.Y < Head && ActAt().Contains(p);
             if (act != actOver) { actOver = act; ToolTip.SetTip(this, act ? Lang.T(ActHint) : null); ToolTip.SetIsOpen(this, act); }
-            Cursor = act ? Hand : p.Y < Head && Edge(p.X) >= 0 ? SizeWE : Arrow;
+            T link = act ? null : LinkAt(p); if (link != hot) { hot = link; InvalidateVisual(); }
+            Cursor = act || link != null ? Hand : p.Y < Head && Edge(p.X) >= 0 ? SizeWE : Arrow;
         }
+        protected override void OnPointerExited(PointerEventArgs e) { base.OnPointerExited(e); if (hot != null) { hot = null; InvalidateVisual(); } }
         protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); if (sizing < 0) return; sizing = -1; e.Pointer.Capture(null); if (Resized != null) Resized(); }
         protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
         {
@@ -195,8 +207,10 @@ namespace KdgNetScanner
                 case Key.Enter: if (Current != null && Activated != null) Activated(); e.Handled = true; return;
                 default: return;
             }
-            Pick(Math.Max(0, Math.Min(Rows.Count - 1, i))); e.Handled = true;
+            Pick(Math.Max(0, Math.Min(Rows.Count - 1, i))); if (Linked != null && Followed != null && Followed()) Linked(Current, true); e.Handled = true;
         }
+        /// <summary>Карточка открыта: идёт за стрелками.</summary>
+        public Func<bool> Followed;
         /// <summary>Выделить одну строку и показать её.</summary>
         public void Pick(int i)
         {
@@ -220,6 +234,8 @@ namespace KdgNetScanner
         protected override string[] Heads { get { return Names; } }
         protected override int[] Order { get { return OnScreen; } }
         protected override string Text(Device d, int c) { return Cell(d, c); }
+        protected override bool IsLink(Device d) { return Links && !(d is Folder); }
+        protected override double LinkPad { get { return 32; } }
         protected override Color? Fill(Device d) { return d.IsNew ? Look.NewRow : (Color?)null; }
         protected override Color Ink(Device d) { var f = d as Folder; if (f != null) return f.Closed ? Look.Muted : Look.Text; return d.IsNew ? Look.NewText : !d.Online && d.Checked ? Look.Muted : Look.Text; }
         protected override double Lead(DrawingContext g, double x, double y, Device d, int c) 

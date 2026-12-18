@@ -18,13 +18,18 @@ namespace KdgNetScanner
     public static partial class Bt
     {
         public const string Off = "Bluetooth на этом компьютере выключен. Включить его можно в настройках системы.", NoModule = "Модуль Bluetooth не обнаружен. Чтобы видеть устройства Bluetooth, нужен компьютер с ним или USB-адаптер Bluetooth.", NoTools = "Служба Bluetooth не отвечает. Скорее всего, не установлен пакет bluez или его служба остановлена.";
+        /// <summary>Версия модуля этого компьютера. Её сообщает только новая служба BlueZ; пусто - неизвестна.</summary>
+        public static string Own = "";
         static bool HasModule() { try { return Directory.Exists("/sys/class/bluetooth") && Directory.EnumerateFileSystemEntries("/sys/class/bluetooth", "hci*").Any(); } catch (IOException) { return false; } }
 
         static List<Dictionary<string, object>> Objects(string kind)
         {
             string s = Tool.Run("busctl", "--system --timeout=5 call org.bluez / org.freedesktop.DBus.ObjectManager GetManagedObjects", 7000); if (s == "") return null;
             var all = new BusText(s).Next() as Dictionary<string, object>; if (all == null) return null;
-            return all.Values.OfType<Dictionary<string, object>>().Where(o => o.ContainsKey(kind)).Select(o => o[kind]).OfType<Dictionary<string, object>>().ToList();
+            return all.Values.OfType<Dictionary<string, object>>().Where(o => o.ContainsKey(kind)).Select(o =>
+            {
+                var d = o[kind] as Dictionary<string, object>; object e; var power = o.TryGetValue("org.bluez.Battery1", out e) ? e as Dictionary<string, object> : null; if (d != null && power != null && power.TryGetValue("Percentage", out e)) d["Percentage"] = e; return d;
+            }).Where(d => d != null).ToList();
         }
         static string Text(Dictionary<string, object> o, string k) { object e; return o.TryGetValue(k, out e) ? e as string ?? "" : ""; }
         static bool Yes(Dictionary<string, object> o, string k) { return Text(o, k) == "true"; }
@@ -35,6 +40,7 @@ namespace KdgNetScanner
         {
             why = ""; if (!HasModule()) { why = NoModule; return null; }
             List<Dictionary<string, object>> on = Objects("org.bluez.Adapter1"); if (on == null) { why = NoTools; return null; } if (!on.Any(a => Yes(a, "Powered"))) { why = Off; return null; }
+            Own = on.Where(a => Yes(a, "Powered")).Select(a => Core(Num(a, "Version"))).FirstOrDefault(v => v != "") ?? "";
             // Уровень сигнала служба сообщает, только пока кто-то ищет, поэтому читаем список, не останавливая поиск
             List<Dictionary<string, object>> l;
             try
@@ -48,11 +54,11 @@ namespace KdgNetScanner
             foreach (Dictionary<string, object> o in l)
             {
                 byte[] mac = KdgNetScanner.Net.ParseMac(Text(o, "Address")); if (mac == null) continue; bool here = o.ContainsKey("RSSI"), known = Yes(o, "Paired") || Yes(o, "Connected"); if (!here && !known) continue;      // слышали когда-то раньше
-                BtItem x = Get(all, mac.Aggregate(0UL, (a, b) => a << 8 | b)); x.Connected = Yes(o, "Connected"); x.Paired = Yes(o, "Paired"); int rssi = here ? (int)Num(o, "RSSI") : -127; string name = Text(o, "Name"); uint cls = (uint)Num(o, "Class");
+                BtItem x = Get(all, mac.Aggregate(0UL, (a, b) => a << 8 | b)); x.Connected = Yes(o, "Connected"); x.Paired = Yes(o, "Paired"); if (x.Connected && o.ContainsKey("Percentage")) x.Battery = (int)Num(o, "Percentage"); int rssi = here ? (int)Num(o, "RSSI") : -127; string name = Text(o, "Name"); uint cls = (uint)Num(o, "Class");
                 if (name.Replace("-", "").Replace(":", "").Equals(Text(o, "Address").Replace(":", ""), StringComparison.OrdinalIgnoreCase)) name = ""; if (cls != 0) x.Guess = ByClass(cls);
                 object e; List<ushort> ids = o.TryGetValue("UUIDs", out e) && e is List<object> ? Short(((List<object>)e).OfType<string>()) : new List<ushort>(); bool told = false; var firms = o.TryGetValue("ManufacturerData", out e) ? e as Dictionary<string, object> : null;
                 if (firms != null) foreach (KeyValuePair<string, object> m in firms) { ushort firm; var d = m.Value as List<object>; if (d == null || !ushort.TryParse(m.Key, out firm)) continue; told = true; Hear(x, rssi, name, firm, d.Select(v => byte.Parse((string)v)).ToArray(), ids); }
-                if (!told) Hear(x, rssi, name, 0, new byte[0], ids); x.Le = cls == 0; Finish(x);      // класс бывает только у обычного Bluetooth
+                if (!told) Hear(x, rssi, name, 0, new byte[0], ids); x.Le = cls == 0; if (Text(o, "AddressType") == "random") x.Version = Since4; Finish(x);      // класс бывает только у обычного Bluetooth
             }
             return all.Values.OrderByDescending(x => x.Connected).ThenByDescending(x => x.Signal == 0 ? -200 : x.Signal).ToList();
         }
@@ -93,10 +99,10 @@ namespace KdgNetScanner
 
     class BlueSheet : Sheet<BtItem>
     {
-        public BlueSheet() { Widths = new double[] { 230, 290, 190, 150, 170, 150, 140 }; SortCol = -1; Widen(); }
-        protected override string[] Heads { get { return new[] { "Имя", "Вероятно, это", "Производитель", "Сигнал", "Связь с этим ПК", "В таблице сети", "Адрес" }; } }
+        public BlueSheet() { Widths = new double[] { 230, 280, 180, 130, 150, 170, 150, 140 }; SortCol = -1; Widen(); }
+        protected override string[] Heads { get { return new[] { "Имя", "Вероятно, это", "Производитель", "Версия Bluetooth", "Сигнал", "Связь с этим ПК", "В таблице сети", "Адрес" }; } }
         protected override string Text(BtItem x, int c) { return Cell(x, c); }
-        public static string Cell(BtItem x, int c) { switch (c) { case 0: return x.Name == "" ? Lang.T("(без имени)") : x.Name; case 1: return Lang.T(Kind.Up(x.Guess)); case 2: return Lang.T(x.Maker); case 3: return Lang.T(x.SignalText); case 4: return Lang.T(x.StateText); case 5: return x.Twin == "" ? "" : Lang.T("вероятно, " + x.Twin); default: return Macs.Show(x.AddressText); } }
+        public static string Cell(BtItem x, int c) { switch (c) { case 0: return x.Name == "" ? Lang.T("(без имени)") : x.Name; case 1: return Lang.T(Kind.Up(x.Guess)); case 2: return Lang.T(x.Maker); case 3: return Lang.T(x.Version); case 4: return Lang.T(x.SignalText); case 5: return Lang.T(x.StateText); case 6: return x.Twin == "" ? "" : Lang.T("вероятно, " + x.Twin); default: return Macs.Show(x.AddressText); } }
     }
 
     partial class MainWindow
@@ -113,15 +119,15 @@ namespace KdgNetScanner
                 Ui(() =>
                 {
                     blueBusy = false; lastBlue = l ?? new List<BtItem>(); blueOk = l != null; tabs.Count(TabBlue, l == null ? -1 : l.Count); if (scanner == null && blueOk && Bt.Twins(lastBlue, devices)) SaveList(); BlueRows();
-                    blueHead.Text = l == null ? why : "Рядом слышно устройств: " + l.Count + ". Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.";
+                    blueHead.Text = l == null ? why : "Рядом слышно устройств: " + l.Count + ". " + (Bt.Own == "" ? "" : "Модуль этого компьютера: Bluetooth " + Bt.Own + ". ") + "Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.";
                 });
             }) { IsBackground = true, Name = "bluetooth" }.Start();
         }
         void BlueRows()
         {
             int c = blue.SortCol; List<BtItem> l = lastBlue.ToList();
-            if (c >= 0) { l = (c == 3 ? l.OrderByDescending(x => x.Signal == 0 ? -200 : x.Signal) : l.OrderBy(x => BlueSheet.Cell(x, c) == "").ThenBy(x => BlueSheet.Cell(x, c), StringComparer.CurrentCultureIgnoreCase)).ToList(); if (blue.SortDown) l.Reverse(); }
-            blue.Show(l);
+            if (c >= 0) { l = (c == 4 ? l.OrderByDescending(x => x.Signal == 0 ? -200 : x.Signal) : l.OrderBy(x => BlueSheet.Cell(x, c) == "").ThenBy(x => BlueSheet.Cell(x, c), StringComparer.CurrentCultureIgnoreCase)).ToList(); if (blue.SortDown) l.Reverse(); }
+            blue.Show(l); var old = cardKey as BtItem; BtItem now = old == null ? null : lastBlue.FirstOrDefault(x => x.Address == old.Address); if (now != null) FillCard(now); else if (old != null) HideCard();
         }
     }
 }

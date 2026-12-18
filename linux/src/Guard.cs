@@ -136,7 +136,11 @@ namespace KdgNetScanner
         // Тихий проход: только кто отвечает, без портов и имён. Полная проверка достаётся лишь новым
         void WatchNow()
         {
-            if (watchBusy || scanner != null) return; Moving();
+            if (watchBusy || scanner != null) return; Look_(WatchGo);
+        }
+        void WatchGo()
+        {
+            if (!set.Watch || watchBusy || scanner != null) return;
             // Сеть ещё не просмотрена целиком: первое сканирование остановили или сеть другая
             if (!scannedOnce) { watchNext = DateTime.Now.AddMinutes(5); ScanQuiet(); return; }
             watchBusy = true; watchNext = DateTime.MaxValue; uint a = scanFrom, b = scanTo; int run = era; var sc = new Scanner(set); sweeper = sc;

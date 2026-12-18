@@ -26,7 +26,7 @@ namespace KdgNetScanner
         public Kernel()
         {
             s = socket(16, 3 | 0x80000, 16); if (s < 0) throw new IOException("netlink " + Marshal.GetLastWin32Error()); setsockopt(s, 1, 20, new long[] { 3, 0 }, 16);      // ждать ответа не дольше 3 с
-            var name = new List<byte>(); Put(name, 2, Encoding.ASCII.GetBytes("nl80211\0")); foreach (var m in Ask(16, 3, 4, name)) { byte[] id; if (m.TryGetValue(1, out id)) family = BitConverter.ToUInt16(id, 0); }
+            var name = new List<byte>(); Put(name, 2, Encoding.ASCII.GetBytes("nl80211\0")); foreach (var m in Ask(16, 3, 4, name)) { byte[] id; if (m.TryGetValue(1, out id) && id.Length >= 2) family = BitConverter.ToUInt16(id, 0); }
         }
         /// <summary>false - в ядре нет поддержки Wi-Fi: модуля нет или для него нет драйвера.</summary>
         public bool Ready { get { return family != 0; } }
@@ -66,9 +66,10 @@ namespace KdgNetScanner
         static Dictionary<int, string> Cards(Kernel k)
         {
             var r = new Dictionary<int, string>(); if (!k.Ready) return r;
-            foreach (var m in k.List(5, 0)) { byte[] i, n, t; if (m.TryGetValue(3, out i) && m.TryGetValue(4, out n) && m.TryGetValue(5, out t) && BitConverter.ToInt32(t, 0) == 2) r[BitConverter.ToInt32(i, 0)] = Encoding.UTF8.GetString(n).TrimEnd('\0'); }
+            foreach (var m in k.List(5, 0)) { byte[] i, n, t; if (m.TryGetValue(3, out i) && m.TryGetValue(4, out n) && m.TryGetValue(5, out t) && t.Length >= 4 && i.Length >= 4 && BitConverter.ToInt32(t, 0) == 2) r[BitConverter.ToInt32(i, 0)] = Encoding.UTF8.GetString(n).TrimEnd('\0'); }
             return r;
         }
+        static int Int(byte[] v) { return v.Length < 4 ? 0 : BitConverter.ToInt32(v, 0); }
         static ulong Mac(byte[] b) { ulong m = 0; for (int i = 0; i < 6 && i < b.Length; i++) m = m << 8 | b[i]; return m; }
         static bool Off()
         {
@@ -80,29 +81,30 @@ namespace KdgNetScanner
             var l = new List<Bss>(); on = null; long now = DateTime.UtcNow.ToFileTimeUtc();
             foreach (var m in k.List(32, card))
             {
-                byte[] nest, v; if (!m.TryGetValue(47, out nest)) continue; Dictionary<int, byte[]> d = Kernel.Parse(nest, 0, nest.Length); if (!d.ContainsKey(1) || !d.ContainsKey(2)) continue;
-                var b = new Bss { Mac = Mac(d[1]), Mhz = BitConverter.ToInt32(d[2], 0), Rssi = d.TryGetValue(7, out v) ? BitConverter.ToInt32(v, 0) / 100 : d.TryGetValue(8, out v) ? v[0] / 2 - 100 : -90, Heard = now - (d.TryGetValue(10, out v) ? BitConverter.ToUInt32(v, 0) : 0) * 10000L };
-                byte[] ie = d.TryGetValue(6, out v) || d.TryGetValue(11, out v) ? v : new byte[0]; b.Read(ie);
+                byte[] nest, v; if (!m.TryGetValue(47, out nest)) continue; Dictionary<int, byte[]> d = Kernel.Parse(nest, 0, nest.Length); if (!d.TryGetValue(1, out v) || v.Length < 6 || !d.TryGetValue(2, out v) || v.Length < 4) continue;
+                var b = new Bss { Mac = Mac(d[1]), Mhz = Int(d[2]), Rssi = -90, NoDbm = true, Cap = -1, Heard = now - (d.TryGetValue(10, out v) ? (long)(uint)Int(v) : 0) * 10000L };
+                if (d.TryGetValue(7, out v) && v.Length >= 4) { b.Rssi = BitConverter.ToInt32(v, 0) / 100; b.NoDbm = false; } else if (d.TryGetValue(8, out v) && v.Length > 0) { b.Quality = Math.Min(100, (int)v[0]); b.Rssi = b.Quality / 2 - 100; }      // условное качество - не дБм: для совета годится, на экране это проценты
+                if (d.TryGetValue(5, out v) && v.Length > 1) b.Cap = BitConverter.ToUInt16(v, 0); byte[] ie = d.TryGetValue(6, out v) || d.TryGetValue(11, out v) ? v : new byte[0]; b.Read(ie);
                 for (int at = 0; at + 2 <= ie.Length && at + 2 + ie[at + 1] <= ie.Length; at += 2 + ie[at + 1]) if (ie[at] == 0) { if (ie[at + 1] <= 32) b.Ssid = new string(Encoding.UTF8.GetString(ie, at + 2, ie[at + 1]).Where(c => !char.IsControl(c)).ToArray()); break; }
-                l.Add(b); if (d.TryGetValue(9, out v) && BitConverter.ToInt32(v, 0) == 1) on = b;
+                l.Add(b); if (d.TryGetValue(9, out v) && Int(v) == 1) on = b;
             }
             return l;
         }
         static bool Lost(Bss b, long start) { return b.Rssi > -75 && b.Heard < start; }
 
         /// <summary>К какой точке подключён этот компьютер и насколько хорошо её слышит; null - не по Wi-Fi.</summary>
-        public static WifiLink Linked()
+        public static WifiLink Linked(string card = "")
         {
             try
             {
                 using (var k = new Kernel())
-                    foreach (int c in Cards(k).Keys)
+                    foreach (int c in Cards(k).Where(x => card == "" || x.Value == card).Select(x => x.Key))
                     {
-                        Bss on; Heard(k, c, out on); if (on == null) continue; var w = new WifiLink { Ssid = on.Ssid, Mac = on.Mac, Quality = Percent(on.Rssi) };
+                        Bss on; Heard(k, c, out on); if (on == null) continue; var w = new WifiLink { Ssid = on.Ssid, Mac = on.Mac, NoDbm = on.NoDbm, Rssi = on.Rssi, Quality = on.NoDbm ? on.Quality : Percent(on.Rssi) };
                         foreach (var m in k.List(17, c))
                         {
                             byte[] a, nest, v; if (!m.TryGetValue(6, out a) || Mac(a) != on.Mac || !m.TryGetValue(21, out nest)) continue; Dictionary<int, byte[]> d = Kernel.Parse(nest, 0, nest.Length);
-                            if (d.TryGetValue(7, out v)) w.Quality = Percent((sbyte)v[0]); w.Up = Rate(d, 8); w.Down = Rate(d, 14);
+                            if (d.TryGetValue(7, out v) && v.Length > 0) { w.Rssi = (sbyte)v[0]; w.Quality = Percent(w.Rssi); w.NoDbm = false; } w.Up = Rate(d, 8); w.Down = Rate(d, 14);
                         }
                         return w;
                     }
@@ -111,7 +113,7 @@ namespace KdgNetScanner
             return null;
         }
         static int Percent(int dbm) { return Math.Max(0, Math.Min(100, 2 * (dbm + 100))); }       // как считает Windows
-        static int Rate(Dictionary<int, byte[]> d, int what) { byte[] nest, v; if (!d.TryGetValue(what, out nest)) return 0; Dictionary<int, byte[]> r = Kernel.Parse(nest, 0, nest.Length); return r.TryGetValue(5, out v) ? (int)(BitConverter.ToUInt32(v, 0) / 10) : r.TryGetValue(1, out v) ? BitConverter.ToUInt16(v, 0) / 10 : 0; }
+        static int Rate(Dictionary<int, byte[]> d, int what) { byte[] nest, v; if (!d.TryGetValue(what, out nest)) return 0; Dictionary<int, byte[]> r = Kernel.Parse(nest, 0, nest.Length); return r.TryGetValue(5, out v) && v.Length >= 4 ? (int)((uint)Int(v) / 10) : r.TryGetValue(1, out v) && v.Length >= 2 ? BitConverter.ToUInt16(v, 0) / 10 : 0; }
 
         /// <summary>Попросить NetworkManager послушать эфир заново. Не вышло - не страшно: он и сам делает это время от времени.</summary>
         static bool Rescan(string card)
@@ -137,7 +139,7 @@ namespace KdgNetScanner
                         foreach (string c in cards.Values) asked |= Rescan(c); Thread.Sleep(5000);
                         foreach (int c in cards.Keys)
                         {
-                            Bss on; List<Bss> l = Heard(k, c, out on); if (on != null) connected = on1 = on.Ssid;
+                            Bss on; List<Bss> l = Heard(k, c, out on); if (on != null) { on1 = on.Ssid; if (connected == "") connected = on1; }
                             foreach (Bss b in l) { string key = b.Mac.ToString("X") + "/" + b.Mhz; Bss old; if (all.TryGetValue(key, out old)) { b.Heard = Math.Max(b.Heard, old.Heard); if (old.Rssi >= b.Rssi) { old.Heard = b.Heard; continue; } } all[key] = b; }
                         }
                     }

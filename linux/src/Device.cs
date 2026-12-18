@@ -186,6 +186,7 @@ namespace KdgNetScanner
             m.Items.Clear(); List<Device> l = Chosen(); if (l.Count == 0) { m.Items.Add(new MenuItem { Header = "Выберите устройство в таблице", IsEnabled = false }); return; } Device d = l[0]; bool free = scanner == null;
             if (l.Count == 1)
             {
+                m.Items.Add(Item("Всё об этом устройстве", () => OpenCard(d, true)));
                 MenuItem inv = Item("Расследовать: что это?", Investigate, new KeyGesture(Key.F3)); inv.IsEnabled = free; m.Items.Add(inv); m.Items.Add(Item(YesText(d), async () => await Answer(this, d), new KeyGesture(Key.F4))); m.Items.Add(new Separator());
                 OpenMenu(m, table.Picked.First()); if (d.Ports.Contains(22)) m.Items.Add(Item("Вход по SSH...", () => Ssh(d)));
                 m.Items.Add(Item("Ping без остановки", () => Terminal("ping", d.IpText))); m.Items.Add(Item("Трассировка", () => Terminal("tracepath", "-n", d.IpText))); m.Items.Add(new Separator());

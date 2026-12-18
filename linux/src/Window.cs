@@ -54,7 +54,7 @@ namespace KdgNetScanner
             using (Stream s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")) if (s != null) Icon = new WindowIcon(s);
             int n; PropertyChanged += (s, e) => { if (e.Property == WindowStateProperty && (WindowState)e.OldValue != WindowState.Minimized) before = (WindowState)e.OldValue; }; foreach (string x in set.Hidden.Split(',')) if (int.TryParse(x, out n) && n > 0 && n < Table.Names.Length) table.Hidden.Add(n);
             string[] w = set.Columns.Split(','); for (int i = 0; i < w.Length && i < table.Widths.Length; i++) if (int.TryParse(w[i], out n) && n >= 30) table.Widths[i] = n;
-            tabs = new ToggleButtonRow("Все", "Кабель", "Wi-Fi", "Bluetooth", "Снимки") { Changed = Turn };
+            tabs = new ToggleButtonRow("Все", "Кабель", "Wi-Fi", "Bluetooth", "USB", "Снимки") { Changed = Turn };
             hints = new Hints(set, () => { try { set.Save(); } catch (Exception) { } }); tips.Click += delegate { ShowTips(); }; BuildMenu();
             foreach (Control c in new Control[] { Word("Сеть:"), nets, Act("Авто", () => FindNet(true)), Word("От:"), from, Word("До:"), to, scan, dirs = Act("Показать папки", Folders), Act("Карта сети", ShowMap), tips, Act("Сравнить", CompareScans), pace = Act(Pace.Go, PaceClick) }) { c.VerticalAlignment = VerticalAlignment.Center; c.Margin = new Thickness(3, 2); tools.Children.Add(c); } from.Left(); to.Left();
             tools.Children.Remove(pace);      // замер: кнопка-спидометр в заголовке "Скорость" и пункт меню, кнопка остаётся как состояние
@@ -68,15 +68,15 @@ namespace KdgNetScanner
             work.Children.Add(bar); Grid.SetColumn(left, 1); left.Margin = new Thickness(10, 0, 0, 0); work.Children.Add(left);
             var line = new DockPanel { Children = { count, giver, state } }; DockPanel.SetDock(giver, Dock.Right); count.Margin = new Thickness(0, 0, 14, 0); state.TextWrapping = TextWrapping.Wrap; state.MaxLines = 3; foot.Child = new StackPanel { Children = { work, line } };
             main = table.Framed(); shots = new ShotPane(m => { Device d = memory.FirstOrDefault(x => x.Mac == m && x.CustomName != ""); return d == null ? "" : d.CustomName; }, () => { set.Shots = Shot.Keep; try { set.Save(); } catch (Exception) { } }) { IsVisible = false };
-            var body = new Panel { Children = { main, shots, bluePanel } };
-            BuildBlue(); BuildAir(); var dock = new DockPanel(); DockPanel.SetDock(top, Dock.Top); DockPanel.SetDock(foot, Dock.Bottom); dock.Children.Add(top); dock.Children.Add(foot); DockPanel.SetDock(airPanel, Dock.Bottom); dock.Children.Add(airPanel); dock.Children.Add(body); Content = dock;
+            var body = new Panel { Children = { main, shots, bluePanel, usbPanel } };
+            BuildBlue(); BuildAir(); var dock = new DockPanel(); DockPanel.SetDock(top, Dock.Top); DockPanel.SetDock(foot, Dock.Bottom); dock.Children.Add(top); dock.Children.Add(foot); DockPanel.SetDock(airPanel, Dock.Bottom); dock.Children.Add(airPanel); dock.Children.Add(BuildCard(body)); Content = dock;
             ToolTip.SetTip(pace, Pace.About); pace.IsEnabled = false; scan.Click += delegate { if (scanner != null) { scanner.Stop(); state.Text = "Останавливаю..."; } else StartScan(); };
             nets.SelectionChanged += delegate { Use(nets.SelectedItem as Adapter); AskGiver(); }; filter.TextChanged += delegate { Rebuild(); }; online.IsCheckedChanged += delegate { set.OnlyOnline = online.IsChecked == true; Rebuild(); };
             table.Sorted += Rebuild; table.Activated += OpenIt; timer.Tick += delegate { Tick(); };
             table.ContextRequested += (s, e) => { e.Handled = true; DeviceMenu().Open(table); };
             Paint(); online.IsChecked = set.OnlyOnline;
             Feedback.Known = Names; Feedback.Watch(this); Opened += delegate { Begin(); table.Focus(); }; Closing += delegate { End(); };
-            KeyDown += (s, e) => { if (e.Key == Key.F5) { if (tabs.Current == TabBlue) ScanBlue(); else StartScan(); } if (tabs.Current < TabBlue) { if (e.Key == Key.F2) EditName(); if (e.Key == Key.F3) Investigate(); if (e.Key == Key.F4 && One != null) Answer(this, One).ToString(); if (e.Key == Key.Delete && table.IsFocused) Delete(); if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) SaveTable(); } if (e.Key == Key.D && e.KeyModifiers == KeyModifiers.Control) CompareScans(); if (e.Key == Key.M && e.KeyModifiers == KeyModifiers.Control) ShowMap(); if (e.Key == Key.T && e.KeyModifiers == KeyModifiers.Control) ShowTips(); if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control) filter.Focus(); if (e.Key == Key.C && e.KeyModifiers == KeyModifiers.Control && table.IsFocused) CopyRows(); };
+            KeyDown += (s, e) => { if (e.Key == Key.F5) { if (tabs.Current == TabBlue) ScanBlue(); else if (tabs.Current == TabUsb) ShowUsb(); else StartScan(); } if (e.Key == Key.Escape && scanner == null && cardKey != null) { cardShut = true; HideCard(); e.Handled = true; } if (tabs.Current < TabBlue) { if (e.Key == Key.F2) EditName(); if (e.Key == Key.F3) Investigate(); if (e.Key == Key.F4 && One != null) Answer(this, One).ToString(); if (e.Key == Key.Delete && table.IsFocused) Delete(); if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control) SaveTable(); } if (e.Key == Key.D && e.KeyModifiers == KeyModifiers.Control) CompareScans(); if (e.Key == Key.M && e.KeyModifiers == KeyModifiers.Control) ShowMap(); if (e.Key == Key.T && e.KeyModifiers == KeyModifiers.Control) ShowTips(); if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control) filter.Focus(); if (e.Key == Key.C && e.KeyModifiers == KeyModifiers.Control && table.IsFocused) CopyRows(); };
         }
 
         static TextBlock Word(string s) { return new TextBlock { Text = s, VerticalAlignment = VerticalAlignment.Center }; }
@@ -103,11 +103,11 @@ namespace KdgNetScanner
 
         void Paint()
         {
-            Look.Set(set.Dark, Look.Parse(set.DarkColor)); RequestedThemeVariant = set.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            Look.Set(set.Dark, Look.Parse(set.DarkColor)); PaintCard(); RequestedThemeVariant = set.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
             Background = new SolidColorBrush(Look.Back); Foreground = new SolidColorBrush(Look.Text); top.Background = foot.Background = airPanel.Background = new SolidColorBrush(Look.Panel); warnRow.Background = new SolidColorBrush(Look.NewRow); warnText.Foreground = warnOne.Foreground = warnAll.Foreground = new SolidColorBrush(Look.NewText); giver.Foreground = new SolidColorBrush(Look.Muted); tabs.Paint(); ScanLook(); table.InvalidateVisual(); blue.InvalidateVisual(); shots.Repaint();
         }
-        const int TabBlue = 3, TabShots = 4;
-        void Turn() { bool s = tabs.Current == TabShots, b = tabs.Current == TabBlue; main.IsVisible = !s && !b; shots.IsVisible = s; bluePanel.IsVisible = b; ShareLook(); if (s) shots.Reload(false); else if (b) { if (!blueDone) ScanBlue(); } else Rebuild(); TurnAir(); }
+        const int TabBlue = 3, TabUsb = 4, TabShots = 5;
+        void Turn() { bool s = tabs.Current == TabShots, b = tabs.Current == TabBlue, u = tabs.Current == TabUsb; main.IsVisible = !s && !b && !u; usbPanel.IsVisible = u; TurnCard(); shots.IsVisible = s; bluePanel.IsVisible = b; ShareLook(); if (s) shots.Reload(false); else if (u) ShowUsb(); else if (b) { if (!blueDone) ScanBlue(); } else Rebuild(); TurnAir(); }
         MapWindow map;
         void ShowMap()
         {
@@ -125,7 +125,7 @@ namespace KdgNetScanner
         {
             if (tipsOpen != null) { tipsOpen.Activate(); return; }
             // Ошибки самого компьютера проверяются заново, а одинаковые адреса замечает только слежение
-            warnRow.IsVisible = false; tipsOpen = new TipsWindow(this, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip")).ToArray()) warned.Remove(x); int at = turn; Facts f = Known(); f.Same = () => at == turn; return f; }, hints, l => CountTips(l), AskSwitch); tipsOpen.Closed += delegate { TipsClosed(); }; tipsOpen.Show(this);
+            warnRow.IsVisible = false; tipsOpen = new TipsWindow(this, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip")).ToArray()) warned.Remove(x); int at = turn, at2 = airTurn; Facts f = Known(); f.Same = () => at == turn && at2 == airTurn; return f; }, hints, l => CountTips(l), AskSwitch); tipsOpen.Closed += delegate { TipsClosed(); }; tipsOpen.Show(this);
         }
         void CompareScans() { tabs.Go(TabShots); shots.Reload(true); }
         void ScanLook() { scan.Content = scanner == null ? "▶  " + Lang.T("Сканировать") : "■  " + Lang.T("Остановить"); scan.Foreground = new SolidColorBrush(scanner == null ? Look.Play : Look.Stop); }
@@ -135,24 +135,28 @@ namespace KdgNetScanner
             from.Text = set.LastFrom; to.Text = set.LastTo; FindNet(false);
             try { string note; memory.AddRange(Store.LoadMain(out note)); if (note != null) Say(note); Base.Own(memory); } catch (Exception ex) { Say("Список устройств не прочитан:\n" + Store.FileName + "\n\n" + ex.Message); }
             Count(); Watch();
-            netTimer.Tick += delegate { netTimer.Stop(); Moving(); }; System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += NetChanged;
+            netTimer.Tick += delegate { netTimer.Stop(); Look_(); }; wifiTimer.Tick += delegate { Look_(); }; wifiTimer.Start(); System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += NetChanged;
         }
         void End()
         {
-            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= NetChanged; netTimer.Stop(); paceRun++; pacing = false; if (scanner != null) scanner.Stop(); if (sweeper != null) sweeper.Stop(); Notify.Clear(); set.LastFrom = from.Text ?? ""; set.LastTo = to.Text ?? ""; set.Columns = string.Join(",", table.Widths.Select(x => ((int)x).ToString()));
+            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= NetChanged; netTimer.Stop(); wifiTimer.Stop(); paceRun++; pacing = false; if (scanner != null) scanner.Stop(); if (sweeper != null) sweeper.Stop(); Notify.Clear(); set.LastFrom = from.Text ?? ""; set.LastTo = to.Text ?? ""; set.Columns = string.Join(",", table.Widths.Select(x => ((int)x).ToString()));
             try { set.Save(); } catch (Exception) { } try { if (memory.Count > 0) Store.SaveMain(memory); } catch (Exception) { }
         }
 
         readonly DispatcherTimer netTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };      // карта поднимается не сразу
+        readonly DispatcherTimer wifiTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };      // другой Wi-Fi может выдать те же адреса: имя сети сверяем сами
+        int looking;
+        // Ядро может отвечать долго: спрашиваем не из потока окна, окно берёт уже готовый ответ
+        void Look_(Action then = null) { if (Interlocked.Exchange(ref looking, 1) == 1) return; ThreadPool.QueueUserWorkItem(_ => { List<Adapter> all = null; try { all = Net.Adapters(); } catch (Exception) { } Ui(() => { looking = 0; if (all != null) Moving(all); if (then != null) then(); }); }); }
         void NetChanged(object s, EventArgs e) { Ui(() => { netTimer.Stop(); netTimer.Start(); }); }
         /// <summary>Сети, с которой работали, больше нет, а другая есть: переходим в неё.</summary>
-        void Moving() { var net = nets.SelectedItem as Adapter; List<Adapter> all = Net.Adapters(); if (all.Count > 0 && (net == null || all.All(x => x.Sign != net.Sign))) FindNet(false); }
+        void Moving(List<Adapter> all) { AirMoved(all); var net = nets.SelectedItem as Adapter; if (all.Count > 0 && (net == null || all.All(x => x.Sign != net.Sign))) FindNet(false); }
 
         string lastNet = "";      // сеть, которая была выбрана в последний раз
         // Компьютер перешёл в другую сеть: с прежней её не сравниваем, слежение начинается с полного сканирования
         void OtherNet()
         {
-            era++; turn++; if (pacing) state.Text = "Замер скорости остановлен"; paceRun++; PaceLook(false); pace.IsEnabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
+            era++; turn++; DropAir(); if (pacing) state.Text = "Замер скорости остановлен"; paceRun++; PaceLook(false); pace.IsEnabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
             foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
             warned.Clear(); tipsNow = new List<Tip>(); warnRow.IsVisible = false; CountTips(null); Rebuild();      // предупреждения были о прежней сети
         }
@@ -162,9 +166,9 @@ namespace KdgNetScanner
         HashSet<uint> scanIps = new HashSet<uint>();      // адреса, которые действительно проверяет полное сканирование
         void FindNet(bool asked)
         {
-            List<Adapter> ad = Net.Adapters(); string f = from.Text, t = to.Text; nets.ItemsSource = ad;
+            List<Adapter> ad = Net.Adapters(); AirMoved(ad); var picked = nets.SelectedItem as Adapter; string f = from.Text, t = to.Text; nets.ItemsSource = ad;
             if (ad.Count == 0) { state.Text = "Сеть не найдена: подключите кабель или Wi-Fi, адреса подставятся сами"; return; }
-            uint a, b; Adapter hand = !asked && Net.TryParse(f, out a) && Net.TryParse(t, out b) ? ad.FirstOrDefault(x => x.Contains(a) && x.Contains(b)) : null;
+            uint a, b; Adapter hand = !asked && Net.TryParse(f, out a) && Net.TryParse(t, out b) ? ad.Where(x => x.Contains(a) && x.Contains(b)).OrderByDescending(x => picked != null && x.Id == picked.Id).FirstOrDefault() : null;      // адреса подходят двум картам - остаёмся на выбранной
             nets.SelectedItem = hand ?? ad[0]; Use(hand ?? ad[0]); if (hand != null) { from.Text = f; to.Text = t; }
             state.Text = "Ваша сеть определена: " + (hand ?? ad[0]).Name + ", " + from.Text + " - " + to.Text;
         }
@@ -317,7 +321,7 @@ namespace KdgNetScanner
             Kind.Era++;      // уверенность в догадках пересчитывается
             string f = (filter.Text ?? "").Trim();
             List<Device> view = devices.Where(d => (online.IsChecked != true || d.Online) && (tabs.Current == 0 || tabs.Current >= TabBlue || Tab(d) == tabs.Current) && (f == "" || Macs.Like(d.Mac, f) || Enumerable.Range(0, Table.Names.Length).Any(c => Table.Cell(d, c).IndexOf(f, StringComparison.CurrentCultureIgnoreCase) >= 0))).ToList();
-            view.Sort(Compare); table.Show(WithFolders(view)); Count(); List<Device> on = devices.Where(d => online.IsChecked != true || d.Online).ToList(); tabs.Counts(on.Count, on.Count(d => Tab(d) == 1), on.Count(d => Tab(d) == 2));
+            view.Sort(Compare); table.Show(WithFolders(view)); RefreshCard(); Count(); List<Device> on = devices.Where(d => online.IsChecked != true || d.Online).ToList(); tabs.Counts(on.Count, on.Count(d => Tab(d) == 1), on.Count(d => Tab(d) == 2));
         }
 
         void ShowMemory() { if (scanner != null) return; List<Device> add = memory.Where(d => !devices.Contains(d) && d.Ip != 0).ToList(); Kind.Refresh(); devices.AddRange(add); Rebuild(); state.Text = "Добавлено запомненных устройств: " + add.Count; }
@@ -360,7 +364,7 @@ namespace KdgNetScanner
     /// <summary>Ярлычки над таблицей, цвета как в версии для Windows.</summary>
     class ToggleButtonRow : StackPanel
     {
-        static Color Own(string name, int i) { return name == "Bluetooth" ? Color.FromRgb(60, 85, 125) : Tint[Math.Min(i, Tint.Length - 1)]; }
+        static Color Own(string name, int i) { return name == "Bluetooth" ? Color.FromRgb(60, 85, 125) : name == "USB" ? Color.FromRgb(105, 70, 125) : Tint[Math.Min(i, Tint.Length - 1)]; }
         static readonly Color[] Tint = { Color.FromRgb(112, 128, 144), Color.FromRgb(125, 90, 50), Color.FromRgb(60, 110, 70), Color.FromRgb(45, 110, 115) };
         readonly string[] names; readonly Border[] b; readonly TextBlock[] t; public int Current; public Action Changed;
         public ToggleButtonRow(params string[] n)
