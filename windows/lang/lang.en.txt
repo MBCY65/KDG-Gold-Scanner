@@ -4245,6 +4245,9 @@ While open, it listens to who asks the router for an address, and at startup and
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 It never sends data about your network on its own. It goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website), send us a message, or have turned on automatic crash reports. MAC lookup opens the browser and passes only the beginning of the address.
 
+Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+It never sends data about your network on its own. It goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website) or the shared device database (from our website), send us a message or an answer to the shared database, or have turned on automatic crash reports. MAC lookup opens the browser and passes only the beginning of the address.
+
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 The device list cannot be read right now, so it cannot be saved:\n{0}
 
@@ -4618,3 +4621,102 @@ The first snapshot was made by a version before 1.32.0: which ports it checked w
 
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 The second snapshot was made by a version before 1.32.0: which ports it checked was not recorded, so ports that have closed are not shown.
+
+Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
+An answer gets into the shared database when people from several different networks answer the same way and we check it. Any scanner can get the database: Help menu, "Update the shared device database".
+
+Обновить общую базу устройств
+Update the shared device database
+
+Скачиваю общую базу устройств...
+Downloading the shared device database...
+
+Общая база устройств обновлена: {0}, устройств {1}
+Shared device database updated: {0}, devices {1}
+
+Общая база устройств не обновлена
+Shared device database not updated
+
+Общая база устройств не обновлена:\n{0}\n\nПрежняя база цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес feedback.kdggold.eu, порт 443.
+Shared device database not updated:\n{0}\n\nThe previous database is intact and works. Check the internet and whether the firewall blocks the program: it needs feedback.kdggold.eu, port 443.
+
+Общая база KDG (ответы людей из разных сетей): {0}.
+KDG shared database (answers from people in different networks): {0}.
+
+Общая база KDG
+KDG shared database
+
+ответы людей из разных сетей
+answers from people in different networks
+
+подпись базы не сошлась
+the database signature does not match
+
+не тот файл
+wrong file
+
+файл слишком большой
+the file is too large
+
+сервер ответил {0}
+the server answered {0}
+
+Версия программы
+Program version
+
+Уйдёт только то, что в таблице. Получатель: {0}
+Only what is in the table is sent. Recipient: {0}
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
+Not sent: the full MAC address, addresses in your network, the device name, your names and comments, folders. Make sure the brand and model contain no serial number or personal data.\nLike any website, the server sees your internet address, and the hosting keeps a technical log of requests. The answer stores only a short network fingerprint, to count answers from different networks.
+
+на сайте база старее, чем уже есть у вас
+the database on the site is older than the one you already have
+
+профиль оператора: {0}
+operator profile: {0}
+
+Его выдал провайдер: на его странице записан профиль оператора, который его выдал.
+It was supplied by the provider: its page states the profile of the operator that supplied it.
+
+роутер провайдера
+provider's router
+
+Нет, это другое...
+No, it is something else...
+
+Узнать модель по Bluetooth...
+Find the model via Bluetooth...
+
+Bluetooth занят: идёт поиск или вопрос к другому устройству
+Bluetooth is busy: a search or a question to another device is running
+
+Ищу рядом iPhone и iPad по Bluetooth и спрашиваю модель, до двух минут...
+Looking for iPhones and iPads nearby via Bluetooth and asking their model, up to two minutes...
+
+Рядом по Bluetooth модель не назвал ни один iPhone или iPad.
+No nearby iPhone or iPad reported its model via Bluetooth.
+
+Разблокируйте устройство и поднесите к компьютеру, затем попробуйте ещё раз.
+Unlock the device and bring it close to the computer, then try again.
+
+Рядом по Bluetooth отвечает: {0}. Эту модель устройство называет само.
+Answering nearby via Bluetooth: {0}. The device states this model itself.
+
+Это {#0}?
+Is this {0}?
+
+Рядом может оказаться и чужое устройство: если не уверены, ответьте "Нет".
+It may also be someone else's device nearby: if you are not sure, answer "No".
+
+Рядом по Bluetooth отвечают разные модели. Какая из них {#0}?
+Different models answer nearby via Bluetooth. Which one is {0}?
+
+Это она
+This one
+
+Ни одна
+None of them
+
+Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
+The Bluetooth model was not saved: the device or the answer about it changed during the search

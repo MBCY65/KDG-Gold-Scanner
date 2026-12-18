@@ -4245,6 +4245,9 @@ Mentre è aperto, ascolta chi chiede un indirizzo al router, e all'avvio e duran
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Non invia da solo dati sulla sua rete. Va in internet solo quando lei aggiorna il database dei produttori (lo scarica dal sito IEEE), ci invia un messaggio o ha attivato i rapporti automatici sugli errori. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
 
+Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Non invia da solo dati sulla sua rete. Va in internet solo quando lei aggiorna il database dei produttori (lo scarica dal sito IEEE) o il database condiviso dei dispositivi (dal nostro sito), ci invia un messaggio o una risposta per il database condiviso, o ha attivato i rapporti automatici sugli errori. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
+
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Ora non è possibile leggere l'elenco dei dispositivi, quindi non si può salvare:\n{0}
 
@@ -4618,3 +4621,102 @@ La prima istantanea è di una versione precedente alla 1.32.0: le porte controll
 
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 La seconda istantanea è di una versione precedente alla 1.32.0: le porte controllate non venivano registrate, perciò le porte che si sono chiuse non vengono indicate.
+
+Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
+Una risposta entra nel database condiviso quando persone di diverse reti rispondono allo stesso modo e noi la verifichiamo. Ogni scanner può ottenere il database: menu Aiuto, "Aggiorna il database condiviso dei dispositivi".
+
+Обновить общую базу устройств
+Aggiorna il database condiviso dei dispositivi
+
+Скачиваю общую базу устройств...
+Scarico il database condiviso dei dispositivi...
+
+Общая база устройств обновлена: {0}, устройств {1}
+Database condiviso dei dispositivi aggiornato: {0}, dispositivi {1}
+
+Общая база устройств не обновлена
+Database condiviso dei dispositivi non aggiornato
+
+Общая база устройств не обновлена:\n{0}\n\nПрежняя база цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес feedback.kdggold.eu, порт 443.
+Database condiviso dei dispositivi non aggiornato:\n{0}\n\nIl database precedente è intatto e funziona. Controlli internet e se il firewall blocca il programma: serve feedback.kdggold.eu, porta 443.
+
+Общая база KDG (ответы людей из разных сетей): {0}.
+Database condiviso KDG (risposte di persone di reti diverse): {0}.
+
+Общая база KDG
+Database condiviso KDG
+
+ответы людей из разных сетей
+risposte di persone di reti diverse
+
+подпись базы не сошлась
+la firma del database non corrisponde
+
+не тот файл
+file sbagliato
+
+файл слишком большой
+il file è troppo grande
+
+сервер ответил {0}
+il server ha risposto {0}
+
+Версия программы
+Versione del programma
+
+Уйдёт только то, что в таблице. Получатель: {0}
+Viene inviato solo ciò che è nella tabella. Destinatario: {0}
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
+Non vengono inviati: l'indirizzo MAC completo, gli indirizzi della sua rete, il nome del dispositivo, i suoi nomi e commenti, le cartelle. Controlli che marca e modello non contengano numero di serie o dati personali.\nCome ogni sito, il server vede il suo indirizzo internet, e l'hosting tiene un registro tecnico delle richieste. La risposta conserva solo una breve impronta della rete, per contare le risposte da reti diverse.
+
+на сайте база старее, чем уже есть у вас
+il database sul sito è più vecchio di quello che ha già
+
+профиль оператора: {0}
+profilo dell'operatore: {0}
+
+Его выдал провайдер: на его странице записан профиль оператора, который его выдал.
+È stato fornito dal provider: la sua pagina indica il profilo dell'operatore che l'ha fornito.
+
+роутер провайдера
+router del provider
+
+Нет, это другое...
+No, è un'altra cosa...
+
+Узнать модель по Bluetooth...
+Scopri il modello via Bluetooth...
+
+Bluetooth занят: идёт поиск или вопрос к другому устройству
+Il Bluetooth è occupato: è in corso una ricerca o una domanda a un altro dispositivo
+
+Ищу рядом iPhone и iPad по Bluetooth и спрашиваю модель, до двух минут...
+Cerco iPhone e iPad vicini via Bluetooth e chiedo il loro modello, fino a due minuti...
+
+Рядом по Bluetooth модель не назвал ни один iPhone или iPad.
+Nessun iPhone o iPad vicino ha comunicato il suo modello via Bluetooth.
+
+Разблокируйте устройство и поднесите к компьютеру, затем попробуйте ещё раз.
+Sblocchi il dispositivo, lo avvicini al computer e riprovi.
+
+Рядом по Bluetooth отвечает: {0}. Эту модель устройство называет само.
+Risponde vicino via Bluetooth: {0}. Questo modello lo indica il dispositivo stesso.
+
+Это {#0}?
+È {0}?
+
+Рядом может оказаться и чужое устройство: если не уверены, ответьте "Нет".
+Vicino può esserci anche un dispositivo altrui: se non è sicuro, risponda "No".
+
+Рядом по Bluetooth отвечают разные модели. Какая из них {#0}?
+Vicino rispondono via Bluetooth modelli diversi. Quale è {0}?
+
+Это она
+Questo
+
+Ни одна
+Nessuno
+
+Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
+Il modello via Bluetooth non è stato salvato: durante la ricerca sono cambiati il dispositivo o la risposta su di esso

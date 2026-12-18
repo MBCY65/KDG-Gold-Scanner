@@ -4245,6 +4245,9 @@ Gdy jest otwarty, słucha, kto prosi router o adres, a przy uruchomieniu i podcz
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Sam nigdzie nie wysyła danych o Twojej sieci. Do internetu łączy się tylko wtedy, gdy aktualizujesz bazę producentów (pobiera ją ze strony IEEE), wysyłasz nam wiadomość lub masz włączone automatyczne raporty o awariach. Szukanie po MAC otwiera przeglądarkę i przekazuje tylko początek adresu.
 
+Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Sam nigdzie nie wysyła danych o Twojej sieci. Do internetu łączy się tylko wtedy, gdy aktualizujesz bazę producentów (pobiera ją ze strony IEEE) lub wspólną bazę urządzeń (z naszej strony), wysyłasz nam wiadomość lub odpowiedź do wspólnej bazy albo masz włączone automatyczne raporty o awariach. Szukanie po MAC otwiera przeglądarkę i przekazuje tylko początek adresu.
+
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Listy urządzeń nie można teraz odczytać, więc nie da się jej zapisać:\n{0}
 
@@ -4618,3 +4621,102 @@ Pierwsza migawka pochodzi z wersji starszej niż 1.32.0: nie zapisywała ona, kt
 
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 Druga migawka pochodzi z wersji starszej niż 1.32.0: nie zapisywała ona, które porty sprawdzała, dlatego nie podano portów, które się zamknęły.
+
+Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
+Odpowiedź trafia do wspólnej bazy, gdy ludzie z kilku różnych sieci odpowiedzą tak samo i ją sprawdzimy. Bazę może pobrać każdy skaner: menu Pomoc, "Aktualizuj wspólną bazę urządzeń".
+
+Обновить общую базу устройств
+Aktualizuj wspólną bazę urządzeń
+
+Скачиваю общую базу устройств...
+Pobieram wspólną bazę urządzeń...
+
+Общая база устройств обновлена: {0}, устройств {1}
+Wspólna baza urządzeń zaktualizowana: {0}, urządzeń {1}
+
+Общая база устройств не обновлена
+Wspólna baza urządzeń nie została zaktualizowana
+
+Общая база устройств не обновлена:\n{0}\n\nПрежняя база цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес feedback.kdggold.eu, порт 443.
+Wspólna baza urządzeń nie została zaktualizowana:\n{0}\n\nPoprzednia baza jest cała i działa. Sprawdź internet i czy zapora nie blokuje programu: potrzebny jest feedback.kdggold.eu, port 443.
+
+Общая база KDG (ответы людей из разных сетей): {0}.
+Wspólna baza KDG (odpowiedzi ludzi z różnych sieci): {0}.
+
+Общая база KDG
+Wspólna baza KDG
+
+ответы людей из разных сетей
+odpowiedzi ludzi z różnych sieci
+
+подпись базы не сошлась
+podpis bazy się nie zgadza
+
+не тот файл
+niewłaściwy plik
+
+файл слишком большой
+plik jest za duży
+
+сервер ответил {0}
+serwer odpowiedział {0}
+
+Версия программы
+Wersja programu
+
+Уйдёт только то, что в таблице. Получатель: {0}
+Wysyłane jest tylko to, co jest w tabeli. Odbiorca: {0}
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
+Nie jest wysyłane: pełny adres MAC, adresy w Twojej sieci, nazwa urządzenia, Twoje nazwy i komentarze, foldery. Sprawdź, czy w marce i modelu nie ma numeru seryjnego ani danych osobowych.\nJak każda strona, serwer widzi Twój adres w internecie, a hosting prowadzi techniczny dziennik żądań. Odpowiedź zapisuje tylko krótki odcisk sieci, aby liczyć odpowiedzi z różnych sieci.
+
+на сайте база старее, чем уже есть у вас
+baza na stronie jest starsza niż ta, którą już masz
+
+профиль оператора: {0}
+profil operatora: {0}
+
+Его выдал провайдер: на его странице записан профиль оператора, который его выдал.
+Dostarczył go operator: jego strona podaje profil operatora, który go dostarczył.
+
+роутер провайдера
+router operatora
+
+Нет, это другое...
+Nie, to coś innego...
+
+Узнать модель по Bluetooth...
+Sprawdź model przez Bluetooth...
+
+Bluetooth занят: идёт поиск или вопрос к другому устройству
+Bluetooth jest zajęty: trwa wyszukiwanie lub pytanie do innego urządzenia
+
+Ищу рядом iPhone и iPad по Bluetooth и спрашиваю модель, до двух минут...
+Szukam pobliskich iPhone'ów i iPadów przez Bluetooth i pytam o model, do dwóch minut...
+
+Рядом по Bluetooth модель не назвал ни один iPhone или iPad.
+Żaden pobliski iPhone ani iPad nie podał swojego modelu przez Bluetooth.
+
+Разблокируйте устройство и поднесите к компьютеру, затем попробуйте ещё раз.
+Odblokuj urządzenie, zbliż je do komputera i spróbuj ponownie.
+
+Рядом по Bluetooth отвечает: {0}. Эту модель устройство называет само.
+W pobliżu odpowiada przez Bluetooth: {0}. Ten model podaje samo urządzenie.
+
+Это {#0}?
+Czy to {0}?
+
+Рядом может оказаться и чужое устройство: если не уверены, ответьте "Нет".
+W pobliżu może być też cudze urządzenie: jeśli nie masz pewności, odpowiedz "Nie".
+
+Рядом по Bluetooth отвечают разные модели. Какая из них {#0}?
+W pobliżu przez Bluetooth odpowiadają różne modele. Który z nich to {0}?
+
+Это она
+Ten
+
+Ни одна
+Żaden
+
+Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
+Model przez Bluetooth nie został zapisany: w trakcie sprawdzania zmieniło się urządzenie lub odpowiedź o nim

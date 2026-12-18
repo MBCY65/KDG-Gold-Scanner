@@ -4245,6 +4245,9 @@ Açıkken yönlendiriciden kimin adres istediğini dinler; başlarken ve tararke
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını güncellediğinizde (IEEE sitesinden indirir), bize mesaj gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
 
+Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını (IEEE sitesinden indirir) veya ortak cihaz veritabanını (sitemizden) güncellediğinizde, bize mesaj ya da ortak veritabanı için yanıt gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
+
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Cihaz listesi şu anda okunamıyor, bu yüzden kaydedilemez:\n{0}
 
@@ -4618,3 +4621,102 @@ Her iki görüntü de 1.32.0 öncesi bir sürümle alınmış: hangi portları d
 
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 İkinci görüntü 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden kapanan portlar belirtilmiyor.
+
+Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
+Bir yanıt, birkaç farklı ağdan insanlar aynı şekilde yanıtladığında ve biz kontrol ettiğimizde ortak veritabanına girer. Her tarayıcı veritabanını alabilir: Yardım menüsü, "Ortak cihaz veritabanını güncelle".
+
+Обновить общую базу устройств
+Ortak cihaz veritabanını güncelle
+
+Скачиваю общую базу устройств...
+Ortak cihaz veritabanı indiriliyor...
+
+Общая база устройств обновлена: {0}, устройств {1}
+Ortak cihaz veritabanı güncellendi: {0}, cihaz {1}
+
+Общая база устройств не обновлена
+Ortak cihaz veritabanı güncellenmedi
+
+Общая база устройств не обновлена:\n{0}\n\nПрежняя база цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес feedback.kdggold.eu, порт 443.
+Ortak cihaz veritabanı güncellenmedi:\n{0}\n\nÖnceki veritabanı sağlam ve çalışıyor. İnterneti ve güvenlik duvarının programı engelleyip engellemediğini kontrol edin: feedback.kdggold.eu, port 443 gerekli.
+
+Общая база KDG (ответы людей из разных сетей): {0}.
+KDG ortak veritabanı (farklı ağlardaki insanların yanıtları): {0}.
+
+Общая база KDG
+KDG ortak veritabanı
+
+ответы людей из разных сетей
+farklı ağlardaki insanların yanıtları
+
+подпись базы не сошлась
+veritabanı imzası eşleşmiyor
+
+не тот файл
+yanlış dosya
+
+файл слишком большой
+dosya çok büyük
+
+сервер ответил {0}
+sunucu {0} yanıtını verdi
+
+Версия программы
+Program sürümü
+
+Уйдёт только то, что в таблице. Получатель: {0}
+Yalnızca tablodakiler gönderilir. Alıcı: {0}
+
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
+Gönderilmez: tam MAC adresi, ağınızdaki adresler, cihaz adı, sizin adlarınız ve yorumlarınız, klasörler. Marka ve modelde seri numarası veya kişisel veri olmadığından emin olun.\nHer web sitesi gibi sunucu internet adresinizi görür ve barındırma hizmeti isteklerin teknik günlüğünü tutar. Yanıtta yalnızca farklı ağlardan gelen yanıtları saymak için kısa bir ağ izi saklanır.
+
+на сайте база старее, чем уже есть у вас
+sitedeki veritabanı sizde olandan daha eski
+
+профиль оператора: {0}
+operatör profili: {0}
+
+Его выдал провайдер: на его странице записан профиль оператора, который его выдал.
+Sağlayıcı tarafından verildi: sayfasında onu veren operatörün profili yazıyor.
+
+роутер провайдера
+sağlayıcının yönlendiricisi
+
+Нет, это другое...
+Hayır, başka bir şey...
+
+Узнать модель по Bluetooth...
+Modeli Bluetooth ile öğren...
+
+Bluetooth занят: идёт поиск или вопрос к другому устройству
+Bluetooth meşgul: bir arama ya da başka bir cihaza soru sürüyor
+
+Ищу рядом iPhone и iPad по Bluetooth и спрашиваю модель, до двух минут...
+Yakındaki iPhone ve iPad'ler Bluetooth ile aranıyor ve modelleri soruluyor, iki dakikaya kadar...
+
+Рядом по Bluetooth модель не назвал ни один iPhone или iPad.
+Yakındaki hiçbir iPhone veya iPad Bluetooth ile modelini bildirmedi.
+
+Разблокируйте устройство и поднесите к компьютеру, затем попробуйте ещё раз.
+Cihazın kilidini açın, bilgisayara yaklaştırın ve yeniden deneyin.
+
+Рядом по Bluetooth отвечает: {0}. Эту модель устройство называет само.
+Yakında Bluetooth ile yanıt veren: {0}. Bu modeli cihazın kendisi bildiriyor.
+
+Это {#0}?
+Bu {0} mi?
+
+Рядом может оказаться и чужое устройство: если не уверены, ответьте "Нет".
+Yakında başkasının cihazı da olabilir: emin değilseniz "Hayır" yanıtını verin.
+
+Рядом по Bluetooth отвечают разные модели. Какая из них {#0}?
+Yakında Bluetooth ile farklı modeller yanıt veriyor. Hangisi {0}?
+
+Это она
+Bu
+
+Ни одна
+Hiçbiri
+
+Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
+Bluetooth modeli kaydedilmedi: sorgu sırasında cihaz ya da onunla ilgili yanıt değişti
