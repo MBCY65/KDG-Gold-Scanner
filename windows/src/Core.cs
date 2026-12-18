@@ -26,7 +26,7 @@ namespace KdgNetScanner
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
         public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
-        public const string Version = "1.36.0";
+        public const string Version = "1.36.1";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -709,7 +709,7 @@ namespace KdgNetScanner
         {
             string g = Guess(d), l = Link(d);
             string how = l == "" ? "" : "Подключено, вероятно, " + (l == "кабель" ? "кабелем" : "по Wi-Fi") +
-                (d.Lag.Length < 8 || local.Any(a => a.Ip == d.Ip) ? "." : ": обычный отклик " + d.Lag[d.Lag.Length / 4].ToString("0.0") + " мс.");
+                (d.Lag.Length < 8 || !d.Online || local.Any(a => a.Ip == d.Ip) ? "." : ": обычный отклик " + d.Lag[d.Lag.Length / 4].ToString("0.0") + " мс.");
             string what = d.Told ? "Вы подтвердили: " + Base.Text(d.What, d.Brand, d.Model) + "." : What(d, g);
             string can = Can(d), sum = d.Told ? "" : new Case(d).Summary();
             if (can != "") what += (what == "" ? "" : "\n") + "Само сообщает, что умеет: " + can + ".";

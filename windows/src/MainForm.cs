@@ -295,8 +295,10 @@ namespace KdgNetScanner
             MainMenuStrip = ms;
             tabs.Height = (int)(28 * k); tabNote.Height = (int)(22 * k); tabNote.Padding = new Padding((int)(4 * k), 0, 0, 0); tabNote.BackColor = SystemColors.MenuBar;
             airPanel.Height = (int)(150 * k); airTop.Height = (int)(32 * k); airTop.BackColor = airPanel.BackColor = SystemColors.MenuBar;
-            airGo.SetBounds((int)(6 * k), (int)(3 * k), (int)(140 * k), (int)(26 * k)); airAsk.Location = new Point((int)(160 * k), (int)(9 * k)); airNet.SetBounds((int)(235 * k), (int)(5 * k), (int)(260 * k), (int)(24 * k));
-            airTop.Controls.Add(airGo); airTop.Controls.Add(airAsk); airTop.Controls.Add(airNet); airPanel.Controls.Add(airText); airPanel.Controls.Add(airTop);
+            // В переводе кнопка и подпись бывают длиннее, поэтому ставит их раскладка, а не числа
+            airGo.Size = new Size((int)(140 * k), (int)(26 * k)); airGo.AutoSizeMode = AutoSizeMode.GrowOnly; airGo.AutoSize = true; airNet.Size = new Size((int)(260 * k), (int)(24 * k));
+            airGo.Margin = new Padding((int)(6 * k), (int)(3 * k), (int)(6 * k), 0); airAsk.Margin = new Padding((int)(6 * k), (int)(9 * k), (int)(6 * k), 0); airNet.Margin = new Padding(0, (int)(5 * k), 0, 0);
+            var airLine = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false }; airLine.Controls.Add(airGo); airLine.Controls.Add(airAsk); airLine.Controls.Add(airNet); airTop.Controls.Add(airLine); airPanel.Controls.Add(airText); airPanel.Controls.Add(airTop);
             airGo.Click += delegate { CheckAir(); };
             airText.TextChanged += delegate { FitAir(); airText.Select(0, 0); }; airText.SizeChanged += delegate { FitAir(); };
             airText.GotFocus += delegate { airText.Select(0, 0); };
