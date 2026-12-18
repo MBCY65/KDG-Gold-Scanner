@@ -21,7 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src\*.cs" />
-    <Compile Include="$(Common)Core.cs;$(Common)Library.cs;$(Common)Scanner.cs;$(Common)Deep.cs;$(Common)Snmp.cs;$(Common)SwitchPorts.cs;$(Common)Pace.cs;$(Common)Answer.cs;$(Common)Compare.cs;$(Common)Share.cs;$(Common)Map.cs;$(Common)Advice.cs;$(Common)Air.cs;$(Common)Hints.cs;$(Common)Watch.cs;$(Common)Feedback.cs;$(Common)Bluetooth.cs;$(Common)Lang.cs" LinkBase="common" />
+    <Compile Include="$(Common)Core.cs;$(Common)Library.cs;$(Common)People.cs;$(Common)Scanner.cs;$(Common)Deep.cs;$(Common)Snmp.cs;$(Common)SwitchPorts.cs;$(Common)Pace.cs;$(Common)Answer.cs;$(Common)Compare.cs;$(Common)Share.cs;$(Common)Map.cs;$(Common)Advice.cs;$(Common)Air.cs;$(Common)Hints.cs;$(Common)Watch.cs;$(Common)Feedback.cs;$(Common)Bluetooth.cs;$(Common)Lang.cs" LinkBase="common" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" />
