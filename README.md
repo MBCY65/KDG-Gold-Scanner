@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.34.0, 12 languages.
+Local network scanner for Windows and Linux. Version 1.36.0, 12 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -12,10 +12,14 @@ Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 
 ## What it recognises
 
-- Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and, in the Windows version, USB wireless receivers (2,191 receiver IDs).
+- Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and everything connected to USB on this computer (the Windows version also recognises 2,191 wireless receivers).
 - For network devices: 54,750 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
 - A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a HomeKit device reports.
 - In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer.
+- Wi-Fi tab (from 1.35): a table of all networks in range with the Wi-Fi version (802.11b to Wi-Fi 7), band, channel, channel width, signal, security, channel load and number of connected devices, where the access point reports them. What it does not report stays empty.
+- Device card (from 1.36): click the blue link in a row, and the bottom of the window shows everything the scanner knows about that device, Wi-Fi network, Bluetooth or USB device.
+- USB tab (from 1.36): the USB version of each device and the speed it runs at now. If it can do better, the scanner says so, for example "5 Gbit/s, but capable of 10 Gbit/s".
+- Bluetooth version of a device, where it can be read, and of this computer's own adapter.
 - iPhone and iPad (Windows version): right click, "Find the model via Bluetooth...". The scanner asks nearby iPhones and iPads for their model, only when you choose this, and you confirm which one it is.
 - Shared device database (Windows version, from 1.33): if you name a device yourself, you can choose to share the answer. It is added after people from several different networks give the same answer and we check it. Help, "Update the shared device database" downloads the checked database; the file is signed by KDG.
 
