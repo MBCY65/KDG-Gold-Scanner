@@ -4918,3 +4918,6 @@ Tudo sobre este dispositivo
 
 Всё об устройстве
 Tudo sobre o dispositivo
+
+Проверено в {0} с места, где стоит этот компьютер. Обстановка меняется: если рядом появятся новые мощные сети Wi-Fi или соседи сменят канал, проверьте ещё раз. Канал меняют в настройках роутера или точки доступа.
+Verificado às {0} a partir do local onde está este computador. A situação muda: se aparecerem por perto novas redes Wi-Fi fortes ou os vizinhos mudarem de canal, verifique de novo. O canal muda-se nas definições do router ou do ponto de acesso.
