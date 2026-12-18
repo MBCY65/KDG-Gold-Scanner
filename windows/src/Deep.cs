@@ -52,6 +52,8 @@ namespace KdgNetScanner
                     tls = to.Scheme == "https"; port = to.Port; path = to.PathAndQuery;
                     continue;
                 }
+                string op = Regex.Match(a.Body, "var CfgMode = '([A-Za-z0-9_]{2,30})'", RegexOptions.CultureInvariant).Groups[1].Value;      // оптические терминалы Huawei: профиль оператора, который их выдал
+                if (op != "") said.Add("профиль оператора: " + op);      // фактом станет только проверенный профиль (Kind.ProviderKnown)
                 string t = Cut(WebUtility.HtmlDecode(Regex.Match(a.Body, "<title[^>]*>([^<]{1,300})</title>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant).Groups[1].Value));
                 if (t != "" && !Regex.IsMatch(t, "^([1-5]\\d\\d\\b|moved|found|error|document|index|login|untitled|welcome to nginx)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) said.Add("страница: " + t);
                 return;
@@ -200,7 +202,7 @@ namespace KdgNetScanner
             string v = d.Vendor;
             if (Guess == "этот компьютер" || Guess == "роутер")
             {
-                Level = Guess == "роутер" && Kind.FromBase(d, Guess) == Kind.Provider ? "предположительно" : "точно";      // роутер точно, чей он - догадка
+                Level = Guess == "роутер" && Kind.FromBase(d, Guess) == Kind.Provider && !Kind.ProviderKnown(d) ? "предположительно" : "точно";      // роутер точно; чей он - точно, только если страница называет оператора
                 Clues.Add(new Clue { From = "Место в сети", Text = Guess == "роутер" ? "через него этот компьютер выходит в интернет" : "адрес этого компьютера", Means = Guess });
                 For.Add(Clues[0]);
             }
@@ -216,8 +218,10 @@ namespace KdgNetScanner
             Add("Открытые порты", string.Join(", ", d.Ports.Concat(tv).Concat(d.Odd).Distinct().OrderBy(x => x).Select(x => OddNames.ContainsKey(x) ? x + " (" + OddNames[x] + ")" : x.ToString()).ToArray()),
                 new Device { Ports = d.Ports, TvPorts = tv, Odd = d.Odd });
             Add("Запрос адреса (DHCP)", d.Dhcp, new Device { Dhcp = d.Dhcp });
-            Hit lib = Library.Find(d);
-            if (lib != null) Clues.Add(new Clue { From = "Открытая база", Text = lib.Source + ", " + lib.From, Means = lib.Weak ? "похоже на: " + lib.Text.Replace("возможно, ", "") : lib.Text });
+            Hit lib = Library.Find(d); Clue people = null;
+            // Общая база - только пояснение: в счёт уверенности не идёт (её совпадение опирается на те же службы и порты, что уже учтены выше)
+            if (lib != null && lib.Source == People.Source) people = new Clue { From = "Общая база KDG", Text = "ответы людей из разных сетей", Means = lib.Text.Replace("возможно, ", "") };
+            else if (lib != null) Clues.Add(new Clue { From = "Открытая база", Text = lib.Source + ", " + lib.From, Means = lib.Weak ? "похоже на: " + lib.Text.Replace("возможно, ", "") : lib.Text });
             if (d.BlueName != "") Clues.Add(new Clue { From = "Bluetooth", Text = d.BlueAt != DateTime.MinValue && (DateTime.Now - d.BlueAt).TotalHours > 1 ? "раньше рядом было слышно \"" + d.BlueName + "\" (" + Dates.Full(d.BlueAt) + "), вероятно, это же устройство" : "рядом слышно \"" + d.BlueName + "\", вероятно, это же устройство", Means = d.BlueGuess });
             if (d.Ttl > 0) Clues.Add(new Clue { From = "Тип системы", Text = d.Ttl <= 64 ? "Linux, Android или Apple: так отвечает и почти вся бытовая техника" : d.Ttl <= 128 ? "так отвечает Windows" : "так отвечает сетевое оборудование и простая умная техника", Means = d.Ttl > 64 && d.Ttl <= 128 ? "компьютер с Windows" : "" });
             string l = Kind.Link(d);
@@ -231,12 +235,13 @@ namespace KdgNetScanner
                     if (f.Count == 0 || For.Contains(c)) continue;
                     if (f.Overlaps(me)) For.Add(c); else if (!c.Means.StartsWith("похоже") && !exact) Against.Add(c);
                 }
+            if (people != null) Clues.Add(people);
             if (exact) return;
             int firm = For.Count(c => !c.Means.StartsWith("похоже"));
             bool weak = Guess.StartsWith("похоже") || Guess.StartsWith("есть ");
-            int sure; Known k = Base.Find(d, out sure);
+            int sure; Known k = Base.Find(d, out sure); if (k != null && k.Text == "") { k = null; sure = 0; }      // "Другое" ничего не называет
             if (k != null) Clues.Add(new Clue { From = "Своя база", Text = k.Text + (sure == 2 ? ": так ответили на другом вашем ПК" : sure == 1 ? ": такая же модель уже подтверждена" : ": у неё такие же порты и производитель, но это может быть и другая модель") });
-            Level = d.Answered ? "подтверждено вами" : sure == 2 ? "подтверждено на другом вашем ПК" : sure == 1 ? "такая же модель уже подтверждена" : Guess == "" ? "" : weak || me.Count > 0 && firm == 0 ? "предположительно" : firm >= 2 && Against.Count == 0 ? "почти наверняка" : "вероятно";
+            Level = d.Told ? "подтверждено вами" : sure == 2 ? "подтверждено на другом вашем ПК" : sure == 1 ? "такая же модель уже подтверждена" : Guess == "" ? "" : weak || me.Count > 0 && firm == 0 ? "предположительно" : firm >= 2 && Against.Count == 0 ? "почти наверняка" : "вероятно";
         }
 
         /// <summary>К какому роду техники относится догадка. Пусто - род не назван ("техника Samsung").</summary>

@@ -2,7 +2,7 @@
 // Author and project lead: Dmitry Kalinichenko
 // SPDX-License-Identifier: Apache-2.0
 // "Поделиться?": один ответ о модели устройства в общую базу. Только по нажатию и только то, что человек видит в таблице.
-// Пока адрес сервера в настройках пуст, окно не появляется и ничего никуда не уходит.
+// Окно появляется только после ответа человека о новом устройстве, по умолчанию выбрано "Не отправлять".
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -28,15 +28,16 @@ namespace KdgNetScanner
                 new[] { "brand", "Марка", d.Brand },
                 new[] { "model", "Модель", d.Model },
                 new[] { "oui", "Начало MAC (только производитель)", start },
-                new[] { "ports", "Открытые порты", string.Join(",", d.Ports.Concat(d.TvPorts).Distinct().OrderBy(x => x).Select(x => x.ToString()).ToArray()) },
-                new[] { "can", "Службы (что умеет)", string.Join(",", d.Services.Where(Known).OrderBy(x => x, StringComparer.Ordinal).ToArray()) }
+                new[] { "ports", "Порты", string.Join(",", d.Ports.Concat(d.TvPorts).Distinct().OrderBy(x => x).Select(x => x.ToString()).ToArray()) },
+                new[] { "can", "Службы (что умеет)", string.Join(",", d.Services.Where(Known).OrderBy(x => x, StringComparer.Ordinal).ToArray()) },
+                new[] { "app", "Версия программы", App.Version }
             };
         }
 
         // Название службы придумывает изготовитель. Берём только короткие обычные: в чужом могло оказаться что угодно
         static bool Known(string s) { return s.Length > 1 && s.Length <= 20 && s[0] == '_' && s.Skip(1).All(c => c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') && s.Count(char.IsDigit) < 4; }
 
-        public static string Body(List<string[]> r) { return new XElement("answer", new XAttribute("version", 1), r.Select(x => new XAttribute(x[0], x[2]))).ToString(); }
+        public static string Body(List<string[]> r) { return new XElement("answer", new XAttribute("version", 1), r.Select(x => new XAttribute(x[0], x[2]))).ToString(SaveOptions.DisableFormatting); }
 
         public static bool Allowed(string url)
         {
@@ -54,7 +55,7 @@ namespace KdgNetScanner
                 q.Method = "POST"; q.ContentType = "application/xml; charset=utf-8"; q.UserAgent = "KDG"; q.Timeout = q.ReadWriteTimeout = 15000; q.AllowAutoRedirect = false;
                 byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length;
                 using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length);
-                using (var a = (HttpWebResponse)q.GetResponse()) return a.StatusCode == HttpStatusCode.OK ? "" : "Сервер ответил: " + (int)a.StatusCode;
+                using (var a = (HttpWebResponse)q.GetResponse()) return a.StatusCode == HttpStatusCode.OK && a.Headers["X-KDG"] == "saved" ? "" : "Сервер ответил: " + (int)a.StatusCode;      // 200 без отметки - не наш приёмник
             }
             catch (WebException ex)
             {

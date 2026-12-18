@@ -18,6 +18,8 @@ namespace KdgNetScanner
     public class Hit
     {
         public string Kind = "", Brand = "", Model = "", From = "", Source = ""; public bool Weak;
+        /// <summary>Модель вырезана из текста, который прислало устройство: там может оказаться имя хозяина или серийный номер. Показываем, но в ответ сами не подставляем</summary>
+        public bool Caught;
         public string Text { get { string s = string.Join(" ", new[] { Kind, Brand, Model }.Where(x => x != "").ToArray()); return Weak ? "возможно, " + s : s; } }
     }
 
@@ -82,7 +84,7 @@ namespace KdgNetScanner
             string model = Regex.Replace(r.Model, @"\$(\d)", x => m == null ? "" : m.Groups[int.Parse(x.Groups[1].Value)].Value).Trim();
             if (model.Length > 40 || r.Brand != "" && string.Equals(model, r.Brand, StringComparison.OrdinalIgnoreCase)) model = "";
             if (r.Brand != "" && model.StartsWith(r.Brand + " ", StringComparison.OrdinalIgnoreCase)) model = model.Substring(r.Brand.Length + 1);
-            return new Hit { Kind = r.Kind, Brand = r.Brand, Model = model, From = from, Source = r.Source, Weak = weak };
+            return new Hit { Kind = r.Kind, Brand = r.Brand, Model = model, From = from, Source = r.Source, Weak = weak, Caught = model != "" && r.Model.Contains("$") };
         }
 
         static Hit ByRules(char code, string text, string from)
@@ -104,13 +106,17 @@ namespace KdgNetScanner
         /// <summary>Что говорят об устройстве открытые базы: самый надёжный признак или null.</summary>
         public static Hit Find(Device d)
         {
-            string key = string.Join("\n", new[] { d.Mac, d.HostName, d.Says, d.Web, d.Dhcp, string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()) });
-            Hit h;
-            lock (seen) if (seen.TryGetValue(key, out h)) return h;
+            string key = string.Join("\n", new[] { d.Mac, d.HostName, d.Says, d.Web, d.Dhcp, string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()), string.Join(",", d.Ports.Concat(d.TvPorts).Select(x => x.ToString()).ToArray()) });
+            Hit h; int was;
+            lock (seen) { if (seen.TryGetValue(key, out h)) return h; was = era; }
             lock (gate) h = Look(d);
-            lock (seen) { if (seen.Count > 5000) seen.Clear(); seen[key] = h; }
+            lock (seen) { if (era != was) return h; if (seen.Count > 5000) seen.Clear(); seen[key] = h; }      // база успела обновиться: найденное по старой не запоминаем
             return h;
         }
+
+        /// <summary>Забыть найденное: обновилась общая база.</summary>
+        public static void Forget() { lock (seen) { seen.Clear(); era++; } }
+        static int era;
 
         static Hit Look(Device d)
         {
@@ -124,12 +130,15 @@ namespace KdgNetScanner
                 foreach (bool both in new[] { true, false })
                     foreach (Rule r in l)
                         if (r.Mac != "" == both && (r.Mac == "" || mac.StartsWith(r.Mac, StringComparison.Ordinal))) { Match m = Try(r, name); if (m.Success) return Make(r, m, "имя в сети", false); }
+            // Модель, которую назвали люди из разных сетей: начало MAC то же, совпали службы. После правил по имени, до общих правил по одной службе
+            Hit p = People.Find(d); if (p != null && !p.Weak) return p;
             if (b.Rules.TryGetValue('S', out l))
                 foreach (Rule r in l) if (d.Services.Contains(r.Pattern)) return Make(r, null, "служба " + r.Pattern, false);
             string realm = Part(d.Web, "вход в: ");
             Hit h = ByRules('T', Part(d.Web, "страница: "), "страница устройства") ?? ByRules('R', realm == "" ? "" : "Basic realm=\"" + realm + "\"", "окно входа")
                 ?? ByRules('W', Part(d.Web, "веб-сервер: "), "веб-сервер") ?? ByRules('X', Part(d.Web, "SSH: "), "SSH") ?? ByRules('V', Part(d.Dhcp, "система: "), "запрос адреса (DHCP)");
             if (h != null) return h;
+            if (p != null) return p;      // только порты: "возможно", но модель точнее, чем одна марка по MAC
             if (mac != "" && b.Rules.TryGetValue('M', out l))
                 foreach (Rule r in l) if (mac.StartsWith(r.Mac, StringComparison.Ordinal)) return Make(r, null, "начало MAC", true);
             return null;

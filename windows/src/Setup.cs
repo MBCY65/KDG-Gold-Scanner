@@ -441,7 +441,7 @@ namespace KdgNetScanner
                 foreach (string home in Homes())
                 {
                     string own = Path.Combine(home, @"AppData\Roaming\KDG\NetScanner");
-                    if (!keep) Sweep(own, "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt"); string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
+                    if (!keep) Sweep(own, "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt", "people.dat", "people.dat.*.tmp"); string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
                     string logs = Path.Combine(home, @"AppData\Local\Microsoft\CLR_v4.0\UsageLogs");      // журнал .NET о запуске программы
                     Sweep(logs, "KDG*Scanner*.exe.log"); DropEmpty(logs); DropEmpty(Path.GetDirectoryName(logs));
                 }

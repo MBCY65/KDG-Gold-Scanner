@@ -171,7 +171,8 @@ namespace KdgNetScanner
             var x = new MapItem { D = d, All = all, On = all.Any(y => y.Online), Kind = g, Link = all.Select(y => KdgNetScanner.Kind.Link(y)).OrderBy(y => y == "кабель" ? 0 : y == "Wi-Fi" ? 1 : 2).First(), Place = all.Select(y => y.Place).FirstOrDefault(y => y != "") ?? "" };
             x.Name = d.CustomName != "" ? d.CustomName : known != "" ? Kind.Up(known) : host != "" ? host : d.Vendor != "" ? d.Vendor : "Неизвестное устройство";
             string more = d.CustomName != "" && known != "" ? Kind.Up(known) : host != x.Name ? host : "";
-            if (known == Kind.Provider && x.Name.IndexOf("провайдер", StringComparison.OrdinalIgnoreCase) < 0) more = "вероятно, провайдера";      // целиком в рамку не помещается
+            if (known == Kind.Provider && !Kind.ProviderKnown(d))      // чей роутер - догадка: так и пишем, как в таблице
+            { if (d.CustomName == "") { x.Name = "Роутер"; more = "вероятно, провайдера"; } else if (x.Name.IndexOf("провайдер", StringComparison.OrdinalIgnoreCase) < 0) more = "вероятно, провайдера"; }      // целиком в рамку не помещается
             x.Sub = d.Ip == 0 ? Macs.Show(d.Mac) : string.Join(", ", all.OrderBy(y => y.Ip).Select((y, i) => i == 0 || y.Ip >> 8 != all.Min(z => z.Ip) >> 8 ? y.IpText : y.IpText.Substring(y.IpText.LastIndexOf('.'))).ToArray()) + (x.On ? "" : ", не в сети") + (more == "" ? "" : "  " + more);
             return x;
         }

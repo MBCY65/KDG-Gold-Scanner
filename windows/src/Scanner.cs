@@ -27,6 +27,7 @@ namespace KdgNetScanner
         public string HostName;
         public bool AppleHint;
         public string Says = "";
+        public string SaysModel = "";      // модель отдельным полем, как её объявило устройство; имя сюда не попадает
         public HashSet<string> Services = new HashSet<string>();
         public List<int> TvPorts = new List<int>();
         public string Web = "";
@@ -214,7 +215,7 @@ namespace KdgNetScanner
             {
                 Adapter a = adapters.FirstOrDefault(x => x.Contains(r.Ip));
                 Upnp.Info f = Upnp.Ask(r.Ip, a == null ? 0 : a.Ip, r.TvPorts.Contains(8009), () => stop);
-                if (f != null) { r.Says = f.Says; if (string.IsNullOrEmpty(r.HostName)) r.HostName = f.Name; }
+                if (f != null) { r.Says = f.Says; r.SaysModel = f.Model; if (string.IsNullOrEmpty(r.HostName)) r.HostName = f.Name; }
             }
             if (stop) return;
             Wait(bonjourDone, 8000, () => stop); if (stop) return;
@@ -222,7 +223,7 @@ namespace KdgNetScanner
             if (bonjour.TryGetValue(r.Ip, out m))
             {
                 r.Services = m.Services;
-                if (r.Says == "" && m.Model != "") r.Says = m.Model + (m.Maker == "" || m.Model.IndexOf(m.Maker, StringComparison.OrdinalIgnoreCase) >= 0 ? "" : " (" + m.Maker + ")");
+                if (r.Says == "" && m.Model != "") { r.SaysModel = m.Model; r.Says = m.Model + (m.Maker == "" || m.Model.IndexOf(m.Maker, StringComparison.OrdinalIgnoreCase) >= 0 ? "" : " (" + m.Maker + ")"); }
                 if (string.IsNullOrEmpty(r.HostName)) r.HostName = m.Name;
                 // Объявленная служба - такой же признак, как её открытый порт
                 foreach (KeyValuePair<string, int> x in Case.SamePort) if (m.Services.Contains(x.Key) && !r.TvPorts.Contains(x.Value)) r.TvPorts.Add(x.Value);
@@ -448,7 +449,7 @@ namespace KdgNetScanner
     /// </summary>
     public static class Upnp
     {
-        public class Info { public string Name = "", Says = ""; }
+        public class Info { public string Name = "", Says = "", Model = ""; }
 
         static byte[] Query(string host)
         {
@@ -516,9 +517,10 @@ namespace KdgNetScanner
         {
             string name = Tag(xml, "friendlyName"), maker = Tag(xml, "manufacturer"), model = Tag(xml, "modelName");
             if (name == "" && model == "") return null;
-            string says = model == "" ? name : model;
-            if (maker != "" && says.IndexOf(maker, StringComparison.OrdinalIgnoreCase) < 0) says += " (" + maker + ")";
-            return new Info { Name = name, Says = says };
+            // Модели нет - устройство назвало только имя, а в нём бывает имя хозяина. Пишем без скобок: "Название (Марка)" дальше понимается как модель
+            string says = model == "" ? name.Replace("(", "").Replace(")", "") : model;
+            if (maker != "" && says.IndexOf(maker, StringComparison.OrdinalIgnoreCase) < 0) says += model == "" ? ", " + maker : " (" + maker + ")";
+            return new Info { Name = name, Says = says, Model = model };
         }
 
         static string Tag(string xml, string tag)

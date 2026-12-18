@@ -73,7 +73,7 @@ namespace KdgNetScanner
 
     public partial class MainForm : Form
     {
-        static readonly string[] ColNames = { "IP", "Моё название", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Был в сети", "Вероятно, это", "Впервые замечено", "Место", "Скорость" };   // порядок на экране другой, см. BuildList: MAC сразу после IP
+        static readonly string[] ColNames = { "IP", "Моё название", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Был в сети", "Что это", "Впервые замечено", "Место", "Скорость" };   // порядок на экране другой, см. BuildList: MAC сразу после IP
         static readonly int[] ColWidths = { 122, 145, 115, 122, 140, 60, 130, 145, 90, 110, 160, 130, 100, 85 };
 
         readonly Settings set = Settings.Load();
@@ -231,6 +231,7 @@ namespace KdgNetScanner
             help.DropDownOpening += delegate { hintItem.Checked = Tips.Full; }; help.DropDownItems.Add(hintItem);
             help.DropDownItems.Add(Item("Определить устройство по MAC...", delegate { LookupMac(""); }));
             help.DropDownItems.Add(Item("Обновить базу производителей (MAC)", delegate { UpdateOui(); }));
+            help.DropDownItems.Add(Item("Обновить общую базу устройств", delegate { UpdatePeople(); }));
             help.DropDownItems.Add(Item("Сайт KDG Gold (kdggold.com)", delegate { Start(App.Site, ""); }));
             if (!Setup.Here) help.DropDownItems.Add(Item("Установить на этот компьютер...", delegate { InstallHere(); }));
             if (App.Feedback != "") help.DropDownItems.Add(Item("Сообщить об ошибке или пожелании...", delegate { using (var w = new FeedbackForm(Font, Icon, k, null)) w.ShowDialog(this); }));
@@ -350,6 +351,7 @@ namespace KdgNetScanner
                 Rebuild();
             };
             list.MouseDown += (s, e) => ToggleByClick(e);
+            list.MouseUp += (s, e) => AskByClick(e);
             list.DoubleClick += delegate { if (PlusAt(list.PointToClient(Cursor.Position)) == null) OpenDefault(); };
             list.MouseMove += (s, e) => ShowTip(e.Location);
             tip.Draw += (s, e) =>
@@ -984,7 +986,7 @@ namespace KdgNetScanner
         static void Apply(Device d, HostResult r)
         {
             d.Probed = DateTime.Now; d.Ping = r.Ping; d.Lag = r.Lag; d.Ports = r.Ports; d.AppleHint = r.AppleHint; d.TvPorts = r.TvPorts;
-            if (r.Says != "") d.Says = r.Says;
+            if (r.Says != "") { d.Says = r.Says; d.SaysModel = r.SaysModel; }
             if (r.Web != "") d.Web = r.Web;
             if (r.Services.Count > 0) d.Services = r.Services;
             if (r.Ttl > 0) d.Ttl = r.Ttl;
@@ -1104,7 +1106,7 @@ namespace KdgNetScanner
             Action show = () =>
             {
                 var c = new Case(d); string known = Kind.FromBase(d, c.Guess), say = known == "" ? c.Guess : known;
-                head.Text = (say == "" ? "Что это, определить не удалось" : Kind.Up(say) + (c.Level == "" || say == Kind.Provider ? "" : " - " + c.Level)) + "\n" + (d.Online ? "" : "Сейчас не в сети, показано то, что узнали раньше. ") + "MAC: " + (d.Mac == "" ? "не виден" : d.Mac);
+                head.Text = (say == "" ? "Что это, определить не удалось" : Kind.Up(say) + (c.Level == "" ? "" : " - " + c.Level)) + "\n" + (d.Online ? "" : "Сейчас не в сети, показано то, что узнали раньше. ") + "MAC: " + (d.Mac == "" ? "не виден" : d.Mac);
                 lv.Items.Clear();
                 foreach (Clue x in c.Clues)
                     lv.Items.Add(new ListViewItem(new[] { Lang.T(x.From), Lang.T(x.Text), Lang.T(x.Means == "" ? "" : x.Means + (c.Against.Contains(x) ? " (не сходится)" : "")) }) { ToolTipText = Lang.T(x.Text), ForeColor = c.Against.Contains(x) ? Theme.Bad : Theme.Text });
@@ -1175,6 +1177,26 @@ namespace KdgNetScanner
                     if (err != null) Warn("База производителей не обновлена:\n" + err + "\n\nПрежняя база (" + Dates.Day(Oui.Date) + ") цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес standards-oui.ieee.org, порт 443.");
                 });
             }) { IsBackground = true, Name = "oui" }.Start();
+        }
+
+        bool peopleBusy;
+        void UpdatePeople()
+        {
+            if (peopleBusy) return;
+            peopleBusy = true; lbStatus.Text = "Скачиваю общую базу устройств...";
+            new Thread(() =>
+            {
+                string err = null;
+                try { People.Update(); }
+                catch (System.Net.WebException ex) { err = ex.Message; if (ex.Response != null) ex.Response.Close(); }
+                catch (Exception ex) { err = ex.Message; }      // любая ошибка - только сообщение: поток фоновый, сбой в нём закрыл бы программу
+                Ui(() =>
+                {
+                    peopleBusy = false; Rebuild();
+                    lbStatus.Text = err == null ? "Общая база устройств обновлена: " + Dates.Day(People.Date) + ", устройств " + People.Count : "Общая база устройств не обновлена";
+                    if (err != null) Warn("Общая база устройств не обновлена:\n" + err + "\n\nПрежняя база цела и работает. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес feedback.kdggold.eu, порт 443.");
+                });
+            }) { IsBackground = true, Name = "people" }.Start();
         }
 
         readonly HashSet<uint> rescanned = new HashSet<uint>();
@@ -1282,6 +1304,7 @@ namespace KdgNetScanner
             if (Theme.Dark) it.ForeColor = Theme.Text;
             if (!d.Online && d.Checked) it.ForeColor = Theme.Muted;
             if (d.IsNew) { it.BackColor = Theme.NewRow; if (Theme.Dark) it.ForeColor = Theme.NewText; }
+            if (d.Doubt) it.SubItems[10].Text = Kind.Mark(d);      // догадка: щелчок по знаку - "Да" или "Нет"
             return it;
         }
 
@@ -1306,6 +1329,7 @@ namespace KdgNetScanner
 
         void Rebuild()
         {
+            Kind.Era++;
             var sel = new HashSet<Tuple<Device, string>>();
             foreach (int i in list.SelectedIndices) if (i < rows.Count) sel.Add(Tuple.Create(rows[i].D, rows[i].Share));
             string f = tbFilter.Text.Trim();
@@ -1401,6 +1425,94 @@ namespace KdgNetScanner
             string hint = Kind.Hint(r.D);
             if (r.D.NeedLogin) hint += (hint == "" ? "" : "\n") + "Общие папки закрыты: чтобы увидеть даже их список, нужны имя и пароль от этого устройства.";
             return string.Join("\n", new[] { cut, Lang.T(r.D.IpText + ": " + r.D.StateText), Lang.T(hint) }.Where(z => z != "").ToArray());
+        }
+
+        /// <summary>Щелчок по знаку вопроса у догадки: сразу "Да" или "Нет"</summary>
+        void AskByClick(MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || Control.ModifierKeys != Keys.None) return;
+            ListViewItem it = list.GetItemAt(e.X, e.Y);
+            if (it == null || it.Index >= rows.Count || rows[it.Index].Share != null || !rows[it.Index].D.Doubt) return;
+            Rectangle c = it.SubItems[10].Bounds; string s = it.SubItems[10].Text; s = s.Substring(0, s.IndexOf('?') + 1);      // до знака вопроса включительно
+            const TextFormatFlags tf = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+            int w = TextRenderer.MeasureText(s, list.Font, Size.Empty, tf).Width, q = TextRenderer.MeasureText("?", list.Font, Size.Empty, tf).Width;
+            int at = c.Left + (int)(6 * k) + w;      // правый край знака
+            if (c.Width <= 0 || at > c.Right - (int)(2 * k) || !c.Contains(e.Location)) return;      // столбец скрыт или знак обрезан - не видно, не щёлкаем
+            if (e.X < at - q - (int)(4 * k) || e.X > at + (int)(6 * k)) return;
+            Device d = rows[it.Index].D;
+            var m = new ContextMenuStrip(); AddYesNo(m.Items, d);
+            Theme.Apply(m); m.Show(list, e.Location);
+        }
+
+        /// <summary>Модель iPhone или iPad: спросить по Bluetooth у тех, кто рядом (только по нажатию). Связать ответ со строкой сети сам сканер не может:
+        /// своё имя iPhone чужому компьютеру не называет, адреса случайные. Поэтому человек подтверждает: "это он?"</summary>
+        void AskApple(Device d)
+        {
+            if (blueBusy) { lbStatus.Text = "Bluetooth занят: идёт поиск или вопрос к другому устройству"; return; }
+            blueBusy = true; lbStatus.Text = "Ищу рядом iPhone и iPad по Bluetooth и спрашиваю модель, до двух минут...";
+            string g = Kind.Guess(d); bool phone = d.Answered ? d.What == "Смартфон" : g.Contains("iPhone"), pad = d.Answered ? d.What == "Планшет" : g.Contains("iPad");      // ответ человека важнее догадки
+            int at = turn; uint ip = d.Ip; string mac = d.Mac, was = d.What + "|" + d.Brand + "|" + d.Model;
+            Func<bool> same = () => at == turn && devices.Contains(d) && d.Ip == ip && d.Mac == mac && d.What + "|" + d.Brand + "|" + d.Model == was
+                && !devices.Any(x => x != d && x.Online && x.Ip == ip);      // адрес не перешёл к другому устройству      // пока спрашивали, строка не сменилась и ответ не дали
+            new Thread(() =>
+            {
+                var got = new List<string>(); var said = new Dictionary<ulong, string>(); string err = "";
+                try
+                {
+                    if (!Bt.Available()) err = NoBlue(Bt.HasModule(Bt.Modules()));
+                    else
+                    {
+                        var until = DateTime.Now.AddSeconds(75);      // новых вопросов после этого не задаём: каждый может ждать ответа до 45 с
+                        foreach (BtItem x in Bt.Scan().Where(CanAsk).OrderByDescending(x => x.Signal).Take(6))      // ближние первыми
+                        {
+                            if (DateTime.Now > until) break;
+                            string m = ""; try { m = AppleModel.Ask(x.Address); } catch (Exception) { }
+                            if (m != "") said[x.Address] = m;      // в общий словарь - из потока окна
+                            if (phone && m.StartsWith("iPhone") || pad && m.StartsWith("iPad")) got.Add(m);
+                        }
+                    }
+                }
+                catch (Exception ex) { err = ex.Message; }
+                Ui(() =>
+                {
+                    blueBusy = false; lbStatus.Text = "";
+                    foreach (var p in said) asked[p.Key] = p.Value;
+                    if (err != "") { Warn(err); return; }
+                    if (!same()) { lbStatus.Text = "Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились"; return; }
+                    List<string> models = got.Distinct().OrderBy(x => x).ToList();
+                    string pick = PickApple(d, models);
+                    if (pick == null) return;
+                    if (!same()) { lbStatus.Text = "Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились"; return; }
+                    foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { x.What = pick.StartsWith("iPad") ? "Планшет" : "Смартфон"; x.Brand = "Apple"; x.Model = pick; }
+                    d.IsNew = false; SaveList(); Rebuild(); SyncBase(); OfferShare(d);
+                });
+            }) { IsBackground = true, Name = "apple model" }.Start();
+        }
+
+        /// <summary>Выбор модели из ответивших по Bluetooth; null - не он или ничего не ответило</summary>
+        string PickApple(Device d, List<string> models)
+        {
+            string who = d.CustomName != "" ? d.CustomName : d.IpText;
+            if (models.Count == 0) { Theme.Say(this, "Рядом по Bluetooth модель не назвал ни один iPhone или iPad.\nРазблокируйте устройство и поднесите к компьютеру, затем попробуйте ещё раз.", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information); return null; }
+            if (models.Count == 1)
+                return Theme.Say(this, "Рядом по Bluetooth отвечает: " + models[0] + ". Эту модель устройство называет само.\nЭто " + who + "?\nРядом может оказаться и чужое устройство: если не уверены, ответьте \"Нет\".", App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, null, null, true) == DialogResult.Yes ? models[0] : null;      // Enter не значит "да": рядом может быть чужое
+            using (var f = new Form { Text = App.Title, FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, Font = Font, ClientSize = new Size((int)(420 * k), (int)(230 * k)) })
+            {
+                var l = new Label { Text = "Рядом по Bluetooth отвечают разные модели. Какая из них " + who + "?", Left = (int)(12 * k), Top = (int)(10 * k), Width = (int)(396 * k), Height = (int)(36 * k), UseMnemonic = false };
+                var box = new ListBox { Left = (int)(12 * k), Top = (int)(48 * k), Width = (int)(396 * k), Height = (int)(130 * k) }; box.Items.AddRange(models.Cast<object>().ToArray());
+                var ok = new Button { Text = "Это она", DialogResult = DialogResult.OK, Left = (int)(200 * k), Top = (int)(190 * k), Width = (int)(100 * k), Height = (int)(27 * k) };
+                var no = new Button { Text = "Ни одна", DialogResult = DialogResult.Cancel, Left = (int)(308 * k), Top = (int)(190 * k), Width = (int)(100 * k), Height = (int)(27 * k) };
+                ok.Enabled = false; box.SelectedIndexChanged += delegate { ok.Enabled = box.SelectedIndex >= 0; };      // заранее ничего не выбрано
+                f.Controls.AddRange(new Control[] { l, box, ok, no }); f.CancelButton = no; Theme.Apply(f);
+                return f.ShowDialog(this) == DialogResult.OK ? box.SelectedItem as string : null;
+            }
+        }
+
+        void AddYesNo(ToolStripItemCollection m, Device d)
+        {
+            string shown = Kind.What(d); uint ip = d.Ip; string mac = d.Mac;      // что человек видел, когда открыл меню
+            m.Add(Item("Да, это " + Kind.Up(shown), delegate { if (Kind.What(d) == shown && d.Ip == ip && d.Mac == mac && devices.Contains(d)) Confirm(d); else Answer(d); }));
+            m.Add(Item("Нет, это другое...", delegate { Answer(d); }));
         }
 
         void ToggleByClick(MouseEventArgs e)
@@ -1517,6 +1629,8 @@ namespace KdgNetScanner
             if (row.Share != null) { string s = row.Share; m.Add(Item("Открыть папку " + s, delegate { OpenShare(d, s); }, "Enter")); m.Add(new ToolStripSeparator()); }
 
             ToolStripMenuItem inv = Item("Расследовать: что это?", delegate { Investigate(); }, "F3"); inv.Enabled = scanner == null; m.Add(inv);
+            if (!many && d.Doubt) AddYesNo(m, d);
+            if (!many && (d.Answered ? (d.Brand == "Apple" || d.Brand == "") && d.Model == "" && (d.What == "Смартфон" || d.What == "Планшет") : System.Text.RegularExpressions.Regex.IsMatch(Kind.Guess(d), "iPhone|iPad"))) m.Add(Item("Узнать модель по Bluetooth...", delegate { AskApple(d); }));
             m.Add(Item(YesText(d), delegate { Answer(d); }, "F4"));
             m.Add(new ToolStripSeparator());
             ToolStripMenuItem web = Item("Открыть в браузере", null);
@@ -1625,6 +1739,36 @@ namespace KdgNetScanner
         static string YesText(Device d) { return d.Answered ? "Изменить ответ, что это..." : d.Guess == "" ? "Указать, что это..." : "Да, это оно..."; }
 
         // Ответ человека, что это за устройство. Запоминается по MAC, как и имя
+        /// <summary>"Да" у догадки: записать её как ответ без окна; если чего-то не хватает или есть сомнение - то же окно, что "Да, это оно..."</summary>
+        void Confirm(Device d)
+        {
+            string what, brand, model;
+            if (!QuickAnswer(d, out what, out brand, out model)) { Answer(d); return; }
+            foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { x.What = what; x.Brand = brand; x.Model = model; }
+            d.IsNew = false;
+            SaveList(); Rebuild(); SyncBase(); OfferShare(d);
+        }
+
+        /// <summary>Ответ ровно из того, что человек видит в строке. Нельзя однозначно (два вида через "или", вид не из списка,
+        /// марка или модель, которых в строке нет) - false, и откроется обычное окно</summary>
+        static bool QuickAnswer(Device d, out string what, out string brand, out string model)
+        {
+            what = brand = model = "";
+            string g = Kind.Guess(d), shown = Kind.What(d);
+            if (shown == "" || System.Text.RegularExpressions.Regex.IsMatch(shown, @"\bили\b|/|^похоже|^возможно|^есть |^техника ")) return false;
+            Hit h = Library.Find(d);
+            bool lib = h != null && !h.Weak && h.Text != "" && shown == h.Text && Library.Better(d, g) == h.Text;      // строку уточнила открытая база: вид, марка и модель - из неё
+            what = shown == Kind.Provider ? "Роутер провайдера" : Base.KindOf(lib ? h.Kind : g);
+            if (what == "" || what == "Другое") return false;
+            if (lib && h.Caught) return false;      // модель из текста устройства человек впишет сам, в окне
+            if (lib) { brand = h.Brand; model = h.Model; }
+            bool apple = System.Text.RegularExpressions.Regex.IsMatch(shown, @"\biP(hone|ad)\b");      // iPhone и iPad - всегда Apple, даже если слова Apple в строке нет
+            if (!lib) { string b = apple ? "Apple" : Base.BrandOf(d.Vendor); if (b != "" && (apple || shown.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) brand = b; }
+            if (brand != "" && !(apple && brand == "Apple") && shown.IndexOf(brand, StringComparison.OrdinalIgnoreCase) < 0) brand = model = "";
+            if (model != "" && (shown.IndexOf(model, StringComparison.OrdinalIgnoreCase) < 0 || Base.Check(model, brand, d) != "")) return false;
+            return true;
+        }
+
         void Answer(Device d)
         {
             using (var f = new AnswerForm(d, memory, Font, k))
@@ -1704,7 +1848,7 @@ namespace KdgNetScanner
         void CopyRows()
         {
             List<Device> t = Selected();
-            if (t.Count > 0) Copy(string.Join("\r\n", t.Select(d => string.Join("\t", Enumerable.Range(0, ColNames.Length).Select(c => Cell(d, c)).ToArray())).ToArray()));
+            if (t.Count > 0) Copy(string.Join("\r\n", t.Select(d => string.Join("\t", Enumerable.Range(0, ColNames.Length).Select(c => Cell(d, c) + (c == 10 && d.Doubt ? "?" : "")).ToArray())).ToArray()));
         }
 
         // ---------- файлы ----------
@@ -1813,7 +1957,7 @@ namespace KdgNetScanner
 
         void About()
         {
-            Theme.Say(this, App.Title + " " + App.Version + "\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\n# Портативная или установленная\n\nПортативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.\n\nУстановщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.\n\n# Если решите удалить\n\nМы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.\n\nУдалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Останутся только записи в журнале событий Windows и её список фоновой активности, который она чистит сама. Если другой пользователь компьютера не вошёл в систему, в его части реестра останутся заметки Windows о сканере. Список устройств с вашими названиями перед удалением можно сохранить.\n\n# Подпись\n\nНастоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > " + App.Signer + ". Если подписи нет или имя другое, это подделка.\n\n# Что программа делает в сети\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nПока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.\n\n# Ваши данные\n\nДанные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.\n\nСписок устройств и имён:\n" + Store.FileName +
+            Theme.Say(this, App.Title + " " + App.Version + "\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\n# Портативная или установленная\n\nПортативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.\n\nУстановщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.\n\n# Если решите удалить\n\nМы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.\n\nУдалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Останутся только записи в журнале событий Windows и её список фоновой активности, который она чистит сама. Если другой пользователь компьютера не вошёл в систему, в его части реестра останутся заметки Windows о сканере. Список устройств с вашими названиями перед удалением можно сохранить.\n\n# Подпись\n\nНастоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > " + App.Signer + ". Если подписи нет или имя другое, это подделка.\n\n# Что программа делает в сети\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nПока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.\n\n# Ваши данные\n\nДанные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.\n\nСписок устройств и имён:\n" + Store.FileName +
                 (Setup.Here ? "" : "\n\nЗапущена без установки. Настройки и названия устройств лежат здесь: " + Place.Dir) + "\n\nБаза производителей (IEEE): от " + Dates.Day(Oui.Date) + ", записей " + Oui.Count + ".\nОткрытые базы признаков от " + Dates.Day(Library.Date) + ": Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information, Flag.Cyprus((int)(48 * DeviceDpi / 96f)), null, false, true);
         }
 

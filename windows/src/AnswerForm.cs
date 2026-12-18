@@ -54,7 +54,14 @@ namespace KdgNetScanner
             string maker = Base.BrandOf(m.Success ? m.Groups[2].Value : ""); if (maker == "") maker = Base.BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple";
             what.SelectedItem = d.Answered ? d.What : b != null && sure > 0 ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Base.KindOf(Kind.Guess(d));
             brand.Text = d.Answered ? d.Brand : b != null && sure > 0 ? b.Brand : maker;
-            model.Text = d.Answered ? d.Model : b != null && sure > 0 ? b.Model : m.Success && Base.BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : "";
+            model.Text = d.Answered ? d.Model : b != null && sure > 0 ? b.Model : m.Success && d.SaysModel == m.Groups[1].Value && Base.BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : "";      // имя устройства - не модель
+            // Марку и модель, которые показаны в таблице из открытых баз, тоже подставляем: "Да" значит согласие именно с тем, что видно
+            Hit h = d.Answered || b != null && sure > 0 ? null : Library.Find(d);
+            if (h != null && !h.Weak && h.Brand != "" && Library.Better(d, Kind.Guess(d)) == h.Text && (brand.Text == "" || Base.BrandOf(h.Brand) == Base.BrandOf(brand.Text)))
+            {
+                string hk = Base.KindOf(h.Kind); if (hk != "" && what.SelectedIndex < 0) what.SelectedItem = hk;
+                brand.Text = h.Brand; if (model.Text == "" && !h.Caught) model.Text = h.Model;
+            }
             unknown.Checked = d.Answered && d.Model == ""; mine.Text = d.CustomName;
 
             EventHandler look = delegate { Look(); };

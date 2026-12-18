@@ -25,7 +25,8 @@ namespace KdgNetScanner
         public const string Site = "https://kdggold.com/";      // страницы программы на сайте ещё нет; когда появится, вписать её адрес
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
-        public const string Version = "1.32.5";
+        public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
+        public const string Version = "1.34.0";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -57,6 +58,10 @@ namespace KdgNetScanner
         public string Comment = "", Place = "";      // Place - где стоит: "2-й этаж", "бойлерная"
         public string What = "", Brand = "", Model = "";   // ответ человека "Да, это оно"
         public bool Answered { get { return What != ""; } }
+        /// <summary>Модель, как её объявило само устройство в этом запуске. Имя устройства (в нём бывает имя хозяина) сюда не попадает. Не сохраняется</summary>
+        public string SaysModel = "";
+        /// <summary>Ответ что-то называет. "Другое" без марки и модели - нет: остаётся догадка</summary>
+        public bool Told { get { return Answered && Base.Text(What, Brand, Model) != ""; } }
         public long Ping = -1;          // мс; -1 = на ping не отвечает
         public double[] Lag = new double[0];   // точные времена отклика, мс, по возрастанию; пусто = не мерили
         public List<int> Ports = new List<int>();
@@ -95,6 +100,11 @@ namespace KdgNetScanner
         public string IpText { get { return Net.ToText(Ip); } }
         public string Vendor { get { return Oui.Find(Mac); } }
         public string Guess { get { return Kind.Full(this); } }
+        int levelEra = -1; string levelText = "";
+        /// <summary>Насколько уверен вывод "что это" (как в окне "Расследовать"); считается один раз на перестройку таблицы</summary>
+        public string Level { get { if (levelEra != Kind.Era) { levelText = new Case(this).Level; levelEra = Kind.Era; } return levelText; } }
+        /// <summary>Догадка, а не факт: рядом в таблице знак вопроса и можно ответить Да или Нет (правило Тима 18.12: точное - как факт)</summary>
+        public bool Doubt { get { if (Kind.What(this) == "") return false; return !Told && !Kind.IsFact(Level); } }
         public string PortsText { get { return string.Join(", ", Ports.Select(p => p.ToString()).ToArray()); } }
         public string SharesText { get { return Shares.Count > 0 ? string.Join(", ", Shares.Select(s => Locked.Contains(s) ? s + " (закрыта)" : Unsure.Contains(s) ? s + " (не проверена)" : s).ToArray()) : ShareNote; } }
         /// <summary>Имя папки - как есть, пометка - на языке программы.</summary>
@@ -462,11 +472,25 @@ namespace KdgNetScanner
         }
 
         // Ответ человека важнее догадки, потом ответ о таком же устройстве. Просто похожее - только когда сами ничего не поняли
-        public const string Provider = "роутер провайдера (вероятно)";
+        public const string Provider = "роутер провайдера";      // точно ли - видно по уровню уверенности (знак вопроса в таблице)
+        public static int Era;      // растёт при каждой перестройке таблицы: уверенность пересчитывается
+        /// <summary>Факт: устройство само сказало, место в сети однозначно или подтвердил человек</summary>
+        public static bool IsFact(string level) { return level == "точно" || level.StartsWith("подтверждено") || level == "такая же модель уже подтверждена"; }
         /// <summary>Роутер, через который идёт интернет, сделан фирмой, чью технику обычно выдают провайдеры. Это не доказательство: такой можно и купить, поэтому в тексте "вероятно".</summary>
+        /// <summary>Роутер провайдера точно: его страница сама называет профиль оператора, который его выдал. Остальное (марка, модель) - только догадка</summary>
+        public static bool ProviderKnown(Device d)
+        {
+            return local.Any(a => a.HasGateway && a.Gateway == d.Ip) && Has(d.Vendor, "huawei tech") && d.Web.Split(new[] { "; " }, StringSplitOptions.None).Any(p => Operators.Any(o => p == "профиль оператора: " + o));      // целиком: CYTAFTTR_TEST - уже не он
+        }
+        // Проверенные профили операторов в прошивке Huawei (страница сама называет): остальные значения - только признак для догадки
+        static readonly string[] Operators = { "CYTAFTTR", "CYPRUSCYTA" };
+
+        /// <summary>Вид без способа подключения: то, что подтверждают "Да" или "Нет"</summary>
+        public static string What(Device d) { string g = Guess(d), known = FromBase(d, g); return known != "" ? known : g; }
+
         public static bool IsProvider(Device d)
         {
-            return local.Any(a => a.HasGateway && a.Gateway == d.Ip) && (Has(d.Web + " " + d.Says, "echolife", "optixstar", "livebox", "speedport", "fritz!box cable", "gpon")
+            return local.Any(a => a.HasGateway && a.Gateway == d.Ip) && (Has(d.Web + " " + d.Says, "профиль оператора:", "echolife", "optixstar", "livebox", "speedport", "fritz!box cable", "gpon")
                 || Has(d.Vendor, "huawei tech", "zte corp", "sercomm", "arcadyan", "sagemcom", "technicolor", "vantiva", "askey", "arris", "commscope", "hitron", "compal broadband", "fiberhome", "kaon", "nokia", "alcatel"));
         }
 
@@ -489,6 +513,13 @@ namespace KdgNetScanner
             string g = Guess(d), l = g == "точка Wi-Fi" ? "" : Link(d);
             string known = FromBase(d, g); if (known != "") g = known;
             return g == "" || l == "" ? g + l : g + ", " + l;
+        }
+
+        /// <summary>Знак вопроса сразу после догадки, до способа подключения: "iPhone?, Wi-Fi". s - уже переведённый текст ячейки</summary>
+        public static string Mark(Device d)
+        {
+            string l = Guess(d) == "точка Wi-Fi" ? "" : Link(d);
+            return Lang.T(Up(What(d))) + "?" + (l == "" ? "" : ", " + Lang.T(l));      // части переводятся отдельно: в иврите вокруг латиницы появляются знаки направления
         }
 
         // Музыкальная техника: как называет себя сама (имя в сети, марка и модель из её описания)
@@ -658,11 +689,11 @@ namespace KdgNetScanner
             string g = Guess(d), l = Link(d);
             string how = l == "" ? "" : "Подключено, вероятно, " + (l == "кабель" ? "кабелем" : "по Wi-Fi") +
                 (d.Lag.Length < 8 || local.Any(a => a.Ip == d.Ip) ? "." : ": обычный отклик " + d.Lag[d.Lag.Length / 4].ToString("0.0") + " мс.");
-            string what = d.Answered ? "Вы подтвердили: " + Base.Text(d.What, d.Brand, d.Model) + "." : What(d, g);
-            string can = Can(d), sum = d.Answered ? "" : new Case(d).Summary();
+            string what = d.Told ? "Вы подтвердили: " + Base.Text(d.What, d.Brand, d.Model) + "." : What(d, g);
+            string can = Can(d), sum = d.Told ? "" : new Case(d).Summary();
             if (can != "") what += (what == "" ? "" : "\n") + "Само сообщает, что умеет: " + can + ".";
             Hit lib = d.Answered ? null : Library.Find(d); string year = Library.Since(d.Mac);
-            if (lib != null) what += (what == "" ? "" : "\n") + "Открытая база (" + lib.Source + "), " + lib.From + ": " + lib.Text + ".";
+            if (lib != null) what += (what == "" ? "" : "\n") + (lib.Source == People.Source ? "Общая база KDG (ответы людей из разных сетей): " + lib.Text + "." : "Открытая база (" + lib.Source + "), " + lib.From + ": " + lib.Text + ".");
             if (year != "") what += (what == "" ? "" : "\n") + "Такие MAC-адреса выдаются с " + year + " года, значит, устройство не старше.";
             if (d.Says != "") what = "Само называет себя: " + (Library.Apple(d.Says.Split(' ')[0]) == "" ? d.Says : Library.Apple(d.Says.Split(' ')[0]) + ", код " + d.Says) + (what == "" ? "" : "\n" + what);
             if (sum != "") what += "\n" + sum;
@@ -713,8 +744,8 @@ namespace KdgNetScanner
             const string find = "\nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет \"не в сети\" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.";
             if (g == "") return d.CustomName != "" || d.Lag.Length == 0 && d.Ports.Count == 0 ? "" : "Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом." + find;
             if (g.StartsWith("есть ")) return "Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.\nЧаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.";
-            if (g == "роутер") return "Через этот роутер компьютер выходит в интернет.\n" + (IsProvider(d) ? "Вероятно, его выдал провайдер: такие обычно выдают с договором. " : "Роутер бывает свой и от провайдера, по сети это не видно. ")
-                + "Чтобы пометить точно: правый щелчок, \"Да, это оно...\", и выбрать \"Роутер\" (свой) или \"Роутер провайдера\".";
+            if (g == "роутер") return "Через этот роутер компьютер выходит в интернет.\n" + (ProviderKnown(d) ? "Его выдал провайдер: на его странице записан профиль оператора, который его выдал." : IsProvider(d) ? "Вероятно, его выдал провайдер: такие обычно выдают с договором. " : "Роутер бывает свой и от провайдера, по сети это не видно. ")
+                + (ProviderKnown(d) ? "" : "Чтобы пометить точно: правый щелчок, \"Да, это оно...\", и выбрать \"Роутер\" (свой) или \"Роутер провайдера\".");
             string s = (g.StartsWith("похоже") ? "По косвенным признакам " : "Вероятно, это ") + g + ".";
             if (g == "техника Samsung" || g == "техника LG") s += "\nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.";
             if (g == "техника Apple") s += "\nУ этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.";
@@ -768,7 +799,7 @@ namespace KdgNetScanner
         public bool Watch;              // следить за сетью в фоне
         public string Hidden = "11";    // скрытые столбцы
         public string SshUser = "admin";
-        public string ShareUrl = "";    // приёмник общей базы; пусто - не предлагать
+        public string ShareUrl = "";    // приёмник общей базы; пусто - наш (App.ShareTo)
         public int Shots = 20;          // сколько последних снимков хранить для каждой сети
         public string BaseDir = "";     // общая папка базы ответов для своих ПК
         public string LastFrom = "", LastTo = "";
@@ -1206,7 +1237,7 @@ namespace KdgNetScanner
             bool later = n.LastSeen > x.LastSeen;
             if (n.Probed > x.Probed || n.Probed == x.Probed && n.Probed == DateTime.MinValue && later)
             {
-                x.Probed = n.Probed; x.HostName = n.HostName; x.Says = n.Says; x.Web = n.Web; x.Dhcp = n.Dhcp; x.BlueName = n.BlueName; x.BlueGuess = n.BlueGuess; x.BlueAt = n.BlueAt;
+                x.Probed = n.Probed; x.HostName = n.HostName; x.Says = n.Says; x.SaysModel = ""; x.Web = n.Web; x.Dhcp = n.Dhcp; x.BlueName = n.BlueName; x.BlueGuess = n.BlueGuess; x.BlueAt = n.BlueAt;
                 x.Services = n.Services; x.Ports = n.Ports; x.TvPorts = n.TvPorts; x.Odd = n.Odd; x.Ttl = n.Ttl; if (!x.Ports.Contains(445)) x.DropShares();
             }
             x.Visits = Visits.Both(x.Visits, n.Visits);
@@ -1218,7 +1249,7 @@ namespace KdgNetScanner
         public static void Follow(Device to, Device old)
         {
             to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
-            if (to.HostName == "") to.HostName = old.HostName; if (to.Says == "") to.Says = old.Says; if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
+            if (to.HostName == "") to.HostName = old.HostName; if (to.Says == "") { to.Says = old.Says; to.SaysModel = old.SaysModel; } if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
         }
 
         // Имена приходят из сети: символы, запрещённые в XML, убираем, иначе файл не сохранится
@@ -1322,7 +1353,7 @@ namespace KdgNetScanner
 
     public static class Export
     {
-        static readonly string[] Head = { "Состояние", "IP", "Моё имя", "Вероятно, это", "Уверенность", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Последний раз в сети", "Впервые замечено", "Место", "Скорость", "Порт свича" };
+        static readonly string[] Head = { "Состояние", "IP", "Моё имя", "Что это", "Уверенность", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Последний раз в сети", "Впервые замечено", "Место", "Скорость", "Порт свича" };
         static string[] Cells(Device d)
         {
             // Названия, место и комментарий человека - как есть, остальное на языке программы
