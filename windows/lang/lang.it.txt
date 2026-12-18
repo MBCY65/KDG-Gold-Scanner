@@ -4720,3 +4720,201 @@ Nessuno
 
 Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
 Il modello via Bluetooth non è stato salvato: durante la ricerca sono cambiati il dispositivo o la risposta su di esso
+
+Версия Wi-Fi
+Versione Wi-Fi
+
+Диапазон
+Banda
+
+Канал
+Canale
+
+Ширина
+Larghezza
+
+Защита
+Sicurezza
+
+Эфир занят
+Canale occupato
+
+Подключено
+Collegati
+
+Адрес точки
+Indirizzo del punto di accesso
+
+2,4 ГГц
+2,4 GHz
+
+5 ГГц
+5 GHz
+
+6 ГГц
+6 GHz
+
+{#0} МГц
+{0} MHz
+
+отличный ({#0} дБм)
+ottimo ({0} dBm)
+
+хороший ({#0} дБм)
+buono ({0} dBm)
+
+средний ({#0} дБм)
+medio ({0} dBm)
+
+слабый ({#0} дБм)
+debole ({0} dBm)
+
+(имя скрыто)
+(nome nascosto)
+
+без пароля, не шифруется
+senza password, non cifrata
+
+без пароля, но шифруется
+senza password, ma cifrata
+
+WPA, устаревшая
+WPA, obsoleta
+
+неизвестная
+sconosciuta
+
+Сети Wi-Fi вокруг: {%0}
+Reti Wi-Fi intorno: {0}
+
+Версия Bluetooth
+Versione Bluetooth
+
+{#0} или новее
+{0} o successiva
+
+Bluetooth рядом: {%0}. Модуль этого компьютера: Bluetooth {#1}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Bluetooth nelle vicinanze: {0}. Modulo di questo computer: Bluetooth {1}. Qui si vedono anche i dispositivi di vicini e passanti: vederli non significa che siano collegati a lei. Telefoni, orologi e tag cambiano indirizzo per non essere tracciati. Modello di iPhone: clic destro sulla riga.
+
+Сети Wi-Fi вокруг
+Reti Wi-Fi intorno
+
+похоже на WEP, ненадёжно
+sembra WEP, non sicura
+
+Цветом выделена сеть из списка "Ваша сеть".
+A colori, la rete dell'elenco "La sua rete".
+
+Пустая ячейка: данных нет.
+Cella vuota: nessun dato.
+
+качество {#0}%
+qualità {0}%
+
+Слышно точек Wi-Fi: {%0}. Выбранная сеть работает только на 6 ГГц, для этого диапазона советов по каналам нет.
+Punti di accesso Wi-Fi sentiti: {0}. La rete scelta funziona solo a 6 GHz, per questa banda non ci sono consigli sui canali.
+
+5 ГГц: точка занимает сразу две полосы (80+80 МГц), поэтому смену канала не предлагаем.
+5 GHz: il punto di accesso occupa due bande separate contemporaneamente (80+80 MHz), quindi non si propone di cambiare canale.
+
+от {0} до {1} мс, обычный {2} мс
+da {0} a {1} ms, di solito {2} ms
+
+Вид связи
+Tipo di collegamento
+
+Bluetooth LE, с малым расходом энергии
+Bluetooth LE, a basso consumo
+
+обычный Bluetooth
+Bluetooth classico
+
+Заряд
+Batteria
+
+Последнее подключение
+Ultima connessione
+
+Частота
+Frequenza
+
+МГц
+MHz
+
+Каналы, разрешённые в стране точки
+Canali consentiti nel paese del punto di accesso
+
+Название
+Nome
+
+Версия USB
+Versione USB
+
+Работает сейчас
+Funziona ora a
+
+Почему медленнее
+Perché è più lento
+
+Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
+Può dipendere dalla porta, dal cavo o dall'hub. Provate un'altra porta o un altro cavo.
+
+Название в системе
+Nome nel sistema
+
+Серийный номер
+Numero di serie
+
+10 Гбит/с или больше
+10 Gbit/s o più
+
+{0}, а умеет {1}
+{0}, ma può arrivare a {1}
+
+Разветвитель USB
+Hub USB
+
+Адаптер Bluetooth
+Adattatore Bluetooth
+
+Телефон, фотоаппарат или сканер
+Telefono, fotocamera o scanner
+
+Диск, флешка или карта памяти
+Disco, chiavetta USB o scheda di memoria
+
+Камера или захват видео
+Videocamera o acquisizione video
+
+Звук: колонки, наушники или микрофон
+Audio: altoparlanti, cuffie o microfono
+
+Устройство чтения карт с чипом
+Lettore di carte con chip
+
+Последовательный порт (COM)
+Porta seriale (COM)
+
+Устройство управления
+Dispositivo di controllo
+
+Назначение неизвестно
+Funzione sconosciuta
+
+Подключено к USB этого компьютера: {0}.
+Collegati all'USB di questo computer: {0}.
+
+Работают медленнее, чем умеют: {0}.
+Funzionano più lentamente di quanto potrebbero: {0}.
+
+Подключено к USB этого компьютера: {0}. Работают медленнее, чем умеют: {1}.
+Collegati all'USB di questo computer: {0}. Funzionano più lentamente di quanto potrebbero: {1}.
+
+Щёлкните, чтобы увидеть всё об этом устройстве
+Fate clic per vedere tutto su questo dispositivo
+
+Всё об этом устройстве
+Tutto su questo dispositivo
+
+Всё об устройстве
+Tutto sul dispositivo

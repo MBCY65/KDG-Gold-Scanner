@@ -4720,3 +4720,201 @@ None of them
 
 Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
 The Bluetooth model was not saved: the device or the answer about it changed during the search
+
+Версия Wi-Fi
+Wi-Fi version
+
+Диапазон
+Band
+
+Канал
+Channel
+
+Ширина
+Width
+
+Защита
+Security
+
+Эфир занят
+Channel load
+
+Подключено
+Connected
+
+Адрес точки
+Access point address
+
+2,4 ГГц
+2.4 GHz
+
+5 ГГц
+5 GHz
+
+6 ГГц
+6 GHz
+
+{#0} МГц
+{0} MHz
+
+отличный ({#0} дБм)
+excellent ({0} dBm)
+
+хороший ({#0} дБм)
+good ({0} dBm)
+
+средний ({#0} дБм)
+fair ({0} dBm)
+
+слабый ({#0} дБм)
+weak ({0} dBm)
+
+(имя скрыто)
+(hidden name)
+
+без пароля, не шифруется
+no password, not encrypted
+
+без пароля, но шифруется
+no password, but encrypted
+
+WPA, устаревшая
+WPA, outdated
+
+неизвестная
+unknown
+
+Сети Wi-Fi вокруг: {%0}
+Wi-Fi networks around: {0}
+
+Версия Bluetooth
+Bluetooth version
+
+{#0} или новее
+{0} or newer
+
+Bluetooth рядом: {%0}. Модуль этого компьютера: Bluetooth {#1}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Bluetooth nearby: {0}. This computer's adapter: Bluetooth {1}. Devices of neighbours and passers-by are visible here too: being visible does not mean being connected to you. Phones, watches and tags change their address to protect against tracking. iPhone model: right-click the row.
+
+Сети Wi-Fi вокруг
+Wi-Fi networks around
+
+похоже на WEP, ненадёжно
+looks like WEP, not secure
+
+Цветом выделена сеть из списка "Ваша сеть".
+The network from the "Your network" list is highlighted.
+
+Пустая ячейка: данных нет.
+Empty cell: no data.
+
+качество {#0}%
+quality {0}%
+
+Слышно точек Wi-Fi: {%0}. Выбранная сеть работает только на 6 ГГц, для этого диапазона советов по каналам нет.
+Wi-Fi access points heard: {0}. The chosen network works only on 6 GHz, there is no channel advice for this band.
+
+5 ГГц: точка занимает сразу две полосы (80+80 МГц), поэтому смену канала не предлагаем.
+5 GHz: the access point uses two separate bands at once (80+80 MHz), so no channel change is suggested.
+
+от {0} до {1} мс, обычный {2} мс
+from {0} to {1} ms, usual {2} ms
+
+Вид связи
+Connection type
+
+Bluetooth LE, с малым расходом энергии
+Bluetooth LE, low energy
+
+обычный Bluetooth
+classic Bluetooth
+
+Заряд
+Battery
+
+Последнее подключение
+Last connected
+
+Частота
+Frequency
+
+МГц
+MHz
+
+Каналы, разрешённые в стране точки
+Channels allowed in the access point's country
+
+Название
+Name
+
+Версия USB
+USB version
+
+Работает сейчас
+Running at
+
+Почему медленнее
+Why it is slower
+
+Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
+This can be caused by the port, the cable or the hub. Try another port or cable.
+
+Название в системе
+Name in the system
+
+Серийный номер
+Serial number
+
+10 Гбит/с или больше
+10 Gbit/s or more
+
+{0}, а умеет {1}
+{0}, but capable of {1}
+
+Разветвитель USB
+USB hub
+
+Адаптер Bluetooth
+Bluetooth adapter
+
+Телефон, фотоаппарат или сканер
+Phone, camera or scanner
+
+Диск, флешка или карта памяти
+Disk, flash drive or memory card
+
+Камера или захват видео
+Camera or video capture
+
+Звук: колонки, наушники или микрофон
+Audio: speakers, headphones or microphone
+
+Устройство чтения карт с чипом
+Chip card reader
+
+Последовательный порт (COM)
+Serial port (COM)
+
+Устройство управления
+Control device
+
+Назначение неизвестно
+Purpose unknown
+
+Подключено к USB этого компьютера: {0}.
+Connected to USB on this computer: {0}.
+
+Работают медленнее, чем умеют: {0}.
+Running slower than they can: {0}.
+
+Подключено к USB этого компьютера: {0}. Работают медленнее, чем умеют: {1}.
+Connected to USB on this computer: {0}. Running slower than they can: {1}.
+
+Щёлкните, чтобы увидеть всё об этом устройстве
+Click to see everything about this device
+
+Всё об этом устройстве
+Everything about this device
+
+Всё об устройстве
+Everything about the device

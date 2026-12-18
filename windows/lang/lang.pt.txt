@@ -4720,3 +4720,201 @@ Nenhum
 
 Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
 O modelo por Bluetooth não foi guardado: durante a pesquisa, o dispositivo ou a resposta sobre ele mudou
+
+Версия Wi-Fi
+Versão do Wi-Fi
+
+Диапазон
+Banda
+
+Канал
+Canal
+
+Ширина
+Largura
+
+Защита
+Segurança
+
+Эфир занят
+Canal ocupado
+
+Подключено
+Ligados
+
+Адрес точки
+Endereço do ponto de acesso
+
+2,4 ГГц
+2,4 GHz
+
+5 ГГц
+5 GHz
+
+6 ГГц
+6 GHz
+
+{#0} МГц
+{0} MHz
+
+отличный ({#0} дБм)
+excelente ({0} dBm)
+
+хороший ({#0} дБм)
+bom ({0} dBm)
+
+средний ({#0} дБм)
+médio ({0} dBm)
+
+слабый ({#0} дБм)
+fraco ({0} dBm)
+
+(имя скрыто)
+(nome oculto)
+
+без пароля, не шифруется
+sem palavra-passe, sem cifra
+
+без пароля, но шифруется
+sem palavra-passe, mas cifrada
+
+WPA, устаревшая
+WPA, obsoleta
+
+неизвестная
+desconhecida
+
+Сети Wi-Fi вокруг: {%0}
+Redes Wi-Fi à volta: {0}
+
+Версия Bluetooth
+Versão do Bluetooth
+
+{#0} или новее
+{0} ou mais recente
+
+Bluetooth рядом: {%0}. Модуль этого компьютера: Bluetooth {#1}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Bluetooth por perto: {0}. Módulo deste computador: Bluetooth {1}. Aqui veem-se também dispositivos de vizinhos e de quem passa: serem visíveis não significa que estejam ligados a si. Telefones, relógios e etiquetas mudam de endereço para não serem seguidos. Modelo de iPhone: clique direito na linha.
+
+Сети Wi-Fi вокруг
+Redes Wi-Fi à volta
+
+похоже на WEP, ненадёжно
+parece WEP, insegura
+
+Цветом выделена сеть из списка "Ваша сеть".
+A cor, a rede da lista "A sua rede".
+
+Пустая ячейка: данных нет.
+Célula vazia: sem dados.
+
+качество {#0}%
+qualidade {0}%
+
+Слышно точек Wi-Fi: {%0}. Выбранная сеть работает только на 6 ГГц, для этого диапазона советов по каналам нет.
+Pontos de acesso Wi-Fi ouvidos: {0}. A rede escolhida funciona só em 6 GHz, para esta banda não há conselhos de canal.
+
+5 ГГц: точка занимает сразу две полосы (80+80 МГц), поэтому смену канала не предлагаем.
+5 GHz: o ponto de acesso ocupa duas faixas separadas ao mesmo tempo (80+80 MHz), por isso não se sugere mudar de canal.
+
+от {0} до {1} мс, обычный {2} мс
+de {0} a {1} ms, habitual {2} ms
+
+Вид связи
+Tipo de ligação
+
+Bluetooth LE, с малым расходом энергии
+Bluetooth LE, de baixo consumo
+
+обычный Bluetooth
+Bluetooth clássico
+
+Заряд
+Bateria
+
+Последнее подключение
+Última ligação
+
+Частота
+Frequência
+
+МГц
+MHz
+
+Каналы, разрешённые в стране точки
+Canais permitidos no país do ponto de acesso
+
+Название
+Nome
+
+Версия USB
+Versão USB
+
+Работает сейчас
+Funciona agora a
+
+Почему медленнее
+Porque está mais lento
+
+Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
+Pode dever-se à porta, ao cabo ou ao hub. Experimente outra porta ou outro cabo.
+
+Название в системе
+Nome no sistema
+
+Серийный номер
+Número de série
+
+10 Гбит/с или больше
+10 Gbit/s ou mais
+
+{0}, а умеет {1}
+{0}, mas é capaz de {1}
+
+Разветвитель USB
+Hub USB
+
+Адаптер Bluetooth
+Adaptador Bluetooth
+
+Телефон, фотоаппарат или сканер
+Telefone, câmara ou scanner
+
+Диск, флешка или карта памяти
+Disco, pen USB ou cartão de memória
+
+Камера или захват видео
+Câmara ou captura de vídeo
+
+Звук: колонки, наушники или микрофон
+Áudio: colunas, auscultadores ou microfone
+
+Устройство чтения карт с чипом
+Leitor de cartões com chip
+
+Последовательный порт (COM)
+Porta série (COM)
+
+Устройство управления
+Dispositivo de controlo
+
+Назначение неизвестно
+Função desconhecida
+
+Подключено к USB этого компьютера: {0}.
+Ligados ao USB deste computador: {0}.
+
+Работают медленнее, чем умеют: {0}.
+Funcionam mais devagar do que podem: {0}.
+
+Подключено к USB этого компьютера: {0}. Работают медленнее, чем умеют: {1}.
+Ligados ao USB deste computador: {0}. Funcionam mais devagar do que podem: {1}.
+
+Щёлкните, чтобы увидеть всё об этом устройстве
+Clique para ver tudo sobre este dispositivo
+
+Всё об этом устройстве
+Tudo sobre este dispositivo
+
+Всё об устройстве
+Tudo sobre o dispositivo

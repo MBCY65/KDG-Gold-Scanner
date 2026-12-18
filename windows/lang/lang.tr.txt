@@ -4720,3 +4720,201 @@ Hiçbiri
 
 Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
 Bluetooth modeli kaydedilmedi: sorgu sırasında cihaz ya da onunla ilgili yanıt değişti
+
+Версия Wi-Fi
+Wi-Fi sürümü
+
+Диапазон
+Bant
+
+Канал
+Kanal
+
+Ширина
+Genişlik
+
+Защита
+Güvenlik
+
+Эфир занят
+Kanal doluluğu
+
+Подключено
+Bağlı cihaz
+
+Адрес точки
+Erişim noktası adresi
+
+2,4 ГГц
+2,4 GHz
+
+5 ГГц
+5 GHz
+
+6 ГГц
+6 GHz
+
+{#0} МГц
+{0} MHz
+
+отличный ({#0} дБм)
+mükemmel ({0} dBm)
+
+хороший ({#0} дБм)
+iyi ({0} dBm)
+
+средний ({#0} дБм)
+orta ({0} dBm)
+
+слабый ({#0} дБм)
+zayıf ({0} dBm)
+
+(имя скрыто)
+(gizli ad)
+
+без пароля, не шифруется
+parolasız, şifrelenmemiş
+
+без пароля, но шифруется
+parolasız, ama şifreli
+
+WPA, устаревшая
+WPA, eskimiş
+
+неизвестная
+bilinmiyor
+
+Сети Wi-Fi вокруг: {%0}
+Çevredeki Wi-Fi ağları: {0}
+
+Версия Bluetooth
+Bluetooth sürümü
+
+{#0} или новее
+{0} veya daha yeni
+
+Bluetooth рядом: {%0}. Модуль этого компьютера: Bluetooth {#1}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Yakındaki Bluetooth: {0}. Bu bilgisayarın modülü: Bluetooth {1}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: görünmeleri size bağlı oldukları anlamına gelmez. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir. iPhone modeli: satıra sağ tıklayın.
+
+Сети Wi-Fi вокруг
+Çevredeki Wi-Fi ağları
+
+похоже на WEP, ненадёжно
+WEP gibi görünüyor, güvensiz
+
+Цветом выделена сеть из списка "Ваша сеть".
+"Ağınız" listesindeki ağ renkle vurgulanmıştır.
+
+Пустая ячейка: данных нет.
+Boş hücre: veri yok.
+
+качество {#0}%
+kalite {0}%
+
+Слышно точек Wi-Fi: {%0}. Выбранная сеть работает только на 6 ГГц, для этого диапазона советов по каналам нет.
+Duyulan Wi-Fi erişim noktaları: {0}. Seçilen ağ yalnızca 6 GHz'de çalışıyor, bu bant için kanal önerisi yok.
+
+5 ГГц: точка занимает сразу две полосы (80+80 МГц), поэтому смену канала не предлагаем.
+5 GHz: erişim noktası aynı anda iki ayrı bant kullanıyor (80+80 MHz), bu yüzden kanal değişikliği önerilmiyor.
+
+от {0} до {1} мс, обычный {2} мс
+{0} ile {1} ms arası, genelde {2} ms
+
+Вид связи
+Bağlantı türü
+
+Bluetooth LE, с малым расходом энергии
+Bluetooth LE, düşük enerjili
+
+обычный Bluetooth
+klasik Bluetooth
+
+Заряд
+Pil
+
+Последнее подключение
+Son bağlantı
+
+Частота
+Frekans
+
+МГц
+MHz
+
+Каналы, разрешённые в стране точки
+Erişim noktasının ülkesinde izin verilen kanallar
+
+Название
+Ad
+
+Версия USB
+USB sürümü
+
+Работает сейчас
+Şu anki hızı
+
+Почему медленнее
+Neden daha yavaş
+
+Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
+Bunun nedeni bağlantı noktası, kablo veya çoklayıcı olabilir. Başka bir bağlantı noktası veya kablo deneyin.
+
+Название в системе
+Sistemdeki adı
+
+Серийный номер
+Seri numarası
+
+10 Гбит/с или больше
+10 Gbit/s veya daha fazla
+
+{0}, а умеет {1}
+{0}, ancak {1} yapabilir
+
+Разветвитель USB
+USB çoklayıcı
+
+Адаптер Bluetooth
+Bluetooth adaptörü
+
+Телефон, фотоаппарат или сканер
+Telefon, fotoğraf makinesi veya tarayıcı
+
+Диск, флешка или карта памяти
+Disk, USB bellek veya hafıza kartı
+
+Камера или захват видео
+Kamera veya görüntü yakalama
+
+Звук: колонки, наушники или микрофон
+Ses: hoparlör, kulaklık veya mikrofon
+
+Устройство чтения карт с чипом
+Çipli kart okuyucu
+
+Последовательный порт (COM)
+Seri bağlantı noktası (COM)
+
+Устройство управления
+Kontrol aygıtı
+
+Назначение неизвестно
+Amacı bilinmiyor
+
+Подключено к USB этого компьютера: {0}.
+Bu bilgisayarın USB'sine bağlı: {0}.
+
+Работают медленнее, чем умеют: {0}.
+Yapabildiğinden yavaş çalışan: {0}.
+
+Подключено к USB этого компьютера: {0}. Работают медленнее, чем умеют: {1}.
+Bu bilgisayarın USB'sine bağlı: {0}. Yapabildiğinden yavaş çalışan: {1}.
+
+Щёлкните, чтобы увидеть всё об этом устройстве
+Bu cihazla ilgili her şeyi görmek için tıklayın
+
+Всё об этом устройстве
+Bu cihaz hakkında her şey
+
+Всё об устройстве
+Cihaz hakkında her şey

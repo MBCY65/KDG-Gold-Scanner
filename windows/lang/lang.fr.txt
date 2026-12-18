@@ -4720,3 +4720,201 @@ Aucun
 
 Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились
 Le modèle Bluetooth n'a pas été enregistré : pendant la recherche, l'appareil ou la réponse le concernant a changé
+
+Версия Wi-Fi
+Version Wi-Fi
+
+Диапазон
+Bande
+
+Канал
+Canal
+
+Ширина
+Largeur
+
+Защита
+Sécurité
+
+Эфир занят
+Canal occupé
+
+Подключено
+Connectés
+
+Адрес точки
+Adresse du point d'accès
+
+2,4 ГГц
+2,4 GHz
+
+5 ГГц
+5 GHz
+
+6 ГГц
+6 GHz
+
+{#0} МГц
+{0} MHz
+
+отличный ({#0} дБм)
+excellent ({0} dBm)
+
+хороший ({#0} дБм)
+bon ({0} dBm)
+
+средний ({#0} дБм)
+moyen ({0} dBm)
+
+слабый ({#0} дБм)
+faible ({0} dBm)
+
+(имя скрыто)
+(nom masqué)
+
+без пароля, не шифруется
+sans mot de passe, non chiffré
+
+без пароля, но шифруется
+sans mot de passe, mais chiffré
+
+WPA, устаревшая
+WPA, obsolète
+
+неизвестная
+inconnue
+
+Сети Wi-Fi вокруг: {%0}
+Réseaux Wi-Fi alentour : {0}
+
+Версия Bluetooth
+Version Bluetooth
+
+{#0} или новее
+{0} ou plus récente
+
+Bluetooth рядом: {%0}. Модуль этого компьютера: Bluetooth {#1}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки. Модель iPhone: правая кнопка на строке.
+Bluetooth à proximité : {0}. Module de cet ordinateur : Bluetooth {1}. On voit aussi ici les appareils des voisins et des passants : être visible ne veut pas dire être connecté à vous. Les téléphones, montres et balises changent d'adresse pour échapper au suivi. Modèle d'iPhone : clic droit sur la ligne.
+
+Сети Wi-Fi вокруг
+Réseaux Wi-Fi alentour
+
+похоже на WEP, ненадёжно
+ressemble à WEP, non sûr
+
+Цветом выделена сеть из списка "Ваша сеть".
+En couleur, le réseau de la liste "Votre réseau".
+
+Пустая ячейка: данных нет.
+Cellule vide : pas de données.
+
+качество {#0}%
+qualité {0}%
+
+Слышно точек Wi-Fi: {%0}. Выбранная сеть работает только на 6 ГГц, для этого диапазона советов по каналам нет.
+Points d'accès Wi-Fi entendus : {0}. Le réseau choisi ne fonctionne qu'en 6 GHz, pas de conseil de canal pour cette bande.
+
+5 ГГц: точка занимает сразу две полосы (80+80 МГц), поэтому смену канала не предлагаем.
+5 GHz : le point d’accès occupe deux bandes séparées à la fois (80+80 MHz), aucun changement de canal n’est donc proposé.
+
+от {0} до {1} мс, обычный {2} мс
+de {0} à {1} ms, habituel {2} ms
+
+Вид связи
+Type de liaison
+
+Bluetooth LE, с малым расходом энергии
+Bluetooth LE, basse consommation
+
+обычный Bluetooth
+Bluetooth classique
+
+Заряд
+Batterie
+
+Последнее подключение
+Dernière connexion
+
+Частота
+Fréquence
+
+МГц
+MHz
+
+Каналы, разрешённые в стране точки
+Canaux autorisés dans le pays du point d'accès
+
+Название
+Nom
+
+Версия USB
+Version USB
+
+Работает сейчас
+Fonctionne à
+
+Почему медленнее
+Pourquoi c'est plus lent
+
+Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
+Cela peut venir du port, du câble ou du concentrateur. Essayez un autre port ou un autre câble.
+
+Название в системе
+Nom dans le système
+
+Серийный номер
+Numéro de série
+
+10 Гбит/с или больше
+10 Gbit/s ou plus
+
+{0}, а умеет {1}
+{0}, mais capable de {1}
+
+Разветвитель USB
+Concentrateur USB
+
+Адаптер Bluetooth
+Adaptateur Bluetooth
+
+Телефон, фотоаппарат или сканер
+Téléphone, appareil photo ou scanner
+
+Диск, флешка или карта памяти
+Disque, clé USB ou carte mémoire
+
+Камера или захват видео
+Caméra ou capture vidéo
+
+Звук: колонки, наушники или микрофон
+Audio : haut-parleurs, casque ou microphone
+
+Устройство чтения карт с чипом
+Lecteur de cartes à puce
+
+Последовательный порт (COM)
+Port série (COM)
+
+Устройство управления
+Périphérique de commande
+
+Назначение неизвестно
+Fonction inconnue
+
+Подключено к USB этого компьютера: {0}.
+Connectés à l'USB de cet ordinateur : {0}.
+
+Работают медленнее, чем умеют: {0}.
+Plus lents que leur capacité : {0}.
+
+Подключено к USB этого компьютера: {0}. Работают медленнее, чем умеют: {1}.
+Connectés à l'USB de cet ordinateur : {0}. Plus lents que leur capacité : {1}.
+
+Щёлкните, чтобы увидеть всё об этом устройстве
+Cliquez pour tout voir sur cet appareil
+
+Всё об этом устройстве
+Tout sur cet appareil
+
+Всё об устройстве
+Tout sur l'appareil
