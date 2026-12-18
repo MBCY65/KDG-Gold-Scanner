@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>kdg-gold-scanner</id>
+    <version>1.36.1</version>
+    <packageSourceUrl>https://github.com/MBCY65/KDG-Gold-Scanner/tree/main/packaging/chocolatey</packageSourceUrl>
+    <owners>kdg-gold</owners>
+    <title>KDG Gold Scanner (Portable)</title>
+    <authors>KDG GOLD &amp; SILVER COIN PARTNERS LTD</authors>
+    <projectUrl>https://github.com/MBCY65/KDG-Gold-Scanner</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/MBCY65/KDG-Gold-Scanner@main/packaging/chocolatey/icon.png</iconUrl>
+    <copyright>2026 KDG GOLD &amp; SILVER COIN PARTNERS LTD</copyright>
+    <licenseUrl>https://github.com/MBCY65/KDG-Gold-Scanner/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/MBCY65/KDG-Gold-Scanner</projectSourceUrl>
+    <bugTrackerUrl>https://github.com/MBCY65/KDG-Gold-Scanner/issues</bugTrackerUrl>
+    <tags>kdg-gold-scanner network scanner lan ip mac-address wifi bluetooth usb foss portable</tags>
+    <summary>Local network scanner: lists the devices on your network and shows what they are.</summary>
+    <description>KDG Gold Scanner lists the devices in your local network: IP, MAC, manufacturer, what the device is, network name, open ports, response time and link speed. Click a device to see everything the scanner knows about it.
+
+### Features
+
+- Devices on cable and Wi-Fi, with manufacturer and type
+- Table of the Wi-Fi networks in range
+- Bluetooth devices in range
+- USB tab: USB version of each device and the speed it runs at now
+- Network map and comparison of two snapshots
+- Alerts about new devices
+- 12 languages
+
+Free, open source (Apache License 2.0), no account, no ads.
+
+### Notes
+
+- The package installs the portable version and adds a Start menu shortcut.
+- The program is digitally signed by KDG GOLD &amp; SILVER COIN PARTNERS LTD.
+- The code was written with the help of Claude; the ideas, the requirements and the testing are ours.</description>
+    <releaseNotes>https://github.com/MBCY65/KDG-Gold-Scanner/releases/tag/v1.36.1</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
