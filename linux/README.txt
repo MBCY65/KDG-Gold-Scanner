@@ -14,7 +14,7 @@ If you saved the access word of a switch, its key is kept separately, in ~/.conf
 The device list with your names in KDG_Gold_Scanner_data is not encrypted: do not give that folder
 away together with the program.
 
-The program uses the language of your system, 12 languages are available.
+The program uses the language of your system, 14 languages are available.
 To change it: the View menu, "Language".
 
 Tested on Ubuntu 26.04 LTS.
@@ -37,7 +37,7 @@ KDG Gold Scanner для Linux (64-bit, x86-64)
 так слово нельзя прочитать из копии папки программы. Список устройств с вашими названиями
 в папке KDG_Gold_Scanner_data не зашифрован: передавая программу другому, её не передавайте.
 
-Язык программа берёт у системы, всего их 12; сменить можно в меню "Вид", "Язык (Language)".
+Язык программа берёт у системы, всего их 14; сменить можно в меню "Вид", "Язык (Language)".
 
 Проверено на Ubuntu 26.04 LTS.
 
@@ -52,7 +52,7 @@ The device list and settings are kept next to the program, in KDG_Gold_Scanner_d
 or in ~/.config/KDG/NetScanner if that folder is not writable. They are not encrypted:
 do not pass them on together with the program.
 
-No installation or root rights are needed. The program speaks 12 languages
+No installation or root rights are needed. The program speaks 14 languages
 and takes the one your system uses; to change it, open View, Language.
 Tested on Ubuntu 26.04 LTS.
 
