@@ -1,4 +1,5 @@
 # Собирает src/library.txt из открытых баз. Скачанные файлы читаются только как данные, код из них не выполняется.
+#   python -X utf8 make_library.py --usb <папка с usb.ids> <library.txt>   - обновить в готовом файле только коды USB
 #   python -X utf8 make_library.py <папка со скачанными файлами> <куда записать library.txt> [файл с примерами для проверки]
 # Что скачать (имя файла - адрес):
 #   ha_dhcp.py, ha_zc.py, ha_bt.py - github.com/home-assistant/core, homeassistant/generated: dhcp.py, zeroconf.py, bluetooth.py   (Apache 2.0)
@@ -12,6 +13,8 @@ import ast, collections, datetime, json, re, sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+ONLY_USB = sys.argv[1] == '--usb'
+if ONLY_USB: sys.argv.pop(1)
 D = Path(sys.argv[1]); out = []; tests = []
 
 def put(*f):
@@ -26,6 +29,30 @@ def data(name):
         t = n.targets[0] if isinstance(n, ast.Assign) else n.target if isinstance(n, ast.AnnAssign) else None
         if isinstance(t, ast.Name) and n.value is not None: r[t.id] = ast.literal_eval(n.value)
     return r
+
+def firm(s):
+    s = re.sub(r'\s*\((formerly|previously)[^)]*\)', '', s, flags=re.I)
+    return re.sub(r'(?i)[\s,]+(inc|corp|corporation|co|ltd|limited|llc|gmbh|ag|ab|a/s|as|oy|s\.?a\.?|b\.?v\.?|pte|pty|technology co|co\., ?ltd)\.?(?=$|[\s,])\.?,?', '', s).strip(' ,.') or s
+def usb():
+    v = ''; vn = ''
+    for l in (D / 'usb.ids').read_text(encoding='utf-8', errors='replace').splitlines():
+        if l.startswith('# List of known device classes') or re.match(r'^C [0-9a-f]{2} ', l): break
+        m = re.match(r'^([0-9a-f]{4})  (.+)$', l)
+        if m:
+            v, vn = m.group(1).upper(), m.group(2); one = vn.split(' / ')
+            if len(one) > 1 and one[0].split()[0] == one[1].split()[0]: vn = one[0]      # JMicron Technology / JMicron USA Technology
+            put('K', v, firm(vn)); continue
+        m = re.match(r'^\t([0-9a-f]{4})  (.+)$', l)
+        if not m: continue
+        code = v + ':' + m.group(1).upper()
+        if re.search(r'(?i)receiver|wireless|dongle|2\.4 ?g|unifying|mouse|keyboard|gamepad|controller|headset', m.group(2)) and not re.search(r'(?i)802\.11|wi-?fi|wlan|network|adapter|bluetooth|host controller|usb controller|card reader|lan\b', m.group(2)):
+            put('U', code, m.group(2), firm(vn))
+        elif not re.match(r'(?i)^(usb|high|full|speed|[\d.]|ports?|generic|internal|[\s-])*hub$', m.group(2).strip()):      # просто "Hub" Windows скажет на языке человека
+            put('P', code, m.group(2))
+
+if ONLY_USB:
+    f = Path(sys.argv[2]); keep = [l for l in f.read_text(encoding='utf-8').splitlines() if l[:2] not in ('U\t', 'P\t', 'K\t')]
+    usb(); f.write_text('\n'.join(keep + out) + '\n', encoding='utf-8', newline='\n'); print(collections.Counter(l[0] for l in out)); sys.exit()
 
 def glob(s):
     """Шаблон имени Home Assistant -> регулярное выражение."""
@@ -151,9 +178,6 @@ for f, code in FILES.items():
             if e.text and not e.get('_encoding') and not e.get('_filename') and len(e.text) <= 80 and ';' not in e.text and code != 'R': tests.append('\t'.join([code, e.text.strip(), k, ven]))
 
 # ---------- Bluetooth: производитель по коду ----------
-def firm(s):
-    s = re.sub(r'\s*\((formerly|previously)[^)]*\)', '', s, flags=re.I)
-    return re.sub(r'(?i)[\s,]+(inc|corp|corporation|co|ltd|limited|llc|gmbh|ag|ab|a/s|as|oy|s\.?a\.?|b\.?v\.?|pte|pty|technology co|co\., ?ltd)\.?(?=$|[\s,])\.?,?', '', s).strip(' ,.') or s
 for x in json.loads((D / 'nord.json').read_text(encoding='utf-8')): put('C', '%04X' % x['code'], firm(x['name']))
 
 # ---------- Apple: код модели -> название ----------
@@ -168,15 +192,8 @@ for i, l in sorted(apple.items()):
     if len(u) > 1 and n: n = re.sub(r'\s*\(.*', '', u[0])
     if n: put('A', i, n)
 
-# ---------- USB: названия приёмников и устройств ввода ----------
-v = ''; vn = ''
-for l in (D / 'usb.ids').read_text(encoding='utf-8', errors='replace').splitlines():
-    if l.startswith('# List of known device classes') or re.match(r'^C [0-9a-f]{2} ', l): break
-    m = re.match(r'^([0-9a-f]{4})  (.+)$', l)
-    if m: v, vn = m.group(1).upper(), m.group(2); continue
-    m = re.match(r'^\t([0-9a-f]{4})  (.+)$', l)
-    if m and re.search(r'(?i)receiver|wireless|dongle|2\.4 ?g|unifying|mouse|keyboard|gamepad|controller|headset', m.group(2)) and not re.search(r'(?i)802\.11|wi-?fi|wlan|network|adapter|bluetooth|host controller|usb controller|card reader|lan\b', m.group(2)):
-        put('U', v + ':' + m.group(1).upper(), m.group(2), firm(vn))
+# ---------- USB: U - приёмники и устройства ввода (код, название, производитель), P - все остальные устройства, K - производители по началу кода ----------
+usb()
 
 # ---------- с какого года выдаётся начало MAC. Дни, когда в историю разом попали тысячи старых записей, года не говорят ----------
 a = [l.strip().split(',') for l in (D / 'ages.csv').read_text().splitlines() if l.count(',') == 2]
