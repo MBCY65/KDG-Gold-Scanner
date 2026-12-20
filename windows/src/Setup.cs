@@ -441,7 +441,7 @@ namespace KdgNetScanner
                 foreach (string home in Homes())
                 {
                     string own = Path.Combine(home, @"AppData\Roaming\KDG\NetScanner");
-                    if (!keep) Sweep(own, "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt", "people.dat", "people.dat.*.tmp"); string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
+                    if (!keep) Sweep(own, "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt", "people.dat", "people.dat.*.tmp", "people.chk", "people.chk.tmp", "people.lock"); string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
                     string logs = Path.Combine(home, @"AppData\Local\Microsoft\CLR_v4.0\UsageLogs");      // журнал .NET о запуске программы
                     Sweep(logs, "KDG*Scanner*.exe.log"); DropEmpty(logs); DropEmpty(Path.GetDirectoryName(logs));
                 }
@@ -491,7 +491,7 @@ namespace KdgNetScanner
         }
         public ByeForm()
         {
-            Text = App.Title; Font = SystemFonts.MessageBoxFont; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Icon = Mark.Icon;
+            Text = App.Title; Font = Theme.Base; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Icon = Mark.Icon;
             float k; using (Graphics g = CreateGraphics()) k = g.DpiX / 96f;
             var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding((int)(14 * k)) };
             t.Controls.Add(new PictureBox { Image = SystemIcons.Question.ToBitmap(), SizeMode = PictureBoxSizeMode.AutoSize, Margin = new Padding(0, 0, (int)(12 * k), 0) }, 0, 0);
@@ -539,7 +539,7 @@ namespace KdgNetScanner
 
         public SetupForm()
         {
-            Text = App.Title; Font = SystemFonts.MessageBoxFont; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Text = App.Title; Font = Theme.Base; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
             Icon = Mark.Icon;
             float k; using (Graphics g = CreateGraphics()) k = g.DpiX / 96f;
             int wide = (int)(470 * k); Func<int, int> px = n => (int)(n * k);
@@ -571,7 +571,7 @@ namespace KdgNetScanner
             Shown += delegate { Activate(); yes.Focus(); };
         }
 
-        static Label Words(string s, int wide, FontStyle st, int top) { return new Label { Text = s, AutoSize = true, MaximumSize = new Size(wide, 0), UseMnemonic = false, Font = new Font(SystemFonts.MessageBoxFont, st), Margin = new Padding(0, top, 0, 0) }; }
+        static Label Words(string s, int wide, FontStyle st, int top) { return new Label { Text = s, AutoSize = true, MaximumSize = new Size(wide, 0), UseMnemonic = false, Font = new Font(Theme.Base, st), Margin = new Padding(0, top, 0, 0) }; }
         protected override void Dispose(bool all) { if (all) flag.Dispose(); base.Dispose(all); }
 
         void Go()

@@ -17,6 +17,8 @@ namespace KdgNetScanner
 {
     public static class Theme
     {
+        /// <summary>Шрифт окон: системный, для китайского - с нужными иероглифами того же размера.</summary>
+        public static Font Base { get { Font f = SystemFonts.MessageBoxFont; return Lang.Face == "Segoe UI" ? f : new Font(Lang.Face, f.SizeInPoints); } }
         public static bool Dark;
         public static readonly object Raw = new object();      // метка списка, строки которого - данные человека: не переводить
         public static readonly Color Usual = Color.FromArgb(0x22, 0x27, 0x2E);      // тёмный серо-синий: не чёрный и не зелёный, мягкий для глаз (решение Тима 15.12)
@@ -59,6 +61,8 @@ namespace KdgNetScanner
             return s != null && s.Length == 7 && s[0] == '#' && int.TryParse(s.Substring(1), System.Globalization.NumberStyles.AllowHexSpecifier, null, out v) ? Color.FromArgb(v >> 16 & 255, v >> 8 & 255, v & 255) : Usual;
         }
 
+        /// <summary>Огоньки и светодиод приглушены: по выбору человека, а сами - в тёмном оформлении.</summary>
+        public static int Glow; public static bool Dim { get { return Glow == 2 || Glow != 1 && Dark; } }
         public static Color Mix(Color a, Color b, double t) { return Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t)); }
         static double Lin(int v) { double x = v / 255.0; return x <= 0.04045 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
         static double Light(Color c) { return 0.2126 * Lin(c.R) + 0.7152 * Lin(c.G) + 0.0722 * Lin(c.B); }
@@ -242,9 +246,9 @@ namespace KdgNetScanner
         static void Late(object s, EventArgs e) { var c = (Control)s; if (Dark || c.GetType() != typeof(TextBox)) Native(c); }
 
         /// <summary>Сообщение: как обычное окно Windows, но в цветах программы и со своей рамкой.</summary>
-        public static DialogResult Say(IWin32Window owner, string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon, Image picture = null, CheckBox tick = null, bool safe = false, bool scroll = false)
+        public static DialogResult Say(IWin32Window owner, string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon, Image picture = null, CheckBox tick = null, bool safe = false, bool scroll = false, string sayYes = "Да", string sayNo = "Нет")
         {
-            using (var f = new Form { Text = title, Font = SystemFonts.MessageBoxFont, FormBorderStyle = FormBorderStyle.FixedDialog, MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = owner == null, StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
+            using (var f = new Form { Text = title, Font = Theme.Base, FormBorderStyle = FormBorderStyle.FixedDialog, MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = owner == null, StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
             {
                 float k; using (Graphics g = f.CreateGraphics()) k = g.DpiX / 96f;
                 var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding((int)(12 * k)) };
@@ -267,8 +271,8 @@ namespace KdgNetScanner
                 if (tick != null) { tick.AutoSize = true; tick.Margin = new Padding(0, (int)(10 * k), 0, 0); t.Controls.Add(tick, 1, 1); }
                 var p = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Anchor = AnchorStyles.Right, Margin = new Padding(0, (int)(12 * k), 0, 0) };
                 bool ask = buttons == MessageBoxButtons.YesNo;
-                var ok = new Button { Text = ask ? "Да" : "OK", AutoSize = true, DialogResult = ask ? DialogResult.Yes : DialogResult.OK };
-                if (ask || buttons == MessageBoxButtons.OKCancel) { var no = new Button { Text = ask ? "Нет" : "Отмена", AutoSize = true, DialogResult = ask ? DialogResult.No : DialogResult.Cancel }; p.Controls.Add(no); f.CancelButton = no; if (safe) { f.AcceptButton = no; f.Shown += delegate { no.Select(); }; } } else f.CancelButton = ok;
+                var ok = new Button { Text = ask ? sayYes : "OK", AutoSize = true, DialogResult = ask ? DialogResult.Yes : DialogResult.OK };
+                if (ask || buttons == MessageBoxButtons.OKCancel) { var no = new Button { Text = ask ? sayNo : "Отмена", AutoSize = true, DialogResult = ask ? DialogResult.No : DialogResult.Cancel }; p.Controls.Add(no); f.CancelButton = no; if (safe) { f.AcceptButton = no; f.Shown += delegate { no.Select(); }; } } else f.CancelButton = ok;
                 if (roll != null)
                 {
                     ok.PreviewKeyDown += (s, e) => { if (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down) e.IsInputKey = true; };
@@ -561,6 +565,7 @@ namespace KdgNetScanner
                 x = ic.Left + z.Width + 1;
             }
             if (x < r.Right) TextRenderer.DrawText(e.Graphics, e.SubItem.Text, it.UseItemStyleForSubItems ? v.Font : e.SubItem.Font, new Rectangle(x, r.Top, r.Right - x - 2, r.Height), sel ? Theme.SelectText : it.UseItemStyleForSubItems ? it.ForeColor : e.SubItem.ForeColor, Flags | Theme.Dir(e.SubItem.Text));
+            var own1 = v as DeviceList; if (own1 != null && own1.Draw != null && own1.Spot == e.ColumnIndex) own1.Draw(e.Graphics, e.ItemIndex, r);
         }
     }
 

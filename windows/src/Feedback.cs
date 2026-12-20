@@ -179,7 +179,7 @@ namespace KdgNetScanner
             try
             {
                 float k; using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) k = g.DpiX / 96f;
-                using (var f = new FeedbackForm(SystemFonts.MessageBoxFont, null, k, s)) f.ShowDialog();
+                using (var f = new FeedbackForm(Theme.Base, null, k, s)) f.ShowDialog();
                 Keep(null);      // человек окно видел: отправил или решил не отправлять
             }
             finally { Interlocked.Exchange(ref open, 0); }

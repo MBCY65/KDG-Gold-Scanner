@@ -21,8 +21,14 @@ namespace KdgNetScanner
         public bool CanSuper, CanPlus;  // умеет 5 и 10 Гбит/с
         public bool Hub, Receiver;
         public string System = "";      // как устройство называет сама система
+        public string Base = "";        // как этот код назван в открытой базе usb.ids
+        /// <summary>Название из базы вместо пустого или ничего не говорящего, вроде "USB Storage Device".</summary>
+        public void Known(string name)
+        {
+            Base = name; if (name != "" && global::System.Text.RegularExpressions.Regex.IsMatch(Name, @"^((usb|mass|storage|device|disk|composite|generic|product|[\d.])[\s_-]*)*$", global::System.Text.RegularExpressions.RegexOptions.IgnoreCase | global::System.Text.RegularExpressions.RegexOptions.CultureInvariant)) Name = name;
+        }
         public List<string> Roles = new List<string>();
-        public string WhatText { get { return What != "" ? Lang.T(What) : string.Join(", ", Roles.Select(Lang.T).Select((t, i) => i == 0 || t.Length < 2 || char.IsUpper(t[1]) ? t : char.ToLower(t[0]) + t.Substring(1)).ToArray()); } }
+        public string WhatText { get { return What != "" ? Lang.T(What) : string.Join(Lang.Comma, Roles.Select(Lang.T).Select((t, i) => i == 0 || Lang.Code == "de" || t.Length < 2 || char.IsUpper(t[1]) ? t : char.ToLower(t[0]) + t.Substring(1)).ToArray()); } }
         public string NameText { get { return Name == "" ? Lang.T("(без названия)") : Name; } }
         /// <summary>Вставлено туда, где работает медленнее, чем умеет.</summary>
         public bool Slow { get { return Speed >= 0 && (CanPlus && !SuperPlus || CanSuper && !Super); } }

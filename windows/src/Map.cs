@@ -202,7 +202,7 @@ namespace KdgNetScanner
         // ---------- раскладка ----------
         const float Pad = 8, Gap = 6, Head = 24, Edge = 24, Spread = 46, RouterW = 250, RouterH = 66;
         float cardW = 190, cardH = 40, headH, footH; RectangleF center, cloud; string foot = "";
-        static Font F(float size, bool bold) { return new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.World); }
+        static Font F(float size, bool bold) { return new Font(Lang.Face, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.World); }
         static readonly Font fName = F(12.5f, true), fSub = F(11f, false), fTitle = F(19, true), fFoot = F(11.5f, false);
 
         SizeF Stack(List<MapGroup> l, int cols)

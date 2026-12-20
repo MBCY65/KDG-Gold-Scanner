@@ -26,7 +26,7 @@ namespace KdgNetScanner
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
         public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
-        public const string Version = "1.36.1";
+        public const string Version = "1.37.0";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -79,6 +79,7 @@ namespace KdgNetScanner
         public DateTime LastSeen = DateTime.MinValue, FirstSeen = DateTime.MinValue;
         public DateTime Probed = DateTime.MinValue;      // когда узнавали порты и имя: тихий обход видит только, что устройство в сети
         public string Shared = "";      // что уже отправлено в общую базу
+        public string Not = "";         // модели из общей базы, про которые человек сказал "нет": МАРКА|МОДЕЛЬ через запятую
         public string Visits = "";      // когда было в сети
         public int Missed;              // сколько проверок подряд не ответило
         public bool Online;
@@ -709,7 +710,7 @@ namespace KdgNetScanner
         {
             string g = Guess(d), l = Link(d);
             string how = l == "" ? "" : "Подключено, вероятно, " + (l == "кабель" ? "кабелем" : "по Wi-Fi") +
-                (d.Lag.Length < 8 || !d.Online || local.Any(a => a.Ip == d.Ip) ? "." : ": обычный отклик " + d.Lag[d.Lag.Length / 4].ToString("0.0") + " мс.");
+                (d.Lag.Length < 8 || !d.Online || local.Any(a => a.Ip == d.Ip) ? "." : ": обычный отклик " + Lang.Num(d.Lag[d.Lag.Length / 4], "0.0") + " мс.");
             string what = d.Told ? "Вы подтвердили: " + Base.Text(d.What, d.Brand, d.Model) + "." : What(d, g);
             string can = Can(d), sum = d.Told ? "" : new Case(d).Summary();
             if (can != "") what += (what == "" ? "" : "\n") + "Само сообщает, что умеет: " + can + ".";
@@ -821,16 +822,19 @@ namespace KdgNetScanner
         public string Hidden = "11";    // скрытые столбцы
         public string SshUser = "admin";
         public string ShareUrl = "";    // приёмник общей базы; пусто - наш (App.ShareTo)
+        public string Vote = "";        // помогать общей базе: "yes адрес получателя", "no" или пусто - ещё не спрашивали
         public int Shots = 20;          // сколько последних снимков хранить для каждой сети
         public string BaseDir = "";     // общая папка базы ответов для своих ПК
         public string LastFrom = "", LastTo = "";
         public string Window = "";      // x,y,w,h,развёрнуто
         public string Columns = "";     // ширины
         public string TabColors = "";   // свои цвета ярлычков
-        public bool SpeedAfter;         // измерять скорость после каждого сканирования, а не только кнопкой
+        public bool PaceAfter = true;   // измерять скорость после каждого сканирования, а не только кнопкой (Тим 20.12.2026: сразу включено; прежнее имя было SpeedAfter и по умолчанию "нет")
         public bool MacColon;           // MAC показывать через двоеточие, а не через тире
         public bool Quiet;              // не показывать никакие подсказки
         public string Lang = "";        // язык программы; пусто - по языку Windows
+        public int Glow;                // огоньки в верхней строке: 0 - по оформлению (в тёмном тусклее), 1 ярко, 2 тускло, 3 огоньков нет
+        public bool Chime;              // звук, когда сканирование закончено
         public bool CrashAuto;          // отчёты о сбоях отправлять сами, без окна: человек согласился в окне сбоя или в меню Справка
         public bool AdminShares;        // запуск с правами администратора: про чтение папок больше не спрашивать
         public string Muted = "";       // отключённые по одной, через |
@@ -921,6 +925,22 @@ namespace KdgNetScanner
             catch (IOException) { return int.MaxValue; } catch (UnauthorizedAccessException) { return int.MaxValue; }
         }
 
+        /// <summary>Общая база включена. Настройки не прочитаны - считаем, что нет: в них могло быть "off".</summary>
+        public bool BaseOn { get { return !blind && (ShareUrl == "" || Share.Allowed(ShareUrl)); } }
+        /// <summary>Общую базу не отключили (ShareUrl="off") - по файлу: занят или не читается, значит сейчас за базой не идём.</summary>
+        public static bool MayFetch()
+        {
+            try { Settings s = From(Store.Parse(Store.Bytes(PathName), "settings")) ?? From(Store.Spare(PathName, "settings")); return s == null ? !File.Exists(PathName) : s.BaseOn; }
+            catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+        }
+
+        /// <summary>Согласие помогать общей базе - по файлу, а не по памяти: отозвать его могла другая копия программы. Не прочитали - считаем, что согласия нет.</summary>
+        public static bool Helps(string to)
+        {
+            try { Settings s = From(Store.Parse(Store.Bytes(PathName), "settings")); return s != null && s.Vote == "yes " + to; }
+            catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+        }
+
         static Settings From(XDocument doc)
         {
             if (doc == null || doc.Root == null) return null;
@@ -940,8 +960,8 @@ namespace KdgNetScanner
             string who = (string)r.Attribute("For") ?? "";
             if (who != Me)
             {
-                s.CrashAuto = s.AdminShares = false;
-                if (Place.Beside) { s.ShareUrl = ""; if (s.BaseDir.StartsWith("\\\\") || s.BaseDir.StartsWith("//")) s.BaseDir = ""; }      // к чужому серверу сами не обращаемся
+                s.CrashAuto = s.AdminShares = false; s.Vote = "";
+                if (Place.Beside) { if (s.ShareUrl != "off") s.ShareUrl = ""; if (s.BaseDir.StartsWith("\\\\") || s.BaseDir.StartsWith("//")) s.BaseDir = ""; }      // к чужому серверу сами не обращаемся
             }
             return s;
         }
@@ -958,7 +978,7 @@ namespace KdgNetScanner
                     {
                         char by = f.Name == "Switches" ? ';' : f.Name == "Muted" ? '|' : f.Name == "Learned" ? ',' : '\0';
                         if (by != '\0') { my = put = Mix(was, my, other, by); f.SetValue(this, my); }
-                        else if (my == was && (f.Name == "CrashAuto" || f.Name == "AdminShares" || f.Name == "Shots") || blind && Auto.Contains(f.Name)) { my = put = other; f.SetValue(this, f.GetValue(his)); }      // согласие отозвано, снимков хранить больше: действует сразу
+                        else if (my == was && (f.Name == "CrashAuto" || f.Name == "AdminShares" || f.Name == "Vote" || f.Name == "Shots" || f.Name == "ShareUrl") || blind && Auto.Contains(f.Name)) { my = put = other; f.SetValue(this, f.GetValue(his)); }      // согласие отозвано, снимков хранить больше: действует сразу
                         else if (my == was) put = other;      // у себя оставляем как есть: окно уже нарисовано с прежним значением
                     }
                     now[f.Name] = my; r.SetAttributeValue(f.Name, put);
@@ -1093,6 +1113,7 @@ namespace KdgNetScanner
         {
             XDocument d = Parse(Bytes(path + ".bak"), root); if (d == null || root != "settings") return d;
             foreach (string n in new[] { "CrashAuto", "AdminShares" }) if (d.Root.Attribute(n) != null) d.Root.SetAttributeValue(n, "False");
+            d.Root.SetAttributeValue("Vote", null);
             return d;
         }
 
@@ -1161,7 +1182,7 @@ namespace KdgNetScanner
 
         static string Key(Device d) { return d.Mac != "" ? d.Mac : d.IpText; }
         static string Spot(Device d) { return Key(d) + "|" + d.IpText; }      // у одного устройства бывает два адреса
-        static string[] Said(Device d) { return new[] { Clean(d.CustomName), Clean(d.Comment), Clean(d.Place), Clean(d.Shared), d.What + "\n" + Clean(d.Brand) + "\n" + Clean(d.Model) }; }
+        static string[] Said(Device d) { return new[] { Clean(d.CustomName), Clean(d.Comment), Clean(d.Place), Clean(d.Shared), d.What + "\n" + Clean(d.Brand) + "\n" + Clean(d.Model), Clean(d.Not) }; }
         static void Keep(byte[] data, IEnumerable<Device> l)
         {
             print = data ?? new byte[0]; before.Clear(); origin.Clear();
@@ -1221,7 +1242,7 @@ namespace KdgNetScanner
         // а не устройство с устройством: у одной карты бывает два адреса, и удалить могли только один
         static void Join(List<Device> memory, List<Device> file)
         {
-            string[] none = { "", "", "", "", "\n\n" }; var used = new HashSet<Device>(); var at = new Dictionary<string, Device>(); foreach (Device y in file) at[Spot(y)] = y;
+            string[] none = { "", "", "", "", "\n\n", "" }; var used = new HashSet<Device>(); var at = new Dictionary<string, Device>(); foreach (Device y in file) at[Spot(y)] = y;
             ILookup<string, Device> byMac = file.Where(y => y.Mac != "").ToLookup(y => y.Mac); ILookup<uint, Device> byIp = file.ToLookup(y => y.Ip);
             var ours = new HashSet<string>(memory.Select(Spot)); var keys = new HashSet<string>(memory.Select(Key)); var gone = new HashSet<Device>();
             foreach (Device x in memory.ToList())
@@ -1236,13 +1257,14 @@ namespace KdgNetScanner
                 {
                     // Другая копия программы удалила эту строку. Мы нашли устройство уже после того, как читали список, - остаётся строка без названия
                     if (!x.Online || x.LastSeen <= near.Seen) { gone.Add(x); continue; }
-                    if (kin == null) { x.CustomName = x.Comment = x.Place = x.Shared = x.What = x.Brand = x.Model = ""; continue; }
+                    if (kin == null) { x.CustomName = x.Comment = x.Place = x.Shared = x.Not = x.What = x.Brand = x.Model = ""; continue; }
                 }
                 if (kin == null) continue;
                 if (my[0] == old[0]) x.CustomName = kin.CustomName;
                 if (my[1] == old[1]) x.Comment = kin.Comment;
                 if (my[2] == old[2]) x.Place = kin.Place;
                 if (my[3] == old[3]) x.Shared = kin.Shared;
+                if (my[5] == old[5]) x.Not = kin.Not; else x.Not = string.Join(",", x.Not.Split(',').Concat(kin.Not.Split(',')).Where(z => z != "").Distinct().ToArray());      // отказы двух копий программы складываются
                 if (my[4] == old[4]) { x.What = kin.What; x.Brand = kin.Brand; x.Model = kin.Model; }
                 if (kin.FirstSeen != DateTime.MinValue && (x.FirstSeen == DateTime.MinValue || kin.FirstSeen < x.FirstSeen)) x.FirstSeen = kin.FirstSeen;
                 if (n == null) continue;
@@ -1269,7 +1291,7 @@ namespace KdgNetScanner
         /// <summary>Устройство перешло на новый адрес: запись о новом получает то, что знали о старом.</summary>
         public static void Follow(Device to, Device old)
         {
-            to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
+            if (to.Not == "") to.Not = old.Not; to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
             if (to.HostName == "") to.HostName = old.HostName; if (to.Says == "") { to.Says = old.Says; to.SaysModel = old.SaysModel; } if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
         }
 
@@ -1312,7 +1334,7 @@ namespace KdgNetScanner
                     new XAttribute("host", Clean(d.HostName)), new XAttribute("ports", d.PortsText),
                     new XAttribute("says", Clean(d.Says)), new XAttribute("web", Clean(d.Web)), new XAttribute("can", Clean(string.Join(",", d.Services.OrderBy(x => x).ToArray()))),
                     new XAttribute("tv", Join(d.TvPorts)), new XAttribute("odd", Join(d.Odd)), new XAttribute("ttl", d.Ttl), new XAttribute("dhcp", Clean(d.Dhcp)), new XAttribute("blue", Clean(d.BlueName)), new XAttribute("blueis", Clean(d.BlueGuess)), new XAttribute("blueat", d.BlueName == "" || d.BlueAt == DateTime.MinValue ? "" : d.BlueAt.ToString("s", CultureInfo.InvariantCulture)),
-                    new XAttribute("first", d.FirstSeen == DateTime.MinValue ? "" : d.FirstSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("visits", d.Visits), new XAttribute("shared", Clean(d.Shared)),
+                    new XAttribute("first", d.FirstSeen == DateTime.MinValue ? "" : d.FirstSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("visits", d.Visits), new XAttribute("shared", Clean(d.Shared)), new XAttribute("not", Clean(d.Not)),
                     new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("probed", d.Probed == DateTime.MinValue ? "" : d.Probed.ToString("s", CultureInfo.InvariantCulture))));
             return new XDocument(root);
         }
@@ -1365,7 +1387,7 @@ namespace KdgNetScanner
                 if (DateTime.TryParse(Attr(e, "first"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.FirstSeen = t; else if (Attr(e, "first") != "") bad = true;
                 if (DateTime.TryParse(Attr(e, "probed"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.Probed = t; else if (Attr(e, "probed") != "") bad = true;
                 d.BlueAt = DateTime.TryParse(Attr(e, "blueat"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : d.BlueName == "" ? DateTime.MinValue : d.LastSeen;      // до 1.32.2 время не записывалось
-                d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared");
+                d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared"); d.Not = Attr(e, "not");
                 list.Add(d); if (bad) lost++;
             }
             return list;

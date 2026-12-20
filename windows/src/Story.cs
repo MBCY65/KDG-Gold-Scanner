@@ -42,7 +42,7 @@ namespace KdgNetScanner
         }
 
         // "Обычный" - первая четверть замеров, как во всей программе
-        static string Ms(double v) { return v.ToString(v < 10 ? "0.0" : "0"); }
+        static string Ms(double v) { return Lang.Num(v, v < 10 ? "0.0" : "0"); }
         static string Lag(double[] l) { return "от " + Ms(l[0]) + " до " + Ms(l[l.Length - 1]) + " мс, обычный " + Ms(l[l.Length / 4]) + " мс"; }
 
         public static Story Of(BtItem x)
@@ -70,6 +70,7 @@ namespace KdgNetScanner
             a.Raw("Название", u.Name); a.Raw("Что это", u.WhatText); a.Raw("Производитель", u.Maker);
             a.Say("Версия USB", u.Version); a.Say("Работает сейчас", u.RateText);
             if (u.Slow) a.Say("Почему медленнее", "Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.");
+            if (u.Base != "" && !string.Equals(u.Base, u.Name, StringComparison.OrdinalIgnoreCase)) a.Raw("Название в базе USB", u.Base);
             a.Raw("Название в системе", u.System); a.Raw("Серийный номер", u.Serial); a.Raw("Код USB", u.Code);
             return a;
         }

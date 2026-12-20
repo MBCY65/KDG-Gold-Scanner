@@ -58,13 +58,14 @@ namespace KdgNetScanner
 
         public Scanner(Settings s) { set = s.Copy(); ports = s.PortList(); }
         public void Stop() { ended = ended ?? Stopwatch.StartNew(); stop = true; }
+        int pulse;      // чьи огоньки: запоздавший поток остановленного сканирования новых не зажигает
         volatile Stopwatch ended;      // сколько прошло после остановки: срок на завершение один на всё сканирование
         /// <summary>Порты, которые проверяет именно это сканирование: в настройках их за это время могли поменять.</summary>
         public List<int> Ports { get { return ports; } }
 
-        public void Start(List<uint> ips)
+        public void Start(List<uint> ips, bool fresh = false)
         {
-            Total = ips.Count * set.Tries;   // ход считаем по всем проходам, чтобы полоса шла ровно
+            pulse = Pulse.Start(ips.Count > 0 && fresh); Total = ips.Count * set.Tries;   // ход считаем по всем проходам, чтобы полоса шла ровно
             new Thread(() => Run(ips)) { IsBackground = true, Name = "scan" }.Start();
         }
 
@@ -101,7 +102,8 @@ namespace KdgNetScanner
                             if (stop || details.Count == 0) return;
                             r = details.Dequeue();
                         }
-                        try { Detail(r); } catch (Exception ex) { Debug.WriteLine(ex); }
+                        Pulse.At(r.Ip, pulse); try { Detail(r); } catch (Exception ex) { Debug.WriteLine(ex); }
+                        Pulse.Done(r.Ip, pulse);
                         Interlocked.Increment(ref detailedCount);
                         if (!stop && Detailed != null) Detailed(r);
                     }
@@ -121,7 +123,7 @@ namespace KdgNetScanner
                     try { r = Probe(ip); } catch (Exception ex) { Debug.WriteLine(ex); }
                     if (r != null)
                     {
-                        Interlocked.Increment(ref foundCount);
+                        Interlocked.Increment(ref foundCount); Pulse.Seen(ip, pulse);
                         if (Found != null) Found(r);
                         lock (details) { details.Enqueue(r); Monitor.Pulse(details); }
                     }
@@ -149,13 +151,13 @@ namespace KdgNetScanner
 
         void Parallel(List<uint> items, int threads, Action<uint> work)
         {
-            int next = -1;
+            int next = -1, lane = Pulse.Mine;      // помощники мигают огоньком того же устройства
             var list = new List<Thread>();
             for (int i = 0; i < Math.Min(threads, items.Count); i++)
             {
                 var t = new Thread(() =>
                 {
-                    int n;
+                    int n; Pulse.Mine = lane;
                     while (!stop && (n = Interlocked.Increment(ref next)) < items.Count) try { work(items[n]); } catch (Exception ex) { Debug.WriteLine(ex); }      // сбой на одном адресе не должен закрывать программу
                 }) { IsBackground = true };
                 t.Start(); list.Add(t);
@@ -264,7 +266,7 @@ namespace KdgNetScanner
 
         static int Ttl(uint ip)
         {
-            try { using (var p = new Ping()) { PingReply x = p.Send(Net.ToAddress(ip), 1500); if (x.Status != IPStatus.Success) return 0; var o = x.Options; return o == null ? 0 : o.Ttl; } }
+            try { using (var p = new Ping()) { Pulse.Beat(); PingReply x = p.Send(Net.ToAddress(ip), 1500); if (x.Status != IPStatus.Success) return 0; var o = x.Options; return o == null ? 0 : o.Ttl; } }
             catch (PingException) { return 0; }
         }
 
@@ -274,7 +276,7 @@ namespace KdgNetScanner
             {
                 using (var p = new Ping())
                 {
-                    PingReply x = p.Send(Net.ToAddress(ip), timeout);
+                    Pulse.Beat(); PingReply x = p.Send(Net.ToAddress(ip), timeout); if (x.Status == IPStatus.Success) Pulse.Beat();
                     // "узел недоступен" присылает роутер или сам ПК, это не ответ устройства
                     return x.Status == IPStatus.Success ? x.RoundtripTime : -1;
                 }
@@ -298,10 +300,10 @@ namespace KdgNetScanner
             {
                 using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
                 {
-                    IAsyncResult ar = s.BeginConnect(new IPEndPoint(Net.ToAddress(ip), port), null, null);
+                    Pulse.Beat(); IAsyncResult ar = s.BeginConnect(new IPEndPoint(Net.ToAddress(ip), port), null, null);
                     if (!Wait(ar.AsyncWaitHandle, set.PortTimeout, () => stop)) return false;
                     try { s.EndConnect(ar); } finally { ar.AsyncWaitHandle.Close(); }
-                    return true;
+                    Pulse.Beat(); return true;
                 }
             }
             catch (SocketException) { return false; }
@@ -326,10 +328,45 @@ namespace KdgNetScanner
             int len = mac.Length;
             uint d = BitConverter.ToUInt32(Net.ToAddress(ip).GetAddressBytes(), 0);
             uint s = BitConverter.ToUInt32(Net.ToAddress(by.Ip).GetAddressBytes(), 0);
-            if (SendARP(d, s, mac, ref len) != 0 || len != 6) return null;
+            Pulse.Beat(); if (SendARP(d, s, mac, ref len) != 0 || len != 6) return null;
+            Pulse.Beat();
             return mac.Take(6).All(b => b == 0) ? null : BitConverter.ToString(mac, 0, 6);
         }
 #endif
+    }
+
+    /// <summary>Огоньки в окне: первые восемь найденных устройств - по огоньку, остальные - общая полоска. Считает настоящие запросы к ним и ответы.</summary>
+    static class Pulse
+    {
+        public const int Lanes = 9;      // последняя - полоска
+        static readonly int[] count = new int[Lanes]; static readonly Dictionary<uint, int> lanes = new Dictionary<uint, int>(); [ThreadStatic] static int lane;
+        /// <summary>Чей огонёк у этого потока, от единицы; 0 - ещё ничей: поиск по пустым адресам огоньков не зажигает.</summary>
+        public static int Mine { get { return lane; } set { lane = value; } }
+        /// <summary>Новое сканирование сети начинает с погашенных, повторная проверка выбранных прежние не трогает.</summary>
+        public static int Start(bool fresh) { lock (lanes) { busy.Clear(); later.Clear(); if (fresh) lanes.Clear(); return ++run; } }
+        static int run;
+        public static void Seen(uint ip, int by) { lock (lanes) { if (by != run) return; busy.Add(ip); if (!lanes.ContainsKey(ip)) lanes[ip] = Math.Min(lanes.Count + 1, Lanes); } }
+        static readonly HashSet<uint> busy = new HashSet<uint>();      // найдены, но ещё не опознаны до конца
+        static readonly HashSet<uint> later = new HashSet<uint>();      // до них замер скорости ещё не дошёл: огонёк погашен
+        /// <summary>Замер скорости: эти устройства ждут очереди, их огоньки погашены и загораются по одному (Тим 20.12.2026). Остатки остановленного сканирования убирает.</summary>
+        public static int Wait(IEnumerable<uint> ips) { lock (lanes) { busy.Clear(); later.Clear(); later.UnionWith(ips); return ++run; } }
+        /// <summary>Замер дошёл до этого адреса: мигает только он.</summary>
+        public static void Turn(uint ip, int by) { lock (lanes) if (by == run) { later.RemoveWhere(x => x <= ip); busy.Add(ip); } At(ip, by); }
+        public static bool Later(uint ip) { lock (lanes) return later.Contains(ip); }
+        /// <summary>Весь огонёк ещё ждёт: у точки - её устройство, у полоски - все.</summary>
+        public static bool Dark(int i) { lock (lanes) return later.Count > 0 && lanes.Where(x => x.Value == i + 1).All(x => later.Contains(x.Key)); }
+        /// <summary>Сканирование закончено: огоньки по порядку адресов, как строки таблицы. Первые восемь строк - точки, остальные - полоски.</summary>
+        public static void Order(IEnumerable<uint> ips) { lock (lanes) { lanes.Clear(); foreach (uint ip in ips.Distinct().OrderBy(x => x)) lanes[ip] = Math.Min(lanes.Count + 1, Lanes); } }
+        public static bool Waits(uint ip) { lock (lanes) return busy.Contains(ip); }
+        /// <summary>Огонёк устройства, от нуля; -1 - нет.</summary>
+        public static int Of(uint ip) { int n; lock (lanes) return lanes.TryGetValue(ip, out n) ? n - 1 : -1; }
+        public static void Done(uint ip, int by) { lock (lanes) if (by == run) busy.Remove(ip); }
+        public static bool Busy(int i) { lock (lanes) return busy.Any(ip => lanes.ContainsKey(ip) && lanes[ip] == i + 1); }
+        public static void At(uint ip, int by) { lock (lanes) { lane = 0; if (by == run) lanes.TryGetValue(ip, out lane); } }
+        /// <summary>Сколько огоньков горит: по числу найденных, девятая - полоска.</summary>
+        public static int Lit { get { lock (lanes) return Math.Min(lanes.Count, Lanes); } }
+        public static void Beat() { if (lane > 0) Interlocked.Increment(ref count[lane - 1]); }
+        public static int Count(int i) { return Volatile.Read(ref count[i]); }
     }
 
     /// <summary>Имя устройства: DNS, затем NetBIOS (ПК, NAS), затем mDNS (Apple, принтеры, NAS).</summary>
@@ -373,9 +410,9 @@ namespace KdgNetScanner
                     {
                         u.Client.ReceiveTimeout = 700;
                         u.Connect(Net.ToAddress(ip), port);
-                        u.Send(q, q.Length);
+                        Pulse.Beat(); u.Send(q, q.Length);
                         IPEndPoint from = null;
-                        return u.Receive(ref from);
+                        byte[] got = u.Receive(ref from); Pulse.Beat(); return got;
                     }
                 }
                 catch (SocketException) { }
@@ -467,7 +504,7 @@ namespace KdgNetScanner
                     byte[] one = Query(host), all = Query("239.255.255.250");
                     for (int i = 0; i < 2; i++)
                     {
-                        u.Send(one, one.Length, new IPEndPoint(Net.ToAddress(ip), 1900));
+                        Pulse.Beat(); u.Send(one, one.Length, new IPEndPoint(Net.ToAddress(ip), 1900));
                         // Часть техники отвечает только на общий вопрос ко всей сети
                         try { if (local != 0) u.Send(all, all.Length, new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900)); } catch (SocketException) { }
                     }
@@ -477,7 +514,7 @@ namespace KdgNetScanner
                         u.Client.ReceiveTimeout = (int)Math.Max(1, Math.Min(200, 1800 - sw.ElapsedMilliseconds));
                         IPEndPoint from = null;
                         byte[] r;
-                        try { r = u.Receive(ref from); }
+                        try { r = u.Receive(ref from); Pulse.Beat(); }
                         catch (SocketException) { continue; }      // срок общий, он в условии цикла
                         if (from.Address.ToString() != host) continue;
                         foreach (string l in Encoding.ASCII.GetString(r).Split('\n'))
@@ -491,6 +528,7 @@ namespace KdgNetScanner
             return null;
         }
 
+        static WebResponse Sent(HttpWebRequest q) { Pulse.Beat(); return q.GetResponse(); }
         public static string Get(string url, string host)
         {
             Uri u;
@@ -499,9 +537,10 @@ namespace KdgNetScanner
             {
                 var q = (HttpWebRequest)WebRequest.Create(u);
                 q.Timeout = q.ReadWriteTimeout = 2000; q.AllowAutoRedirect = false; q.Proxy = null;
-                using (WebResponse a = q.GetResponse())
+                using (WebResponse a = Sent(q))
                 using (Stream s = a.GetResponseStream())
                 {
+                    Pulse.Beat();
                     var b = new byte[65536]; int n = 0, c;
                     var sw = Stopwatch.StartNew();
                     while (n < b.Length && sw.ElapsedMilliseconds < 3000 && (c = s.Read(b, n, b.Length - n)) > 0) n += c;
@@ -562,13 +601,13 @@ namespace KdgNetScanner
                         var sw = Stopwatch.StartNew();
                         for (int round = 0; round < 3 && !stop(); round++)
                         {
-                            foreach (string t in Types) { byte[] q = Query(t); u.Send(q, q.Length, to); }
+                            foreach (string t in Types) { byte[] q = Query(t); Pulse.Beat(); u.Send(q, q.Length, to); }
                             while (sw.ElapsedMilliseconds < (round + 1) * 1500 && !stop())
                             {
                                 u.Client.ReceiveTimeout = (int)Math.Max(1, (round + 1) * 1500 - sw.ElapsedMilliseconds);
                                 IPEndPoint from = null;
                                 byte[] r;
-                                try { r = u.Receive(ref from); }
+                                try { r = u.Receive(ref from); Pulse.Beat(); }
                                 catch (SocketException ex) { if (ex.SocketErrorCode == SocketError.TimedOut) break; continue; }
                                 byte[] a = from.Address.GetAddressBytes(); Array.Reverse(a);
                                 uint ip = BitConverter.ToUInt32(a, 0);

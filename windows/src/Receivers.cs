@@ -40,11 +40,11 @@ namespace KdgNetScanner
             Dictionary<string, string[]> air = List(usb, hid).GroupBy(r => r[3]).ToDictionary(g => g.Key, g => g.First());
             foreach (Part p in usb.Where(p => Code(p.Id) != "" && !p.Id.Contains("&MI_")))
             {
-                string c = Code(p.Id), code = c.Substring(4, 4) + ":" + c.Substring(13, 4), maker; string[] r, lib = Library.Usb(code);
+                string c = Code(p.Id), code = c.Substring(4, 4) + ":" + c.Substring(13, 4), maker; string[] r, lib = Library.UsbAny(code);
                 UsbItem u = ports.FirstOrDefault(x => p.Driver != "" && string.Equals(x.Driver, p.Driver, StringComparison.OrdinalIgnoreCase)) ?? new UsbItem();
                 string tail = p.Id.Substring(p.Id.LastIndexOf('\\') + 1); if (!tail.Contains("&")) u.Serial = Clean(tail);      // с "&" - номер придумала Windows
-                u.Code = code; u.Name = Clean(p.Says); u.System = Clean(p.Desc); u.Driver = p.Driver; if (u.Name == "" && lib != null) u.Name = lib[0];
-                u.Maker = Makers.TryGetValue(c.Substring(4, 4), out maker) ? maker : lib != null ? lib[1] : p.Maker.StartsWith("(") || p.Maker.Contains("USB") ? "" : Clean(p.Maker);      // "USB-совместимое устройство" - не производитель
+                u.Code = code; u.Name = Clean(p.Says); u.System = Clean(p.Desc); u.Driver = p.Driver; u.Known(lib[0]);
+                u.Maker = Makers.TryGetValue(c.Substring(4, 4), out maker) ? maker : lib[1] != "" ? lib[1] : p.Maker.StartsWith("(") || p.Maker.Contains("USB") ? "" : Clean(p.Maker);      // "USB-совместимое устройство" - не производитель
                 if (u.Name == "") u.Name = u.System;
                 if (air.TryGetValue(code, out r)) { u.Receiver = true; u.What = r[1]; if (r[2] != "") u.Maker = r[2]; }
                 else u.Roles = Roles(usb.Where(x => Code(x.Id) == c).ToList(), hid.Where(x => Code(x.Id) == c).ToList());

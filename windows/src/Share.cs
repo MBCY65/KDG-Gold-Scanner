@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // "Поделиться?": один ответ о модели устройства в общую базу. Только по нажатию и только то, что человек видит в таблице.
 // Окно появляется только после ответа человека о новом устройстве, по умолчанию выбрано "Не отправлять".
+// "Да" и "Нет" о записи самой общей базы уходят без окна, если человек один раз согласился: в них только эта запись и голос, о его сети ничего нет.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -34,6 +35,17 @@ namespace KdgNetScanner
             };
         }
 
+        /// <summary>Голос о записи общей базы: сама запись, как она пришла из базы, и "нет", если человек её отверг. Ничего с этого компьютера, кроме версии программы.</summary>
+        public static string Vote(string[] row, bool yes)
+        {
+            string[] n = { "what", "brand", "model", "oui", "ports", "can" }; var e = new XElement("answer", new XAttribute("version", 1), n.Select((x, i) => new XAttribute(x, row[i])), new XAttribute("app", App.Version));
+            e.SetAttributeValue("vote", yes ? "yes" : "no");      // "yes" - согласие с записью, а не новое наблюдение: порты и службы в нём из базы
+            return e.ToString(SaveOptions.DisableFormatting);
+        }
+
+        /// <summary>"В моей сети всё известно": ни устройств, ни их числа, только версия программы.</summary>
+        public static string AllKnown() { return new XElement("answer", new XAttribute("version", 1), new XAttribute("known", "all"), new XAttribute("app", App.Version)).ToString(SaveOptions.DisableFormatting); }
+
         // Название службы придумывает изготовитель. Берём только короткие обычные: в чужом могло оказаться что угодно
         static bool Known(string s) { return s.Length > 1 && s.Length <= 20 && s[0] == '_' && s.Skip(1).All(c => c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') && s.Count(char.IsDigit) < 4; }
 
@@ -55,7 +67,7 @@ namespace KdgNetScanner
                 q.Method = "POST"; q.ContentType = "application/xml; charset=utf-8"; q.UserAgent = "KDG"; q.Timeout = q.ReadWriteTimeout = 15000; q.AllowAutoRedirect = false;
                 byte[] b = Encoding.UTF8.GetBytes(body); q.ContentLength = b.Length;
                 using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length);
-                using (var a = (HttpWebResponse)q.GetResponse()) return a.StatusCode == HttpStatusCode.OK && a.Headers["X-KDG"] == "saved" ? "" : "Сервер ответил: " + (int)a.StatusCode;      // 200 без отметки - не наш приёмник
+                using (var a = (HttpWebResponse)q.GetResponse()) if (a.StatusCode == HttpStatusCode.OK && a.Headers["X-KDG"] == "saved") { People.GotPass(a.Headers["X-KDG-Pass"]); return ""; } else return "Сервер ответил: " + (int)a.StatusCode;      // 200 без отметки - не наш приёмник
             }
             catch (WebException ex)
             {

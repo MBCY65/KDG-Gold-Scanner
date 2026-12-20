@@ -20,6 +20,8 @@ namespace KdgNetScanner
         public string Kind = "", Brand = "", Model = "", From = "", Source = ""; public bool Weak;
         /// <summary>Модель вырезана из текста, который прислало устройство: там может оказаться имя хозяина или серийный номер. Показываем, но в ответ сами не подставляем</summary>
         public bool Caught;
+        /// <summary>Запись общей базы, из которой это взято: вид, марка, модель, начало MAC, порты, службы. null - не из неё</summary>
+        public string[] Row;
         public string Text { get { string s = string.Join(" ", new[] { Kind, Brand, Model }.Where(x => x != "").ToArray()); return Weak ? "возможно, " + s : s; } }
     }
 
@@ -32,6 +34,7 @@ namespace KdgNetScanner
             public Dictionary<char, List<Rule>> Rules = new Dictionary<char, List<Rule>>();
             public Dictionary<string, string> Firms = new Dictionary<string, string>(), Apple = new Dictionary<string, string>(), Years = new Dictionary<string, string>();
             public Dictionary<string, string[]> Usb = new Dictionary<string, string[]>();
+            public Dictionary<string, string> Things = new Dictionary<string, string>(), Vendors = new Dictionary<string, string>();      // USB: остальные устройства и производители
         }
         static readonly object gate = new object();
         static volatile Data data;
@@ -56,6 +59,8 @@ namespace KdgNetScanner
                     if (c == 'C') b.Firms[f[1]] = f[2];
                     else if (c == 'A') b.Apple[f[1]] = f[2];
                     else if (c == 'U') b.Usb[f[1]] = new[] { f[2], f.Length > 3 ? f[3] : "" };
+                    else if (c == 'P') b.Things[f[1]] = f[2];
+                    else if (c == 'K') b.Vendors[f[1]] = f[2];
                     else if (c == 'Y') foreach (string p in f[2].Split(' ')) b.Years[p] = f[1];
                     else if (f.Length >= 7)
                     {
@@ -106,7 +111,7 @@ namespace KdgNetScanner
         /// <summary>Что говорят об устройстве открытые базы: самый надёжный признак или null.</summary>
         public static Hit Find(Device d)
         {
-            string key = string.Join("\n", new[] { d.Mac, d.HostName, d.Says, d.Web, d.Dhcp, string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()), string.Join(",", d.Ports.Concat(d.TvPorts).Select(x => x.ToString()).ToArray()) });
+            string key = string.Join("\n", new[] { d.Not, d.Mac, d.HostName, d.Says, d.Web, d.Dhcp, string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()), string.Join(",", d.Ports.Concat(d.TvPorts).Select(x => x.ToString()).ToArray()) });
             Hit h; int was;
             lock (seen) { if (seen.TryGetValue(key, out h)) return h; was = era; }
             lock (gate) h = Look(d);
@@ -164,6 +169,12 @@ namespace KdgNetScanner
         public static string Blue(string name) { lock (gate) { Hit h = ByRules('B', name, "имя в Bluetooth"); return h == null ? "" : h.Text; } }
 
         /// <summary>Название и производитель по коду USB вида 145F:0224 или null.</summary>
+        /// <summary>Любое устройство USB по коду: название и производитель, чего база не знает - пусто.</summary>
+        public static string[] UsbAny(string code)
+        {
+            string[] s = Usb(code); if (s != null) return s; code = (code ?? "").ToUpperInvariant(); string n, v;
+            return new[] { All.Things.TryGetValue(code, out n) ? n : "", All.Vendors.TryGetValue(code.Split(':')[0], out v) ? v : "" };
+        }
         public static string[] Usb(string code) { string[] s; return All.Usb.TryGetValue((code ?? "").ToUpperInvariant(), out s) ? s : null; }
 
         /// <summary>С какого года производителю выдано это начало адреса; "" - неизвестно или адрес случайный.</summary>

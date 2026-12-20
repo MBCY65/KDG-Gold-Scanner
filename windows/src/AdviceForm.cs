@@ -39,6 +39,7 @@ namespace KdgNetScanner
             state.Margin = new Padding(z(8), z(9), 0, 0); quiet.Margin = new Padding(z(10), z(7), 0, 0); row.Controls.AddRange(new Control[] { again, copy, quiet, state });
             var pad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(z(14), z(10), z(4), z(4)), BackColor = SystemColors.Window }; pad.Controls.Add(box); Controls.Add(pad); Controls.Add(row);
             again.Click += delegate { Check(); }; copy.Click += delegate { try { Clipboard.SetText(string.Join("\r\n", box.Text.Split('\n').Where(x => !x.EndsWith(Hints.This)).ToArray())); state.Text = "Скопировано"; } catch (System.Runtime.InteropServices.ExternalException) { state.Text = "Буфер обмена занят другой программой"; } };
+            if (Lang.Face != "Segoe UI") box.LanguageOption = 0;      // иначе поле само меняет шрифт иероглифов на старый растровый
             Theme.Apply(this); pad.BackColor = box.BackColor = Theme.Back; box.ForeColor = Theme.Text;
             Shown += delegate { ActiveControl = copy; Check(); }; FormClosed += delegate { gone = true; };
         }

@@ -23,13 +23,31 @@ namespace KdgNetScanner
         {
             new[] { "en", "English" }, new[] { "ru", "Русский" }, new[] { "el", "Ελληνικά" }, new[] { "es", "Español" }, new[] { "de", "Deutsch" },
             new[] { "fr", "Français" }, new[] { "it", "Italiano" }, new[] { "pt", "Português" }, new[] { "pl", "Polski" }, new[] { "tr", "Türkçe" },
-            new[] { "hy", "Հայերեն" }, new[] { "he", "עברית" },
+            new[] { "hy", "Հայերեն" }, new[] { "he", "עברית" }, new[] { "zh", "简体中文" }, new[] { "tw", "繁體中文" },
         };
 
         /// <summary>Нынешний язык, двухбуквенный код.</summary>
         public static string Code = "ru";
 
         /// <summary>Язык пишут справа налево (иврит): окна зеркальные, таблицы и адреса остаются слева направо.</summary>
+        /// <summary>Запятая между частями, которые сложены уже после перевода.</summary>
+        public static string Comma { get { return Han ? "\uFF0C" : ", "; } }
+        static bool Han { get { return Code == "zh" || Code == "tw"; } }
+        /// <summary>Шрифт Windows для языка: иероглифам нужен свой, иначе их рисует случайный (японский) шрифт.</summary>
+        public static string Face { get { return Code == "zh" ? "Microsoft YaHei UI" : Code == "tw" ? "Microsoft JhengHei UI" : "Segoe UI"; } }
+        // В китайском знаки препинания полной ширины и без пробелов: запятые, двоеточия и точки, которыми программа соединяет части фразы
+        const string hz = @"[\u3001-\u303F\u4E00-\u9FFF\uFF01-\uFF60]";
+        static readonly Regex hanMark = new Regex("(?:(?<=" + hz + @")([,:])(?: +|$)|, +(?=" + hz + "))", RegexOptions.CultureInvariant), hanDot = new Regex(@"(?<=[\u4E00-\u9FFF\uFF09\u300D])\.(?=\s|$)", RegexOptions.CultureInvariant), hanGap = new Regex(@"(?<=[\u3002\uFF0C\uFF1A\uFF1B\uFF1F\uFF01]) +(?=\S)", RegexOptions.CultureInvariant);
+        static string Tidy(string s)
+        {
+            if (!Han || string.IsNullOrEmpty(s) || s.IndexOf('|') >= 0) return s;
+            return hanGap.Replace(hanDot.Replace(hanMark.Replace(s, m => m.Value[0] == ':' ? "\uFF1A" : "\uFF0C"), "\u3002"), "");
+        }
+        // Скорости в программе записаны с запятой: "2,5 Гбит/с". В этих языках дробь пишут через точку
+        static readonly Regex comma = new Regex(@"(?<=\d),(?=\d+ (?:[GM]bit/s|ms|毫秒))", RegexOptions.CultureInvariant);
+        static string Point(string s, string ru) { return s != null && s != ru && (Code == "en" || Code == "he" || Han) ? comma.Replace(s, ".") : s; }
+        /// <summary>Дробное число по языку программы, а не Windows: в en, he, zh и tw точка, в остальных запятая.</summary>
+        public static string Num(double v, string format) { string s = v.ToString(format, CultureInfo.InvariantCulture); return Code == "en" || Code == "he" || Han ? s : s.Replace('.', ','); }
         public static bool Rtl { get { return Code == "he"; } }
         /// <summary>Текст из нескольких строк для поля ввода: ему нужны переносы \r\n.</summary>
         public static string Lines(string s) { return T((s ?? "").Replace("\r\n", "\n")).Replace("\n", "\r\n"); }
@@ -70,7 +88,8 @@ namespace KdgNetScanner
             string c = (chosen ?? "").Trim().ToLowerInvariant();
             if (c == "" || !Have(c))
             {
-                string w = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+                string full = CultureInfo.CurrentUICulture.Name, w = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+                if (w == "zh" && Regex.IsMatch(full, "Hant|TW|HK|MO|CHT", RegexOptions.IgnoreCase)) w = "tw";      // китайский: Тайвань, Гонконг и Макао пишут традиционными иероглифами
                 c = w == "ru" || w == "uk" || w == "be" ? "ru" : Have(w) ? w : Have("en") ? "en" : "ru";
             }
             Use(c, c == "ru" ? new Book() : Load(c));
@@ -157,6 +176,7 @@ namespace KdgNetScanner
                 last = ru.Substring(at); sb.Append(Regex.Escape(last)).Append("$"); Weight += last.Length;
                 R = new Regex(sb.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));      // строка из сети не должна задержать окно
             }
+            static readonly Regex counts = new Regex(@"^-?\d[\d\s.,]*(?<!\.)\.$");
             static readonly Regex stop = new Regex(@"[.!?]\s+\p{Lu}");
             /// <summary>Часть в середине фразы не может захватить следующее предложение.</summary>
             public bool Fits(Match m) { for (int i = 0; i < 10; i++) if (i != tail && m.Groups["p" + i].Success && stop.IsMatch(m.Groups["p" + i].Value) || m.Groups["p" + i].Success && Torn(m.Groups["p" + i].Value)) return false; return true; }
@@ -166,8 +186,10 @@ namespace KdgNetScanner
             public bool Quick(string s) { return s.StartsWith(first, StringComparison.Ordinal) && s.EndsWith(last, StringComparison.Ordinal); }
             internal string Apply(Match m, int depth)
             {
-                return Fill(To, i => { var g = m.Groups["p" + i]; return !g.Success ? "" : raw[i] ? g.Value : Tr(g.Value, depth + 1); },
-                               i => Number(m.Groups["p" + i].Value));
+                // "Сети Wi-Fi вокруг: 4." - точка кончает предложение, а не число: в переводе после числа бывают ещё слова
+                bool dot = tail >= 0 && counts.IsMatch(m.Groups["p" + tail].Value);
+                return Fill(To, i => { var g = m.Groups["p" + i]; string v = dot && i == tail ? g.Value.TrimEnd('.') : g.Value; return !g.Success ? "" : raw[i] ? v : Tr(v, depth + 1); },
+                               i => Number(m.Groups["p" + i].Value)) + (dot ? "." : "");
             }
         }
 
@@ -191,7 +213,7 @@ namespace KdgNetScanner
         /// <summary>Перевод русского текста там, где его видит человек. Неизвестный текст остаётся как есть. Никогда не бросает.</summary>
         public static string T(string ru)
         {
-            try { string t = Marks(dots.Replace(Tr(ru, 0), ".")); if (MissFile != null && t == ru && Cyrillic(ru ?? "")) Miss(ru); return t; }
+            try { string t = Marks(Point(dots.Replace(Tr(ru, 0), "."), ru)); if (MissFile != null && t == ru && Cyrillic(ru ?? "")) Miss(ru); return t == ru ? t : Tidy(t); }
             catch (Exception) { return ru; }
         }
         /// <summary>Для проверок: файл, куда записываются фразы, для которых не нашлось перевода. Обычно пусто.</summary>
@@ -211,7 +233,7 @@ namespace KdgNetScanner
         /// <summary>Фраза есть в словаре целиком, с той же или другой первой буквой.</summary>
         static bool Known(string s, Book b, out string t)
         {
-            if (!Cyrillic(s)) { t = s; return true; } if (b.Exact.TryGetValue(s, out t)) return true; if (s == "" || !char.IsUpper(s[0]) || !b.Exact.TryGetValue(char.ToLowerInvariant(s[0]) + s.Substring(1), out t) || t == "") return false;
+            if (b.Exact.TryGetValue(s, out t)) return true; if (!Cyrillic(s)) { t = s; return true; } if (s == "" || !char.IsUpper(s[0]) || !b.Exact.TryGetValue(char.ToLowerInvariant(s[0]) + s.Substring(1), out t) || t == "") return false;
             t = Big(t[0]) + t.Substring(1); return true;
         }
         static string Find(string ru, int depth, Book b)
@@ -220,7 +242,7 @@ namespace KdgNetScanner
             string trim = ru.Trim(' ', '\n', '\t', '\r');
             if (trim.Length > 0 && trim.Length < ru.Length) { int a = ru.IndexOf(trim, StringComparison.Ordinal); return ru.Substring(0, a) + Tr(trim, depth) + ru.Substring(a + trim.Length); }
             // Хвостовые знаки переводим отдельно: "Сеть:" и "Сеть" - одна запись
-            string core = ru.TrimEnd(':', '.', '…'); if (core.Length > 0 && core.Length < ru.Length && b.Exact.TryGetValue(core, out t)) { string end = ru.Substring(core.Length); return t + (Code == "hy" && end == "." ? "\u0589" : end); }      // в армянском предложение кончается знаком "верчакет"
+            string core = ru.TrimEnd(':', '.', '…'); if (core.Length > 0 && core.Length < ru.Length && b.Exact.TryGetValue(core, out t)) { string end = ru.Substring(core.Length); return t + (Code == "hy" && end == "." ? "\u0589" : Code == "zh" || Code == "tw" ? (end == "." ? "\u3002" : end == ":" ? "\uFF1A" : end) : end); }      // в армянском предложение кончается знаком "верчакет"
             // И наоборот: "открытые порты" внутри фразы - запись "Открытые порты". В немецком существительные остаются с большой
             if (char.IsLower(ru[0]) && b.Exact.TryGetValue(char.ToUpperInvariant(ru[0]) + ru.Substring(1), out t) && t.Length > 1) return Code == "de" || !char.IsLower(t[1]) ? t : Small(t[0]) + t.Substring(1);
             // "Этот компьютер" в начале строки - запись "этот компьютер"; до шаблонов, иначе переведётся только второе слово
@@ -263,7 +285,7 @@ namespace KdgNetScanner
             Func<int, string> val = i => i < a.Length ? Convert.ToString(a[i], CultureInfo.CurrentCulture) : "";
             Func<int, long> num = i => { try { return i < a.Length && a[i] != null ? Convert.ToInt64(a[i], CultureInfo.InvariantCulture) : 0; } catch (Exception) { return Number(val(i)); } };
             string t; try { t = Tr(ru, 0); if (MissFile != null && t == ru && Cyrillic(ru ?? "")) Miss(ru); } catch (Exception) { t = ru; }      // метки направления - после подстановки
-            try { return Marks(dots.Replace(Fill(t, val, num, t == ru ? "ru" : null), ".")); }
+            try { string r = Point(dots.Replace(Fill(t, val, num, t == ru ? "ru" : null), "."), t == ru ? null : ""); return Han && t != ru ? Tidy(r) : Marks(r); }
             catch (Exception) { try { return Fill(ru, val, num, "ru"); } catch (Exception) { return ru; } }
         }
 
@@ -284,7 +306,7 @@ namespace KdgNetScanner
                 case "ru": return t == 1 && h != 11 ? 0 : t >= 2 && t <= 4 && (h < 12 || h > 14) ? 1 : 2;
                 case "pl": return n == 1 ? 0 : t >= 2 && t <= 4 && (h < 12 || h > 14) ? 1 : 2;
                 case "fr": return n <= 1 ? 0 : 1;      // во французском 0 и 1 - единственное; португальский у нас европейский, там 0 - множественное
-                case "tr": case "hy": return 0;      // после числа слово в единственном
+                case "tr": case "hy": case "zh": case "tw": return 0;      // после числа слово в единственном
                 default: return n == 1 ? 0 : 1;
             }
         }

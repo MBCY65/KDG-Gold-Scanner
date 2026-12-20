@@ -33,8 +33,8 @@ namespace KdgNetScanner
             var b = new byte[size]; double best = double.MaxValue; int ok = 0;
             for (int i = 0; i < Times && !stop(); i++)
             {
-                var w = Stopwatch.StartNew();
-                try { PingReply r = p.Send(Net.ToAddress(ip), 500, b); w.Stop(); if (r.Status == IPStatus.Success && r.Buffer.Length == size) { ok++; best = Math.Min(best, w.Elapsed.TotalMilliseconds); } }
+                Pulse.Beat(); var w = Stopwatch.StartNew();
+                try { PingReply r = p.Send(Net.ToAddress(ip), 500, b); w.Stop(); if (r.Status == IPStatus.Success && r.Buffer.Length == size) { ok++; best = Math.Min(best, w.Elapsed.TotalMilliseconds); Pulse.Beat(); } }
                 catch (PingException) { }
                 if (i == 2 && ok == 0) return -1;
                 Thread.Sleep(5);
@@ -74,6 +74,14 @@ namespace KdgNetScanner
         {
             double v; string n = new string(s.SkipWhile(c => !char.IsDigit(c)).TakeWhile(c => char.IsDigit(c) || c == ',').ToArray());
             return double.TryParse(n, NumberStyles.AllowDecimalPoint, CultureInfo.GetCultureInfo("ru-RU"), out v) ? s.Contains("Гбит") ? v * 1000 : v : 0;
+        }
+
+        /// <summary>Цвет огонька, как у портов роутера: -1 - скорость неизвестна, 0 - меньше 100 Мбит/с, 1 - от 100 Мбит/с, 2 - от гигабита, 3 - от 2,5, 4 - от 5, 5 - от 10 Гбит/с.
+        /// Время ответа ступеней выше гигабита не различает: там, где вышло "от гигабита", берём меньшую из скоростей карты (mine) и порта свича (port), если обе известны.</summary>
+        public static int Step(string speed, string port = "", long mine = 0)
+        {
+            double v = Number(speed), p = Number(port); if (v >= 1000 && mine > 1000 && p > 1000) v = Math.Max(v, Math.Min(mine, p));
+            return v <= 0 ? -1 : v < 100 ? 0 : v < 1000 ? 1 : v < 2500 ? 2 : v < 5000 ? 3 : v < 10000 ? 4 : 5;
         }
 
         /// <summary>Скорость карты с этим адресом, Мбит/с, и Wi-Fi ли это.</summary>
