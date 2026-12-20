@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.36.1, 12 languages.
+Local network scanner for Windows and Linux. Version 1.37.0, 14 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -12,7 +12,7 @@ Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 
 ## What it recognises
 
-- Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and everything connected to USB on this computer (the Windows version also recognises 2,191 wireless receivers).
+- Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and everything connected to USB on this computer (it knows 20,437 USB devices by name; the Windows version also recognises 2,191 wireless receivers).
 - For network devices: 54,750 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
 - A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a HomeKit device reports.
 - In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer.
@@ -21,9 +21,22 @@ Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 - USB tab (from 1.36): the USB version of each device and the speed it runs at now. If it can do better, the scanner says so, for example "5 Gbit/s, but capable of 10 Gbit/s".
 - Bluetooth version of a device, where it can be read, and of this computer's own adapter.
 - iPhone and iPad (Windows version): right click, "Find the model via Bluetooth...". The scanner asks nearby iPhones and iPads for their model, only when you choose this, and you confirm which one it is.
-- Shared device database (Windows version, from 1.33): if you name a device yourself, you can choose to share the answer. It is added after people from several different networks give the same answer and we check it. Help, "Update the shared device database" downloads the checked database; the file is signed by KDG.
+- Lights in the top row (from 1.37, Windows only): each one is a device found. It lights up when the device is found, blinks while the scanner really queries it, and then stays on. A green bar at the end means more than eight devices. When you measure the speed, each light takes the colour of its device: red - below 100 Mbit/s, yellow - 100 Mbit/s or more, green - 1 Gbit/s or more, light blue - 2.5, blue - 5, violet - 10 Gbit/s or more, white - unknown. Ping cannot tell the steps above 1 Gbit/s apart, so those come from the network card and the switch port. With more than eight devices there are two bars: the left one shows the shares of slow devices, the right one the shares of fast ones (1 Gbit/s or more), grey if there are none. Point at the lights to see how many devices work at each speed. The same light stands before every IP address in the table and in the Speed column. The speed is now measured after every scan; you can turn this off in the Scan menu.
 
-What is sent when you share an answer: exactly the rows shown in the window (type, brand, model, the first half of the MAC address, ports, services, program version). Not sent: the full MAC address, addresses in your network, device names, your own names and comments. Like any website, the server sees your internet address, and the hosting keeps a technical log of requests. The answer stores only a short network fingerprint, to count answers from different networks. Sharing is off unless you press Send each time. The Linux version does not have the shared database yet.
+## Shared device database (Windows version)
+
+The scanner is free and has no ads. It learns from the people who use it: you name a device, and scanners of other people recognise it; they name theirs, and yours recognises it.
+
+- When the scanner shows a model from the shared database, the right-click menu asks "Yes, it's..." or "No, it is something else". A new model appears in the database by itself after people from several different networks name it, and goes away if people say "No". Nobody approves entries one by one, we only watch over the result.
+- You choose whether to help. If you help, your "Yes" and "No" are sent at once, and the scanner gets a fresh database every day. One answer is enough to start: it keeps coming while you help, even if you have no new devices to name. If you do not, the scanner gets the regular edition, at present once every two weeks. Everything else works the same.
+- The "Database" light in the top right corner: green - the database is fresh; yellow - it works; helpers get a fresh one every day; red - there is no database yet, or the new one could not be downloaded. Click it to get the database now or, if you have not agreed to help, to learn more and decide. You can change your choice at any time in the Help menu.
+- The database file is signed by KDG. The scanner does not accept a damaged or foreign file and keeps the previous one.
+
+What is sent: the type, brand and model, the first half of the MAC address, ports, services, the program version and your "Yes" or "No". Before a new model is sent, a window shows every row of it, and the new model is sent only if you press Send. Your "No" about the old model is sent in either case. Not sent: the full MAC address, addresses in your network, device names, your own names and comments, the list of your network. Like any website, the server sees your internet address, and the hosting keeps a technical log of requests. What is stored with the answer is not the address but only a mark that this network has already answered about the model.
+
+From version 1.37 the scanner downloads the database from feedback.kdggold.eu by itself, also if you do not help. Nothing about you or your network is sent with that download. The daily database is given for a pass, which the server returns with an accepted answer and renews by itself at every download. If you help and the scanner has recognised everything in your network, there is nothing to answer, so it tells the server only that, with the program version, and gets the pass the same way. A pass that has not been used for a year expires. The pass holds only an end date and the server's signature, and it is the same for everyone who got one on that day. To switch the shared database off completely, close the program and set `ShareUrl="off"` in `settings.xml`.
+
+The Linux version does not have the shared database yet.
 
 ## Download
 
