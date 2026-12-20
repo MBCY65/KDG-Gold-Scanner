@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.37.0, 14 languages.
+Local network scanner for Windows and Linux. Version 1.37.1, 14 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -21,7 +21,7 @@ Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 - USB tab (from 1.36): the USB version of each device and the speed it runs at now. If it can do better, the scanner says so, for example "5 Gbit/s, but capable of 10 Gbit/s".
 - Bluetooth version of a device, where it can be read, and of this computer's own adapter.
 - iPhone and iPad (Windows version): right click, "Find the model via Bluetooth...". The scanner asks nearby iPhones and iPads for their model, only when you choose this, and you confirm which one it is.
-- Lights in the top row (from 1.37, Windows only): each one is a device found. It lights up when the device is found, blinks while the scanner really queries it, and then stays on. A green bar at the end means more than eight devices. When you measure the speed, each light takes the colour of its device: red - below 100 Mbit/s, yellow - 100 Mbit/s or more, green - 1 Gbit/s or more, light blue - 2.5, blue - 5, violet - 10 Gbit/s or more, white - unknown. Ping cannot tell the steps above 1 Gbit/s apart, so those come from the network card and the switch port. With more than eight devices there are two bars: the left one shows the shares of slow devices, the right one the shares of fast ones (1 Gbit/s or more), grey if there are none. Point at the lights to see how many devices work at each speed. The same light stands before every IP address in the table and in the Speed column. The speed is now measured after every scan; you can turn this off in the Scan menu.
+- Lights in the top row, at the left above the IP addresses (from 1.37, Windows only): each one is a device found. It lights up when the device is found, blinks while the scanner really queries it, and then stays on. A green bar at the end means more than eight devices. When you measure the speed, each light takes the colour of its device: red - below 100 Mbit/s, yellow - from 100 Mbit/s, green - from 1 Gbit/s, light blue - from 2.5, blue - from 5, violet - from 10 Gbit/s, white - unknown. Ping cannot tell the steps above 1 Gbit/s apart, so those come from the network card and the switch port. With more than eight devices there are two bars: the left one shows the shares of slow devices, the right one the shares of fast ones (1 Gbit/s or more), grey if there are none. Point at the lights to see how many devices work at each speed. The same light stands before every IP address in the table and in the Speed column. The speed is now measured after every full scan; you can turn this off in the Scan menu.
 
 ## Shared device database (Windows version)
 
@@ -52,7 +52,7 @@ How to check a download:
 
 ## Portable or installed (Windows)
 
-**Portable.** Works without administrator rights, and a port in Windows Firewall can be opened only with them. So it finds all the devices, but does not see who is connecting to the network right now or who hands out addresses in it: those messages arrive at closed ports. On the other hand, it changes nothing in Windows and keeps its settings in the folder next to it, so you can carry it on a USB stick. If you no longer need it, delete the folder. If the program is started from a folder where it may not write, or from a temporary folder, it keeps the settings in your profile instead: `%APPDATA%\KDG\NetScanner`.
+**Portable.** Works without administrator rights, and a port in Windows Firewall can be opened only with them. So it finds all the devices, but does not see who is connecting to the network right now, and it knows who hands out addresses only from Windows, so it cannot notice a second router doing that: those messages arrive at closed ports. On the other hand, it changes nothing in Windows and keeps its settings in the folder next to it, so you can carry it on a USB stick. If you no longer need it, delete the folder. If the program is started from a folder where it may not write, or from a temporary folder, it keeps the settings in your profile instead: `%APPDATA%\KDG\NetScanner`.
 
 **Installed.** The installer runs with administrator rights: Windows asks for confirmation once. With these rights it allows the scanner to open two ports, UDP 67 and 68, while it is running. On exit the scanner closes them itself. So the installed version shows what the portable one cannot see: who is connecting to the network right now, and whether there is a second router in it that also hands out addresses. Because of such a router some devices lose the internet. After installation the program itself works with ordinary rights. Plus shortcuts and one device list for all users of the computer. To install, choose Help, "Install on this computer..." in the program.
 
