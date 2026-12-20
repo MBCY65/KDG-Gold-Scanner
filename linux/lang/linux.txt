@@ -13,6 +13,8 @@ el=Το Bluetooth είναι απενεργοποιημένο σε αυτόν τ
 tr=Bu bilgisayarda Bluetooth kapalı. Sistem ayarlarından açabilirsiniz.
 he=ה-Bluetooth במחשב הזה כבוי. אפשר להפעיל אותו בהגדרות המערכת.
 hy=Այս համակարգչում Bluetooth-ն անջատված է։ Միացնել կարելի է համակարգի կարգավորումներում։
+zh=这台电脑的蓝牙已关闭。可在系统设置中打开。
+tw=這台電腦的藍牙已關閉。可在系統設定中開啟。
 
 Служба Bluetooth не отвечает. Скорее всего, не установлен пакет bluez или его служба остановлена.
 en=The Bluetooth service does not respond. Most likely the bluez package is not installed or its service is stopped.
@@ -26,6 +28,8 @@ el=Η υπηρεσία Bluetooth δεν απαντά. Πιθανότατα δε�
 tr=Bluetooth hizmeti yanıt vermiyor. Büyük olasılıkla bluez paketi kurulu değil veya hizmeti durdurulmuş.
 he=שירות ה-Bluetooth לא מגיב. כנראה שהחבילה bluez לא מותקנת או שהשירות שלה עצור.
 hy=Bluetooth ծառայությունը չի պատասխանում։ Ամենայն հավանականությամբ bluez փաթեթը տեղադրված չէ, կամ դրա ծառայությունը կանգնեցված է։
+zh=蓝牙服务没有响应。很可能是未安装 bluez 软件包，或它的服务已停止。
+tw=藍牙服務沒有回應。很可能是未安裝 bluez 套件，或它的服務已停止。
 
 Рядом слышно устройств: {0}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.
 en=Devices heard nearby: {0}. Devices of neighbours and passers-by are visible here too: being visible does not mean being connected to you. Phones, watches and tags change their address to protect against tracking.
@@ -39,6 +43,8 @@ el=Συσκευές που ακούγονται κοντά: {0}. Εδώ φαίν
 tr=Yakında duyulan cihazlar: {0}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: görünmeleri size bağlı oldukları anlamına gelmez. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir.
 he=מכשירים שנקלטים בקרבת מקום: {0}. כאן רואים גם מכשירים של שכנים ועוברי אורח: העובדה שרואים אותם לא אומרת שהם מחוברים אליכם. אצל טלפונים, שעונים ותגים הכתובת משתנה כהגנה ממעקב.
 hy=Մոտակայքում լսվող սարքեր՝ {0}։ Այստեղ երևում է նաև հարևանների և անցորդների տեխնիկան. երևալը չի նշանակում, որ դրանք միացված են ձեզ։ Հեռախոսների, ժամացույցների և պիտակների հասցեն փոխվում է՝ հետևումից պաշտպանվելու համար։
+zh=附近检测到 {0} 台设备。这里也能看到邻居和路人的设备。看得见不代表已连接到您的电脑。手机、手表和防丢器会更换地址，以防被跟踪。
+tw=附近偵測到 {0} 台裝置。這裡也看得到鄰居和路人的裝置。看得到不代表已與您的電腦連線。手機、手錶和防丟器會變更位址，避免遭到追蹤。
 
 Не нашлась программа терминала. Команда: {#0}
 en=No terminal program found. Command: {0}
@@ -52,6 +58,8 @@ el=Δεν βρέθηκε πρόγραμμα τερματικού. Εντολή: 
 tr=Uçbirim programı bulunamadı. Komut: {0}
 he=לא נמצאה תוכנת מסוף. הפקודה: {0}
 hy=Տերմինալի ծրագիր չի գտնվել։ Հրամանը: {0}
+zh=未找到终端程序。命令：{0}
+tw=未找到終端機程式。指令：{0}
 
 Войти
 en=Log in
@@ -65,6 +73,8 @@ el=Σύνδεση
 tr=Giriş
 he=כניסה
 hy=Մուտք գործել
+zh=登录
+tw=登入
 
 Сохранить можно только в обычную папку.
 en=You can only save to an ordinary folder.
@@ -78,6 +88,8 @@ el=Η αποθήκευση γίνεται μόνο σε κανονικό φάκ�
 tr=Yalnızca normal bir klasöre kaydedilebilir.
 he=אפשר לשמור רק בתיקייה רגילה.
 hy=Պահպանել կարելի է միայն սովորական պանակում։
+zh=只能保存到普通文件夹。
+tw=只能儲存到一般資料夾。
 
 Открыть можно только файл из обычной папки.
 en=You can only open a file from an ordinary folder.
@@ -91,6 +103,8 @@ el=Ανοίγουν μόνο αρχεία από κανονικό φάκελο.
 tr=Yalnızca normal bir klasördeki dosya açılabilir.
 he=אפשר לפתוח רק קובץ מתיקייה רגילה.
 hy=Բացել կարելի է միայն սովորական պանակի ֆայլ։
+zh=只能打开普通文件夹中的文件。
+tw=只能開啟一般資料夾中的檔案。
 
 Трассировка
 en=Trace route
@@ -104,6 +118,8 @@ el=Ανίχνευση διαδρομής
 tr=Yolu izle
 he=מעקב נתיב
 hy=Ուղու հետագծում
+zh=路由跟踪
+tw=追蹤路由
 
 Добавить значок в меню программ
 en=Add an icon to the applications menu
@@ -117,6 +133,8 @@ el=Προσθήκη εικονιδίου στο μενού εφαρμογών
 tr=Uygulama menüsüne simge ekle
 he=הוספת סמל לתפריט התוכנות
 hy=Ավելացնել պատկերակ ծրագրերի ընտրացանկում
+zh=将图标添加到程序菜单
+tw=將圖示新增到程式功能表
 
 Убрать значок из меню программ
 en=Remove the icon from the applications menu
@@ -130,6 +148,8 @@ el=Αφαίρεση εικονιδίου από το μενού εφαρμογώ
 tr=Simgeyi uygulama menüsünden kaldır
 he=הסרת הסמל מתפריט התוכנות
 hy=Հեռացնել պատկերակը ծրագրերի ընտրացանկից
+zh=从程序菜单中移除图标
+tw=從程式功能表中移除圖示
 
 Значок убран из меню программ
 en=The icon has been removed from the applications menu
@@ -143,6 +163,8 @@ el=Το εικονίδιο αφαιρέθηκε από το μενού εφαρ�
 tr=Simge uygulama menüsünden kaldırıldı
 he=הסמל הוסר מתפריט התוכנות
 hy=Պատկերակը հեռացված է ծրագրերի ընտրացանկից
+zh=已从程序菜单中移除图标
+tw=已從程式功能表中移除圖示
 
 Значок добавлен в меню программ. Если перенести программу в другую папку, уберите его и добавьте снова
 en=The icon has been added to the applications menu. If you move the program to another folder, remove the icon and add it again
@@ -156,6 +178,8 @@ el=Το εικονίδιο προστέθηκε στο μενού εφαρμογ
 tr=Simge uygulama menüsüne eklendi. Programı başka bir klasöre taşırsanız simgeyi kaldırıp yeniden ekleyin
 he=הסמל נוסף לתפריט התוכנות. אם תעבירו את התוכנה לתיקייה אחרת, הסירו אותו והוסיפו מחדש
 hy=Պատկերակն ավելացված է ծրագրերի ընտրացանկում։ Եթե ծրագիրը տեղափոխեք այլ պանակ, հեռացրեք այն և նորից ավելացրեք
+zh=图标已添加到程序菜单。如果将程序移到其他文件夹，请移除图标后重新添加
+tw=圖示已新增到程式功能表。如果將程式移到其他資料夾，請移除圖示後重新新增
 
 Значок не добавлен:\n{0}
 en=The icon was not added:\n{0}
@@ -169,6 +193,8 @@ el=Το εικονίδιο δεν προστέθηκε:\n{0}
 tr=Simge eklenmedi:\n{0}
 he=הסמל לא נוסף:\n{0}
 hy=Պատկերակը չի ավելացվել:\n{0}
+zh=未能添加图标：\n{0}
+tw=未能新增圖示：\n{0}
 
 Не показывать такие
 en=Don't show these
@@ -182,6 +208,8 @@ el=Να μην εμφανίζονται τέτοιες
 tr=Bunları gösterme
 he=לא להציג כאלה
 hy=Այսպիսիք ցույց չտալ
+zh=不再显示此类提示
+tw=不再顯示此類提示
 
 Никакие не показывать
 en=Don't show any
@@ -195,6 +223,8 @@ el=Να μην εμφανίζεται καμία
 tr=Hiçbirini gösterme
 he=לא להציג בכלל
 hy=Ոչ մեկը ցույց չտալ
+zh=不再显示任何提示
+tw=不再顯示任何提示
 
 Каждые 5 минут сканер смотрит, кто в сети. О новом устройстве сообщит уведомлением. Окно можно свернуть, сканер продолжит следить
 en=Every 5 minutes the scanner checks who is on the network. It shows a notification about a new device. You can minimise the window, the scanner keeps watching
@@ -208,6 +238,8 @@ el=Κάθε 5 λεπτά ο σαρωτής κοιτάζει ποιος είνα�
 tr=Tarayıcı her 5 dakikada bir ağda kimlerin olduğuna bakar. Yeni cihazı bildirimle haber verir. Pencereyi simge durumuna küçültebilirsiniz, tarayıcı izlemeye devam eder
 he=כל 5 דקות הסורק בודק מי ברשת. על מכשיר חדש הוא יודיע בהתראה. אפשר למזער את החלון, הסורק ימשיך לעקוב
 hy=5 րոպեն մեկ սկաները նայում է, թե ով է ցանցում։ Նոր սարքի մասին կհայտնի ծանուցմամբ։ Պատուհանը կարելի է փոքրացնել, սկաները կշարունակի հետևել
+zh=扫描器每 5 分钟检查一次哪些设备在线。发现新设备时会发出通知。可以最小化窗口，扫描器会继续监测
+tw=掃描程式每 5 分鐘檢查一次哪些裝置在線上。有新裝置時會發出通知。可以將視窗最小化，掃描程式會繼續監測
 
 Ещё проверяю.
 en=Still checking.
@@ -221,6 +253,8 @@ el=Ο έλεγχος συνεχίζεται.
 tr=Hâlâ denetleniyor.
 he=עדיין בודק.
 hy=Դեռ ստուգում եմ։
+zh=还在检查。
+tw=還在檢查。
 
 Узнать, кто раздаёт адреса, не получилось. Скорее всего, адрес этого компьютера задан вручную.
 en=Could not find out who hands out addresses. Most likely this computer's address was set by hand.
@@ -234,6 +268,8 @@ el=Δεν βρέθηκε ποιος μοιράζει τις διευθύνσει
 tr=Adresleri kimin dağıttığı öğrenilemedi. Büyük olasılıkla bu bilgisayarın adresi elle girilmiş.
 he=לא הצלחנו לברר מי מחלק את הכתובות. כנראה שהכתובת של המחשב הזה הוגדרה ידנית.
 hy=Չհաջողվեց իմանալ, թե ով է հասցեներ բաշխում։ Ամենայն հավանականությամբ այս համակարգչի հասցեն տրված է ձեռքով։
+zh=无法查明由谁分配地址。很可能是手动设置了这台电脑的地址。
+tw=無法查明由誰指派位址。很可能是手動設定了這台電腦的位址。
 
 Адрес этому компьютеру выдал {0}. Обычно это роутер.
 en=This computer got its address from {0}. Usually that is the router.
@@ -247,6 +283,8 @@ el=Τη διεύθυνση σε αυτόν τον υπολογιστή την έ
 tr=Bu bilgisayara adresi veren: {0}. Genellikle bu yönlendiricidir.
 he=את הכתובת למחשב הזה נתן {0}. בדרך כלל זה הנתב.
 hy=Այս համակարգչին հասցե է տվել {0}։ Սովորաբար դա երթուղիչն է։
+zh=这台电脑的地址由 {0} 分配。通常是路由器。
+tw=這台電腦的位址由 {0} 指派。通常是路由器。
 
 Нет ли в сети второго раздатчика, из Linux не видно: слушать его ответы система разрешает только администратору. Если интернет то есть, то нет, проверьте это в сканере на компьютере с Windows.
 en=Whether the network has a second device handing out addresses cannot be seen from Linux: the system lets only the administrator listen to its replies. If the internet comes and goes, check this with the scanner on a Windows computer.
@@ -260,6 +298,8 @@ el=Από το Linux δεν φαίνεται αν υπάρχει στο δίκτ
 tr=Ağda adres dağıtan ikinci bir cihaz olup olmadığı Linux'tan görülemez: sistem, yanıtlarını dinlemeye yalnızca yöneticiye izin verir. İnternet bir var bir yoksa bunu Windows bilgisayardaki tarayıcıyla denetleyin.
 he=מ-Linux אי אפשר לראות אם יש ברשת מכשיר שני שמחלק כתובות: המערכת מרשה רק למנהל להאזין לתשובות שלו. אם האינטרנט פעם יש ופעם אין, בדקו זאת בסורק במחשב עם Windows.
 hy=Արդյոք ցանցում կա հասցեներ բաշխող երկրորդ սարք, Linux-ից չի երևում. նրա պատասխանները լսել համակարգը թույլ է տալիս միայն ադմինիստրատորին։ Եթե ինտերնետը մերթ կա, մերթ չկա, ստուգեք դա Windows համակարգչի սկաներով։
+zh=在 Linux 上看不出网络中是否还有另一台设备在分配地址，因为系统只允许管理员监听它的响应。如果上网时断时续，请在 Windows 电脑上用扫描器检查。
+tw=在 Linux 上看不出網路中是否還有另一台裝置在指派位址，因為系統只允許系統管理員監聽它的回應。如果上網時斷時續，請在 Windows 電腦上用掃描程式檢查。
 
 Нет программы {#0}
 en=The program {0} is missing
@@ -273,6 +313,8 @@ el=Λείπει το πρόγραμμα {0}
 tr={0} programı yok
 he=התוכנה {0} חסרה
 hy={0} ծրագիրը չկա
+zh=未找到程序 {0}
+tw=未找到程式 {0}
 
 Сохранить картинку
 en=Save picture
@@ -286,6 +328,8 @@ el=Αποθήκευση εικόνας
 tr=Resmi kaydet
 he=שמירת התמונה
 hy=Պահպանել նկարը
+zh=保存图片
+tw=儲存圖片
 
 Карта сети {#0}.png
 en=Network map {0}.png
@@ -299,6 +343,8 @@ el=Χάρτης δικτύου {0}.png
 tr=Ağ haritası {0}.png
 he=מפת הרשת {0}.png
 hy=Ցանցի քարտեզ {0}.png
+zh=网络地图 {0}.png
+tw=網路地圖 {0}.png
 
 Настройки сохранены
 en=Settings saved
@@ -312,6 +358,8 @@ el=Οι ρυθμίσεις αποθηκεύτηκαν
 tr=Ayarlar kaydedildi
 he=ההגדרות נשמרו
 hy=Կարգավորումները պահպանված են
+zh=设置已保存
+tw=設定已儲存
 
 Настройки можно менять, когда сканирование закончится
 en=Settings can be changed once the scan has finished
@@ -325,6 +373,8 @@ el=Μπορείτε να αλλάξετε τις ρυθμίσεις μόλις �
 tr=Ayarlar, tarama bitince değiştirilebilir
 he=אפשר לשנות הגדרות כשהסריקה תסתיים
 hy=Կարգավորումները կարելի է փոխել, երբ սկանավորումն ավարտվի
+zh=扫描结束后才能更改设置
+tw=掃描結束後才能更改設定
 
 Загрузить имена можно, когда сканирование закончится
 en=Names can be loaded once the scan has finished
@@ -338,6 +388,8 @@ el=Μπορείτε να φορτώσετε τα ονόματα μόλις ολ�
 tr=Adlar, tarama bitince yüklenebilir
 he=אפשר לטעון שמות כשהסריקה תסתיים
 hy=Անունները կարելի է բեռնել, երբ սկանավորումն ավարտվի
+zh=扫描结束后才能加载名称
+tw=掃描結束後才能載入名稱
 
 {#0} для Linux
 en={0} for Linux
@@ -351,6 +403,8 @@ el={0} για Linux
 tr={0}, Linux için
 he={0} ל-Linux
 hy={0} Linux-ի համար
+zh={0} Linux 版
+tw={0} Linux 版
 
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или отправляете нам сообщение. Поиск по MAC открывает браузер и передаёт только начало адреса.
 en=It never sends data about your network on its own. It goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website) or send us a message. MAC lookup opens the browser and passes only the beginning of the address.
@@ -364,6 +418,8 @@ el=Δεν στέλνει μόνο του πουθενά δεδομένα για 
 tr=Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını güncellediğinizde (IEEE sitesinden indirir) veya bize mesaj gönderdiğinizde bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
 he=היא לא שולחת מעצמה נתונים על הרשת שלכם לשום מקום. לאינטרנט היא פונה רק כשאתם מעדכנים את מאגר היצרנים (היא מורידה אותו מאתר IEEE) או שולחים לנו הודעה. חיפוש לפי MAC פותח את הדפדפן ומעביר רק את תחילת הכתובת.
 hy=Ձեր ցանցի մասին տվյալներ ինքնուրույն ոչ մի տեղ չի ուղարկում։ Ինտերնետին դիմում է միայն, երբ թարմացնում եք արտադրողների բազան (ներբեռնում է IEEE-ի կայքից) կամ մեզ հաղորդագրություն եք ուղարկում։ MAC-ով որոնումը բացում է դիտարկիչը և փոխանցում միայն հասցեի սկիզբը։
+zh=程序不会自行向外发送您的网络数据。只有在更新制造商数据库（从 IEEE 网站下载）或给我们发送消息时，才会访问互联网。根据 MAC 搜索时会打开浏览器，只传送地址的开头部分。
+tw=程式不會自行對外傳送您的網路資料。只有在更新製造商資料庫（從 IEEE 網站下載）或傳送訊息給我們時，才會連上網際網路。依 MAC 搜尋時會開啟瀏覽器，只傳送位址的開頭部分。
 
 Слово доступа передаётся по сети открыто, поэтому не берите свой пароль. На этом компьютере оно хранится зашифрованным, а ключ лежит в файле, который может читать только ваша учётная запись.
 en=The community string travels over the network unencrypted, so do not use your password. On this computer it is stored encrypted, and the key is in a file that only your account can read.
@@ -377,6 +433,8 @@ el=Η λέξη πρόσβασης μεταδίδεται στο δίκτυο α�
 tr=Erişim sözcüğü ağda açık olarak iletilir, bu yüzden parolanızı kullanmayın. Bu bilgisayarda şifreli saklanır, anahtar ise yalnızca hesabınızın okuyabildiği bir dosyadadır.
 he=מילת הגישה עוברת ברשת גלויה, לכן אל תשתמשו בסיסמה שלכם. במחשב הזה היא נשמרת מוצפנת, והמפתח נמצא בקובץ שרק החשבון שלכם יכול לקרוא.
 hy=Մուտքի բառը ցանցով բաց է փոխանցվում, դրա համար մի օգտագործեք ձեր գաղտնաբառը։ Այս համակարգչում այն պահվում է գաղտնագրված, իսկ բանալին գտնվում է մի ֆայլում, որը կարող է կարդալ միայն ձեր հաշիվը։
+zh=团体名会以明文在网络上传输，请不要用自己的密码。在这台电脑上，团体名会加密保存，密钥放在只有您的帐户能读取的文件中。
+tw=社群名稱會以明文在網路上傳輸，請勿使用自己的密碼。在這台電腦上，社群名稱會加密儲存，金鑰則放在只有您的帳戶能讀取的檔案中。
 
 Порты прочитаны, но запомнить слово не удалось:\n{0}
 en=The ports were read, but the community string could not be saved:\n{0}
@@ -390,6 +448,8 @@ el=Οι θύρες διαβάστηκαν, αλλά η λέξη πρόσβαση
 tr=Bağlantı noktaları okundu ama erişim sözcüğü kaydedilemedi:\n{0}
 he=היציאות נקראו, אבל לא הצלחנו לשמור את מילת הגישה:\n{0}
 hy=Պորտերը կարդացված են, բայց բառը հիշել չհաջողվեց:\n{0}
+zh=已读取端口，但未能记住团体名：\n{0}
+tw=已讀取連接埠，但未能記住社群名稱：\n{0}
 
 ядро {#0}
 en=kernel {0}
@@ -403,6 +463,8 @@ el=πυρήνας {0}
 tr=çekirdek {0}
 he=ליבה {0}
 hy=միջուկ {0}
+zh=内核 {0}
+tw=核心 {0}
 
 Оболочка: {0}
 en=Desktop: {0}
@@ -416,6 +478,8 @@ el=Περιβάλλον: {0}
 tr=Masaüstü: {0}
 he=שולחן עבודה: {0}
 hy=Աշխատասեղան: {0}
+zh=桌面环境：{0}
+tw=桌面環境：{0}
 
 неизвестна
 en=unknown
@@ -429,6 +493,8 @@ el=άγνωστο
 tr=bilinmiyor
 he=לא ידוע
 hy=անհայտ է
+zh=未知
+tw=不明
 
 масштаб экрана {#0}
 en=display scale {0}
@@ -442,6 +508,8 @@ el=κλίμακα οθόνης {0}
 tr=ekran ölçeği {0}
 he=קנה מידה של המסך {0}
 hy=էկրանի մասշտաբ {0}
+zh=屏幕缩放 {0}
+tw=螢幕縮放 {0}
 
 Нужны имя и пароль: {0}
 en=User name and password needed: {0}
@@ -455,6 +523,8 @@ el=Χρειάζονται όνομα και κωδικός: {0}
 tr=Ad ve parola gerekli: {0}
 he=דרושים שם וסיסמה: {0}
 hy=Պետք են անուն և գաղտնաբառ: {0}
+zh=需要用户名和密码：{0}
+tw=需要使用者名稱和密碼：{0}
 
 Выберите такое устройство и нажмите Enter: откроется файловый менеджер и спросит их
 en=Select such a device and press Enter: the file manager opens and asks for them
@@ -468,6 +538,8 @@ el=Επιλέξτε τη συσκευή και πατήστε Enter: ανοίγ�
 tr=Böyle bir cihazı seçip Enter'a basın: dosya yöneticisi açılır ve bunları sorar
 he=בחרו מכשיר כזה ולחצו Enter: מנהל הקבצים ייפתח ויבקש אותם
 hy=Ընտրեք այդպիսի սարքը և սեղմեք Enter. կբացվի ֆայլերի կառավարիչը և կհարցնի դրանք
+zh=选择这类设备并按 Enter，文件管理器就会打开，提示输入用户名和密码
+tw=選取這類裝置並按 Enter，檔案管理員就會開啟，提示輸入使用者名稱和密碼
 
 Открываю {#0}, папка {#1}...
 en=Opening {0}, folder {1}...
@@ -481,6 +553,8 @@ el=Άνοιγμα {0}, φάκελος {1}...
 tr={0} açılıyor, klasör {1}...
 he=פותח את {0}, תיקייה {1}...
 hy=Բացում եմ {0}, պանակ {1}...
+zh=正在打开 {0} 上的文件夹 {1}…
+tw=正在開啟 {0} 上的資料夾 {1}…
 
 Открываю {#0}...
 en=Opening {0}...
@@ -494,6 +568,8 @@ el=Άνοιγμα {0}...
 tr={0} açılıyor...
 he=פותח את {0}...
 hy=Բացում եմ {0}...
+zh=正在打开 {0}…
+tw=正在開啟 {0}…
 
 Открыто в файловом менеджере: {#0}
 en=Opened in the file manager: {0}
@@ -507,6 +583,8 @@ el=Άνοιξε στον διαχειριστή αρχείων: {0}
 tr=Dosya yöneticisinde açıldı: {0}
 he=נפתח במנהל הקבצים: {0}
 hy=Բացված է ֆայլերի կառավարիչում: {0}
+zh=已在文件管理器中打开：{0}
+tw=已在檔案管理員中開啟：{0}
 
 Файловый менеджер не открылся. Адрес папки: {#0}
 en=The file manager did not open. Folder address: {0}
@@ -520,6 +598,8 @@ el=Ο διαχειριστής αρχείων δεν άνοιξε. Διεύθυ�
 tr=Dosya yöneticisi açılmadı. Klasör adresi: {0}
 he=מנהל הקבצים לא נפתח. כתובת התיקייה: {0}
 hy=Ֆայլերի կառավարիչը չբացվեց։ Պանակի հասցեն: {0}
+zh=未能打开文件管理器。文件夹地址：{0}
+tw=未能開啟檔案管理員。資料夾位址：{0}
 
 Открыть в файловом менеджере
 en=Open in the file manager
@@ -533,6 +613,8 @@ el=Άνοιγμα στον διαχειριστή αρχείων
 tr=Dosya yöneticisinde aç
 he=פתיחה במנהל הקבצים
 hy=Բացել ֆայլերի կառավարիչում
+zh=在文件管理器中打开
+tw=在檔案管理員中開啟
 
 Папка не открылась:\n{0}
 en=The folder did not open:\n{0}
@@ -546,6 +628,8 @@ el=Ο φάκελος δεν άνοιξε:\n{0}
 tr=Klasör açılmadı:\n{0}
 he=התיקייה לא נפתחה:\n{0}
 hy=Պանակը չբացվեց:\n{0}
+zh=未能打开文件夹：\n{0}
+tw=未能開啟資料夾：\n{0}
 
 (нет библиотеки libsmbclient)
 en=(libsmbclient library is missing)
@@ -559,6 +643,8 @@ el=(λείπει η βιβλιοθήκη libsmbclient)
 tr=(libsmbclient kitaplığı yok)
 he=(הספרייה libsmbclient חסרה)
 hy=(libsmbclient գրադարանը չկա)
+zh=（缺少 libsmbclient 库）
+tw=（缺少 libsmbclient 程式庫）
 
 Нет библиотеки libsmbclient
 en=The libsmbclient library is missing
@@ -572,6 +658,8 @@ el=Λείπει η βιβλιοθήκη libsmbclient
 tr=libsmbclient kitaplığı yok
 he=הספרייה libsmbclient חסרה
 hy=libsmbclient գրադարանը չկա
+zh=缺少 libsmbclient 库
+tw=缺少 libsmbclient 程式庫
 
 Замечено в {#0}.
 en=Noticed at {0}.
@@ -585,6 +673,8 @@ el=Παρατηρήθηκε στις {0}.
 tr=Fark edildiği saat: {0}.
 he=התגלה בשעה {0}.
 hy=Նկատվել է ժամը {0}-ին։
+zh=发现时间为 {0}。
+tw=發現時間為 {0}。
 
 Модуль Wi-Fi не обнаружен. Совет по каналам может дать только компьютер, который сам слышит Wi-Fi, например ноутбук. Если Wi-Fi здесь есть, возможно, для него не установлен драйвер.
 en=No Wi-Fi module found. Only a computer that hears Wi-Fi itself, such as a laptop, can give advice on channels. If this computer does have Wi-Fi, its driver may not be installed.
@@ -598,6 +688,8 @@ el=Δεν βρέθηκε μονάδα Wi-Fi. Συμβουλή για κανάλ�
 tr=Wi-Fi modülü bulunamadı. Kanal önerisini yalnızca Wi-Fi'yi kendisi duyan bir bilgisayar, örneğin bir dizüstü verebilir. Burada Wi-Fi varsa sürücüsü kurulu olmayabilir.
 he=לא נמצא מודול Wi-Fi. עצה לגבי ערוצים יכול לתת רק מחשב שקולט Wi-Fi בעצמו, למשל מחשב נייד. אם יש כאן Wi-Fi, ייתכן שמנהל ההתקן שלו לא מותקן.
 hy=Wi-Fi մոդուլ չի հայտնաբերվել։ Ալիքների մասին խորհուրդ կարող է տալ միայն այն համակարգիչը, որն ինքն է լսում Wi-Fi, օրինակ՝ նոութբուքը։ Եթե այստեղ Wi-Fi կա, հնարավոր է՝ դրա դրայվերը տեղադրված չէ։
+zh=未检测到 Wi-Fi 模块。只有能直接接收 Wi-Fi 信号的电脑（如笔记本电脑）才能提供信道建议。如果这台电脑有 Wi-Fi，可能是未安装驱动程序。
+tw=未偵測到 Wi-Fi 模組。只有能直接接收 Wi-Fi 訊號的電腦（如筆記型電腦）才能提供頻道建議。如果這台電腦有 Wi-Fi，可能是未安裝驅動程式。
 
 Wi-Fi на этом компьютере выключен. Включите его в настройках и нажмите "Проверить ещё раз".
 en=Wi-Fi is off on this computer. Turn it on in the settings and click "Check again".
@@ -611,6 +703,8 @@ el=Το Wi-Fi είναι απενεργοποιημένο σε αυτόν τον
 tr=Bu bilgisayarda Wi-Fi kapalı. Ayarlardan açın ve yeniden denetleyin.
 he=ה-Wi-Fi במחשב הזה כבוי. הפעילו אותו בהגדרות ובדקו שוב.
 hy=Այս համակարգչում Wi-Fi-ն անջատված է։ Միացրեք այն կարգավորումներում և նորից ստուգեք։
+zh=这台电脑的 Wi-Fi 已关闭。请在设置中打开，然后点击「再检查一次」。
+tw=這台電腦的 Wi-Fi 已關閉。請在設定中開啟，然後按一下「再檢查一次」。
 
 Узнать о Wi-Fi не получилось: {0}
 en=Could not get Wi-Fi information: {0}
@@ -624,6 +718,8 @@ el=Δεν ήταν δυνατή η λήψη πληροφοριών Wi-Fi: {0}
 tr=Wi-Fi bilgisi alınamadı: {0}
 he=לא הצלחנו לקבל מידע על ה-Wi-Fi: {0}
 hy=Չհաջողվեց տեղեկություն ստանալ Wi-Fi-ի մասին: {0}
+zh=无法获取 Wi-Fi 信息：{0}
+tw=無法取得 Wi-Fi 資訊：{0}
 
 . Показаны не все папки: {0}
 en=. Not all folders are shown: {0}
@@ -637,6 +733,8 @@ el=. Δεν εμφανίζονται όλοι οι φάκελοι: {0}
 tr=. Klasörlerin hepsi gösterilmiyor: {0}
 he=. לא כל התיקיות מוצגות: {0}
 hy=. Ցուցադրված են ոչ բոլոր թղթապանակները՝ {0}
+zh=。未显示全部文件夹：{0}
+tw=。未顯示全部資料夾：{0}
 
 Рядом слышно устройств: {%0}. Модуль этого компьютера: Bluetooth {#1}. Здесь видна и техника соседей и прохожих: если её видно, это не значит, что она подключена к вам. У телефонов, часов и меток адрес меняется для защиты от слежки.
 en=Devices heard nearby: {0}. This computer's adapter: Bluetooth {1}. Devices of neighbours and passers-by are visible here too: being visible does not mean being connected to you. Phones, watches and tags change their address to protect against tracking.
@@ -650,3 +748,5 @@ el=Συσκευές που ακούγονται κοντά: {0}. Μονάδα α
 tr=Yakında duyulan cihazlar: {0}. Bu bilgisayarın modülü: Bluetooth {1}. Burada komşuların ve yoldan geçenlerin cihazları da görünür: görünmeleri size bağlı oldukları anlamına gelmez. Telefonlar, saatler ve etiketler izlenmemek için adreslerini değiştirir.
 he=מכשירים שנקלטים בקרבת מקום: {0}. המתאם של המחשב הזה: Bluetooth {1}. כאן רואים גם מכשירים של שכנים ועוברי אורח: העובדה שרואים אותם לא אומרת שהם מחוברים אליכם. אצל טלפונים, שעונים ותגים הכתובת משתנה כהגנה ממעקב.
 hy=Մոտակայքում լսվող սարքեր՝ {0}։ Այս համակարգչի մոդուլը՝ Bluetooth {1}։ Այստեղ երևում է նաև հարևանների և անցորդների տեխնիկան. երևալը չի նշանակում, որ դրանք միացված են ձեզ։ Հեռախոսների, ժամացույցների և պիտակների հասցեն փոխվում է՝ հետևումից պաշտպանվելու համար։
+zh=附近检测到 {0} 台设备。这台电脑的模块：蓝牙 {1}。这里也能看到邻居和路人的设备。看得见不代表已连接到您的电脑。手机、手表和防丢器会更换地址，以防被跟踪。
+tw=附近偵測到 {0} 台裝置。這台電腦的模組：藍牙 {1}。這裡也看得到鄰居和路人的裝置。看得到不代表已與您的電腦連線。手機、手錶和防丟器會變更位址，避免遭到追蹤。
