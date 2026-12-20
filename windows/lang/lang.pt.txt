@@ -246,8 +246,11 @@ esse switch ou ponto de acesso
 устройства
 dispositivo
 
-Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании {0}, какие у него порты.
-Experimente outro cabo, categoria 5e ou superior, e outra porta. Se a velocidade não mudar, veja no manual de {0} que portas tem.
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании устройства, какие у него порты.
+Experimente outro cabo, categoria 5e ou superior, e outra porta. Se a velocidade não mudar, veja no manual do dispositivo que portas tem.
+
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании того свича или точки, какие у него порты.
+Experimente outro cabo, categoria 5e ou superior, e outra porta. Se a velocidade não mudar, veja no manual desse switch ou ponto de acesso que portas tem.
 
 Медленнее гигабита, и это нормально
 Mais lento do que gigabit, e é normal
@@ -4245,8 +4248,6 @@ Enquanto está aberto, ouve quem pede um endereço ao router, e ao arrancar e du
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Não envia sozinho dados sobre a sua rede. Só vai à internet quando você atualiza a base de fabricantes (transfere-a do site do IEEE), nos envia uma mensagem ou ativou os relatórios automáticos de falhas. A pesquisa por MAC abre o navegador e só passa o início do endereço.
 
-Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Não envia sozinho dados sobre a sua rede. Só vai à internet quando você atualiza a base de fabricantes (transfere-a do site do IEEE) ou a base partilhada de dispositivos (do nosso site), nos envia uma mensagem ou uma resposta para a base partilhada, ou ativou os relatórios automáticos de falhas. A pesquisa por MAC abre o navegador e só passa o início do endereço.
 
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Neste momento não é possível ler a lista de dispositivos, por isso não se pode guardar:\n{0}
@@ -4622,9 +4623,6 @@ O primeiro instantâneo é de uma versão anterior à 1.32.0: as portas que ela 
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 O segundo instantâneo é de uma versão anterior à 1.32.0: as portas que ela verificava não eram registadas, por isso não são indicadas as portas que se fecharam.
 
-Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
-Uma resposta entra na base partilhada quando pessoas de várias redes diferentes respondem o mesmo e nós a verificamos. Qualquer scanner pode obter a base: menu Ajuda, "Atualizar a base partilhada de dispositivos".
-
 Обновить общую базу устройств
 Atualizar a base partilhada de dispositivos
 
@@ -4667,8 +4665,8 @@ Versão do programa
 Уйдёт только то, что в таблице. Получатель: {0}
 Só é enviado o que está na tabela. Destinatário: {0}
 
-Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
-Não é enviado: o endereço MAC completo, os endereços da sua rede, o nome do dispositivo, os seus nomes e comentários, as pastas. Verifique que a marca e o modelo não contêm número de série nem dados pessoais.\nComo qualquer site, o servidor vê o seu endereço de internet, e o alojamento mantém um registo técnico de pedidos. A resposta guarda apenas uma impressão curta da rede, para contar respostas de redes diferentes.
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Não é enviado: o endereço MAC completo, os endereços da sua rede, o nome do dispositivo, os seus nomes e comentários, as pastas. Verifique que a marca e o modelo não contêm número de série nem dados pessoais.\nComo qualquer site, o servidor vê o seu endereço de internet, e o alojamento mantém um registo técnico de pedidos. Com a resposta não é guardado o endereço, mas apenas uma marca de que desta rede já se respondeu sobre o modelo.
 
 на сайте база старее, чем уже есть у вас
 a base no site é mais antiga do que a que já tem
@@ -4859,6 +4857,9 @@ Porque está mais lento
 Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
 Pode dever-se à porta, ao cabo ou ao hub. Experimente outra porta ou outro cabo.
 
+Название в базе USB
+Nome na base de dados USB
+
 Название в системе
 Nome no sistema
 
@@ -4921,3 +4922,167 @@ Tudo sobre o dispositivo
 
 Проверено в {0} с места, где стоит этот компьютер. Обстановка меняется: если рядом появятся новые мощные сети Wi-Fi или соседи сменят канал, проверьте ещё раз. Канал меняют в настройках роутера или точки доступа.
 Verificado às {0} a partir do local onde está este computador. A situação muda: se aparecerem por perto novas redes Wi-Fi fortes ou os vizinhos mudarem de canal, verifique de novo. O canal muda-se nas definições do router ou do ponto de acesso.
+
+Нет, это другое
+Não, é outra coisa
+
+Впишу сам...
+Eu escrevo...
+
+Точно не это, а что это, не знаю
+De certeza que não é isto, mas não sei o que é
+
+Помогать общей базе устройств
+Ajudar a base partilhada de dispositivos
+
+Ваши "да" и "нет" о моделях из общей базы уходят сразу, без окна, а свежая база скачивается раз в день
+Os seus "sim" e "não" sobre modelos da base partilhada são enviados de imediato, sem janela, e a base atualizada é transferida uma vez por dia
+
+Спасибо! Ваш ответ учтён в общей базе.
+Obrigado! A sua resposta conta na base partilhada.
+
+Ответ записан на этом компьютере.
+A resposta foi guardada neste computador.
+
+Ответ записан на этом компьютере, но не отправлен. {0}
+A resposta foi guardada neste computador, mas não foi enviada. {0}
+
+Помогать сканеру узнавать устройства у других людей?
+Ajudar o scanner a reconhecer dispositivos de outras pessoas?
+
+Тогда каждое ваше "да" или "нет" о модели из общей базы будет сразу уходить к нам, а сканер раз в день будет получать свежую базу. Без этого согласия свежая база не приходит.
+Cada "sim" ou "não" seu sobre um modelo da base partilhada será enviado de imediato para nós, e o scanner receberá a base atualizada uma vez por dia. Sem este consentimento, a base atualizada não chega.
+
+Уходят запись из базы, ваш ответ и версия программы. Адреса, имена и другие устройства вашей сети не отправляются.
+São enviados o registo da base, a sua resposta e a versão do programa. Endereços, nomes e outros dispositivos da sua rede não são enviados.
+
+Спрашиваем один раз. Изменить: меню Справка.
+Perguntamos só uma vez. Para alterar: menu Ajuda.
+
+Если вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
+Se aceitou ajudar a base partilhada de dispositivos, transfere-a do nosso site uma vez por dia e envia de imediato os seus "sim" e "não" sobre os modelos dela.
+
+
+
+Получатель: {0}
+Destinatário: {0}
+
+Ответ записан на этом компьютере, но отправлен не полностью. {0}
+A resposta está guardada neste computador, mas só foi enviada em parte. {0}
+
+База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.
+Base de dispositivos verificada em {0}, não há mais recente. Clique para verificar agora.
+
+База устройств от {0}, свежая. Нажмите, чтобы узнать больше.
+Base de dispositivos de {0}, atualizada. Clique para saber mais.
+
+База устройств от {0}. Тем, кто помогает, свежая приходит каждый день. Нажмите, чтобы узнать больше.
+Base de dispositivos de {0}. Quem ajuda recebe uma atualizada todos os dias. Clique para saber mais.
+
+Свежей базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.
+Ainda não há uma base de dispositivos atualizada, o scanner voltará a tentar. Clique para saber mais.
+
+У вас база от {0}.
+A sua base é de {0}.
+
+Кто помогает, получает свежую базу каждый день. Остальные получают обычный выпуск, он выходит реже.
+Quem ajuda recebe uma base atualizada todos os dias. Os restantes recebem a edição normal, que sai com menos frequência.
+
+Не сейчас
+Agora não
+
+Помогать
+Ajudar
+
+База
+Base
+
+Помогать сообществу узнавать устройства?
+Ajudar a comunidade a reconhecer dispositivos?
+
+Этот сканер бесплатный и без рекламы. Мы не просим денег. Просим одного: делиться с другими тем, что вы знаете о своих устройствах.
+Este scanner é gratuito e sem publicidade. Não pedimos dinheiro. Pedimos uma só coisa: partilhar com os outros o que sabe sobre os seus dispositivos.
+
+Вы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше людей помогает, тем больше устройств определяется у вас.
+Você indica um modelo que não está na base e os scanners de outras pessoas reconhecem-no. Elas indicam o delas e o seu reconhece-o. Quanto mais pessoas ajudam, mais dispositivos são identificados na sua rede.
+
+Ваши "да" и "нет" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.
+Os seus "sim" e "não" são enviados de imediato, juntamente com: o tipo, o fabricante e o modelo do dispositivo, a primeira metade do seu endereço MAC, as portas e serviços e a versão do programa. Num modelo novo, mostramos primeiro o que será enviado. Os endereços, os nomes e a lista da sua rede não são enviados. Se o scanner reconheceu tudo na sua rede, comunica à base apenas isso e a versão do programa.
+
+Передумать можно в любой момент: меню Справка.
+Pode mudar de ideias a qualquer momento: menu Ajuda.
+
+Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
+As luzes são os dispositivos encontrados. Cada uma pisca enquanto o scanner consulta o seu. Barra verde: mais de oito dispositivos.
+
+Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+A cor indica a velocidade até ao dispositivo: vermelho - menos de 100 Mbit/s, amarelo - a partir de 100 Mbit/s, verde - a partir de 1 Gbit/s, azul-claro - a partir de 2,5, azul - a partir de 5, violeta - a partir de 10 Gbit/s, branco - desconhecida. Duas barras, com mais de oito dispositivos: à esquerda as proporções dos lentos, à direita as dos rápidos, a partir de 1 Gbit/s; cinzento - não há.
+
+меньше 100 Мбит/с
+menos de 100 Mbit/s
+
+от 100 Мбит/с
+a partir de 100 Mbit/s
+
+от 2,5 Гбит/с
+a partir de 2,5 Gbit/s
+
+от 5 Гбит/с
+a partir de 5 Gbit/s
+
+от 10 Гбит/с
+a partir de 10 Gbit/s
+
+Общая база устройств
+Base partilhada de dispositivos
+
+Работа сканера
+Atividade do scanner
+
+Сервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Como qualquer site, o servidor vê o seu endereço de internet, e o alojamento mantém um registo técnico de pedidos. Com a resposta não é guardado o endereço, mas apenas uma marca de que desta rede já se respondeu sobre o modelo.
+
+Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, "Помогать общей базе устройств".
+Uma resposta entra sozinha na base partilhada quando pessoas de várias redes diferentes respondem o mesmo. Quem ajuda a base recebe-a atualizada todos os dias: menu Ajuda, "Ajudar a base partilhada de dispositivos".
+
+Данные о вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Não envia sozinho dados sobre a sua rede. Transfere sozinho a base partilhada de dispositivos do nosso site. Fora isso, só vai à internet quando você atualiza a base de fabricantes (transfere-a do site do IEEE), nos envia uma mensagem ou uma resposta para a base partilhada, ou ativou os relatórios automáticos de falhas. A pesquisa por MAC abre o navegador e só passa o início do endereço.
+
+Яркость огоньков
+Brilho das luzes
+
+По оформлению
+Conforme o tema
+
+Ярко
+Forte
+
+Тускло
+Suave
+
+Без огоньков
+Sem luzes
+
+Звук, когда сканирование закончено
+Som quando a análise termina
+
+Настройки сейчас заняты другой программой. Повторите через минуту.
+As definições estão a ser usadas por outro programa. Tente novamente dentro de um minuto.
+
+Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.
+Basta uma resposta: depois a base atualizada chega sozinha todos os dias enquanto ajudar.
+
+Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.
+Para isso o servidor emite um vale: contém apenas a data de fim e a assinatura do servidor, e é igual para todos os que responderam nesse dia.
+
+База устройств от {0}. Ответьте "Да" или "Нет" о модели или назовите устройство, и свежая будет приходить каждый день.
+Base de dispositivos de {0}. Responda "Sim" ou "Não" sobre um modelo ou dê nome a um dispositivo, e chegará uma atualizada todos os dias.
+
+Вы согласились помогать, спасибо.
+Aceitou ajudar, obrigado.
+
+Как ответить: правая кнопка мыши на устройстве. Пока ответа нет, приходит обычный выпуск.
+Como responder: clique com o botão direito num dispositivo. Até lá chega a edição normal.
+
+Теперь свежая база приходит каждый день.
+Agora chega uma base atualizada todos os dias.

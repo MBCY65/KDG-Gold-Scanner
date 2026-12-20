@@ -246,8 +246,11 @@ oradaki switch veya erişim noktası
 устройства
 cihaz
 
-Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании {0}, какие у него порты.
-5e veya daha yüksek kategoride başka bir kablo ve başka bir port deneyin. Hız değişmezse hangi portların olduğuna kılavuzdan bakın: {0}.
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании устройства, какие у него порты.
+5e veya daha yüksek kategoride başka bir kablo ve başka bir port deneyin. Hız değişmezse cihazın kılavuzundan hangi portları olduğuna bakın.
+
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании того свича или точки, какие у него порты.
+5e veya daha yüksek kategoride başka bir kablo ve başka bir port deneyin. Hız değişmezse o switch veya erişim noktasının kılavuzundan hangi portları olduğuna bakın.
 
 Медленнее гигабита, и это нормально
 Gigabitten yavaş ve bu normal
@@ -4245,8 +4248,6 @@ Açıkken yönlendiriciden kimin adres istediğini dinler; başlarken ve tararke
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını güncellediğinizde (IEEE sitesinden indirir), bize mesaj gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
 
-Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını (IEEE sitesinden indirir) veya ortak cihaz veritabanını (sitemizden) güncellediğinizde, bize mesaj ya da ortak veritabanı için yanıt gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
 
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Cihaz listesi şu anda okunamıyor, bu yüzden kaydedilemez:\n{0}
@@ -4622,9 +4623,6 @@ Her iki görüntü de 1.32.0 öncesi bir sürümle alınmış: hangi portları d
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 İkinci görüntü 1.32.0 öncesi bir sürümle alınmış: hangi portları denetlediği kaydedilmemiş, bu yüzden kapanan portlar belirtilmiyor.
 
-Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
-Bir yanıt, birkaç farklı ağdan insanlar aynı şekilde yanıtladığında ve biz kontrol ettiğimizde ortak veritabanına girer. Her tarayıcı veritabanını alabilir: Yardım menüsü, "Ortak cihaz veritabanını güncelle".
-
 Обновить общую базу устройств
 Ortak cihaz veritabanını güncelle
 
@@ -4667,8 +4665,8 @@ Program sürümü
 Уйдёт только то, что в таблице. Получатель: {0}
 Yalnızca tablodakiler gönderilir. Alıcı: {0}
 
-Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
-Gönderilmez: tam MAC adresi, ağınızdaki adresler, cihaz adı, sizin adlarınız ve yorumlarınız, klasörler. Marka ve modelde seri numarası veya kişisel veri olmadığından emin olun.\nHer web sitesi gibi sunucu internet adresinizi görür ve barındırma hizmeti isteklerin teknik günlüğünü tutar. Yanıtta yalnızca farklı ağlardan gelen yanıtları saymak için kısa bir ağ izi saklanır.
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Gönderilmez: tam MAC adresi, ağınızdaki adresler, cihaz adı, sizin adlarınız ve yorumlarınız, klasörler. Marka ve modelde seri numarası veya kişisel veri olmadığından emin olun.\nHer web sitesi gibi sunucu internet adresinizi görür ve barındırma hizmeti isteklerin teknik günlüğünü tutar. Yanıtla birlikte adres değil, yalnızca bu ağdan bu model için daha önce yanıt verildiğine dair bir işaret saklanır.
 
 на сайте база старее, чем уже есть у вас
 sitedeki veritabanı sizde olandan daha eski
@@ -4859,6 +4857,9 @@ Neden daha yavaş
 Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
 Bunun nedeni bağlantı noktası, kablo veya çoklayıcı olabilir. Başka bir bağlantı noktası veya kablo deneyin.
 
+Название в базе USB
+USB veritabanındaki adı
+
 Название в системе
 Sistemdeki adı
 
@@ -4921,3 +4922,167 @@ Cihaz hakkında her şey
 
 Проверено в {0} с места, где стоит этот компьютер. Обстановка меняется: если рядом появятся новые мощные сети Wi-Fi или соседи сменят канал, проверьте ещё раз. Канал меняют в настройках роутера или точки доступа.
 Saat {0} itibarıyla bu bilgisayarın bulunduğu yerden kontrol edildi. Durum değişir: yakında yeni güçlü Wi-Fi ağları belirirse veya komşular kanal değiştirirse yeniden kontrol edin. Kanal, yönlendiricinin veya erişim noktasının ayarlarından değiştirilir.
+
+Нет, это другое
+Hayır, başka bir şey
+
+Впишу сам...
+Kendim yazacağım...
+
+Точно не это, а что это, не знаю
+Kesinlikle bu değil, ama ne olduğunu bilmiyorum
+
+Помогать общей базе устройств
+Ortak cihaz veritabanına yardım et
+
+Ваши "да" и "нет" о моделях из общей базы уходят сразу, без окна, а свежая база скачивается раз в день
+Ortak veritabanındaki modeller için verdiğiniz "evet" ve "hayır" yanıtları pencere açılmadan hemen gönderilir, güncel veritabanı günde bir kez indirilir
+
+Спасибо! Ваш ответ учтён в общей базе.
+Teşekkürler! Yanıtınız ortak veritabanında sayılıyor.
+
+Ответ записан на этом компьютере.
+Yanıt bu bilgisayara kaydedildi.
+
+Ответ записан на этом компьютере, но не отправлен. {0}
+Yanıt bu bilgisayara kaydedildi ama gönderilmedi. {0}
+
+Помогать сканеру узнавать устройства у других людей?
+Tarayıcının başkalarındaki cihazları tanımasına yardım edilsin mi?
+
+Тогда каждое ваше "да" или "нет" о модели из общей базы будет сразу уходить к нам, а сканер раз в день будет получать свежую базу. Без этого согласия свежая база не приходит.
+O zaman ortak veritabanındaki bir model için verdiğiniz her "evet" veya "hayır" bize hemen gönderilir ve tarayıcı günde bir kez güncel veritabanını alır. Bu onay olmadan güncel veritabanı gelmez.
+
+Уходят запись из базы, ваш ответ и версия программы. Адреса, имена и другие устройства вашей сети не отправляются.
+Veritabanı kaydı, yanıtınız ve program sürümü gönderilir. Adresler, adlar ve ağınızdaki diğer cihazlar gönderilmez.
+
+Спрашиваем один раз. Изменить: меню Справка.
+Yalnızca bir kez soruyoruz. Değiştirmek için: Yardım menüsü.
+
+Если вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
+Ortak cihaz veritabanına yardım etmeyi kabul ettiyseniz, onu günde bir kez sitemizden indirir ve içindeki modeller için verdiğiniz "evet" ve "hayır" yanıtlarını hemen gönderir.
+
+
+
+Получатель: {0}
+Alıcı: {0}
+
+Ответ записан на этом компьютере, но отправлен не полностью. {0}
+Yanıt bu bilgisayara kaydedildi, ancak yalnızca bir kısmı gönderildi. {0}
+
+База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.
+Cihaz veritabanı {0} tarihinde denetlendi, daha yenisi yok. Şimdi denetlemek için tıklayın.
+
+База устройств от {0}, свежая. Нажмите, чтобы узнать больше.
+Cihaz veritabanı {0} tarihli, güncel. Daha fazla bilgi için tıklayın.
+
+База устройств от {0}. Тем, кто помогает, свежая приходит каждый день. Нажмите, чтобы узнать больше.
+Cihaz veritabanı {0} tarihli. Yardım edenler her gün güncelini alır. Daha fazla bilgi için tıklayın.
+
+Свежей базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.
+Henüz güncel cihaz veritabanı yok, tarayıcı yeniden deneyecek. Daha fazla bilgi için tıklayın.
+
+У вас база от {0}.
+Veritabanınız {0} tarihli.
+
+Кто помогает, получает свежую базу каждый день. Остальные получают обычный выпуск, он выходит реже.
+Yardım edenler her gün güncel veritabanını alır. Diğerleri daha seyrek çıkan olağan sürümü alır.
+
+Не сейчас
+Şimdi değil
+
+Помогать
+Yardım et
+
+База
+Veritabanı
+
+Помогать сообществу узнавать устройства?
+Topluluğun cihazları tanımasına yardım edilsin mi?
+
+Этот сканер бесплатный и без рекламы. Мы не просим денег. Просим одного: делиться с другими тем, что вы знаете о своих устройствах.
+Bu tarayıcı ücretsizdir ve reklamsızdır. Para istemiyoruz. Tek bir şey istiyoruz: cihazlarınız hakkında bildiklerinizi başkalarıyla paylaşın.
+
+Вы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше людей помогает, тем больше устройств определяется у вас.
+Veritabanında olmayan bir model adı verirsiniz ve başkalarının tarayıcıları onu tanır. Onlar kendilerininkini verir ve sizinki onu tanır. Ne kadar çok kişi yardım ederse sizde o kadar çok cihaz tanınır.
+
+Ваши "да" и "нет" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.
+"Evet" ve "hayır" yanıtlarınız hemen gönderilir, onlarla birlikte: cihazın türü, üreticisi ve modeli, MAC adresinin ilk yarısı, portlar ve hizmetler, program sürümü. Yeni bir modelde önce neyin gönderileceğini gösteririz. Adresler, adlar ve ağınızın listesi gönderilmez. Tarayıcı ağınızdaki her şeyi tanıdıysa veritabanına yalnızca bunu ve program sürümünü bildirir.
+
+Передумать можно в любой момент: меню Справка.
+Kararınızı istediğiniz an değiştirebilirsiniz: Yardım menüsü.
+
+Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
+Işıklar bulunan aygıtlardır. Her biri, tarayıcı kendi aygıtını sorgularken yanıp söner. Yeşil çizgi: sekizden fazla aygıt.
+
+Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+Işığın rengi aygıta olan hızdır: kırmızı - 100 Mbit/s altı, sarı - 100 Mbit/s ve üzeri, yeşil - 1 Gbit/s ve üzeri, açık mavi - 2,5, mavi - 5, mor - 10 Gbit/s ve üzeri, beyaz - bilinmiyor. Sekizden fazla aygıt varsa iki çizgi: solda yavaşların, sağda 1 Gbit/s ve üzeri hızlıların payları; gri - yok.
+
+меньше 100 Мбит/с
+100 Mbit/s altı
+
+от 100 Мбит/с
+100 Mbit/s ve üzeri
+
+от 2,5 Гбит/с
+2,5 Gbit/s ve üzeri
+
+от 5 Гбит/с
+5 Gbit/s ve üzeri
+
+от 10 Гбит/с
+10 Gbit/s ve üzeri
+
+Общая база устройств
+Ortak cihaz veritabanı
+
+Работа сканера
+Tarayıcı etkinliği
+
+Сервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Her web sitesi gibi sunucu internet adresinizi görür ve barındırma hizmeti isteklerin teknik günlüğünü tutar. Yanıtla birlikte adres değil, yalnızca bu ağdan bu model için daha önce yanıt verildiğine dair bir işaret saklanır.
+
+Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, "Помогать общей базе устройств".
+Birkaç farklı ağdan insanlar aynı yanıtı verince yanıt ortak veritabanına kendiliğinden girer. Veritabanına yardım edenler onu her gün güncel olarak alır: Yardım menüsü, "Ortak cihaz veritabanına yardım et".
+
+Данные о вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. Ortak cihaz veritabanını sitemizden kendisi indirir. Bunun dışında internete yalnızca siz üretici veritabanını (IEEE sitesinden indirir) güncellediğinizde, bize mesaj ya da ortak veritabanı için yanıt gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
+
+Яркость огоньков
+Işıkların parlaklığı
+
+По оформлению
+Temaya göre
+
+Ярко
+Parlak
+
+Тускло
+Kısık
+
+Без огоньков
+Işıksız
+
+Звук, когда сканирование закончено
+Tarama bitince ses çal
+
+Настройки сейчас заняты другой программой. Повторите через минуту.
+Ayarlar şu anda başka bir program tarafından kullanılıyor. Bir dakika sonra yeniden deneyin.
+
+Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.
+Tek bir yanıt yeterlidir: sonra yardım ettiğiniz sürece güncel veritabanı her gün kendiliğinden gelir.
+
+Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.
+Bunun için sunucu bir kupon verir: içinde yalnızca bitiş tarihi ve sunucunun imzası vardır ve o gün yanıt veren herkes için aynıdır.
+
+База устройств от {0}. Ответьте "Да" или "Нет" о модели или назовите устройство, и свежая будет приходить каждый день.
+Cihaz veritabanı: {0}. Bir model için "Evet" veya "Hayır" deyin ya da bir cihaza ad verin, güncel veritabanı her gün gelsin.
+
+Вы согласились помогать, спасибо.
+Yardım etmeyi kabul ettiniz, teşekkürler.
+
+Как ответить: правая кнопка мыши на устройстве. Пока ответа нет, приходит обычный выпуск.
+Nasıl yanıt verilir: cihaza sağ tıklayın. O zamana kadar olağan sürüm gelir.
+
+Теперь свежая база приходит каждый день.
+Artık güncel veritabanı her gün geliyor.

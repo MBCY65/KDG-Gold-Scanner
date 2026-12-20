@@ -52,7 +52,7 @@ die Geschwindigkeit ist in den Einstellungen der Netzwerkkarte fest eingestellt 
 die Geschwindigkeit ist an einem Ende fest und am anderen automatisch eingestellt, oder das Gerät am anderen Ende ist sehr alt.
 
 В настройках карты, а если свич управляемый, то и на его порту поставьте автоматическое согласование. Если свич старый, его лучше заменить.
-Stellen Sie in den Einstellungen der Netzwerkkarte, und am Switch-Port, wenn der Switch verwaltet ist, die automatische Aushandlung ein. Ist der Switch alt, ersetzen Sie ihn besser.
+Stellen Sie in den Einstellungen der Netzwerkkarte und bei einem Managed Switch auch am Switch-Port die automatische Aushandlung ein. Ist der Switch alt, ersetzen Sie ihn besser.
 
 Кабель работает на {0}, хотя карта умеет {1}
 Das Kabel läuft mit {0}, obwohl die Netzwerkkarte {1} kann
@@ -160,7 +160,7 @@ Sie können sehen, was an jedem Switch-Port steckt
 Gerät {0} kann seine Ports melden, aber der Scanner ist noch nicht damit verbunden.
 
 в сети есть сетевое оборудование: {0}. Если это управляемый свич, он может рассказать о своих портах.
-im Netz gibt es Netzwerktechnik: {0}. Ist es ein verwalteter Switch, kann er seine Ports melden.
+im Netz gibt es Netzwerktechnik: {0}. Ist es ein Managed Switch, kann er seine Ports melden.
 
 подключите его к сканеру один раз, понадобится слово доступа: вы придумываете его сами и задаёте в настройках свича.
 verbinden Sie ihn einmal mit dem Scanner; Sie brauchen ein Zugriffswort (Community): Sie denken es sich selbst aus und tragen es in den Switch-Einstellungen ein.
@@ -169,19 +169,19 @@ verbinden Sie ihn einmal mit dem Scanner; Sie brauchen ein Zugriffswort (Communi
 schalten Sie diese Funktion einmal in den Switch-Einstellungen ein und verbinden Sie den Switch mit dem Scanner.
 
 {0} На карте появится, какое устройство в каком порту, с какой скоростью и нет ли ошибок.
-{0} Die Karte zeigt dann, welches Gerät an welchem Port steckt, mit welcher Geschwindigkeit und ob es Fehler gibt.
+{0} Der Plan zeigt dann, welches Gerät an welchem Port steckt, mit welcher Geschwindigkeit und ob es Fehler gibt.
 
 Кабель можно проверить, не доставая его из стены
 Ein Kabel lässt sich prüfen, ohne es aus der Wand zu ziehen
 
 в сети есть управляемый свич {0}
-im Netz gibt es einen verwalteten Switch {0}
+im Netz gibt es einen Managed Switch {0}
 
 в сети есть сетевое оборудование: {0}
 im Netz gibt es Netzwerktechnik: {0}
 
 {0}. Многие управляемые свичи умеют сами найти обрыв и показать, на каком он расстоянии.
-{0}. Viele verwaltete Switches finden einen Bruch selbst und zeigen, wie weit er entfernt ist.
+{0}. Viele Managed Switches finden einen Bruch selbst und zeigen, wie weit er entfernt ist.
 
 если связь пропадает или скорость упала, запустите проверку кабеля на странице настроек свича.
 wenn die Verbindung abreißt oder die Geschwindigkeit gesunken ist, starten Sie den Kabeltest auf der Einstellungsseite des Switches.
@@ -246,8 +246,11 @@ dieser Switch oder Zugangspunkt
 устройства
 Gerät
 
-Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании {0}, какие у него порты.
-Versuchen Sie ein anderes Kabel, Kategorie 5e oder höher, und einen anderen Port. Ändert sich die Geschwindigkeit nicht, sehen Sie im Handbuch von {0} nach, welche Ports es hat.
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании устройства, какие у него порты.
+Versuchen Sie ein anderes Kabel, Kategorie 5e oder höher, und einen anderen Port. Ändert sich die Geschwindigkeit nicht, sehen Sie im Handbuch des Geräts nach, welche Ports es hat.
+
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании того свича или точки, какие у него порты.
+Versuchen Sie ein anderes Kabel, Kategorie 5e oder höher, und einen anderen Port. Ändert sich die Geschwindigkeit nicht, sehen Sie im Handbuch dieses Switches oder Zugangspunkts nach, welche Ports es hat.
 
 Медленнее гигабита, и это нормально
 Langsamer als Gigabit, und das ist normal
@@ -262,7 +265,7 @@ keine mehr
 noch {0}
 
 из {0} запросов к роутеру без ответа {1}, обычный отклик {2}, медленные ответы {3}.
-{1} von {0} Anfragen an den Router blieben unbeantwortet, übliche Antwort {2}, langsame Antworten {3}.
+{1} von {0} Anfragen an den Router blieben unbeantwortet, übliche Antwortzeit {2}, langsame Antworten {3}.
 
 Роутер отвечает не на все запросы
 Der Router beantwortet nicht jede Anfrage
@@ -397,7 +400,7 @@ Die Geräteliste ist leer: scannen Sie zuerst das Netz, dann gibt es vielleicht 
 Switch {0}: {1} Ports, {2} verbunden, gelesen um {3}.
 
 Скорость порта других устройств отсюда не видна: её знает только управляемый свич. Если он у вас есть: Карта сети, вкладка "По портам свича". За обычным свичом её узнать нельзя.
-Die Port-Geschwindigkeit anderer Geräte ist von hier nicht zu sehen: nur ein verwalteter Switch kennt sie. Wenn Sie einen haben: Netzwerkplan, Registerkarte "Nach Switch-Ports". Hinter einem einfachen Switch lässt sie sich nicht ermitteln.
+Die Port-Geschwindigkeit anderer Geräte ist von hier nicht zu sehen: nur ein Managed Switch kennt sie. Wenn Sie einen haben: Netzwerkplan, Registerkarte "Nach Switch-Ports". Hinter einem Unmanaged Switch lässt sie sich nicht ermitteln.
 
 Точка Wi-Fi
 WLAN-Zugangspunkt
@@ -1375,10 +1378,10 @@ per Kabel
 per WLAN
 
 : обычный отклик {0} мс.
-: übliche Antwort {0} ms.
+: übliche Antwortzeit {0} ms.
 
 обычный отклик {0} мс.
-übliche Antwort {0} ms.
+übliche Antwortzeit {0} ms.
 
 Вы подтвердили: {0}.
 Sie haben bestätigt: {0}.
@@ -1492,7 +1495,7 @@ Eigener Name
 Sicherheit
 
 Отклик
-Antwort
+Antwortzeit
 
 Порты
 Ports
@@ -1657,10 +1660,10 @@ so antworten Netzwerktechnik und einfache smarte Geräte
 Verbindung
 
 , обычный отклик {0} мс
-, übliche Antwort {0} ms
+, übliche Antwortzeit {0} ms
 
 обычный отклик {0} мс
-übliche Antwort {0} ms
+übliche Antwortzeit {0} ms
 
 Своя база
 Eigene Datenbank
@@ -2008,7 +2011,7 @@ Switch-Ports: was das ist und wie man es einschaltet
 Wozu das gut ist
 
 Если связь пропадает или скорость упала до 100 Мбит/с, часто виноват кабель. Многие управляемые свичи умеют проверить его сами. Приборы не нужны, и кабель не надо доставать из стены.
-Wenn die Verbindung abreißt oder die Geschwindigkeit auf 100 Mbit/s gefallen ist, ist oft das Kabel schuld. Viele verwaltete Switches können es selbst prüfen. Messgeräte sind nicht nötig, und das Kabel muss nicht aus der Wand.
+Wenn die Verbindung abreißt oder die Geschwindigkeit auf 100 Mbit/s gefallen ist, ist oft das Kabel schuld. Viele Managed Switches können es selbst prüfen. Messgeräte sind nicht nötig, und das Kabel muss nicht aus der Wand.
 
 Как это работает
 Wie es funktioniert
@@ -2020,7 +2023,7 @@ Der Switch schickt einen kurzen Impuls ins Kabel. Von einem Bruch oder Kurzschlu
 So prüfen Sie
 
 1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел Diagnostics, а в нём Copper Test, Cable Test или Cable Diagnostics.\n3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.\n4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
-1. Öffnen Sie die Einstellungsseite des Switches im Browser.\n2. Suchen Sie den Bereich Diagnostics, darin Copper Test, Cable Test oder Cable Diagnostics.\n3. Wählen Sie den Port, an dem das Kabel steckt. Ist der Switch mit dem Scanner verbunden, steht der Port auf der Netzwerkplan.\n4. Starten Sie den Test. Die Verbindung an diesem Port bricht für einige Sekunden ab, prüfen Sie also nicht den Port, über den gerade kopiert wird oder dieser Computer arbeitet.
+1. Öffnen Sie die Einstellungsseite des Switches im Browser.\n2. Suchen Sie den Bereich Diagnostics, darin Copper Test, Cable Test oder Cable Diagnostics.\n3. Wählen Sie den Port, an dem das Kabel steckt. Ist der Switch mit dem Scanner verbunden, steht der Port im Netzwerkplan.\n4. Starten Sie den Test. Die Verbindung an diesem Port bricht für einige Sekunden ab, prüfen Sie also nicht den Port, über den gerade kopiert wird oder dieser Computer arbeitet.
 
 Что означает результат
 Was das Ergebnis bedeutet
@@ -2029,7 +2032,7 @@ OK - кабель целый.\nOpen - обрыв, или на другом ко�
 OK - das Kabel ist heil.\nOpen - ein Bruch, oder am anderen Ende ist nichts angeschlossen. Daneben steht meist die Entfernung.\nShort - ein Kurzschluss zwischen Adern.\nIst das Kabel sehr kurz oder das Gerät am anderen Ende ausgeschaltet, kann das Ergebnis ungenau sein.
 
 Если управляемого свича нет
-Wenn es keinen verwalteten Switch gibt
+Wenn es keinen Managed Switch gibt
 
 Подключите на это же место другой кабель и сканируйте снова: скорость от этого компьютера до каждого устройства видна в столбце "Скорость".
 Schließen Sie an derselben Stelle ein anderes Kabel an und scannen Sie erneut: die Geschwindigkeit von diesem Computer zu jedem Gerät steht in der Spalte "Geschwindigkeit".
@@ -2047,7 +2050,7 @@ Eine markenübergreifende Art, ein Netzwerkgerät nach seinem Zustand zu fragen.
 Wo es das gibt
 
 В управляемых свичах, у которых есть своя страница настроек. В обычных свичах без настроек его нет. В домашних роутерах и роутерах провайдера его обычно тоже нет, или он закрыт провайдером.
-In verwalteten Switches mit eigener Einstellungsseite. Einfache Switches ohne Einstellungen haben es nicht. Heimrouter und Router des Providers haben es meist auch nicht, oder der Provider hat es gesperrt.
+In Managed Switches mit eigener Einstellungsseite. Unmanaged Switches ohne Einstellungen haben es nicht. Heimrouter und Router des Providers haben es meist auch nicht, oder der Provider hat es gesperrt.
 
 Как включить
 Wie man es einschaltet
@@ -2131,7 +2134,7 @@ Vergleichen
 Was sich im Netz geändert hat: jeder vollständige Scan wird automatisch mit Datum und Uhrzeit gespeichert. Öffnet die Registerkarte "Schnappschüsse", dort lassen sich zwei beliebige vergleichen
 
 Карта сети
-Netzplan
+Netzwerkplan
 
 Роутер в середине, устройства по видам или по местам. Можно подписать, напечатать и сохранить в PDF (Ctrl+M)
 Router in der Mitte, Geräte nach Typ oder nach Ort. Lässt sich beschriften, drucken und als PDF speichern (Strg+M)
@@ -2236,10 +2239,10 @@ Einstellungen...
 Spalten
 
 Светлая схема
-Helles Schema
+Helles Design
 
 Тёмная схема
-Dunkles Schema
+Dunkles Design
 
 Цвет фона...
 Hintergrundfarbe...
@@ -2800,10 +2803,10 @@ Ort (Etage, Raum):
 Ort für Ausgewählte: {0}
 
 Карта строится по результатам сканирования. Сначала нажмите "Сканировать".
-Die Karte entsteht aus den Scanergebnissen. Klicken Sie zuerst auf "Scannen".
+Der Plan entsteht aus den Scanergebnissen. Klicken Sie zuerst auf "Scannen".
 
 Сканирование ещё идёт, карта пополняется.
-Der Scan läuft noch, die Karte füllt sich.
+Der Scan läuft noch, der Plan füllt sich.
 
 Удалить из списка: {0}?\nИмя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.
 Aus der Liste entfernen: {0}?\nName und Kommentar gehen verloren. Ist das Gerät online, findet es der nächste Scan wieder.
@@ -2944,7 +2947,7 @@ WLAN-Zugangspunkt und wer damit verbunden ist
 alles dahinter
 
 вероятно, здесь обычный свич
-hier wahrscheinlich ein einfacher Switch
+hier wahrscheinlich ein Unmanaged Switch
 
 сканеру не ответило
 hat dem Scanner nicht geantwortet
@@ -2989,7 +2992,7 @@ Der Port ist unbekannt bei Geräten, die länger nichts über diesen Switch gese
 Nichts angeschlossen: {0}.
 
 Обычный свич (неуправляемый, без настройки) на карте не показан, даже если он есть. У него нет своего адреса, поэтому сканеры сети его не видят или видят не всегда, а устройства за ним выглядят подключёнными прямо к роутеру. Это особенность таких свичей, а не ошибка.
-Ein einfacher Switch (unverwaltet, ohne Einstellungen) wird auf der Karte nicht gezeigt, auch wenn es einen gibt. Er hat keine eigene Adresse, deshalb sehen Netzwerkscanner ihn nicht oder nicht immer, und die Geräte dahinter wirken direkt mit dem Router verbunden. Das ist eine Eigenheit solcher Switches, kein Fehler.
+Ein Unmanaged Switch (ohne Einstellungen) wird im Plan nicht gezeigt, auch wenn es einen gibt. Er hat keine eigene Adresse, deshalb sehen Netzwerkscanner ihn nicht oder nicht immer, und die Geräte dahinter wirken direkt mit dem Router verbunden. Das ist eine Eigenheit solcher Switches, kein Fehler.
 
 К какой точке Wi-Fi подключено устройство, при обычном сканировании не видно: это знают только сами точки и роутер.
 Mit welchem WLAN-Zugangspunkt ein Gerät verbunden ist, sieht ein normaler Scan nicht: das wissen nur die Zugangspunkte selbst und der Router.
@@ -2998,16 +3001,16 @@ Mit welchem WLAN-Zugangspunkt ein Gerät verbunden ist, sieht ein normaler Scan 
 Virtuelle Maschinen laufen in einem der Computer.
 
 Этот компьютер сам подключён не кабелем, поэтому почти не различает, кто в сети на кабеле, а кто на Wi-Fi. С компьютера на кабеле карта будет точнее.
-Dieser Computer selbst ist nicht per Kabel verbunden, daher kann er kaum unterscheiden, wer im Netz am Kabel und wer im WLAN ist. Von einem Computer am Kabel wird die Karte genauer.
+Dieser Computer selbst ist nicht per Kabel verbunden, daher kann er kaum unterscheiden, wer im Netz am Kabel und wer im WLAN ist. Von einem Computer am Kabel wird der Plan genauer.
 
 Кабель или Wi-Fi определяется по скорости ответа, изредка возможна ошибка.
 Kabel oder WLAN wird nach der Antwortgeschwindigkeit bestimmt, ein gelegentlicher Irrtum ist möglich.
 
 Не показано: {0}, кабель или Wi-Fi определить не удалось. Смотрите общую карту.
-Nicht gezeigt: {0}, Kabel oder WLAN ließ sich nicht bestimmen. Siehe Gesamtkarte.
+Nicht gezeigt: {0}, Kabel oder WLAN ließ sich nicht bestimmen. Siehe Gesamtplan.
 
 Виртуальные машины ({0}) тоже только на общей карте: они работают внутри компьютеров.
-Virtuelle Maschinen ({0}) sind ebenfalls nur auf der Gesamtkarte: sie laufen in Computern.
+Virtuelle Maschinen ({0}) sind ebenfalls nur im Gesamtplan: sie laufen in Computern.
 
 Порты прочитаны {0}.
 Ports gelesen {0}.
@@ -3091,7 +3094,7 @@ Drucken...
 An Fenster anpassen
 
 Сначала щёлкните на карте по устройству.\n\nМожно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
-Klicken Sie zuerst auf ein Gerät auf der Karte.\n\nSie können vermerken, wo es steht: "2. Stock", "Wohnzimmer", "Heizraum".
+Klicken Sie zuerst auf ein Gerät im Plan.\n\nSie können vermerken, wo es steht: "2. Stock", "Wohnzimmer", "Heizraum".
 
 Документ PDF (*.pdf)|*.pdf|Картинка PNG (*.png)|*.png
 PDF-Dokument (*.pdf)|*.pdf|PNG-Bild (*.png)|*.png
@@ -3106,7 +3109,7 @@ Nicht gespeichert:\n{0}
 Gespeichert:\n{0}\n\nÖffnen?
 
 Принтер не найден или не отвечает.\n{0}\n\nКарту можно сохранить в PDF.
-Der Drucker wurde nicht gefunden oder antwortet nicht.\n{0}\n\nDie Karte lässt sich als PDF speichern.
+Der Drucker wurde nicht gefunden oder antwortet nicht.\n{0}\n\nDer Plan lässt sich als PDF speichern.
 
 Не напечаталось:\n{0}
 Nicht gedruckt:\n{0}
@@ -3427,13 +3430,13 @@ Vergessen
 Was das ist, wozu es gut ist und wie man es einschaltet
 
 Порты управляемого свича
-Ports eines verwalteten Switches
+Ports eines Managed Switch
 
 Браузер не открылся. Адрес страницы свича: {0}
 Der Browser hat sich nicht geöffnet. Adresse der Switch-Seite: {0}
 
 Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.\n\nВ настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
-Ein verwalteter Switch weiß, was an jedem seiner Ports steckt und mit welcher Geschwindigkeit. Der Scanner liest das aus und zeigt es auf der Karte. Am Switch selbst ändert er nichts.\n\nIn den Switch-Einstellungen muss SNMP Version 2c mit reinem Lesezugriff eingeschaltet sein. Das Zugriffswort denken Sie sich selbst aus und tragen es dort ebenfalls ein.
+Ein Managed Switch weiß, was an jedem seiner Ports steckt und mit welcher Geschwindigkeit. Der Scanner liest das aus und zeigt es im Plan. Am Switch selbst ändert er nichts.\n\nIn den Switch-Einstellungen muss SNMP Version 2c mit reinem Lesezugriff eingeschaltet sein. Das Zugriffswort denken Sie sich selbst aus und tragen es dort ebenfalls ein.
 
 Адрес свича:
 Adresse des Switches:
@@ -4063,7 +4066,7 @@ Herstellerdatenbank (IEEE): vom {0}, {1} Einträge.
 Offene Erkennungsdatenbanken vom {0}: Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).
 
 Данные свича {0} ({#1}) прочитаны в {#2}. Указана скорость порта: если за ним точка Wi-Fi или обычный свич, у самих устройств она может быть другой.{3}
-Daten des Switches {0} ({1}), gelesen um {2}. Angegeben ist die Port-Geschwindigkeit: steckt dahinter ein WLAN-Zugangspunkt oder ein einfacher Switch, kann sie bei den Geräten selbst anders sein.{3}
+Daten des Switches {0} ({1}), gelesen um {2}. Angegeben ist die Port-Geschwindigkeit: steckt dahinter ein WLAN-Zugangspunkt oder ein Unmanaged Switch, kann sie bei den Geräten selbst anders sein.{3}
 
 Ничего не подключено: {#0}.
 Nichts angeschlossen: {0}.
@@ -4081,7 +4084,7 @@ Scan {0}.
 Netz {0}.
 
 На карте {0}.
-Auf der Karte: {0}.
+Im Plan: {0}.
 
 адресов {%0}
 Adressen: {0}
@@ -4245,8 +4248,6 @@ Solange es offen ist, hört es, wer beim Router nach einer Adresse fragt, und be
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Daten über Ihr Netz sendet es von selbst nirgendwohin. Ins Internet geht es nur, wenn Sie die Herstellerdatenbank aktualisieren (es lädt sie von der IEEE-Website), uns eine Nachricht senden oder automatische Absturzberichte eingeschaltet haben. Die MAC-Suche öffnet den Browser und übergibt nur den Anfang der Adresse.
 
-Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Daten über Ihr Netz sendet es von selbst nirgendwohin. Ins Internet geht es nur, wenn Sie die Herstellerdatenbank (es lädt sie von der IEEE-Website) oder die gemeinsame Gerätedatenbank (von unserer Website) aktualisieren, uns eine Nachricht oder eine Antwort für die gemeinsame Datenbank senden oder automatische Absturzberichte eingeschaltet haben. Die MAC-Suche öffnet den Browser und übergibt nur den Anfang der Adresse.
 
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Die Geräteliste lässt sich gerade nicht lesen und daher nicht speichern:\n{0}
@@ -4443,7 +4444,7 @@ Der vorige Start des Programms{0} endete mit einem Absturz.
 2. Suchen Sie den Bereich Diagnostics, darin Copper Test, Cable Test oder Cable Diagnostics.
 
 3. Выберите порт, к которому подключён кабель. Если свич подключён к сканеру, порт виден на карте сети.
-3. Wählen Sie den Port, an dem das Kabel steckt. Ist der Switch mit dem Scanner verbunden, steht der Port auf der Netzwerkplan.
+3. Wählen Sie den Port, an dem das Kabel steckt. Ist der Switch mit dem Scanner verbunden, steht der Port im Netzwerkplan.
 
 4. Запустите проверку. Связь на этом порту прервётся на несколько секунд, поэтому не проверяйте порт, через который сейчас идёт копирование или работает этот компьютер.
 4. Starten Sie den Test. Die Verbindung an diesem Port bricht für einige Sekunden ab, prüfen Sie also nicht den Port, über den gerade kopiert wird oder dieser Computer arbeitet.
@@ -4527,7 +4528,7 @@ Die Datei lässt sich nicht lesen:
 Läuft ohne Installation. Einstellungen und Gerätenamen liegen hier: {0}
 
 Сначала щёлкните на карте по устройству.
-Klicken Sie zuerst auf ein Gerät auf der Karte.
+Klicken Sie zuerst auf ein Gerät im Plan.
 
 Можно подписать, где оно стоит: "2-й этаж", "гостиная", "бойлерная".
 Sie können vermerken, wo es steht: "2. Stock", "Wohnzimmer", "Heizraum".
@@ -4545,7 +4546,7 @@ Gespeichert:
 Der Drucker wurde nicht gefunden oder antwortet nicht.
 
 Карту можно сохранить в PDF.
-Die Karte lässt sich als PDF speichern.
+Der Plan lässt sich als PDF speichern.
 
 Не напечаталось:
 Nicht gedruckt:
@@ -4569,7 +4570,7 @@ Nicht gesendet werden: die volle MAC-Adresse, Adressen in Ihrem Netz, der Gerät
 Wie jede Website sieht der Server Ihre Internetadresse. Die Adresse selbst speichert er nicht, nur einen Fingerabdruck, damit ein Netz nicht zweimal abstimmt.
 
 Управляемый свич знает, что подключено к каждому его порту и с какой скоростью. Сканер прочитает это и покажет на карте. В самом свиче он ничего не меняет.
-Ein verwalteter Switch weiß, was an jedem seiner Ports steckt und mit welcher Geschwindigkeit. Der Scanner liest das aus und zeigt es auf der Karte. Am Switch selbst ändert er nichts.
+Ein Managed Switch weiß, was an jedem seiner Ports steckt und mit welcher Geschwindigkeit. Der Scanner liest das aus und zeigt es im Plan. Am Switch selbst ändert er nichts.
 
 В настройках свича должен быть включён SNMP, версия 2c, с доступом только на чтение. Слово доступа (community) вы придумываете сами и задаёте там же.
 In den Switch-Einstellungen muss SNMP Version 2c mit reinem Lesezugriff eingeschaltet sein. Das Zugriffswort denken Sie sich selbst aus und tragen es dort ebenfalls ein.
@@ -4622,9 +4623,6 @@ Der erste Schnappschuss stammt von einer Version vor 1.32.0: welche Ports sie ge
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 Der zweite Schnappschuss stammt von einer Version vor 1.32.0: welche Ports sie geprüft hat, wurde nicht gespeichert, deshalb werden geschlossene Ports nicht genannt.
 
-Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
-Eine Antwort kommt in die gemeinsame Datenbank, wenn Menschen aus mehreren verschiedenen Netzen gleich antworten und wir sie prüfen. Jeder Scanner kann die Datenbank laden: Menü Hilfe, "Gemeinsame Gerätedatenbank aktualisieren".
-
 Обновить общую базу устройств
 Gemeinsame Gerätedatenbank aktualisieren
 
@@ -4667,8 +4665,8 @@ Programmversion
 Уйдёт только то, что в таблице. Получатель: {0}
 Gesendet wird nur, was in der Tabelle steht. Empfänger: {0}
 
-Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
-Nicht gesendet werden: die volle MAC-Adresse, Adressen in Ihrem Netz, der Gerätename, Ihre Namen und Kommentare, Ordner. Achten Sie darauf, dass Marke und Modell keine Seriennummer und keine persönlichen Daten enthalten.\nWie jede Website sieht der Server Ihre Internetadresse, und der Hoster führt ein technisches Protokoll der Anfragen. Die Antwort speichert nur einen kurzen Netz-Fingerabdruck, um Antworten aus verschiedenen Netzen zu zählen.
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Nicht gesendet werden: die volle MAC-Adresse, Adressen in Ihrem Netz, der Gerätename, Ihre Namen und Kommentare, Ordner. Achten Sie darauf, dass Marke und Modell keine Seriennummer und keine persönlichen Daten enthalten.\nWie jede Website sieht der Server Ihre Internetadresse, und der Hoster führt ein technisches Protokoll der Anfragen. Mit der Antwort wird nicht die Adresse gespeichert, sondern nur ein Vermerk, dass aus diesem Netz zu dem Modell schon geantwortet wurde.
 
 на сайте база старее, чем уже есть у вас
 die Datenbank auf der Website ist älter als die, die Sie schon haben
@@ -4722,7 +4720,7 @@ Keines
 Das Bluetooth-Modell wurde nicht gespeichert: Während der Abfrage haben sich das Gerät oder die Antwort dazu geändert
 
 Версия Wi-Fi
-WLAN-Version
+WLAN-Standard
 
 Диапазон
 Band
@@ -4815,7 +4813,7 @@ Qualität {0}%
 Gehörte WLAN-Zugangspunkte: {0}. Das gewählte Netz arbeitet nur auf 6 GHz, für dieses Band gibt es keine Kanalempfehlung.
 
 5 ГГц: точка занимает сразу две полосы (80+80 МГц), поэтому смену канала не предлагаем.
-5 GHz: Der Access Point belegt zwei getrennte Bänder gleichzeitig (80+80 MHz), deshalb wird kein Kanalwechsel vorgeschlagen.
+5 GHz: Der Zugangspunkt belegt zwei getrennte Bänder gleichzeitig (80+80 MHz), deshalb wird kein Kanalwechsel vorgeschlagen.
 
 от {0} до {1} мс, обычный {2} мс
 von {0} bis {1} ms, üblich {2} ms
@@ -4858,6 +4856,9 @@ Warum langsamer
 
 Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
 Das kann am Anschluss, am Kabel oder am Hub liegen. Versuchen Sie einen anderen Anschluss oder ein anderes Kabel.
+
+Название в базе USB
+Name in der USB-Datenbank
 
 Название в системе
 Name im System
@@ -4920,4 +4921,171 @@ Alles über dieses Gerät
 Alles über das Gerät
 
 Проверено в {0} с места, где стоит этот компьютер. Обстановка меняется: если рядом появятся новые мощные сети Wi-Fi или соседи сменят канал, проверьте ещё раз. Канал меняют в настройках роутера или точки доступа.
-Geprüft um {0} am Standort dieses Computers. Die Lage ändert sich: Wenn in der Nähe neue starke WLAN-Netze auftauchen oder Nachbarn den Kanal wechseln, prüfen Sie erneut. Den Kanal ändert man in den Einstellungen des Routers oder Access Points.
+Geprüft um {0} am Standort dieses Computers. Die Lage ändert sich: Wenn in der Nähe neue starke WLAN-Netze auftauchen oder Nachbarn den Kanal wechseln, prüfen Sie erneut. Den Kanal ändert man in den Einstellungen des Routers oder Zugangspunkts.
+
+Wi-Fi
+WLAN
+
+Нет, это другое
+Nein, es ist etwas anderes
+
+Впишу сам...
+Ich gebe es selbst ein...
+
+Точно не это, а что это, не знаю
+Sicher nicht das, aber ich weiß nicht, was es ist
+
+Помогать общей базе устройств
+Der gemeinsamen Gerätedatenbank helfen
+
+Ваши "да" и "нет" о моделях из общей базы уходят сразу, без окна, а свежая база скачивается раз в день
+Ihr "Ja" und "Nein" zu Modellen aus der gemeinsamen Datenbank geht sofort ohne Fenster hinaus, und einmal am Tag wird die aktuelle Datenbank geladen
+
+Спасибо! Ваш ответ учтён в общей базе.
+Danke! Ihre Antwort zählt in der gemeinsamen Datenbank.
+
+Ответ записан на этом компьютере.
+Die Antwort ist auf diesem Computer gespeichert.
+
+Ответ записан на этом компьютере, но не отправлен. {0}
+Die Antwort ist auf diesem Computer gespeichert, wurde aber nicht gesendet. {0}
+
+Помогать сканеру узнавать устройства у других людей?
+Dem Scanner helfen, Geräte auch bei anderen Menschen zu erkennen?
+
+Тогда каждое ваше "да" или "нет" о модели из общей базы будет сразу уходить к нам, а сканер раз в день будет получать свежую базу. Без этого согласия свежая база не приходит.
+Dann geht jedes "Ja" oder "Nein" zu einem Modell aus der gemeinsamen Datenbank sofort an uns, und der Scanner bekommt einmal am Tag die aktuelle Datenbank. Ohne diese Zustimmung kommt die aktuelle Datenbank nicht.
+
+Уходят запись из базы, ваш ответ и версия программы. Адреса, имена и другие устройства вашей сети не отправляются.
+Gesendet werden der Datenbankeintrag, Ihre Antwort und die Programmversion. Adressen, Namen und andere Geräte Ihres Netzes werden nicht gesendet.
+
+Спрашиваем один раз. Изменить: меню Справка.
+Wir fragen nur einmal. Ändern: Menü Hilfe.
+
+Если вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
+Wenn Sie zugestimmt haben, der gemeinsamen Gerätedatenbank zu helfen, lädt es sie einmal am Tag von unserer Website und sendet Ihr "Ja" und "Nein" zu ihren Modellen sofort.
+
+
+
+Получатель: {0}
+Empfänger: {0}
+
+Ответ записан на этом компьютере, но отправлен не полностью. {0}
+Die Antwort ist auf diesem Computer gespeichert, wurde aber nur teilweise gesendet. {0}
+
+База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.
+Gerätedatenbank geprüft am {0}, keine neuere vorhanden. Klicken, um jetzt zu prüfen.
+
+База устройств от {0}, свежая. Нажмите, чтобы узнать больше.
+Gerätedatenbank vom {0}, aktuell. Klicken, um mehr zu erfahren.
+
+База устройств от {0}. Тем, кто помогает, свежая приходит каждый день. Нажмите, чтобы узнать больше.
+Gerätedatenbank vom {0}. Wer mithilft, bekommt jeden Tag eine aktuelle. Klicken, um mehr zu erfahren.
+
+Свежей базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.
+Noch keine aktuelle Gerätedatenbank, der Scanner versucht es erneut. Klicken, um mehr zu erfahren.
+
+У вас база от {0}.
+Ihre Datenbank ist vom {0}.
+
+Кто помогает, получает свежую базу каждый день. Остальные получают обычный выпуск, он выходит реже.
+Wer mithilft, bekommt jeden Tag eine aktuelle Datenbank. Alle anderen bekommen die reguläre Ausgabe, sie erscheint seltener.
+
+Не сейчас
+Nicht jetzt
+
+Помогать
+Mithelfen
+
+База
+Datenbank
+
+Помогать сообществу узнавать устройства?
+Der Gemeinschaft helfen, Geräte zu erkennen?
+
+Этот сканер бесплатный и без рекламы. Мы не просим денег. Просим одного: делиться с другими тем, что вы знаете о своих устройствах.
+Dieser Scanner ist kostenlos und ohne Werbung. Wir bitten nicht um Geld. Wir bitten nur um eines: Teilen Sie mit anderen, was Sie über Ihre Geräte wissen.
+
+Вы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше людей помогает, тем больше устройств определяется у вас.
+Sie nennen ein Modell, das in der Datenbank fehlt, und die Scanner anderer Menschen erkennen es. Andere nennen ihres, und Ihr Scanner erkennt es. Je mehr Menschen mithelfen, desto mehr Geräte werden bei Ihnen erkannt.
+
+Ваши "да" и "нет" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.
+Ihr "Ja" und "Nein" wird sofort gesendet, zusammen mit: Art, Hersteller und Modell des Geräts, die erste Hälfte seiner MAC-Adresse, Ports und Dienste, die Programmversion. Bei einem neuen Modell zeigen wir zuerst, was gesendet wird. Adressen, Namen und die Liste Ihres Netzes werden nicht gesendet. Hat der Scanner in Ihrem Netzwerk alles erkannt, meldet er der Datenbank nur das und die Programmversion.
+
+Передумать можно в любой момент: меню Справка.
+Sie können es sich jederzeit anders überlegen: Menü Hilfe.
+
+Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
+Die Lämpchen sind gefundene Geräte. Jedes blinkt, solange der Scanner sein Gerät abfragt. Grüner Strich: mehr als acht Geräte.
+
+Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+Die Farbe zeigt die Geschwindigkeit zum Gerät: rot - unter 100 Mbit/s, gelb - ab 100 Mbit/s, grün - ab 1 Gbit/s, hellblau - ab 2,5, blau - ab 5, violett - ab 10 Gbit/s, weiß - unbekannt. Zwei Striche bei mehr als acht Geräten: links die Anteile der langsamen, rechts die der schnellen ab 1 Gbit/s; grau - keine.
+
+меньше 100 Мбит/с
+unter 100 Mbit/s
+
+от 100 Мбит/с
+ab 100 Mbit/s
+
+от 2,5 Гбит/с
+ab 2,5 Gbit/s
+
+от 5 Гбит/с
+ab 5 Gbit/s
+
+от 10 Гбит/с
+ab 10 Gbit/s
+
+Общая база устройств
+Gemeinsame Gerätedatenbank
+
+Работа сканера
+Aktivität des Scanners
+
+Сервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Wie jede Website sieht der Server Ihre Internetadresse, und der Hoster führt ein technisches Protokoll der Anfragen. Mit der Antwort wird nicht die Adresse gespeichert, sondern nur ein Vermerk, dass aus diesem Netz zu dem Modell schon geantwortet wurde.
+
+Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, "Помогать общей базе устройств".
+Eine Antwort kommt von selbst in die gemeinsame Datenbank, wenn Menschen aus mehreren verschiedenen Netzen gleich antworten. Wer der Datenbank hilft, bekommt sie jeden Tag aktuell: Menü Hilfe, "Der gemeinsamen Gerätedatenbank helfen".
+
+Данные о вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Daten über Ihr Netz sendet es von selbst nirgendwohin. Die gemeinsame Gerätedatenbank lädt es selbst von unserer Website. Darüber hinaus geht es nur ins Internet, wenn Sie die Herstellerdatenbank (es lädt sie von der IEEE-Website) aktualisieren, uns eine Nachricht oder eine Antwort für die gemeinsame Datenbank senden oder automatische Absturzberichte eingeschaltet haben. Die MAC-Suche öffnet den Browser und übergibt nur den Anfang der Adresse.
+
+Яркость огоньков
+Helligkeit der Lämpchen
+
+По оформлению
+Wie das Design
+
+Ярко
+Hell
+
+Тускло
+Gedimmt
+
+Без огоньков
+Ohne Lämpchen
+
+Звук, когда сканирование закончено
+Ton, wenn der Scan fertig ist
+
+Настройки сейчас заняты другой программой. Повторите через минуту.
+Die Einstellungen werden gerade von einem anderen Programm verwendet. Versuchen Sie es in einer Minute noch einmal.
+
+Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.
+Eine Antwort genügt: Danach kommt die aktuelle Datenbank jeden Tag von selbst, solange Sie mithelfen.
+
+Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.
+Dafür stellt der Server einen Gutschein aus: Er enthält nur das Ablaufdatum und die Signatur des Servers und ist für alle gleich, die am selben Tag geantwortet haben.
+
+База устройств от {0}. Ответьте "Да" или "Нет" о модели или назовите устройство, и свежая будет приходить каждый день.
+Gerätedatenbank vom {0}. Antworten Sie "Ja" oder "Nein" zu einem Modell oder benennen Sie ein Gerät, dann kommt jeden Tag eine aktuelle.
+
+Вы согласились помогать, спасибо.
+Sie haben zugestimmt zu helfen, danke.
+
+Как ответить: правая кнопка мыши на устройстве. Пока ответа нет, приходит обычный выпуск.
+So antworten Sie: Rechtsklick auf ein Gerät. Bis dahin kommt die reguläre Ausgabe.
+
+Теперь свежая база приходит каждый день.
+Ab jetzt kommt jeden Tag eine aktuelle Datenbank.

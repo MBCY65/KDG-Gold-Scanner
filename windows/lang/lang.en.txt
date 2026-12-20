@@ -246,8 +246,11 @@ that switch or access point
 устройства
 device
 
-Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании {0}, какие у него порты.
-Try another cable, category 5e or higher, and another port. If the speed does not change, check in the manual of {0} what ports it has.
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании устройства, какие у него порты.
+Try another cable, category 5e or higher, and another port. If the speed does not change, check the device manual for what ports it has.
+
+Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании того свича или точки, какие у него порты.
+Try another cable, category 5e or higher, and another port. If the speed does not change, check the manual of that switch or access point for what ports it has.
 
 Медленнее гигабита, и это нормально
 Slower than gigabit, and that is normal
@@ -4245,8 +4248,6 @@ While open, it listens to who asks the router for an address, and at startup and
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 It never sends data about your network on its own. It goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website), send us a message, or have turned on automatic crash reports. MAC lookup opens the browser and passes only the beginning of the address.
 
-Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или общую базу устройств (с нашего сайта), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
-It never sends data about your network on its own. It goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website) or the shared device database (from our website), send us a message or an answer to the shared database, or have turned on automatic crash reports. MAC lookup opens the browser and passes only the beginning of the address.
 
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 The device list cannot be read right now, so it cannot be saved:\n{0}
@@ -4622,9 +4623,6 @@ The first snapshot was made by a version before 1.32.0: which ports it checked w
 Второй снимок сделан версией до 1.32.0: какие порты она проверяла, не записано, поэтому о закрывшихся портах не сказано.
 The second snapshot was made by a version before 1.32.0: which ports it checked was not recorded, so ports that have closed are not shown.
 
-Ответ попадает в общую базу, когда так же ответят люди из нескольких разных сетей и мы его проверим. Базу получает любой сканер: меню Справка, "Обновить общую базу устройств".
-An answer gets into the shared database when people from several different networks answer the same way and we check it. Any scanner can get the database: Help menu, "Update the shared device database".
-
 Обновить общую базу устройств
 Update the shared device database
 
@@ -4667,8 +4665,8 @@ Program version
 Уйдёт только то, что в таблице. Получатель: {0}
 Only what is in the table is sent. Recipient: {0}
 
-Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. В ответе сохраняется только короткий отпечаток сети, чтобы считать ответы из разных сетей.
-Not sent: the full MAC address, addresses in your network, the device name, your names and comments, folders. Make sure the brand and model contain no serial number or personal data.\nLike any website, the server sees your internet address, and the hosting keeps a technical log of requests. The answer stores only a short network fingerprint, to count answers from different networks.
+Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Not sent: the full MAC address, addresses in your network, the device name, your names and comments, folders. Make sure the brand and model contain no serial number or personal data.\nLike any website, the server sees your internet address, and the hosting keeps a technical log of requests. What is stored with the answer is not the address but only a mark that this network has already answered about the model.
 
 на сайте база старее, чем уже есть у вас
 the database on the site is older than the one you already have
@@ -4859,6 +4857,9 @@ Why it is slower
 Так бывает из-за порта, кабеля или разветвителя. Попробуйте другой порт или кабель.
 This can be caused by the port, the cable or the hub. Try another port or cable.
 
+Название в базе USB
+Name in the USB database
+
 Название в системе
 Name in the system
 
@@ -4921,3 +4922,167 @@ Everything about the device
 
 Проверено в {0} с места, где стоит этот компьютер. Обстановка меняется: если рядом появятся новые мощные сети Wi-Fi или соседи сменят канал, проверьте ещё раз. Канал меняют в настройках роутера или точки доступа.
 Checked at {0} from where this computer stands. Things change: if new strong Wi-Fi networks appear nearby or the neighbours change their channel, check again. The channel is changed in the settings of the router or access point.
+
+Нет, это другое
+No, it is something else
+
+Впишу сам...
+I will type it myself...
+
+Точно не это, а что это, не знаю
+Definitely not this, but I don't know what it is
+
+Помогать общей базе устройств
+Help the shared device database
+
+Ваши "да" и "нет" о моделях из общей базы уходят сразу, без окна, а свежая база скачивается раз в день
+Your "yes" and "no" about models from the shared database are sent at once, without a window, and a fresh database is downloaded once a day
+
+Спасибо! Ваш ответ учтён в общей базе.
+Thank you! Your answer counts in the shared database.
+
+Ответ записан на этом компьютере.
+The answer is saved on this computer.
+
+Ответ записан на этом компьютере, но не отправлен. {0}
+The answer is saved on this computer but was not sent. {0}
+
+Помогать сканеру узнавать устройства у других людей?
+Help the scanner recognize devices for other people?
+
+Тогда каждое ваше "да" или "нет" о модели из общей базы будет сразу уходить к нам, а сканер раз в день будет получать свежую базу. Без этого согласия свежая база не приходит.
+Each "yes" or "no" you give about a model from the shared database will then be sent to us at once, and the scanner will get a fresh database once a day. Without this consent the fresh database does not arrive.
+
+Уходят запись из базы, ваш ответ и версия программы. Адреса, имена и другие устройства вашей сети не отправляются.
+The database record, your answer and the program version are sent. Addresses, names and other devices in your network are not sent.
+
+Спрашиваем один раз. Изменить: меню Справка.
+We ask only once. To change it: Help menu.
+
+Если вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
+If you agreed to help the shared device database, it downloads that database from our website once a day and sends your "yes" and "no" about its models at once.
+
+
+
+Получатель: {0}
+Recipient: {0}
+
+Ответ записан на этом компьютере, но отправлен не полностью. {0}
+The answer is saved on this computer, but was only partly sent. {0}
+
+База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.
+Device database checked {0}, nothing newer. Click to check now.
+
+База устройств от {0}, свежая. Нажмите, чтобы узнать больше.
+Device database of {0}, fresh. Click to learn more.
+
+База устройств от {0}. Тем, кто помогает, свежая приходит каждый день. Нажмите, чтобы узнать больше.
+Device database of {0}. Those who help get a fresh one every day. Click to learn more.
+
+Свежей базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.
+No fresh device database yet, the scanner will try to get it again. Click to learn more.
+
+У вас база от {0}.
+Your database is of {0}.
+
+Кто помогает, получает свежую базу каждый день. Остальные получают обычный выпуск, он выходит реже.
+Those who help get a fresh database every day. Everyone else gets the regular edition, which comes out less often.
+
+Не сейчас
+Not now
+
+Помогать
+Help
+
+База
+Database
+
+Помогать сообществу узнавать устройства?
+Help the community recognize devices?
+
+Этот сканер бесплатный и без рекламы. Мы не просим денег. Просим одного: делиться с другими тем, что вы знаете о своих устройствах.
+This scanner is free and has no ads. We do not ask for money. We ask for one thing: share with others what you know about your devices.
+
+Вы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше людей помогает, тем больше устройств определяется у вас.
+You name a model that is not in the database, and other people's scanners recognize it. They name theirs, and yours recognizes it. The more people help, the more devices are identified on your network.
+
+Ваши "да" и "нет" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.
+Your "yes" and "no" are sent at once, together with the type, manufacturer and model of the device, the first half of its MAC address, ports and services, the program version. For a new model we first show you what will be sent. Addresses, names and the list of your network are not sent. If the scanner recognised everything in your network, it tells the database only that and the program version.
+
+Передумать можно в любой момент: меню Справка.
+You can change your mind at any time: Help menu.
+
+Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
+The lights are the devices found. Each one blinks while the scanner queries its device. Green bar: more than eight devices.
+
+Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+Light colour is the speed to the device: red - below 100 Mbit/s, yellow - 100 Mbit/s or more, green - 1 Gbit/s or more, light blue - 2.5, blue - 5, violet - 10 Gbit/s or more, white - unknown. Two bars, when there are more than eight devices: on the left the shares of slow ones, on the right the shares of fast ones, 1 Gbit/s or more; grey - none.
+
+меньше 100 Мбит/с
+below 100 Mbit/s
+
+от 100 Мбит/с
+100 Mbit/s or more
+
+от 2,5 Гбит/с
+2.5 Gbit/s or more
+
+от 5 Гбит/с
+5 Gbit/s or more
+
+от 10 Гбит/с
+10 Gbit/s or more
+
+Общая база устройств
+Shared device database
+
+Работа сканера
+Scanner activity
+
+Сервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
+Like any website, the server sees your internet address, and the hosting keeps a technical log of requests. What is stored with the answer is not the address but only a mark that this network has already answered about the model.
+
+Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, "Помогать общей базе устройств".
+An answer gets into the shared database by itself when people from several different networks answer the same way. Those who help the database get it fresh every day: Help menu, "Help the shared device database".
+
+Данные о вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+It never sends data about your network on its own. It downloads the shared device database from our website by itself. Apart from that, it goes to the internet only when you update the manufacturer database (it downloads it from the IEEE website), send us a message or an answer to the shared database, or have turned on automatic crash reports. MAC lookup opens the browser and passes only the beginning of the address.
+
+Яркость огоньков
+Brightness of the lights
+
+По оформлению
+Follow the theme
+
+Ярко
+Bright
+
+Тускло
+Dim
+
+Без огоньков
+No lights
+
+Звук, когда сканирование закончено
+Sound when the scan is finished
+
+Настройки сейчас заняты другой программой. Повторите через минуту.
+The settings are in use by another program right now. Try again in a minute.
+
+Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.
+One answer is enough: after that a fresh database arrives by itself every day while you help.
+
+Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.
+For this the server issues a pass: it holds only an end date and the server's signature, and is the same for everyone who got one on that day.
+
+База устройств от {0}. Ответьте "Да" или "Нет" о модели или назовите устройство, и свежая будет приходить каждый день.
+Device database of {0}. Answer "Yes" or "No" about a model or name a device, and a fresh one will arrive every day.
+
+Вы согласились помогать, спасибо.
+You agreed to help, thank you.
+
+Как ответить: правая кнопка мыши на устройстве. Пока ответа нет, приходит обычный выпуск.
+How to answer: right-click a device. Until then the regular edition arrives.
+
+Теперь свежая база приходит каждый день.
+A fresh database now arrives every day.
