@@ -229,7 +229,7 @@ namespace KdgNetScanner
                 else
                 {
                     Device twin = r.Mac == "" ? null : memory.FirstOrDefault(x => x.Mac == r.Mac); d = new Device { Ip = r.Ip, Fresh = twin == null, FirstSeen = twin == null ? DateTime.Now : twin.FirstSeen }; memory.Add(d);
-                    if (twin != null) { late.Add(d); d.CustomName = twin.CustomName; d.Comment = twin.Comment; d.Place = twin.Place; d.What = twin.What; d.Brand = twin.Brand; d.Model = twin.Model; }
+                    if (twin != null) { late.Add(d); d.CustomName = twin.CustomName; d.Comment = twin.Comment; d.Place = twin.Place; d.What = twin.What; d.Brand = twin.Brand; d.Model = twin.Model; d.Not = twin.Not; }
                 }
                 devices.Add(d);
             }
@@ -274,22 +274,22 @@ namespace KdgNetScanner
             if (blueOk) { Bt.Twins(lastBlue, devices); BlueRows(); } SaveList();
             if (!stopped && part == null) try { Adapter a = scanNet; var now = new Shot(devices.Where(d => seen.Contains(d.Ip) && scanIps.Contains(d.Ip)), scanFrom, scanTo, a != null && a.HasGateway ? a.Gateway : 0, sc.Ports); if (now.Items.Count > 0) { now.Save(); kept = ". Снимок сохранён"; if (tabs.Current == TabShots) shots.Reload(true); } } catch (UnauthorizedAccessException) { kept = ". Снимок НЕ сохранён: в папку программы нельзя писать"; } catch (IOException) { kept = ". Снимок НЕ сохранён: диск заполнен или недоступен"; }
             Rebuild(); int nw = devices.Count(x => x.IsNew && x.Online);
-            state.Text = (stopped ? "Остановлено. " : "Готово " + Dates.Time(DateTime.Now) + ". ") + "Не в сети: " + devices.Count(x => !x.Online && x.Checked) + (nw > 0 ? ", новых: " + nw : "") + kept; if (!stopped && part == null) { Measure(set.SpeedAfter); int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); } AfterScan(fresh, home, stopped); if (other && set.Watch) watchNext = DateTime.Now.AddSeconds(3); if (part == null) AskGiver(); pace.IsEnabled = Pace.Where(devices) != null;
+            state.Text = (stopped ? "Остановлено. " : "Готово " + Dates.Time(DateTime.Now) + ". ") + "Не в сети: " + devices.Count(x => !x.Online && x.Checked) + (nw > 0 ? ", новых: " + nw : "") + kept; if (!stopped && part == null) { Measure(set.PaceAfter, state.Text); int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); } AfterScan(fresh, home, stopped); if (other && set.Watch) watchNext = DateTime.Now.AddSeconds(3); if (part == null) AskGiver(); pace.IsEnabled = Pace.Where(devices) != null;
         }
 
         void PaceLook(bool on) { pacing = on; pace.Content = on ? Pace.Halt : Pace.Go; if (paceItem != null) paceItem.Header = pace.Content; table.InvalidateVisual(); }
         void PaceClick() { if (pacing) { paceRun++; PaceLook(false); state.Text = "Замер скорости остановлен"; } else Measure(true); }
         /// <summary>Скорость своей карты узнаём всегда, это бесплатно; до устройств - по кнопке или если человек попросил в меню. По очереди, чтобы замеры не мешали друг другу.</summary>
-        void Measure(bool all)
+        void Measure(bool all, string before = "")
         {
-            int run = ++paceRun, done = 0, good = 0; Adapter a = Pace.Where(devices); if (a == null) { if (all) { pace.IsEnabled = false; state.Text = Pace.Nothing; } return; }
+            int run = ++paceRun, done = 0, good = 0; Adapter a = Pace.Where(devices); if (a == null) { if (all) { pace.IsEnabled = false; if (before == "") state.Text = Pace.Nothing; } return; }
             List<Device> l = all ? devices.Where(d => d.Online && d.Ip != a.Ip && a.Contains(d.Ip)).OrderBy(d => d.Ip).ToList() : new List<Device>(); if (l.Count > 0) { foreach (Device d in devices) d.Path = ""; FillPorts(); PaceLook(true); state.Text = "Измеряю скорость: 0 из " + l.Count; }
             new Thread(() =>
             {
                 try
                 {
                     bool air; List<Nic> now = Advice.Cards(); long mine = Pace.Mine(a.Ip, out air); Func<bool> stop = () => run != paceRun; Ui(() => { if (run != paceRun) return; cards = now; FillPorts(); });
-                    foreach (Device x in l) { Device d = x; double v = Pace.Measure(d.Ip, stop); if (stop()) return; Ui(() => { if (run != paceRun) return; d.Path = Pace.Tell(v, mine, air || Kind.Link(d) == "Wi-Fi"); if (d.Path != "") good++; FillPorts(); state.Text = ++done < l.Count ? "Измеряю скорость: " + done + " из " + l.Count : Pace.Sum(good, done); }); }
+                    foreach (Device x in l) { Device d = x; double v = Pace.Measure(d.Ip, stop); if (stop()) return; Ui(() => { if (run != paceRun) return; d.Path = Pace.Tell(v, mine, air || Kind.Link(d) == "Wi-Fi"); if (d.Path != "") good++; FillPorts(); state.Text = ++done < l.Count ? "Измеряю скорость: " + done + " из " + l.Count : (before == "" ? "" : before + ". ") + Pace.Sum(good, done); }); }
                 }
                 catch (Exception ex) { Debug.WriteLine(ex); }
                 finally { Ui(() => { if (run == paceRun) PaceLook(false); }); }

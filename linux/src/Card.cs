@@ -25,7 +25,7 @@ namespace KdgNetScanner
             {
                 string name = Path.GetFileName(d), v = Read(d, "idVendor"), p = Read(d, "idProduct"); if (v == "" || name.StartsWith("usb")) continue;      // usb1, usb2 - сами порты компьютера
                 var u = new UsbItem { Code = (v + ":" + p).ToUpperInvariant(), Name = Read(d, "product"), Maker = Read(d, "manufacturer"), Serial = Read(d, "serial"), Driver = name };
-                string[] lib = Library.Usb(u.Code); if (lib != null) { if (u.Name == "") u.Name = lib[0]; if (lib[1] != "") u.Maker = lib[1]; }
+                string[] lib = Library.UsbAny(u.Code); u.Known(lib[0]); if (lib[1] != "" && (u.Maker == "" || Library.Usb(u.Code) != null || System.Text.RegularExpressions.Regex.IsMatch(u.Maker, "^(generic|msft|usb|unknown|manufacturer)\\W*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))) u.Maker = lib[1];      // своё название производителя точнее, чем владелец кода
                 string[] ver = Read(d, "version").Split('.'); int a, b; if (ver.Length == 2 && int.TryParse(ver[0], out a) && int.TryParse(ver[1], System.Globalization.NumberStyles.HexNumber, null, out b)) u.Bcd = a << 8 | b;
                 string s = Read(d, "speed"); int mbit; if (s == "1.5") u.Speed = 0; else if (int.TryParse(s, out mbit)) { u.Speed = mbit >= 5000 ? 3 : mbit >= 480 ? 2 : 1; u.Super = u.CanSuper = mbit >= 5000; u.SuperPlus = u.CanPlus = mbit >= 10000; }
                 try { Able(u, File.ReadAllBytes(Path.Combine(d, "bos_descriptors"))); } catch (IOException) { } catch (UnauthorizedAccessException) { }      // есть в ядрах с 6.11
