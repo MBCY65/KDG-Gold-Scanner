@@ -5015,23 +5015,50 @@ Pode mudar de ideias a qualquer momento: menu Ajuda.
 Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
 As luzes são os dispositivos encontrados. Cada uma pisca enquanto o scanner consulta o seu. Barra verde: mais de oito dispositivos.
 
-Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
-A cor indica a velocidade até ao dispositivo: vermelho - menos de 100 Mbit/s, amarelo - a partir de 100 Mbit/s, verde - a partir de 1 Gbit/s, azul-claro - a partir de 2,5, azul - a partir de 5, violeta - a partir de 10 Gbit/s, branco - desconhecida. Duas barras, com mais de oito dispositivos: à esquerda as proporções dos lentos, à direita as dos rápidos, a partir de 1 Gbit/s; cinzento - não há.
+Цвет огонька - скорость до устройства:
+A cor indica a velocidade até ao dispositivo:
+
+Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+Duas barras, com mais de oito dispositivos: à esquerda as proporções dos lentos, à direita as dos rápidos, a partir de 1 Gbit/s; cinzento - não há.
+
+красный
+vermelho
+
+жёлтый
+amarelo
+
+зелёный
+verde
+
+голубой
+azul-claro
+
+синий
+azul
+
+фиолетовый
+violeta
+
+белый
+branco
+
+неизвестна
+desconhecida
 
 меньше 100 Мбит/с
 menos de 100 Mbit/s
 
 от 100 Мбит/с
-a partir de 100 Mbit/s
+desde 100 Mbit/s
 
 от 2,5 Гбит/с
-a partir de 2,5 Gbit/s
+desde 2,5 Gbit/s
 
 от 5 Гбит/с
-a partir de 5 Gbit/s
+desde 5 Gbit/s
 
 от 10 Гбит/с
-a partir de 10 Gbit/s
+desde 10 Gbit/s
 
 Общая база устройств
 Base partilhada de dispositivos

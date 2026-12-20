@@ -5018,8 +5018,35 @@ Sie können es sich jederzeit anders überlegen: Menü Hilfe.
 Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
 Die Lämpchen sind gefundene Geräte. Jedes blinkt, solange der Scanner sein Gerät abfragt. Grüner Strich: mehr als acht Geräte.
 
-Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
-Die Farbe zeigt die Geschwindigkeit zum Gerät: rot - unter 100 Mbit/s, gelb - ab 100 Mbit/s, grün - ab 1 Gbit/s, hellblau - ab 2,5, blau - ab 5, violett - ab 10 Gbit/s, weiß - unbekannt. Zwei Striche bei mehr als acht Geräten: links die Anteile der langsamen, rechts die der schnellen ab 1 Gbit/s; grau - keine.
+Цвет огонька - скорость до устройства:
+Die Farbe zeigt die Geschwindigkeit zum Gerät:
+
+Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+Zwei Striche bei mehr als acht Geräten: links die Anteile der langsamen, rechts die der schnellen ab 1 Gbit/s; grau - keine.
+
+красный
+rot
+
+жёлтый
+gelb
+
+зелёный
+grün
+
+голубой
+hellblau
+
+синий
+blau
+
+фиолетовый
+violett
+
+белый
+weiß
+
+неизвестна
+unbekannt
 
 меньше 100 Мбит/с
 unter 100 Mbit/s

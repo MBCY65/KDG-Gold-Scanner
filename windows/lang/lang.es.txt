@@ -5015,8 +5015,35 @@ Puede cambiar de opinión en cualquier momento: menú Ayuda.
 Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
 Las luces son los dispositivos encontrados. Cada una parpadea mientras el escáner consulta el suyo. Barra verde: más de ocho dispositivos.
 
-Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
-El color indica la velocidad hasta el dispositivo: rojo - menos de 100 Mbit/s, amarillo - desde 100 Mbit/s, verde - desde 1 Gbit/s, celeste - desde 2,5, azul - desde 5, violeta - desde 10 Gbit/s, blanco - desconocida. Dos barras, cuando hay más de ocho dispositivos: a la izquierda las proporciones de los lentos, a la derecha las de los rápidos, desde 1 Gbit/s; gris - no hay.
+Цвет огонька - скорость до устройства:
+El color indica la velocidad hasta el dispositivo:
+
+Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+Dos barras, cuando hay más de ocho dispositivos: a la izquierda las proporciones de los lentos, a la derecha las de los rápidos, desde 1 Gbit/s; gris - no hay.
+
+красный
+rojo
+
+жёлтый
+amarillo
+
+зелёный
+verde
+
+голубой
+celeste
+
+синий
+azul
+
+фиолетовый
+violeta
+
+белый
+blanco
+
+неизвестна
+desconocida
 
 меньше 100 Мбит/с
 menos de 100 Mbit/s

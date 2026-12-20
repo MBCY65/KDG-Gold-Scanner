@@ -5015,23 +5015,50 @@ You can change your mind at any time: Help menu.
 Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.
 The lights are the devices found. Each one blinks while the scanner queries its device. Green bar: more than eight devices.
 
-Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
-Light colour is the speed to the device: red - below 100 Mbit/s, yellow - 100 Mbit/s or more, green - 1 Gbit/s or more, light blue - 2.5, blue - 5, violet - 10 Gbit/s or more, white - unknown. Two bars, when there are more than eight devices: on the left the shares of slow ones, on the right the shares of fast ones, 1 Gbit/s or more; grey - none.
+Цвет огонька - скорость до устройства:
+Light colour is the speed to the device:
+
+Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.
+Two bars, when there are more than eight devices: on the left the shares of slow ones, on the right the shares of fast ones, 1 Gbit/s or more; grey - none.
+
+красный
+red
+
+жёлтый
+yellow
+
+зелёный
+green
+
+голубой
+light blue
+
+синий
+blue
+
+фиолетовый
+violet
+
+белый
+white
+
+неизвестна
+unknown
 
 меньше 100 Мбит/с
 below 100 Mbit/s
 
 от 100 Мбит/с
-100 Mbit/s or more
+from 100 Mbit/s
 
 от 2,5 Гбит/с
-2.5 Gbit/s or more
+from 2.5 Gbit/s
 
 от 5 Гбит/с
-5 Gbit/s or more
+from 5 Gbit/s
 
 от 10 Гбит/с
-10 Gbit/s or more
+from 10 Gbit/s
 
 Общая база устройств
 Shared device database
