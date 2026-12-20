@@ -204,7 +204,7 @@ namespace KdgNetScanner
             base.OnMouseMove(e);
             if (drag) { AutoScrollPosition = new Point(-start.X - e.X + grab.X, -start.Y - e.Y + grab.Y); Invalidate(); return; }
             MapItem i = At(e.Location); Device d = i == null ? null : i.D; if (d == over) return; over = d;
-            tip.SetToolTip(this, d == null ? "" : string.Join("\n", new[] { i.Own ? i.Name : Lang.T(i.Name), Lang.T(Kind.Up(d.Guess)), string.Join("\n", i.All.Select(y => y.IpText + "  " + Macs.Show(y.Mac)).ToArray()), d.HostName, d.Vendor, i.Place == "" ? "" : Lang.F("Место: {0}", i.Place), d.Comment }.Where(x => x != "").Distinct().ToArray()));
+            tip.SetToolTip(this, d == null ? "" : Theme.Fold(string.Join("\n", new[] { i.Own ? i.Name : Lang.T(i.Name), Lang.T(Kind.Up(d.Guess)), string.Join("\n", i.All.Select(y => y.IpText + "  " + Macs.Show(y.Mac)).ToArray()), d.HostName, d.Vendor, i.Place == "" ? "" : Lang.F("Место: {0}", i.Place), d.Comment }.Where(x => x != "").Distinct().ToArray())));
         }
         protected override void OnMouseWheel(MouseEventArgs e) { if ((ModifierKeys & Keys.Control) != 0) Zoom = Now * (e.Delta > 0 ? 1.15f : 1 / 1.15f); else { base.OnMouseWheel(e); Invalidate(); } }
         protected override void OnScroll(ScrollEventArgs e) { base.OnScroll(e); Invalidate(); }

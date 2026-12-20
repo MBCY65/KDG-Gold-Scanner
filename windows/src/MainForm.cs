@@ -152,6 +152,7 @@ namespace KdgNetScanner
             Lamp(g, new RectangleF(x - w / 2, mid - h / 2, w, h), line, k, Hues[look == 0 ? 0 : look - 1], look > 0, 0.2);      // рядом светлый текст: вполсилы цвета не различить
         }
         public override Size GetPreferredSize(Size s) { return Size; }
+        public override bool CanSelect { get { return false; } }      // Alt и стрелки сразу ведут в "Файл"; щелчок мышью работает
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics; GraphicsState keep = g.Save(); g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -368,11 +369,11 @@ namespace KdgNetScanner
             home.Click += delegate { Start(App.Site, ""); };
             lamp = new ToolStripMenuItem("База") { Name = "lamp", Alignment = ToolStripItemAlignment.Right, AutoToolTip = false, ImageScaling = ToolStripItemImageScaling.None, AccessibleName = "Общая база устройств" };
             lamp.Click += delegate { AskBase(); };
-            lights = new Blinker(k) { Name = "lights", Alignment = ToolStripItemAlignment.Right, AutoToolTip = false, ToolTipText = Lang.T(LightsTip), AccessibleRole = AccessibleRole.Graphic, AccessibleName = "Работа сканера" };
+            lights = new Blinker(k) { Name = "lights", AutoToolTip = false, ToolTipText = Lang.T(LightsTip), AccessibleRole = AccessibleRole.Graphic, AccessibleName = "Работа сканера" };
             ms.Layout += delegate { FitLights(ms); };
             lights.MouseDown += delegate { var m = new ContextMenuStrip(); GlowItems(m.Items); m.Closed += delegate { BeginInvoke((Action)m.Dispose); }; Theme.Apply(m); m.Show(ms, new Point(lights.Bounds.Left, ms.Height)); };
             ms.ShowItemToolTips = true;
-            ms.Items.AddRange(new ToolStripItem[] { file, scan, deviceMenu, look, help, lamp, home, lights });      // у прижатых вправо первый стоит правее
+            ms.Items.AddRange(new ToolStripItem[] { lights, file, scan, deviceMenu, look, help, lamp, home });      // огоньки над столбцом IP: при сканировании смотрят туда; у прижатых вправо первый стоит правее
 
             var ts = new ToolStrip { RenderMode = ToolStripRenderMode.System, GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(4, 2, 4, 2) };
             ts.Items.AddRange(new ToolStripItem[] {
@@ -1295,7 +1296,7 @@ namespace KdgNetScanner
         string KeepScan(List<int> ports)
         {
             Adapter a = scanNet; uint gate = a != null && a.HasGateway ? a.Gateway : 0;
-            btDiff.Text = "Сравнить"; btDiff.ToolTipText = Lang.T(DiffTip);
+            btDiff.Text = "Сравнить"; btDiff.ToolTipText = Theme.Fold(Lang.T(DiffTip));
             try
             {
                 var now = new Shot(devices.Where(d => seen.Contains(d.Ip) && scanIps.Contains(d.Ip)), scanFrom, scanTo, gate, ports); if (now.Items.Count == 0) return "";
@@ -1305,7 +1306,7 @@ namespace KdgNetScanner
                 if (was != null)
                 {
                     int n = Diff.Find(was, now).Count(d => d.Kind != Change.Same); if (n > 0) btDiff.Text = "Сравнить (" + n + ")";
-                    btDiff.ToolTipText = Lang.T((n == 0 ? "Ничего не изменилось" : "Изменений: " + n) + " с прошлого сканирования (" + Dates.Exact(was.When) + ").\n" + DiffTip);
+                    btDiff.ToolTipText = Theme.Fold(Lang.T((n == 0 ? "Ничего не изменилось" : "Изменений: " + n) + " с прошлого сканирования (" + Dates.Exact(was.When) + ").\n" + DiffTip));
                 }
                 return ". Снимок сохранён";
             }
@@ -1467,7 +1468,7 @@ namespace KdgNetScanner
             bool helper = Gets; int s = People.State(helper), art = Theme.Dim ? s + 3 : s;
             if (art != lampNow) { lampNow = art; lamp.Image = lampArt[art] ?? (lampArt[art] = Led(new[] { Color.FromArgb(0, 205, 50), Color.FromArgb(255, 200, 0), Color.FromArgb(240, 25, 25) }[s], (int)(18 * k))); }
             string day = s == 2 ? "" : Dates.Day(People.Date), t = s == 0 && helper ? Lang.F("База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.", Dates.Day(People.Seen)) : s == 0 ? Lang.F("База устройств от {0}, свежая. Нажмите, чтобы узнать больше.", day) : s == 1 && Helps && !helper ? Lang.F("База устройств от {0}. Ответьте \"Да\" или \"Нет\" о модели или назовите устройство, и свежая будет приходить каждый день.", day) : s == 1 ? Lang.F("База устройств от {0}. Тем, кто помогает, свежая приходит каждый день. Нажмите, чтобы узнать больше.", day) : Lang.T("Свежей базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.");
-            if (lamp.ToolTipText != t) lamp.ToolTipText = lamp.AccessibleDescription = t;
+            t = Theme.Fold(t); if (lamp.ToolTipText != t) lamp.ToolTipText = lamp.AccessibleDescription = t;
         }
         /// <summary>Щелчок по огоньку и строка меню: помощнику - проверить сейчас, остальным - объяснить и предложить помогать.</summary>
         void AskBase()
@@ -1722,7 +1723,7 @@ namespace KdgNetScanner
         {
             string t = TipAt(at);
             if (t == tipText) return;
-            tipText = t; tip.SetToolTip(list, t);
+            tipText = t; tip.SetToolTip(list, Theme.Fold(t));
         }
 
         string paceBefore = "";      // итог сканирования: замер после него допишет свой рядом
@@ -1731,16 +1732,19 @@ namespace KdgNetScanner
         int StepOf(Device d) { return Pace.Step(d.Speed, d.SocketRate, mineRate); }
         bool tinted;      // огоньки показывают скорость: с начала замера и до следующего сканирования сети
         const string LightsTip = "Огоньки - найденные устройства. Каждый мигает, пока сканер опрашивает своё. Зелёная полоска - устройств больше восьми.",
-            PaceTip = "Цвет огонька - скорость до устройства: красный - меньше 100 Мбит/с, жёлтый - от 100 Мбит/с, зелёный - от 1 Гбит/с, голубой - от 2,5, синий - от 5, фиолетовый - от 10 Гбит/с, белый - неизвестна. Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.";
-        /// <summary>Сколько устройств на каждой скорости: "1 Гбит/с - 12, 100 Мбит/с - 5".</summary>
-        string SpeedCount()
+            PaceTip = "Цвет огонька - скорость до устройства:",
+            BarsTip = "Две полоски, когда устройств больше восьми: слева доли медленных, справа доли быстрых, от 1 Гбит/с; серая - таких нет.";
+        /// <summary>Подсказка огоньков после замера: цвета по строкам, у каждого число устройств, ниже - о двух полосках.</summary>
+        string SpeedTip()
         {
-            string[] name = { "меньше 100 Мбит/с", "от 100 Мбит/с", "от 1 Гбит/с", "от 2,5 Гбит/с", "от 5 Гбит/с", "от 10 Гбит/с" };
-            string s = string.Join("\n", devices.Where(d => d.Online).Select(StepOf).Where(x => x >= 0).GroupBy(x => x).OrderByDescending(x => x.Key).Select(x => Lang.T(name[x.Key]) + ": " + x.Count()).ToArray()); return s == "" ? "" : s + "\n\n";
+            string[] hue = { "красный", "жёлтый", "зелёный", "голубой", "синий", "фиолетовый" }, name = { "меньше 100 Мбит/с", "от 100 Мбит/с", "от 1 Гбит/с", "от 2,5 Гбит/с", "от 5 Гбит/с", "от 10 Гбит/с" };
+            int[] steps = devices.Where(d => d.Online).Select(StepOf).ToArray(); Func<string, string, int, string> line = (c, v, n) => Kind.Up(Lang.T(c)) + " - " + Lang.T(v) + (n > 0 ? ": " + n : "");
+            var l = new List<string> { Lang.T(PaceTip) }; for (int i = hue.Length - 1; i >= 0; i--) l.Add(line(hue[i], name[i], steps.Count(s => s == i)));
+            l.Add(line("белый", "неизвестна", steps.Count(s => s < 0))); l.Add(""); l.Add(Lang.T(BarsTip)); return string.Join("\n", l.ToArray());
         }
         void Tint()
         {
-            lights.ToolTipText = lights.AccessibleDescription = (tinted ? SpeedCount() : "") + Lang.T(tinted ? PaceTip : LightsTip); if (!tinted) { lights.Show(null); list.Invalidate(); return; }
+            string tell = Theme.Fold(tinted ? SpeedTip() : Lang.T(LightsTip)); if (lights.ToolTipText != tell) lights.ToolTipText = lights.AccessibleDescription = tell; if (!tinted) { lights.Show(null); list.Invalidate(); return; }
             int[] t = Enumerable.Repeat(-1, Pulse.Lanes).ToArray();
             foreach (Device d in devices.Where(x => x.Online)) { int i = Pulse.Of(d.Ip); if (i >= 0 && i < Pulse.Lanes - 1) t[i] = StepOf(d); }      // выключенное с тем же адресом цвет не портит
             lights.Show(t, devices.Where(d => d.Online).Select(StepOf).Where(s => s >= 0).ToArray()); list.Invalidate();

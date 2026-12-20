@@ -341,7 +341,7 @@ namespace KdgNetScanner
             if (net && crash != "")
             {
                 always.Location = new Point(z(12), y); always.Checked = Feedback.Auto; Controls.Add(always); y += z(26);
-                tip.SetToolTip(always, Lang.T("Будут уходить описание сбоя и сведения о программе и компьютере, без вашего текста и картинок. Включится, когда вы отправите это сообщение. Выключается в меню Справка"));
+                tip.SetToolTip(always, Theme.Fold(Lang.T("Будут уходить описание сбоя и сведения о программе и компьютере, без вашего текста и картинок. Включится, когда вы отправите это сообщение. Выключается в меню Справка")));
                 FormClosed += delegate { if (always.Checked != Feedback.Auto && (sent || !always.Checked)) { Feedback.Auto = always.Checked; if (Feedback.AutoSet != null) try { Feedback.AutoSet(always.Checked); } catch (Exception) { } } };
             }
             state.SetBounds(z(12), y, z(556), z(38)); y += z(44); int x = z(568);

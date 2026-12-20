@@ -127,7 +127,7 @@ namespace KdgNetScanner
         public static void Apply(Control c)
         {
             object done;
-            if (Lang.Code != "ru") Words(c);      // надписи окна; изменённые потом переводятся подпиской на изменение, остальное - там, где пишут
+            if (Lang.Code != "ru") Words(c); else Narrow(c);      // надписи окна; изменённые потом переводятся подпиской на изменение, остальное - там, где пишут
             if (Lang.Rtl && (c is Form || c is ToolStrip) && !turned.TryGetValue(c, out done)) {
                 turned.Add(c, c); var order = new List<KeyValuePair<Control, Control[]>>(); Order(c, order);
                 c.RightToLeft = RightToLeft.Yes; Turn(c);
@@ -159,10 +159,35 @@ namespace KdgNetScanner
             if (first) c.ControlAdded += (s, e) => Words(e.Control);
         }
         public static void Words(ToolStripItemCollection items) { foreach (ToolStripItem i in items) Word(i); }
+        /// <summary>Подсказка не шире 70 букв: Windows сама переносит строку только у края экрана. Иероглиф занимает две буквы и пробелов между словами не имеет.</summary>
+        public static string Fold(string s)
+        {
+            const int most = 70; if (string.IsNullOrEmpty(s) || s.Length <= most / 2) return s; var all = new List<string>();
+            foreach (string one in s.Split('\n'))
+            {
+                string left = one.TrimStart(' ');
+                while (true)
+                {
+                    int i = 0, used = 0, gap = 0; for (; i < left.Length; i++) { used += left[i] >= 0x2E80 ? 2 : 1; if (used > most) break; if (left[i] == ' ') gap = i; }
+                    if (i == left.Length) break;
+                    if (gap < i / 2) { if (left[i] < 0x2E80 && left[i - 1] < 0x2E80) { gap = left.IndexOf(' ', i); if (gap < 0) break; } else { gap = i; while (gap > 1 && ("，。；：、）」！？".IndexOf(left[gap]) >= 0 || char.IsLowSurrogate(left[gap]))) gap--; } }
+                    all.Add(left.Substring(0, gap).TrimEnd()); left = left.Substring(gap).TrimStart(' ');
+                }
+                all.Add(left);
+            }
+            return string.Join("\n", all.ToArray());
+        }
+        /// <summary>По-русски переводить нечего, но длинные подсказки меню и кнопок тоже надо сузить.</summary>
+        static void Narrow(Control c)
+        {
+            var ts = c as ToolStrip; if (ts != null) { foreach (ToolStripItem i in ts.Items) Narrow(i); if (Hook(ts)) ts.ItemAdded += (s, e) => Narrow(e.Item); }
+            if (c.ContextMenuStrip != null) Narrow(c.ContextMenuStrip); foreach (Control x in c.Controls) Narrow(x);
+        }
+        static void Narrow(ToolStripItem i) { i.ToolTipText = Fold(i.ToolTipText); var d = i as ToolStripDropDownItem; if (d != null) Narrow(d.DropDown); }
         static void Word(ToolStripItem i)
         {
             if (!(i is ToolStripTextBox) && !(i is ToolStripComboBox)) i.Text = Lang.T(i.Text);
-            i.ToolTipText = Lang.T(i.ToolTipText); i.AccessibleName = Lang.T(i.AccessibleName);
+            i.ToolTipText = Fold(Lang.T(i.ToolTipText)); i.AccessibleName = Lang.T(i.AccessibleName);
             if (Hook(i) && !(i is ToolStripTextBox) && !(i is ToolStripComboBox)) i.TextChanged += Again;
             var dd = i as ToolStripDropDownItem;
             if (dd != null && dd.HasDropDownItems) Words(dd.DropDown);
@@ -505,7 +530,7 @@ namespace KdgNetScanner
                 if (m.Msg == 0x200)
                 {
                     int h = Hit(m.LParam); bool now = h >= 0;
-                    if (now && (!over || h != shown)) { var r = new Box(); SendBox(Handle, GetBox, (IntPtr)(h == 2 ? act : column), ref r); tip.Show(Lang.T(h == 2 ? actHint : hint), lv, r.L - GetScrollPos(lv.Handle, 0), r.B + 4, 6000); } else if (!now && over) tip.Hide(lv);
+                    if (now && (!over || h != shown)) { var r = new Box(); SendBox(Handle, GetBox, (IntPtr)(h == 2 ? act : column), ref r); tip.Show(Theme.Fold(Lang.T(h == 2 ? actHint : hint)), lv, r.L - GetScrollPos(lv.Handle, 0), r.B + 4, 6000); } else if (!now && over) tip.Hide(lv);
                     over = now; shown = h;
                 }
                 if (m.Msg == 0x2A3 && over) { over = false; tip.Hide(lv); }
