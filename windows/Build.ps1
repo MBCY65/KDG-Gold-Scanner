@@ -45,7 +45,7 @@ $w.Dispose()
 $langs = @(); foreach ($f in Get-ChildItem "$root\lang" -Filter 'lang.*.txt' -ErrorAction SilentlyContinue) {
   $code = $f.BaseName.Substring(5); $gz = "$obj\lang.$code.gz"; $bytes = [IO.File]::ReadAllBytes($f.FullName)
   # Проверка файла: в паре совпадают места подстановки, у слова по числу столько форм, сколько нужно языку, в переводе нет кириллицы
-  $forms = @{ ru = 3; pl = 3; tr = 1; hy = 1 }; $need = if ($forms.ContainsKey($code)) { $forms[$code] } else { 2 }; $bad = @()
+  $forms = @{ ru = 3; pl = 3; tr = 1; hy = 1; zh = 1; tw = 1 }; $need = if ($forms.ContainsKey($code)) { $forms[$code] } else { 2 }; $bad = @()
   $blocks = ([IO.File]::ReadAllText($f.FullName) -replace "`r", '') -split "`n`n"
   foreach ($bl in $blocks) { $l = @($bl.Split("`n") | Where-Object { $_ -ne '' -and -not $_.StartsWith('#') }); if ($l.Count -lt 2) { continue }
     $k = @([regex]::Matches($l[0], '\{[#%]?(\d)\}') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) -join ','
@@ -59,7 +59,7 @@ $langs = @(); foreach ($f in Get-ChildItem "$root\lang" -Filter 'lang.*.txt' -Er
 
 $exe = "$dist\KDG_Gold_Scanner.exe"
 & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /warn:4 `
-  "/out:$exe" "/win32icon:$obj\app.ico" "/resource:$obj\app.ico,app.ico" "/win32manifest:$src\app.manifest" "/resource:$obj\oui.gz,oui.gz" "/resource:$obj\library.gz,library.gz" "/resource:$docs\LICENSE,LICENSE" "/resource:$docs\NOTICE,NOTICE" "/resource:$docs\THIRD-PARTY-NOTICES.txt,THIRD-PARTY-NOTICES.txt" `
+  "/out:$exe" "/win32icon:$obj\app.ico" "/resource:$obj\app.ico,app.ico" "/resource:$src\yes.png,yes.png" "/resource:$src\no.png,no.png" "/win32manifest:$src\app.manifest" "/resource:$obj\oui.gz,oui.gz" "/resource:$obj\library.gz,library.gz" "/resource:$docs\LICENSE,LICENSE" "/resource:$docs\NOTICE,NOTICE" "/resource:$docs\THIRD-PARTY-NOTICES.txt,THIRD-PARTY-NOTICES.txt" `
   /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Xml.dll /r:System.Xml.Linq.dll /r:System.Management.dll /r:System.Security.dll /r:Microsoft.CSharp.dll `
   "/r:$env:windir\System32\WinMetadata\Windows.Devices.winmd" "/r:$env:windir\System32\WinMetadata\Windows.Foundation.winmd" "/r:$env:windir\System32\WinMetadata\Windows.Storage.winmd" `
   /r:System.Runtime.dll /r:System.Runtime.InteropServices.WindowsRuntime.dll `
