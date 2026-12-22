@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.37.1, 14 languages.
+Local network scanner for Windows and Linux. Version 1.38.0, 14 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -14,7 +14,7 @@ Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 
 - Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and everything connected to USB on this computer (it knows 20,437 USB devices by name; the Windows version also recognises 2,191 wireless receivers).
 - For network devices: 54,750 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
-- A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a HomeKit device reports.
+- A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a device reports about itself (HomeKit, Bonjour/mDNS, UPnP; from 1.38 also Cisco Small Business switches, asked directly, NAS that report their model over UPnP, and DABMAN internet radios, whose model is taken from the device name: only "DABMAN" and the model code, the rest of the name is not used as the model). A model the device reports is shown as a fact; guesses from ports and MAC are shown separately. Serial numbers and MAC addresses from such answers are not taken.
 - In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer.
 - Wi-Fi tab (from 1.35): a table of all networks in range with the Wi-Fi version (802.11b to Wi-Fi 7), band, channel, channel width, signal, security, channel load and number of connected devices, where the access point reports them. What it does not report stays empty.
 - Device card (from 1.36): click the blue link in a row, and the bottom of the window shows everything the scanner knows about that device, Wi-Fi network, Bluetooth or USB device.
@@ -27,7 +27,7 @@ Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 
 The scanner is free and has no ads. It learns from the people who use it: you name a device, and scanners of other people recognise it; they name theirs, and yours recognises it.
 
-- When the scanner shows a model from the shared database, the right-click menu asks "Yes, it's..." or "No, it is something else". A new model appears in the database by itself after people from several different networks name it, and goes away if people say "No". Nobody approves entries one by one, we only watch over the result.
+- When the scanner shows a model from the shared database, the right-click menu asks "Yes, it's..." or "No, it is something else". From 1.38 a model named in one network already reaches other scanners, but only as a question ("Is this ...?"), never as a fact. It becomes a fact after people from five different networks confirm it, and it goes away after three "No". If two models fit the same device equally well, the scanner shows neither. Nobody approves entries one by one, we only watch over the result.
 - You choose whether to help. If you help, your "Yes" and "No" are sent at once, and the scanner gets a fresh database every day. One answer is enough to start: it keeps coming while you help, even if you have no new devices to name. If you do not, the scanner gets the regular edition, at present once every two weeks. Everything else works the same.
 - The "Database" light in the top right corner: green - the database is fresh; yellow - it works; helpers get a fresh one every day; red - there is no database yet, or the new one could not be downloaded. Click it to get the database now or, if you have not agreed to help, to learn more and decide. You can change your choice at any time in the Help menu.
 - The database file is signed by KDG. The scanner does not accept a damaged or foreign file and keeps the previous one.
@@ -37,6 +37,14 @@ What is sent: the type, brand and model, the first half of the MAC address, port
 From version 1.37 the scanner downloads the database from feedback.kdggold.eu by itself, also if you do not help. Nothing about you or your network is sent with that download. The daily database is given for a pass, which the server returns with an accepted answer and renews by itself at every download. If you help and the scanner has recognised everything in your network, there is nothing to answer, so it tells the server only that, with the program version, and gets the pass the same way. A pass that has not been used for a year expires. The pass holds only an end date and the server's signature, and it is the same for everyone who got one on that day. To switch the shared database off completely, close the program and set `ShareUrl="off"` in `settings.xml`.
 
 The Linux version does not have the shared database yet.
+
+## New version notice
+
+From 1.38 the scanner tells you when a new version is out. The news comes inside the same signed database file it already downloads, so nothing extra is sent. "Help - Check for updates" asks feedback.kdggold.eu for a small signed file (app.xml) only when you press it; nothing about you or your network is sent. The scanner never downloads or installs a new version by itself: it shows a line with a link to the program page. If it came from winget or Chocolatey and the catalog already has the new version, it shows the catalog's update command instead.
+
+## Name sharing between your own scanners (off by default)
+
+Several computers with the scanner in one office can share the names you gave your devices. It is off until you switch it on, and each computer has to be paired by hand: both screens show the same code and both people press "Allow". Only your names, places, "what it is", brand and model and (if you choose) comments are shared, keyed by the full MAC address, and only inside your own subnet, encrypted (TLS 1.2 with mutual certificates). Nothing goes through the internet or our server. A received name is applied only after your own scan finds that device, and your own name always wins; if two people named a device differently, the scanner asks.
 
 ## Download
 
@@ -55,6 +63,10 @@ How to check a download:
 **Portable.** Works without administrator rights, and a port in Windows Firewall can be opened only with them. So it finds all the devices, but does not see who is connecting to the network right now, and it knows who hands out addresses only from Windows, so it cannot notice a second router doing that: those messages arrive at closed ports. On the other hand, it changes nothing in Windows and keeps its settings in the folder next to it, so you can carry it on a USB stick. If you no longer need it, delete the folder. If the program is started from a folder where it may not write, or from a temporary folder, it keeps the settings in your profile instead: `%APPDATA%\KDG\NetScanner`.
 
 **Installed.** The installer runs with administrator rights: Windows asks for confirmation once. With these rights it allows the scanner to open two ports, UDP 67 and 68, while it is running. On exit the scanner closes them itself. So the installed version shows what the portable one cannot see: who is connecting to the network right now, and whether there is a second router in it that also hands out addresses. Because of such a router some devices lose the internet. After installation the program itself works with ordinary rights. Plus shortcuts and one device list for all users of the computer. To install, choose Help, "Install on this computer..." in the program.
+
+## Updating
+
+Run the new version and choose "Install on this computer..." again. Copies from winget or Chocolatey are updated by the catalog. The new version is checked before it replaces the old one: if it does not start, the old one stays as it was. Your names, places and settings are kept. If the scanner is open, it is closed first; a window that does not close within 15 seconds is ended (the list and settings are always written with a backup copy, so nothing is lost). A copy installed from winget or Chocolatey that kept its data next to itself moves the data to your profile once, so a catalog update cannot erase it.
 
 ## Uninstalling
 
@@ -79,8 +91,10 @@ Only entries in the Windows event log remain, and the Windows list of background
 ## Ports and firewall
 
 - The scanner opens only the ports it needs and closes them itself on exit.
-- Portable (Windows) and Linux: no firewall changes, no services or scheduled tasks. The scanner never listens on TCP ports. It only opens temporary sockets to send its requests and receive the replies.
-- Installed on Windows: the scanner opens two inbound ports in Windows Firewall, UDP 67 and 68, to hear which devices ask for an address and who hands addresses out. They are open for this program only and in private and domain networks only. On exit the scanner closes them. This is done by the scanner's own Windows scheduled task, running as SYSTEM, so the ports are closed even if the scanner crashes or is killed, and once more at boot.
+- By default the scanner listens on no port at all. It only opens temporary sockets to send its requests and receive the replies.
+- Portable (Windows) and Linux: no firewall changes, no services or scheduled tasks.
+- Name sharing (off by default, only if you switch it on): the installed Windows version and the Linux version listen on TCP and UDP port 48138, only on the network addresses you selected and only for computers of your own subnet. The installed Windows version opens these ports in Windows Firewall only while sharing is on, for the scanner file only and for the local subnet only, and closes them the same way as UDP 67 and 68. The portable Windows version does not listen: it only connects to the other scanners.
+- Installed on Windows: the scanner opens two inbound ports in Windows Firewall, UDP 67 and 68, to hear which devices ask for an address and who hands addresses out (and, only while name sharing is on, TCP and UDP 48138, see above). They are open for this program only and in private and domain networks only. On exit the scanner closes them. This is done by the scanner's own Windows scheduled task, running as SYSTEM, so the ports are closed even if the scanner crashes or is killed, and once more at boot.
 - If that task itself is killed or the Windows Firewall service fails, the ports can stay open until the next start of the scanner or of Windows. The rules apply to the scanner file only, so without the scanner running they let nothing in.
 - Uninstalling removes the task and the rules. If the firewall service is not running at that moment, the rules may stay. The Windows Application event log then says so.
 - Shared folders are read only when you ask. Windows may keep that connection for a while after the scanner is closed, and programs you opened from the scanner (browser, file manager, remote desktop) stay open.
@@ -94,4 +108,5 @@ We plan to address these in the next versions.
 - Two copies running at once: an address deleted in one copy may come back from the other, without its name.
 - A list file edited by hand: some damage is not noticed.
 - Installing over a portable copy: if a snapshot with the same file name already exists, it is kept and the new one is not copied. The portable files stay intact.
+- Windows 7: the installer requires Windows 10 or 11. The portable version starts on Windows 7 SP1 with .NET Framework 4.8, but we do not test or support it.
 - Some network operations finish shortly after you press Stop, not immediately.
