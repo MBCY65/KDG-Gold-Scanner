@@ -1,59 +1,44 @@
-KDG Gold Scanner for Linux (64-bit, x86-64)
+KDG Gold Scanner 1.38 for Linux x86-64
 
-1. Unpack the archive: right click, "Extract".
-2. Open the KDG_Gold_Scanner folder and run the file KDG_Gold_Scanner.
-   If a double click does not start it: right click, "Run as a Program".
-3. To add an icon to the applications menu, use the File menu of the program.
+Run ./KDG_Gold_Scanner from a writable folder. If the executable bit was lost
+when copying the file, run chmod +x KDG_Gold_Scanner first. Use the scanner
+only on networks you are authorised to manage.
 
-No installation and no administrator rights are needed. The device list and the settings are kept
-next to the program, in the folder KDG_Gold_Scanner_data. If that place is not writable or the program
-is started from a temporary folder, they are kept in ~/.config/KDG/NetScanner. To remove the program,
-delete its folder and that folder, if it exists (remove the menu icon first, in the same File menu).
+Press F5 to scan and Esc to stop. Click the gauge in the Speed header to
+measure speeds. Hover over the switch above the IP column for the colour key.
+Click the switch to change the brightness. Right-click a column header to
+choose columns or change the MAC address format.
 
-If you saved the access word of a switch, its key is kept separately, in ~/.config/KDG_Gold_Scanner.
-The device list with your names in KDG_Gold_Scanner_data is not encrypted: do not give that folder
-away together with the program.
+Shared device database
 
-The program uses the language of your system, 14 languages are available.
-To change it: the View menu, "Language".
+The desktop app checks for a signed database release automatically. Click
+the database indicator on the menu bar to see the options. Green means
+the database is current, yellow means a regular release is available locally,
+and red means the scanner lacks a current release. Flashing yellow means
+a check is in progress.
 
-Tested on Ubuntu 26.04 LTS.
+You can opt in or out under Help. With your consent, confirming or rejecting
+a suggested entry sends that entry and your vote to the recipient shown in
+the consent dialog. To answer, right-click a device or click the question
+mark beside the suggested model. Before submitting a new model, check the
+fields in the preview and remove serial numbers or personal information.
+Closing the preview declines that submission.
 
-----------------------------------------------------------------------
+Contributors receive a token for daily updates. If every device on your
+network is already identified after a full scan, the scanner can request
+a token by reporting this fact and the app version with your consent.
+The server sees your public IP address. No device list is sent in that request.
 
-KDG Gold Scanner для Linux (64-bit, x86-64)
+Settings, the local database and the update token are stored in settings.xml,
+people.dat and people.chk in the app data directory. See About for the device
+list location. To disable the public database entirely, close the application
+and set the ShareUrl attribute in settings.xml to "off". A shared directory
+configured in scan settings exchanges model records, including MAC addresses,
+with other computers that can access that directory. Use a trusted folder.
 
-1. Распакуйте архив: правая кнопка, "Извлечь".
-2. Откройте папку KDG_Gold_Scanner и запустите файл KDG_Gold_Scanner.
-   Если не запускается двойным щелчком: правая кнопка, "Запустить как программу".
-3. Значок в меню программ: в программе меню "Файл", "Добавить значок в меню программ".
+Optional desktop integration
 
-Установка и права администратора не нужны. Список устройств и настройки программа хранит
-рядом с собой, в папке KDG_Gold_Scanner_data. Если туда нельзя записывать или программа запущена
-из временной папки, то в ~/.config/KDG/NetScanner. Чтобы удалить программу, удалите её папку
-и эту папку, если она есть (значок перед этим уберите в том же меню "Файл").
-
-Если вы задавали слово доступа к свичу, ключ к нему лежит отдельно, в ~/.config/KDG_Gold_Scanner:
-так слово нельзя прочитать из копии папки программы. Список устройств с вашими названиями
-в папке KDG_Gold_Scanner_data не зашифрован: передавая программу другому, её не передавайте.
-
-Язык программа берёт у системы, всего их 14; сменить можно в меню "Вид", "Язык (Language)".
-
-Проверено на Ubuntu 26.04 LTS.
-
-
-KDG Gold Scanner for Linux (64-bit, x86-64)
-
-1. Extract the archive.
-2. Open the KDG_Gold_Scanner folder and run the KDG_Gold_Scanner file
-   (right click, "Run as a Program", or ./KDG_Gold_Scanner in a terminal).
-
-The device list and settings are kept next to the program, in KDG_Gold_Scanner_data,
-or in ~/.config/KDG/NetScanner if that folder is not writable. They are not encrypted:
-do not pass them on together with the program.
-
-No installation or root rights are needed. The program speaks 14 languages
-and takes the one your system uses; to change it, open View, Language.
-Tested on Ubuntu 26.04 LTS.
-
-https://kdggold.com/
+The scan sound uses paplay or aplay. RDP requires a registered rdp:// handler.
+Opening shared folders requires a file manager with SMB support. The tray icon
+is available on desktops that support it. Automatic crash reports are optional
+and can be turned off in Help.
