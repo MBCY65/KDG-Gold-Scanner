@@ -750,3 +750,48 @@ he=מכשירים שנקלטים בקרבת מקום: {0}. המתאם של המ�
 hy=Մոտակայքում լսվող սարքեր՝ {0}։ Այս համակարգչի մոդուլը՝ Bluetooth {1}։ Այստեղ երևում է նաև հարևանների և անցորդների տեխնիկան. երևալը չի նշանակում, որ դրանք միացված են ձեզ։ Հեռախոսների, ժամացույցների և պիտակների հասցեն փոխվում է՝ հետևումից պաշտպանվելու համար։
 zh=附近检测到 {0} 台设备。这台电脑的模块：蓝牙 {1}。这里也能看到邻居和路人的设备。看得见不代表已连接到您的电脑。手机、手表和防丢器会更换地址，以防被跟踪。
 tw=附近偵測到 {0} 台裝置。這台電腦的模組：藍牙 {1}。這裡也看得到鄰居和路人的裝置。看得到不代表已與您的電腦連線。手機、手錶和防丟器會變更位址，避免遭到追蹤。
+
+Показать общие папки всех устройств с открытым портом 445.
+en=Show shared folders on all devices with port 445 open.
+de=Freigegebene Ordner aller Geräte mit offenem Port 445 anzeigen.
+es=Mostrar las carpetas compartidas de todos los dispositivos con el puerto 445 abierto.
+fr=Afficher les dossiers partagés de tous les appareils dont le port 445 est ouvert.
+it=Mostra le cartelle condivise di tutti i dispositivi con la porta 445 aperta.
+pt=Mostrar as pastas partilhadas de todos os dispositivos com a porta 445 aberta.
+pl=Pokaż udostępnione foldery wszystkich urządzeń z otwartym portem 445.
+el=Εμφάνιση κοινόχρηστων φακέλων όλων των συσκευών με ανοιχτή τη θύρα 445.
+tr=445 numaralı bağlantı noktası açık olan tüm cihazların paylaşılan klasörlerini göster.
+he=הצגת התיקיות המשותפות בכל המכשירים שבהם יציאה 445 פתוחה.
+hy=Ցույց տալ 445 պորտը բաց բոլոր սարքերի համօգտագործվող պանակները։
+zh=显示所有开放 445 端口的设备上的共享文件夹。
+tw=顯示所有開放 445 連接埠的裝置上的共用資料夾。
+
+Для открытия папки нужны имя и пароль.
+en=You need a username and password to open this folder.
+de=Zum Öffnen dieses Ordners sind Benutzername und Passwort erforderlich.
+es=Se necesitan un nombre de usuario y una contraseña para abrir esta carpeta.
+fr=Un nom d’utilisateur et un mot de passe sont nécessaires pour ouvrir ce dossier.
+it=Per aprire questa cartella servono nome utente e password.
+pt=Para abrir esta pasta, precisa de um nome de utilizador e de uma palavra-passe.
+pl=Do otwarcia tego folderu potrzebna jest nazwa użytkownika i hasło.
+el=Για να ανοίξετε αυτόν τον φάκελο χρειάζεστε όνομα χρήστη και κωδικό πρόσβασης.
+tr=Bu klasörü açmak için kullanıcı adı ve parola gerekir.
+he=כדי לפתוח את התיקייה נדרשים שם משתמש וסיסמה.
+hy=Պանակը բացելու համար անհրաժեշտ են օգտանուն և գաղտնաբառ։
+zh=打开此文件夹需要用户名和密码。
+tw=開啟此資料夾需要使用者名稱和密碼。
+
+Не удалось открыть RDP. Проверьте, установлен ли клиент удалённого рабочего стола.
+en=Could not open RDP. Check that a Remote Desktop client is installed.
+de=RDP konnte nicht geöffnet werden. Prüfen Sie, ob ein Remotedesktopclient installiert ist.
+es=No se pudo abrir RDP. Compruebe si hay un cliente de Escritorio remoto instalado.
+fr=Impossible d’ouvrir RDP. Vérifiez qu’un client de bureau à distance est installé.
+it=Impossibile aprire RDP. Verifica che sia installato un client Desktop remoto.
+pt=Não foi possível abrir o RDP. Verifique se tem um cliente de ambiente de trabalho remoto instalado.
+pl=Nie udało się otworzyć RDP. Sprawdź, czy zainstalowano klienta pulpitu zdalnego.
+el=Δεν ήταν δυνατό το άνοιγμα του RDP. Ελέγξτε αν έχει εγκατασταθεί πρόγραμμα-πελάτης απομακρυσμένης επιφάνειας εργασίας.
+tr=RDP açılamadı. Uzak masaüstü istemcisinin yüklü olup olmadığını kontrol edin.
+he=לא ניתן לפתוח את RDP. יש לבדוק אם מותקן לקוח שולחן עבודה מרוחק.
+hy=Չհաջողվեց բացել RDP-ն։ Ստուգեք՝ արդյոք տեղադրված է հեռակա աշխատասեղանի հաճախորդ ծրագիրը։
+zh=无法打开 RDP。请检查是否已安装远程桌面客户端。
+tw=無法開啟 RDP。請檢查是否已安裝遠端桌面用戶端。
