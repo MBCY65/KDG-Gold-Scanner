@@ -38,7 +38,7 @@ namespace KdgNetScanner
         public Func<Diff, string> Name = d => "";
         public DiffSheet() { Widths = new double[] { 115, 115, 130, 160, 310, 130, 140, 150 }; CanSort = false; Widen(); }
         protected override string[] Heads { get { return H; } }
-        public string Cell(Diff d, int c) { Seen s = d.Any; return c == 0 ? Lang.T(Marks[(int)d.Kind]) : c == 1 ? s.IpText : c == 2 ? Name(d) : c == 3 ? Lang.T(Kind.Up(s.Kind)) : c == 4 ? Lang.T(d.Text) : c == 5 ? s.Host : c == 6 ? Macs.Show(s.Mac) : Lang.T(Oui.Find(s.Mac)); }
+        public string Cell(Diff d, int c) { Seen s = d.Any; return c == 0 ? Lang.T(Marks[(int)d.Kind]) : c == 1 ? s.IpText : c == 2 ? Name(d) : c == 3 ? Lang.T(Kind.Up(s.Kind)) : c == 4 ? d.Description : c == 5 ? s.Host : c == 6 ? Macs.Show(s.Mac) : Lang.T(Oui.Find(s.Mac)); }
         protected override string Text(Diff d, int c) { return Cell(d, c); }
         protected override Color? Fill(Diff d) { return d.Kind == Change.Same ? (Color?)null : Look.Mix(Look.Back, d.Kind == Change.New ? Color.FromRgb(40, 170, 70) : d.Kind == Change.Gone ? Color.FromRgb(220, 60, 60) : Color.FromRgb(240, 180, 0), Look.Dark ? 0.35 : 0.25); }
         protected override Color Ink(Diff d) { return Look.Text; }
@@ -51,6 +51,7 @@ namespace KdgNetScanner
         readonly ShotSheet shots = new ShotSheet(); readonly DiffSheet diff = new DiffSheet();
         readonly TextBlock sum = Word(""); readonly CheckBox all = new CheckBox { Content = "Показать и те, что не изменились" };
         readonly ComboBox keep = new ComboBox { MinWidth = 70 }; readonly Button drop, last; readonly Action keepChanged;
+        readonly Baseline baseline;
         readonly List<Shot> picked = new List<Shot>();      // не больше двух, в порядке отметки
         List<Shot> items = new List<Shot>(); readonly List<Shot> foreign = new List<Shot>();      // открытые из файла
         bool filling;
@@ -66,32 +67,58 @@ namespace KdgNetScanner
 
         /// <param name="nameOf">Нынешнее название устройства по MAC: человек мог дать его уже после того сканирования.</param>
         /// <param name="changed">Человек выбрал, сколько снимков хранить (Shot.Keep).</param>
-        public ShotPane(Func<string, string> nameOf, Action changed)
+        public ShotPane(Baseline baseline, Func<string, string> nameOf, Action changed)
         {
+            this.baseline = baseline;
             keepChanged = changed; last = Act("Сравнить два последних", () => { Latest(); Show2(); }); drop = Act("Удалить отмеченные", Drop);
             diff.Name = d => { Seen s = d.Any; string n = s.Mac == "" ? "" : nameOf(s.Mac); return n != "" ? n : s.Name != "" ? s.Name : d.Was != null ? d.Was.Name : ""; };
             TextBlock how = Word("Каждое полное сканирование сохраняется само, это снимок сети. Отметьте щелчком любые два снимка, и справа будет видно, что изменилось."); how.Margin = new Thickness(9, 6, 9, 4); SetDock(how, Dock.Top); Children.Add(how);
             foreach (int x in Sizes.Concat(new[] { Shot.Keep }).Distinct().OrderBy(x => x)) keep.Items.Add(x); keep.SelectedItem = Shot.Keep;
             keep.SelectionChanged += delegate { if (!filling && keep.SelectedItem != null) Limit((int)keep.SelectedItem); }; all.IsCheckedChanged += delegate { ShowDiff(); }; shots.Clicked += r => Toggle(r.Shot);
             sum.Margin = new Thickness(9, 4); sum.MinHeight = 52;
-            DockPanel a = Half(null, shots.Framed(), Row(Word("Хранить последних снимков:"), keep, Word("для каждой сети, старые удаляются сами")), Row(last, drop, Act("Из файла...", OpenFile), Act("Папка со снимками", OpenDir)));
+            DockPanel a = Half(null, shots.Framed(), Row(Word("Хранить последних снимков:"), keep, Word("для каждой сети, старые удаляются сами")), Row(last, drop, Act("Из файла...", OpenFile), Act("Папка со снимками", OpenDir)),
+                Row(BaseButton(Baseline.Set), BaseButton(Baseline.Compare), BaseButton(Baseline.Remove)));
             DockPanel b = Half(sum, diff.Framed(), Row(all, Act("Копировать", CopyAll)));
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("5*,5,7*") }; g.ColumnDefinitions[0].MinWidth = g.ColumnDefinitions[2].MinWidth = 250; var bar = new GridSplitter(); Grid.SetColumn(bar, 1); Grid.SetColumn(b, 2); g.Children.Add(a); g.Children.Add(bar); g.Children.Add(b); Children.Add(g);
+        }
+
+        public event Action BaselineChanged;
+        public void CompareBaseline() { RunBaseline(Baseline.Compare); }
+        Button BaseButton(string command)
+        {
+            return Act(command, () => RunBaseline(command));
+        }
+
+        async void RunBaseline(string command)
+        {
+            string message = await baseline.Run(command, picked, text => Ask.Sure(Host, text));
+            if (message == null) return;
+            Show2();
+            if (command != Baseline.Compare && BaselineChanged != null) BaselineChanged();
+            if (message != "") await Ask.Say(Host, message);
         }
 
         /// <summary>Перечитать снимки с диска. fresh - отметить два последних, иначе оставить прежние отметки.</summary>
         public void Reload(bool fresh)
         {
+            baseline.Reset();
             items = Shot.All(); List<string> was = picked.Select(p => p.Path).ToList();
             picked.Clear(); picked.AddRange(was.Select(p => Everything().FirstOrDefault(s => s.Path == p)).Where(s => s != null));
             if (fresh || picked.Count == 0) Latest();
             Show2();
+        }
+        public void LeaveNetwork()
+        {
+            if (baseline.Was == null) return;
+            baseline.Reset();
+            ShowDiff();
         }
         IEnumerable<Shot> Everything() { return foreign.Concat(items); }
 
         /// <summary>Последний снимок и предыдущий снимок той же сети.</summary>
         void Latest()
         {
+            baseline.Reset();
             picked.Clear(); if (items.Count == 0) return;
             Shot b = items[0], a = items.Skip(1).FirstOrDefault(s => s.Same(b)) ?? items.Skip(1).FirstOrDefault();
             if (a != null) picked.Add(a); picked.Add(b);
@@ -99,11 +126,12 @@ namespace KdgNetScanner
 
         void Toggle(Shot s)
         {
+            baseline.Reset();
             if (!picked.Remove(s)) { picked.Add(s); if (picked.Count > 2) picked.RemoveAt(0); }      // третий снимок снимает самую давнюю отметку
             Show2();
         }
-        Shot Was { get { return picked.Count < 2 ? null : picked.OrderBy(x => x.When).First(); } }
-        Shot Now { get { return picked.Count < 2 ? null : picked.OrderBy(x => x.When).Last(); } }
+        Shot Was { get { return picked.Count < 2 ? baseline.Was : picked.OrderBy(x => x.When).First(); } }
+        Shot Now { get { return picked.Count < 2 ? baseline.Now : picked.OrderBy(x => x.When).Last(); } }
 
         void Show2()
         {
@@ -129,7 +157,7 @@ namespace KdgNetScanner
                 return;
             }
             List<Diff> l = Diff.Find(a, b); Func<Change, int> n = c => l.Count(d => d.Kind == c);
-            sum.Text = "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропало: " + n(Change.Gone) + ", изменилось: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
+            sum.Text = (baseline.Was == null ? "" : Lang.T(Baseline.Title) + "\n") + "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропало: " + n(Change.Gone) + ", изменилось: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
                 (!a.Same(b) ? "\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим." : n(Change.Gone) > 0 ? "\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен." : "") + Diff.Blind(a, b);
             diff.Show(l.Where(x => all.IsChecked == true || x.Kind != Change.Same).ToList());
         }

@@ -34,6 +34,14 @@ namespace System.Drawing
         public void Dispose() { }
     }
     public class Bitmap : IDisposable { public Bitmap(int w, int h) { } public void Dispose() { } }
+    /// <summary>Картинка (план помещения под картой).</summary>
+    public class Image : IDisposable
+    {
+        internal readonly M.Imaging.Bitmap B; public int Width { get { return B.PixelSize.Width; } } public int Height { get { return B.PixelSize.Height; } }
+        Image(M.Imaging.Bitmap b) { B = b; } public void Dispose() { B.Dispose(); }
+        /// <summary>null - это не картинка.</summary>
+        public static Image FromBytes(byte[] data) { try { using (var s = new IO.MemoryStream(data)) return new Image(new M.Imaging.Bitmap(s)); } catch (Exception) { return null; } }
+    }
 
     public class Graphics : IDisposable
     {
@@ -58,6 +66,8 @@ namespace System.Drawing
             g.DrawText(t, new A.Point(x, y));
         }
         public void DrawLine(Pen p, float x, float y, float x2, float y2) { g.DrawLine(p.P, new A.Point(x, y), new A.Point(x2, y2)); }
+        public void DrawImage(Image i, RectangleF r) { g.DrawImage(i.B, R(r)); }
+        public void FillRectangle(SolidBrush b, float x, float y, float w, float h) { g.FillRectangle(b.B, new A.Rect(x, y, Math.Max(0, w), Math.Max(0, h))); }
         public void DrawRectangle(Pen p, float x, float y, float w, float h) { g.DrawRectangle(null, p.P, new A.Rect(x, y, w, h)); }
         public void FillEllipse(SolidBrush b, float x, float y, float w, float h) { g.DrawEllipse(b.B, null, new A.Rect(x, y, w, h)); }
         public void DrawEllipse(Pen p, float x, float y, float w, float h) { g.DrawEllipse(null, p.P, new A.Rect(x, y, w, h)); }

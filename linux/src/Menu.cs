@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -43,18 +44,61 @@ namespace KdgNetScanner
 
         void FillScan(MenuItem go)
         {
-            paceItem = Item(Pace.Go, PaceClick); paceItem.IsEnabled = false; ToolTip.SetTip(paceItem, Pace.About); go.Items.Add(paceItem);      // меню строится раньше кнопки, дальше их сводят PaceLook и смена доступности
-            MenuItem after = Item(Pace.After, () => { set.PaceAfter = !set.PaceAfter; try { set.Save(); } catch (Exception ex) { Say("Настройки не сохранены:\n" + ex.Message); } }); after.ToggleType = MenuItemToggleType.CheckBox; ToolTip.SetTip(after, Pace.AfterAbout); go.SubmenuOpened += (s, e) => { if (e.Source == go) after.IsChecked = set.PaceAfter; }; go.Items.Add(new Separator()); go.Items.Add(after);
-            BuildWatch(go); go.Items.Add(new Separator()); go.Items.Add(Item("Разбудить по MAC...", WakeByMac)); go.Items.Add(new Separator()); go.Items.Add(Item("Настройки...", EditSettings));
+            go.Items.Add(Item("Показать запомненные устройства, которых нет в таблице", ShowMemory));
+            go.Items.Add(new Separator());
+            MenuItem after = AfterItem(), chime = Item("Звук, когда сканирование закончено", () =>
+            {
+                set.Chime = !set.Chime; SaveSettings(); if (set.Chime) Chime();
+            });
+            chime.ToggleType = MenuItemToggleType.CheckBox;
+            go.SubmenuOpened += delegate { after.IsChecked = set.PaceAfter; chime.IsChecked = set.Chime; };
+            go.Items.Add(chime); go.Items.Add(after);
+            BuildUpdate(); BuildWatch(go); go.Items.Add(new Separator()); go.Items.Add(Item("Настройки...", EditSettings));
         }
         void FillFile(MenuItem file) { file.Items.Add(Item("Загрузить имена из файла...", ImportNames)); file.Items.Add(Item("Сохранить список с именами в файл...", SaveCopy)); file.Items.Add(new Separator()); }
+        void ChangeReports(bool allow) { set.CrashAuto = allow; SaveSettings(); }
+
+        void ShowWhy() { new WhyWindow(this) { Recent = Recent }.ShowDialog(this); }
+
+        void CheckSecurity() { new SecurityWindow(this, new SecurityView(devices, () => Recent())).ShowDialog(this); }
+
+        void FillTools(MenuItem tools)
+        {
+            tools.Items.Add(Item(ImportantWatch.Title, ShowWatch));
+            tools.Items.Add(Item(Why.Title, ShowWhy, new KeyGesture(Key.I, KeyModifiers.Control)));
+            tools.Items.Add(Item("Советы по сети...", ShowTips, new KeyGesture(Key.T, KeyModifiers.Control)));
+            tools.Items.Add(Item("Проверка безопасности...", CheckSecurity));
+            tools.Items.Add(Item(Igd.Title, CheckUpnp));
+            tools.Items.Add(new Separator());
+            tools.Items.Add(Item(IpPlan.Title, ShowIpPlan));
+            tools.Items.Add(Item(LocalUI.Title, () => new LocalWindow(this, exchange).ShowDialog(this)));
+            tools.Items.Add(new Separator());
+            tools.Items.Add(Item("Карта сети...", ShowMap, new KeyGesture(Key.M, KeyModifiers.Control)));
+            tools.Items.Add(Item("Порты свича...", async () => { if (await AskSwitch(this)) { ShowMap(); if (map != null) map.Ports(); } }));
+            tools.Items.Add(Item("Сравнить снимки сети", CompareScans, new KeyGesture(Key.D, KeyModifiers.Control)));
+            tools.Items.Add(Item(Baseline.Title, CompareBaseline));
+            tools.Items.Add(new Separator());
+            paceItem = Item(Pace.Go, PaceClick); paceItem.IsEnabled = false; ToolTip.SetTip(paceItem, Pace.About); tools.Items.Add(paceItem);      // меню строится раньше кнопки, дальше их сводят PaceLook и смена доступности
+            var folders = Item("Показать папки", Folders);
+            tools.SubmenuOpened += delegate { folders.Header = dirs.Content; folders.IsEnabled = dirs.IsEnabled; };
+            tools.Items.Add(folders);
+            tools.Items.Add(Item("Разбудить по MAC...", WakeByMac));
+        }
+
         void FillHelp(MenuItem help)
         {
             MenuItem know = Item("Полезно знать", null); know.Items.Add(Item("Что включено в каждый порт свича...", () => new LearnWindow(this, "", "ports").ShowDialog(this))); know.Items.Add(Item("Как проверить кабель, не доставая его из стены...", () => new LearnWindow(this, "", "cable").ShowDialog(this))); help.Items.Add(know);
-            MenuItem all = Item("Показывать подсказки", () => { if (hints.Full) { hints.Quiet = true; state.Text = "Подсказки отключены"; HintsChanged(); } else { hints.Restore(); state.Text = "Все подсказки снова включены"; HintsChanged(); } }); all.ToggleType = MenuItemToggleType.CheckBox; help.SubmenuOpened += (s, e) => { if (e.Source == help) all.IsChecked = hints.Full; }; help.Items.Add(all);
-            help.Items.Add(Item("Определить устройство по MAC...", () => LookupMac(this, ""))); help.Items.Add(Item("Обновить базу производителей (MAC)", UpdateOui)); help.Items.Add(new Separator());
+            MenuItem all = Item("Показывать подсказки", () => { if (hints.Full) { hints.Quiet = true; state.Text = "Подсказки отключены"; HintsChanged(); } else { hints.Restore(); state.Text = "Все подсказки снова включены"; HintsChanged(); } }); all.ToggleType = MenuItemToggleType.CheckBox; help.SubmenuOpened += (s, e) => { if (e.Source == help) all.IsChecked = hints.Full; }; ToolTip.SetTip(all, Lang.T("Снята - программа сама ничего не показывает, или часть подсказок отключена. Щелчок возвращает все")); help.Items.Add(all);
+            help.Items.Add(Item("Определить устройство по MAC...", () => LookupMac(this, ""))); help.Items.Add(Item("Обновить базу производителей (MAC)", UpdateOui)); HelpBase(help); help.Items.Add(new Separator());
             help.Items.Add(Item("Сайт KDG Gold (kdggold.com)", async () => { if (!await Tool.Open(App.Site)) Say("Браузер не открылся. Адрес страницы:\n" + App.Site); }));
-            help.Items.Add(Item("Сообщить об ошибке или пожелании...", async () => await new ReportWindow(this, null).ShowDialog(this))); help.Items.Add(Item("О программе", About));
+            help.Items.Add(Item("Сообщить об ошибке или пожелании...", async () => await new ReportWindow(this, null).ShowDialog(this)));
+            var reports = Item("Отправлять отчёты о сбоях автоматически", () => ChangeReports(!set.CrashAuto));
+            reports.ToggleType = MenuItemToggleType.CheckBox;
+            ToolTip.SetTip(reports, Lang.T("При сбое программа сама отправит описание ошибки и сведения о компьютере, без окна. Без имён устройств, адресов и вашего текста"));
+            help.SubmenuOpened += delegate { reports.IsChecked = set.CrashAuto; };
+            if (App.Feedback != "") help.Items.Add(reports);
+            help.Items.Add(Item("Проверить обновления", CheckUpdates));
+            help.Items.Add(Item("О программе", About));
         }
 
         void LookupMac(Window on, string mac) { new MacWindow(on, mac, memory).ShowDialog(on); }
@@ -66,23 +110,25 @@ namespace KdgNetScanner
             {
                 var p = new StackPanel { Spacing = 4, Width = 400 }; TextBox[] t = values.Select(v => new TextBox { Text = v }).ToArray(); for (int i = 0; i < t.Length; i++) { p.Children.Add(Word(labels[i])); p.Children.Add(t[i]); }
                 if (extra != null) { if (extra.Parent is Panel old) old.Children.Remove(extra); extra.Margin = new Thickness(0, 8, 0, 0); p.Children.Add(extra); } if (err != null) p.Children.Add(new TextBlock { Text = err, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Look.Stop), Margin = new Thickness(0, 8, 0, 0) });
-                if (!await Ask.Box(this, title, p, "OK", "Отмена", t[0])) return null; values = t.Select(x => (x.Text ?? "").Trim()).ToArray(); err = check(values); if (err == null) return values;
+                Control content = t.Length < 8 ? p : new ScrollViewer { Content = p, MaxHeight = Math.Min(500, Math.Max(220, Bounds.Height - 150)) };
+                if (!await Ask.Box(this, title, content, "OK", "Отмена", t[0])) return null; values = t.Select(x => (x.Text ?? "").Trim()).ToArray(); err = check(values); if (err == null) return values;
             }
         }
 
         async void WakeByMac()
         {
             string[] v = await Fields("Разбудить по MAC", new[] { "MAC устройства:" }, new[] { "" }, x => Net.ParseMac(x[0]) == null ? "MAC: 12 знаков, например 3C-7C-3F-00-11-22" : null); if (v == null) return;
-            byte[] mac = Net.ParseMac(v[0]); List<string> to = Net.Wake(mac); state.Text = to.Count == 0 ? "Пакет WoL не отправлен: нет подключения к сети" : "Пакет WoL для " + Macs.Show(BitConverter.ToString(mac)) + " отправлен: " + string.Join(", ", to);
+            StartWake(WakeCheck.ByMac(memory, Net.ParseMac(v[0])));
         }
 
         static bool InRange(string s, int a, int b, out int n) { return int.TryParse(s, out n) && n >= a && n <= b; }
         async void EditSettings()
         {
             if (scanner != null) { state.Text = "Настройки можно менять, когда сканирование закончится"; return; } var names = new CheckBox { Content = "Узнавать имена устройств (DNS, NetBIOS, mDNS)", IsChecked = set.ResolveNames }; int th = 0, dt = 0, tr = 0, pt = 0, po = 0; List<int> ports;
-            string[] v = await Fields("Настройки сканирования", new[] { "Порты:", "Адресов одновременно (1-64):", "Подробности одновременно (1-32):", "Проходов поиска (1-5):", "Ждать ping, мс:", "Ждать порт, мс:" }, new[] { set.Ports, "" + set.HostThreads, "" + set.DetailThreads, "" + set.Tries, "" + set.PingTimeout, "" + set.PortTimeout },
+            string[] v = await Fields("Настройки сканирования", new[] { "Порты:", "Адресов одновременно (1-64):", "Подробности одновременно (1-32):", "Проходов поиска (1-5):", "Ждать ping, мс:", "Ждать порт, мс:", "Общая папка базы для своих ПК:" }, new[] { set.Ports, "" + set.HostThreads, "" + set.DetailThreads, "" + set.Tries, "" + set.PingTimeout, "" + set.PortTimeout, set.BaseDir },
                 x => !Settings.TryPorts(x[0], out ports) ? "Порты: числа от 1 до 65535 через запятую" : !InRange(x[1], 1, 64, out th) ? "Адресов одновременно: от 1 до 64" : !InRange(x[2], 1, 32, out dt) ? "Подробности одновременно: от 1 до 32" : !InRange(x[3], 1, 5, out tr) ? "Проходов поиска: от 1 до 5" : !InRange(x[4], 200, 10000, out pt) ? "Ждать ping: от 200 до 10000 мс" : !InRange(x[5], 200, 10000, out po) ? "Ждать порт: от 200 до 10000 мс" : null, names);
             if (v == null) return; Settings.TryPorts(v[0], out ports); set.Ports = string.Join(", ", ports); set.HostThreads = th; set.DetailThreads = dt; set.Tries = tr; set.PingTimeout = pt; set.PortTimeout = po; set.ResolveNames = names.IsChecked == true;
+            set.BaseDir = v[6].Trim('"'); SyncBase();
             try { set.Save(); state.Text = "Настройки сохранены"; } catch (Exception ex) { Say("Настройки не сохранены:\n" + ex.Message); }
         }
 
@@ -106,7 +152,7 @@ namespace KdgNetScanner
         {
             if (scanner != null) { state.Text = "Загрузить имена можно, когда сканирование закончится"; return; } IReadOnlyList<IStorageFile> f = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = Lang.T("Загрузить имена из файла..."), FileTypeFilter = new[] { Xml } }); if (f.Count == 0) return;
             string path = PathOf(f[0]); List<Device> l; if (path == null) { Say("Открыть можно только файл из обычной папки."); return; } try { l = Store.Load(path); } catch (Exception ex) { Say("Файл не читается:\n" + ex.Message); return; }
-            int added, named; Store.Merge(memory, l, out added, out named); SaveList(); Base.Own(memory); Kind.Refresh(); Rebuild(); if (map != null) map.Fresh();
+            int added, named; Store.Merge(memory, l, out added, out named); SaveList(); SyncBase();
             state.Text = "Загружено в память: добавлено устройств " + added + ", обновлено имён " + named;
         }
         async void SaveCopy()
@@ -117,7 +163,7 @@ namespace KdgNetScanner
 
         void About()
         {
-            Say(App.Title + " " + App.Version + " для Linux\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nДанные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE) или отправляете нам сообщение. Поиск по MAC открывает браузер и передаёт только начало адреса.\n\nСписок устройств и имён:\n" + Store.FileName +
+            Say(App.Title + " " + App.Version + " для Linux\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nЕсли вы не согласились помогать общей базе, сведения об устройствах вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.\nЕсли вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши \"да\" и \"нет\" о моделях из неё.\n" + (KdgNetScanner.Near.Enabled ? Lang.T("Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.") + " " : "") + Lang.T("Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.") + " " + Lang.T("Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.") + "\n\nСписок устройств и имён:\n" + Store.FileName +
                 "\n\nБаза производителей (IEEE): от " + Dates.Day(Oui.Date) + ", записей " + Oui.Count + ".\nОткрытые базы признаков от " + Dates.Day(Library.Date) + ": Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).");
         }
     }

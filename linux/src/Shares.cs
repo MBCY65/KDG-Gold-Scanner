@@ -86,18 +86,23 @@ namespace KdgNetScanner
             var l = new List<string>(); string ip = d.IpText;
             foreach (int p in new[] { 5001, 443, 80, 5000, 8080 }) if (d.Ports.Contains(p)) l.Add((p == 5001 || p == 443 ? "https://" : "http://") + ip + (p == 443 || p == 80 ? "" : ":" + p)); return l;
         }
-        /// <summary>Enter и двойной щелчок: папка, страница устройства или его общие папки.</summary>
+        async void Remote(Device d)
+        {
+            if (!await Tool.Open("rdp://" + d.IpText)) Say("Не удалось открыть RDP. Проверьте, установлен ли клиент удалённого рабочего стола.");
+        }
         void OpenIt()
         {
             if (table.Current == null || tabs.Current >= TabBlue) return; var f = table.Current as Folder; if (f != null) { OpenShare(f.Of, f.Share); return; } Device d = table.Current; List<string> w = Pages(d);
-            if (w.Count > 0 && !(d.NeedLogin && d.Ports.Contains(445))) OpenWeb(w[0]); else if (d.Ports.Contains(445)) OpenShare(d, ""); else state.Text = d.IpText + ": нечего открыть (нет веб-страницы, общих папок и RDP)";
+            if (w.Count > 0 && !(d.NeedLogin && d.Ports.Contains(445))) OpenWeb(w[0]); else if (d.Ports.Contains(445)) OpenShare(d, ""); else if (d.Ports.Contains(3389)) Remote(d); else state.Text = d.IpText + ": нечего открыть (нет веб-страницы, общих папок и RDP)";
         }
-        void OpenMenu(ItemsControl m, Device row)
+        void OpenMenu(ItemsControl m, Device row, List<Device> selected)
         {
             Device d = Own(row); var f = row as Folder; if (f != null) { m.Items.Add(Item("Открыть папку " + f.Share.Replace("_", "__"), () => OpenShare(d, f.Share))); m.Items.Add(new Separator()); }
-            List<string> w = Pages(d); if (w.Count > 0) { var web = Item("Открыть в браузере", null); foreach (string u in w) { string x = u; web.Items.Add(Item(x, () => OpenWeb(x))); } m.Items.Add(web); }
-            if (!d.Ports.Contains(445)) return; var s = Item("Общие папки", null); var read = Item("Показать папки", () => ReadShares(new[] { d })); read.IsEnabled = dirs.IsEnabled && d.Online; s.Items.Add(read); s.Items.Add(Item("Открыть в файловом менеджере", () => OpenShare(d, "")));
-            if (d.Shares.Count > 0) s.Items.Add(new Separator()); foreach (string q in d.Shares) { string x = q; s.Items.Add(Item(d.ShareName(x).Replace("_", "__"), () => OpenShare(d, x))); } m.Items.Add(s);
+            List<string> w = Pages(d); if (w.Count == 0) { w.Add("http://" + d.IpText); w.Add("https://" + d.IpText); }
+            { var web = Item("Открыть в браузере", null); foreach (string u in w) { string x = u; web.Items.Add(Item(x, () => OpenWeb(x))); } m.Items.Add(web); }
+            var s = Item("Общие папки", null); var read = Item("Показать папки", () => ReadShares(selected)); read.IsEnabled = dirs.IsEnabled && selected.Any(x => x.Online && x.Ports.Contains(445)); s.Items.Add(read); s.Items.Add(Item("Открыть в файловом менеджере", () => OpenShare(d, "")));
+            if (d.Shares.Count > 0) s.Items.Add(new Separator()); foreach (string q in d.Shares) { string x = q; s.Items.Add(Item(d.ShareName(x).Replace("_", "__"), () => OpenShare(d, x))); }
+            s.Items.Add(new Separator()); s.Items.Add(Item("Диск C: (администратор, C$)", () => OpenShare(d, "C$"))); m.Items.Add(s);
         }
     }
 }

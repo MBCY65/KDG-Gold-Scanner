@@ -91,11 +91,63 @@ namespace KdgNetScanner
         readonly TextBlock cardHead = new TextBlock { FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Classes = { Words.Raw } }; readonly Grid cardRows = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(9, 2, 18, 8) }; readonly ScrollViewer cardView = new ScrollViewer();
         object cardKey; string cardSays = ""; int cardTab; bool cardShut; double cardHigh = 210;
 
+        readonly WrapPanel sections = new WrapPanel();
+        readonly TextBlock cardStatus = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0) };
+        Button rename, editInventory;
+        readonly CheckBox star = new CheckBox { Content = ImportantWatch.Star, Margin = new Thickness(4, 0, 12, 0) };
+        readonly ComboBox markBox = new ComboBox { MinWidth = 144, ItemsSource = Inventory.Marks.Select(Lang.T).ToArray() };
+        bool fillingMark;
+
+        async void EditInventory()
+        {
+            if (cardKey is not Device d) return;
+            var values = await Fields("Инвентарь", Inventory.Prompts(), Inventory.Form(d), Inventory.Check);
+            if (values == null) return;
+            Inventory.Apply(memory, d, values);
+            SaveList(); Rebuild();
+        }
+
+        void SetMark(IEnumerable<Device> selected, DeviceMark mark)
+        {
+            foreach (Device d in Inventory.Related(memory, selected)) d.Mark = mark;
+            SaveList(); Rebuild();
+        }
+        int section;
+
         Control BuildCard(Control body)
         {
             DockPanel.SetDock(usbHead, Dock.Top); usbPanel.Children.Add(usbHead); usbPanel.Children.Add(usb.Framed());
-            Button shut = Act("Закрыть", () => { cardShut = true; HideCard(); }); shut.Name = "cardClose"; var top = new DockPanel { Margin = new Thickness(9, 3, 5, 3) }; DockPanel.SetDock(shut, Dock.Right); top.Children.Add(shut); top.Children.Add(cardHead); DockPanel.SetDock(top, Dock.Top);
-            cardView.Content = cardRows; cardBox.Child = new DockPanel { Children = { top, cardView } }; cardBox.IsVisible = false; Grid.SetRow(cardLine, 1); Grid.SetRow(cardBox, 2); split.Children.Add(body); split.Children.Add(cardLine); split.Children.Add(cardBox);
+            Button shut = Act("Закрыть", () => { cardShut = true; HideCard(); }); shut.Name = "cardClose"; var top = new DockPanel { Margin = new Thickness(9, 3, 5, 3) }; DockPanel.SetDock(shut, Dock.Right); top.Children.Add(shut);
+            takeLocal = Act(LocalUI.Own, TakeLocal);
+            DockPanel.SetDock(takeLocal, Dock.Right);
+            top.Children.Add(takeLocal);
+            rename = Act("Изменить название...", () => { if (cardKey is Device d) Edit(this, d); });
+            DockPanel.SetDock(rename, Dock.Right); top.Children.Add(rename);
+            DockPanel.SetDock(cardStatus, Dock.Right); top.Children.Add(cardStatus);
+            foreach (string title in Story.Sections)
+            {
+                int index = sections.Children.Count;
+                var button = Act(title, () => {
+                    section = index;
+                    FillCard(cardKey); cardView.Offset = new Vector(0, 0);
+                });
+                button.Margin = new Thickness(1);
+                sections.Children.Add(button);
+            }
+            editInventory = Act("Изменить инвентарь...", EditInventory);
+            star.Click += delegate { if (cardKey is Device d) ToggleImportant(new List<Device> { d }); };
+            sections.Children.Add(star);
+            sections.Children.Add(editInventory);
+            sections.Children.Add(Word("Метка"));
+            sections.Children.Add(markBox);
+            markBox.SelectionChanged += delegate
+            {
+                if (!fillingMark && cardKey is Device d && markBox.SelectedIndex >= 0)
+                    SetMark(new[] { d }, (DeviceMark)markBox.SelectedIndex);
+            };
+            DockPanel.SetDock(sections, Dock.Top);
+            top.Children.Add(cardHead); DockPanel.SetDock(top, Dock.Top);
+            cardView.Content = cardRows; cardBox.Child = new DockPanel { Children = { top, sections, cardView } }; cardBox.IsVisible = false; Grid.SetRow(cardLine, 1); Grid.SetRow(cardBox, 2); split.Children.Add(body); split.Children.Add(cardLine); split.Children.Add(cardBox);
             table.Links = blue.Links = netSheet.Links = true;
             table.Linked += (d, link) => { if (!(d is Folder)) OpenCard(d, link); }; blue.Linked += (x, link) => OpenCard(x, link); netSheet.Linked += (x, link) => OpenCard(x, link); usb.Linked += (x, link) => OpenCard(x, link);
             table.Followed = blue.Followed = netSheet.Followed = usb.Followed = () => cardBox.IsVisible; return split;
@@ -104,9 +156,9 @@ namespace KdgNetScanner
         void OpenCard(object key, bool link)
         {
             if (cardShut && !link) return; cardShut = false; cardTab = tabs.Current; FillCard(key); if (cardBox.IsVisible) return;
-            cardBox.IsVisible = cardLine.IsVisible = true; split.RowDefinitions[1].Height = new GridLength(5); split.RowDefinitions[2].Height = new GridLength(Math.Min(cardHigh, Math.Max(120, split.Bounds.Height / 2)));
+            cardBox.IsVisible = cardLine.IsVisible = true; ScheduleFit(); split.RowDefinitions[1].Height = new GridLength(5); split.RowDefinitions[2].Height = new GridLength(Math.Min(cardHigh, Math.Max(120, split.Bounds.Height / 2)));
         }
-        void HideCard() { if (cardBox.IsVisible) cardHigh = split.RowDefinitions[2].ActualHeight; cardBox.IsVisible = cardLine.IsVisible = false; split.RowDefinitions[1].Height = split.RowDefinitions[2].Height = new GridLength(0); cardKey = null; cardSays = ""; }
+        void HideCard() { if (cardBox.IsVisible) { cardHigh = split.RowDefinitions[2].ActualHeight; ScheduleFit(); } cardBox.IsVisible = cardLine.IsVisible = false; split.RowDefinitions[1].Height = split.RowDefinitions[2].Height = new GridLength(0); cardKey = null; cardSays = ""; }
         /// <summary>Вкладка сменилась: карточка другой таблицы не нужна.</summary>
         void TurnCard() { if (cardKey != null && (cardKey is Device ? tabs.Current >= TabBlue : tabs.Current != cardTab)) HideCard(); }
         /// <summary>После сканирования сведения новые, а устройство могло уйти из списка.</summary>
@@ -116,13 +168,35 @@ namespace KdgNetScanner
         void FillCard(object key)
         {
             Device d = key as Device; BtItem b = key as BtItem; Bss w = key as Bss; UsbItem u = key as UsbItem; bool other = !ReferenceEquals(key, cardKey); cardKey = key;
-            List<string[]> l = (d != null ? Story.Of(d) : b != null ? Story.Of(b) : w != null ? Story.Of(w) : Story.Of(u)).Rows;
-            string name = d != null ? (d.CustomName != "" ? d.CustomName + ", " : d.HostName != "" ? d.HostName + ", " : "") + d.IpText : b != null ? b.Name == "" ? Lang.T("(без имени)") : b.Name : w != null ? w.Cell(0) : u.NameText; name = Story.Plain(name);
-            string says = name + "\n" + string.Join("\n", l.Select(r => r[0] + "\t" + r[1])); if (says == cardSays) return; cardSays = says; cardHead.Text = Words.Turned(name);      // выделенный человеком текст без нужды не сбиваем
+            takeLocal.IsVisible = d != null && d.Received != null;
+            if (other) section = 0;
+            sections.IsVisible = cardStatus.IsVisible = rename.IsVisible = d != null;
+            List<string[]> l;
+            Story page = null;
+            if (d != null)
+            {
+                var pages = Story.Pages(d, Recent(), nets.SelectedItem as Adapter, warnings.Rules);
+                page = pages[section];
+                l = page.Rows;
+                editInventory.IsVisible = section == 3;
+                fillingMark = true;
+                star.IsChecked = d.Important;
+                markBox.SelectedIndex = (int)d.Mark;
+                fillingMark = false;
+                cardStatus.Text = Story.State(d) + "    " + d.IpText;
+                int count = pages[1].Issues;
+                ((Button)sections.Children[1]).Content = Lang.T(Story.Sections[1]) + (count > 0 ? " (" + count + ")" : "");
+                for (int i = 0; i < Story.Sections.Length; i++) sections.Children[i].IsEnabled = section != i;
+            }
+            else l = (b != null ? Story.Of(b) : w != null ? Story.Of(w) : Story.Of(u)).Rows;
+            string name = d != null ? Story.Name(d) : b != null ? b.Name == "" ? Lang.T("(без имени)") : b.Name : w != null ? w.Cell(0) : u.NameText; name = Story.Plain(name);
+            if (d != null && name == "") name = Lang.T("(без имени)");
+            string says = name + "\n" + string.Join("\n", l.Select(r => (page != null && page.Faded.Contains(r) ? "1" : "0") + r[0] + "\t" + r[1])); if (says == cardSays) return; cardSays = says; cardHead.Text = Words.Turned(name);      // выделенный человеком текст без нужды не сбиваем
             cardRows.Children.Clear(); cardRows.RowDefinitions.Clear(); int n = 0; var line = new SolidColorBrush(Look.Dark ? Look.Line : Color.FromRgb(224, 224, 224));
             foreach (string[] r in l)
             {
                 cardRows.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); var a = new TextBlock { Classes = { Words.Raw }, Text = Words.Turned(r[0]), Margin = new Thickness(0, 3, 18, 3) }; var v = new SelectableTextBlock { Classes = { Words.Raw }, Text = r[1], TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3) };
+                if (page != null && page.Faded.Contains(r)) a.Foreground = v.Foreground = new SolidColorBrush(Look.Muted);
                 if (!Lang.Right(r[1])) { v.FlowDirection = FlowDirection.LeftToRight; if (Lang.Rtl) v.TextAlignment = TextAlignment.Right; }      // адреса и коды и в иврите читаются слева направо
                 var rule = new Border { BorderBrush = line, BorderThickness = new Thickness(0, 0, 0, 1) }; Grid.SetColumnSpan(rule, 2); foreach (Control x in new Control[] { rule, a, v }) { Grid.SetRow(x, n); cardRows.Children.Add(x); } Grid.SetColumn(v, 1); n++;
             }

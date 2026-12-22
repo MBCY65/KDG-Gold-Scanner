@@ -24,11 +24,11 @@ namespace KdgNetScanner
         static Dictionary<string, Entry> last = new Dictionary<string, Entry>(); static DateTime read;
 
         /// <summary>Таблица ядра, не чаще пяти раз в секунду: её одновременно спрашивают десятки потоков.</summary>
-        public static Entry Of(uint ip, string card)
+        public static Entry Of(uint ip, string card, bool fresh = false)      // fresh - перечитать таблицу ядра, а не взять из памяти
         {
             lock (gate)
             {
-                if (DateTime.UtcNow - read > TimeSpan.FromMilliseconds(200)) { last = Read(); read = DateTime.UtcNow; }
+                if (fresh || DateTime.UtcNow - read > TimeSpan.FromMilliseconds(200)) { last = Read(); read = DateTime.UtcNow; }
                 Entry e; return last.TryGetValue(ip + card, out e) ? e : null;
             }
         }
@@ -88,9 +88,36 @@ namespace KdgNetScanner
         }
     }
 
+    partial class WhyProbe
+    {
+        static bool? LinuxDhcp(string card)
+        {
+            // В аргументы nmcli передаём только проверенное имя интерфейса и UUID профиля.
+            if (!System.Text.RegularExpressions.Regex.IsMatch(card, @"^[a-zA-Z0-9_.-]+$")) return null;
+            Guid id;
+            if (!Guid.TryParse(Tool.Run("nmcli", "-g GENERAL.CON-UUID device show " + card, 900).Trim(), out id)) return null;
+            string mode = Tool.Run("nmcli", "-g ipv4.method connection show uuid " + id, 900).Trim();
+            if (mode == "auto") return true;
+            if (mode == "manual") return false;
+            return null;
+        }
+
+        static bool LinuxProxy()
+        {
+            foreach (string key in new[] { "http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY" })
+                if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(key))) return true;
+            string mode = Tool.Run("gsettings", "get org.gnome.system.proxy mode", 900).Trim();
+            if (mode == "'manual'" || mode == "'auto'") return true;
+            string dir = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+            if (string.IsNullOrEmpty(dir) || !Path.IsPathRooted(dir)) dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+            string kde = Path.Combine(dir, "kioslaverc");
+            return File.Exists(kde) && File.ReadLines(kde).Any(s => System.Text.RegularExpressions.Regex.IsMatch(s, @"^ProxyType\s*=\s*[1-4]\s*$"));
+        }
+    }
+
     public partial class Scanner
     {
-        static string Arp(uint ip, Adapter by)
+        internal static string Arp(uint ip, Adapter by)
         {
             uint local = by.Ip; if (ip == local) return Own(local, by.Name);
             try { using (var u = new UdpClient(new IPEndPoint(Net.ToAddress(local), 0))) u.Send(new byte[1], 1, new IPEndPoint(Net.ToAddress(ip), 9)); }
@@ -103,7 +130,7 @@ namespace KdgNetScanner
                 if (e.Mac == "") continue;
                 if (e.State == "REACHABLE" || e.State == "PERMANENT" || e.State == "NOARP") return e.Mac;
                 // Запись старая: ядро перепроверяет её несколько секунд. Ответ на ping решает сразу
-                if (!asked) { asked = true; if (PingOnce(ip, 700) >= 0) return e.Mac; }
+                if (!asked) { asked = true; if (PingOnce(ip, 700) >= 0) { Neighbors.Entry f = Neighbors.Of(ip, card, true); return f != null && f.Mac != "" ? f.Mac : null; } }      // после ответа читаем запись заново: она могла смениться
             }
             return null;
         }
@@ -178,8 +205,19 @@ namespace KdgNetScanner
             foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
             {
                 string d = "/sys/class/net/" + ni.Name + "/"; if (!Directory.Exists(d + "device") || File1(d + "operstate") != "up") continue;
-                var n = new Nic { Name = ni.Name, Model = Model(d), Wired = !Net.OnAir(ni), Speed = Num(d + "speed"), Packets = Num(d + "statistics/rx_packets"), Errors = Num(d + "statistics/rx_errors") };
-                if (n.Wired) { n.Half = n.Speed > 0 && File1(d + "duplex") == "half"; Limits(n, Tool.Run("ethtool", ni.Name, 3000)); }
+                var n = new Nic { Name = ni.Name, Mac = BitConverter.ToString(ni.GetPhysicalAddress().GetAddressBytes()), Model = Model(d), Wired = !Net.OnAir(ni), Speed = Num(d + "speed"), Packets = Num(d + "statistics/rx_packets"), Errors = Num(d + "statistics/rx_errors") };
+                if (n.Wired)
+                {
+                    string duplex = File1(d + "duplex");
+                    n.Half = duplex == "half";
+                    n.Full = duplex == "full";
+                    Limits(n, Tool.Run("ethtool", ni.Name, 3000));
+                }
+                else if (n.Speed <= 0)
+                {
+                    var wifi = Air.Linked(ni.Name);
+                    if (wifi != null) n.Speed = wifi.Down > 0 ? wifi.Down : wifi.Up;
+                }
                 var p = ni.GetIPProperties(); var u = p.UnicastAddresses.FirstOrDefault(x => x.Address.AddressFamily == AddressFamily.InterNetwork); if (u != null) { n.Ip = Net.ToUint(u.Address); n.Mask = Net.ToUint(u.IPv4Mask); }
                 var g = p.GatewayAddresses.FirstOrDefault(x => x.Address.AddressFamily == AddressFamily.InterNetwork && !x.Address.Equals(IPAddress.Any)); if (g != null) n.Gateway = Net.ToUint(g.Address);
                 l.Add(n);
@@ -193,8 +231,8 @@ namespace KdgNetScanner
         /// <summary>Предел карты и ручная скорость из вывода ethtool.</summary>
         static void Limits(Nic n, string text)
         {
-            var m = System.Text.RegularExpressions.Regex.Match(text, @"Supported link modes:(.*?)Supported pause", System.Text.RegularExpressions.RegexOptions.Singleline);
-            foreach (System.Text.RegularExpressions.Match x in System.Text.RegularExpressions.Regex.Matches(m.Groups[1].Value, @"(\d+)base")) n.Can = Math.Max(n.Can, long.Parse(x.Groups[1].Value));
+            n.Can = SpeedWhy.Supported(text, out n.PeerCan);
+            if (n.Can < n.Speed) n.Can = 0;
             n.Forced = System.Text.RegularExpressions.Regex.IsMatch(text, @"Auto-negotiation: off") && n.Can > 0;
         }
     }

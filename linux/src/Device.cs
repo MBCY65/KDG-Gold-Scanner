@@ -36,16 +36,18 @@ namespace KdgNetScanner
         readonly Device d; readonly TextBlock head = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.Bold }, sub = new TextBlock { TextWrapping = TextWrapping.Wrap }; readonly SelectableTextBlock more = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap };
         readonly ClueSheet list = new ClueSheet(); readonly Button again, yes; readonly Func<Device, Action<HostResult>, Scanner> probe; Scanner sc;
 
-        public CaseWindow(Window on, Device dev, Func<Device, Action<HostResult>, Scanner> deep, Func<Window, Device, Task> answer) : base(on, "Расследование: " + dev.IpText + (dev.CustomName == "" ? "" : ", " + dev.CustomName), 920, 520)
+        public CaseWindow(Window on, Device dev, Func<Device, Action<HostResult>, Scanner> deep, Func<Window, Device, Task> answer, Action<Window, string> lookup) : base(on, "Расследование: " + dev.IpText + (dev.CustomName == "" ? "" : ", " + dev.CustomName), 920, 520)
         {
-            d = dev; probe = deep; again = Act("Проверить ещё раз", Run); yes = Act("", async () => { await answer(this, d); Fill(); }); var keys = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0), Children = { again, yes, Act("Копировать", async () => { if (Clipboard != null) await Clipboard.SetTextAsync(Words.Each(Story())); }), Act("Закрыть", Close) } };
+            d = dev; probe = deep; again = Act("Проверить ещё раз", Run); yes = Act("", async () => { await answer(this, d); Fill(); }); var keys = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0), Children = { again, yes, Act("Определить по MAC...", () => lookup(this, Macs.Show(d.Mac))), Act("Копировать", async () => { if (Clipboard != null) await Clipboard.SetTextAsync(Words.Each(Story())); }), Act("Закрыть", Close) } };
+            keys.Children[2].IsEnabled = d.Mac != "";
+            foreach (Control key in keys.Children) key.Margin = new Thickness(0, 0, 6, 2);
             var dock = new DockPanel { Margin = new Thickness(12) }; var top = new StackPanel { Spacing = 2, Margin = new Thickness(0, 0, 0, 8), Children = { head, sub } }; DockPanel.SetDock(top, Dock.Top); DockPanel.SetDock(keys, Dock.Bottom); var low = new ScrollViewer { MaxHeight = 130, Content = more, Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(low, Dock.Bottom);
             dock.Children.Add(top); dock.Children.Add(keys); dock.Children.Add(low); dock.Children.Add(list.Framed()); Content = dock; Fill(); Opened += delegate { Run(); }; Closed += delegate { if (sc != null) sc.Stop(); };
         }
         void Fill()
         {
             var c = new Case(d); string known = Kind.FromBase(d, c.Guess), say = known == "" ? c.Guess : known; yes.Content = MainWindow.YesText(d);
-            head.Text = say == "" ? "Что это, определить не удалось" : Kind.Up(say) + (c.Level == "" ? "" : " - " + c.Level); sub.Text = (d.Online ? "" : "Сейчас не в сети, показано то, что узнали раньше. ") + "MAC: " + (d.Mac == "" ? "не виден" : d.Mac);
+            head.Text = say == "" ? "Что это, определить не удалось" : Kind.Up(say) + (c.Level == "" ? "" : " - " + c.Level); sub.Text = (d.Online ? "" : "Сейчас не в сети, показано то, что узнали раньше. ") + "MAC: " + (d.Mac == "" ? "не виден" : Macs.Show(d.Mac));
             list.Of = c; list.Show(c.Clues); more.Text = Kind.Hint(d);
         }
         string Story() { return head.Text + "\n" + sub.Text + "\n\n" + string.Join("\n", new Case(d).Clues.Select(x => x.From + ": " + x.Text + (x.Means == "" ? "" : " -> " + x.Means))); }
@@ -97,40 +99,47 @@ namespace KdgNetScanner
     {
         public static string YesText(Device d) { return d.Answered ? "Изменить ответ, что это..." : d.Guess == "" ? "Указать, что это..." : "Да, это оно..."; }
         Device One { get { return tabs.Current < TabBlue && table.Picked.Count == 1 ? Own(table.Picked.First()) : null; } }
-        static void See(Device d) { d.Online = d.Checked = true; d.Missed = 0; d.LastSeen = DateTime.Now; d.Visits = Visits.Add(d.Visits, d.LastSeen); }
+        void See(Device d, bool pass = true)
+        {
+            d.LastNetwork = NetworkData.Id(nets.SelectedItem as Adapter);
+            d.Online = d.Checked = true; d.Missed = 0; d.LastSeen = DateTime.Now; d.Visits = Visits.Add(d.Visits, d.LastSeen); if (pass) KdgNetScanner.Near.Seen(d);
+        }
         void SaveList()
         {
-            try { Store.SaveMain(memory); } catch (Exception ex) { Say("Список устройств не сохранён:\n" + Store.FileName + "\n\n" + ex.Message); }
-            var known = new HashSet<Device>(memory); if (devices.RemoveAll(d => !known.Contains(d)) > 0) Rebuild();      // удалены в другой копии программы: иначе правка такой строки никуда бы не записалась
+            try { Store.SaveMain(memory); exchange?.Publish(); } catch (Exception ex) { Say("Список устройств не сохранён:\n" + Store.FileName + "\n\n" + ex.Message); }
+            var known = new HashSet<Device>(memory); if (devices.RemoveAll(d => !known.Contains(d)) > 0) { dropped = true; whole = false; Rebuild(); }      // удалены в другой копии программы: иначе правка такой строки никуда бы не записалась
         }
 
         /// <summary>Всё, что может назвать человека или его технику: эти слова убираются из описания сбоя.</summary>
         List<string> Names()
         {
-            var l = new List<string> { set.SshUser, set.BaseDir, airChosen }; foreach (Device d in devices.Concat(memory)) { l.AddRange(new[] { d.HostName, d.HostName.Split('.')[0], d.CustomName, d.Comment, d.Place, d.BlueName, d.Says, d.Web, d.Dhcp, d.Dhcp.Split(',')[0] }); l.AddRange(d.Shares); }
+            var l = new List<string> { set.SshUser, set.BaseDir, airChosen }; foreach (Device d in devices.Concat(memory)) { l.AddRange(new[] { d.HostName, d.HostName.Split('.')[0], d.CustomName, d.Comment, d.Place, d.Subnet, d.Via, d.BlueName, d.Says, d.Web, d.Dhcp, d.Dhcp.Split(',')[0] }); l.AddRange(Inventory.Values(d)); l.AddRange(d.Shares); }
             if (air != null) l.AddRange(air.Select(b => b.Ssid)); l.AddRange(lastBlue.Select(b => b.Name)); foreach (Switch s in switches) { l.Add(s.Name); l.AddRange(s.Ports.SelectMany(p => new[] { p.Label, p.Neighbor })); } return l;
         }
 
-        async void Investigate()
+        void Investigate() => Investigate(One);
+        async void Investigate(Device d)
         {
-            Device d = One; if (d == null || scanner != null) return; Kind.Refresh();
-            await new CaseWindow(this, d, Deeper, Answer).ShowDialog(this);
+            if (d == null || scanner != null) return; Kind.Refresh();
+            await new CaseWindow(this, d, Deeper, Answer, LookupMac).ShowDialog(this);
         }
         Scanner Deeper(Device d, Action<HostResult> then)
         {
-            var sc = new Scanner(set); uint ip = d.Ip; string mac = d.Mac; int at = turn;
+            var sc = new Scanner(set) { Plan = plan }; uint ip = d.Ip; string mac = d.Mac; int at = turn;
             new Thread(() =>
             {
                 HostResult r = null; try { r = sc.Investigate(ip); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                 // Пока проверяли, адрес мог перейти к другому устройству: чужие признаки не приписываем
-                Ui(() => { if (at != turn) r = null; if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d); SaveList(); Rebuild(); } then(r); });
+                Ui(() => { if (at != turn) r = null; if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d, false); SaveList(); Rebuild(); } then(r); });      // глубокая проверка - не проход: принадлежность сети не меняет
             }) { IsBackground = true, Name = "case" }.Start(); return sc;
         }
-        async Task Answer(Window on, Device d)
+        Task Answer(Window on, Device d) => Answer(on, d, null);
+        async Task Answer(Window on, Device d, string[] was)
         {
+            string tag = KdgNetScanner.Near.TagFor(d);      // сеть, где начали исправлять: пока человек печатает, компьютер может перейти в другую
             var f = new AnswerWindow(on, d, memory); await f.ShowDialog(on); if (!f.Saved) return;
             foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { if (f.Cleared) { x.What = x.Brand = x.Model = ""; continue; } x.What = f.What; x.Brand = f.Brand; x.Model = f.Model; x.CustomName = f.Mine; }
-            d.IsNew = false; SaveList(); Base.Own(memory); Rebuild(); if (map != null) map.Fresh();
+            d.IsNew = false; SaveList(); SyncBase(); await OfferShare(on, d, was, tag);
         }
 
         /// <summary>Команда в окне терминала. Всё передаётся отдельными словами, в строку оболочки ничего не вставляется.</summary>
@@ -164,12 +173,31 @@ namespace KdgNetScanner
         {
             List<Device> t = Chosen(); if (t.Count == 0 || scanner != null) return;
             if (!await Ask.Sure(this, "Удалить из списка: " + (t.Count == 1 ? t[0].IpText + " " + t[0].CustomName : t.Count + " устройств") + "?\nИмя и комментарий пропадут. Если устройство в сети, следующее сканирование найдёт его снова.")) return;
-            foreach (Device d in t) { devices.Remove(d); memory.Remove(d); } SaveList(); Rebuild(); Base.Own(memory);
+            foreach (Device d in t) { devices.Remove(d); memory.Remove(d); } whole = false; dropped = true; SaveList(); SyncBase();
         }
         void Again() { if (scanner != null) return; List<uint> l = Chosen().Where(d => d.Ip != 0).Select(d => d.Ip).Distinct().ToList(); if (l.Count > 0) Run(l, l); }
         async void Put(string s) { if (s != "" && Clipboard != null) { await Clipboard.SetTextAsync(s); state.Text = "Скопировано"; } }
 
         /// <summary>Видимые строки в файл: CSV для таблиц или страница HTML.</summary>
+        async void SavePdf()
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions {
+                Title = Lang.T(NetworkReport.Title), SuggestedFileName = Lang.T("Сеть") + " " + Dates.File(DateTime.Now) + ".pdf",
+                DefaultExtension = "pdf", ShowOverwritePrompt = true,
+                FileTypeChoices = new[] { new FilePickerFileType("PDF") { Patterns = new[] { "*.pdf" } } }
+            });
+            if (file == null) return;
+            if (!file.Path.IsAbsoluteUri || !file.Path.IsFile) { Say("Сохранить можно только в обычную папку."); return; }
+            try
+            {
+                var report = new NetworkReport(nets.SelectedItem as Adapter, set.Compact, table.Shown.ToArray(),
+                    table.Rows.Where(d => d is not Folder).ToList(), table.ScreenText, Recent(), warnings.Rules, dropped ? null : completed);
+                report.Save(file.Path.LocalPath);
+                state.Text = "Сохранено: " + file.Path.LocalPath;
+            }
+            catch (Exception ex) { Say("Файл не сохранён:\n" + ex.Message); }
+        }
+
         async void SaveTable()
         {
             IStorageFile f = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = Lang.T("Экспорт в CSV или HTML..."), SuggestedFileName = Lang.T("Сеть " + Dates.File(DateTime.Now) + ".csv"), DefaultExtension = "csv", ShowOverwritePrompt = true, FileTypeChoices = new[] { new FilePickerFileType("CSV") { Patterns = new[] { "*.csv" } }, new FilePickerFileType("HTML") { Patterns = new[] { "*.html" } } } }); if (f == null) return; string path = f.Path.IsAbsoluteUri && f.Path.IsFile ? f.Path.LocalPath : null;
@@ -183,19 +211,35 @@ namespace KdgNetScanner
         }
         void FillMenu(ItemsControl m)
         {
-            m.Items.Clear(); List<Device> l = Chosen(); if (l.Count == 0) { m.Items.Add(new MenuItem { Header = "Выберите устройство в таблице", IsEnabled = false }); return; } Device d = l[0]; bool free = scanner == null;
-            if (l.Count == 1)
+            m.Items.Clear(); List<Device> l = Chosen(); if (l.Count == 0) { m.Items.Add(new MenuItem { Header = "Выберите устройство в таблице", IsEnabled = false }); return; }
+            Device row = table.Current != null && table.Picked.Contains(table.Current) ? table.Current : table.Picked.First();
+            Device d = Own(row); bool free = scanner == null;
+            if (l.Count == 1 && d.Doubt) AddYesNo(m, d);
+            if (l.Count == 1 && row is not Folder) m.Items.Add(Item("Всё об этом устройстве", () => OpenCard(d, true)));
+            MenuItem inv = Item("Расследовать: что это?", () => Investigate(d), new KeyGesture(Key.F3)); inv.IsEnabled = free; m.Items.Add(inv); m.Items.Add(Item(YesText(d), async () => await Answer(this, d), new KeyGesture(Key.F4))); m.Items.Add(new Separator());
+            OpenMenu(m, row, l); if (d.Ports.Contains(22)) m.Items.Add(Item("Вход по SSH...", () => Ssh(d)));
+            m.Items.Add(Item("Удалённый рабочий стол (RDP)", () => Remote(d)));
+            m.Items.Add(Item("Ping без остановки", () => Terminal("ping", d.IpText))); m.Items.Add(Item("Трассировка", () => Terminal("tracepath", "-n", d.IpText))); m.Items.Add(new Separator());
+            if (d.Mac != "") m.Items.Add(Item("Определить по MAC...", () => LookupMac(this, Macs.Show(d.Mac)))); if (l.Any(x => !x.Remote && x.Mac != "")) m.Items.Add(Item(l.Count > 1 ? "Разбудить выбранные (WoL)" : "Разбудить (WoL)", Wake)); MenuItem re = Item("Проверить ещё раз", Again); re.IsEnabled = free; m.Items.Add(re);
+            m.Items.Add(Item("Когда появлялось в сети...", () => Say(Visits.Text(d))));
+            m.Items.Add(Item("Моё название, место и комментарий...", () => Edit(this, d), new KeyGesture(Key.F2)));
+            var marks = Item("Метка", null);
+            foreach (DeviceMark mark in Enum.GetValues(typeof(DeviceMark)))
             {
-                m.Items.Add(Item("Всё об этом устройстве", () => OpenCard(d, true)));
-                MenuItem inv = Item("Расследовать: что это?", Investigate, new KeyGesture(Key.F3)); inv.IsEnabled = free; m.Items.Add(inv); m.Items.Add(Item(YesText(d), async () => await Answer(this, d), new KeyGesture(Key.F4))); m.Items.Add(new Separator());
-                OpenMenu(m, table.Picked.First()); if (d.Ports.Contains(22)) m.Items.Add(Item("Вход по SSH...", () => Ssh(d)));
-                m.Items.Add(Item("Ping без остановки", () => Terminal("ping", d.IpText))); m.Items.Add(Item("Трассировка", () => Terminal("tracepath", "-n", d.IpText))); m.Items.Add(new Separator());
+                var choice = Item(Inventory.Marks[(int)mark], () => SetMark(l, mark));
+                choice.ToggleType = Avalonia.Controls.MenuItemToggleType.Radio;
+                choice.IsChecked = l.All(x => x.Mark == mark);
+                marks.Items.Add(choice);
             }
-            if (l.Count == 1 && d.Mac != "") m.Items.Add(Item("Определить по MAC...", () => LookupMac(this, Macs.Show(d.Mac)))); if (l.Any(x => x.Mac != "")) m.Items.Add(Item("Разбудить (WoL)", Wake)); MenuItem re = Item("Проверить ещё раз", Again); re.IsEnabled = free; m.Items.Add(re);
-            if (l.Count == 1) { m.Items.Add(Item("Когда появлялось в сети...", () => Say(Visits.Text(d)))); m.Items.Add(Item("Моё название, место и комментарий...", EditName, new KeyGesture(Key.F2))); } else m.Items.Add(Item("Место для выбранных...", Place));
-            MenuItem copy = Item("Копировать", null); if (l.Count == 1) { copy.Items.Add(Item("IP: " + d.IpText, () => Put(d.IpText))); if (d.Mac != "") foreach (string form in Macs.Forms(d.Mac)) { string x = form; copy.Items.Add(Item("MAC: " + x, () => Put(x))); } if (d.HostName != "") copy.Items.Add(Item("Имя: " + d.HostName.Replace("_", "__"), () => Put(d.HostName))); }
+            m.Items.Add(marks);
+            var importantItem = Item(ImportantWatch.Star, () => ToggleImportant(l));
+            importantItem.ToggleType = MenuItemToggleType.CheckBox;
+            importantItem.IsChecked = l.All(x => x.Important);
+            m.Items.Add(importantItem);
+            if (l.Count > 1) m.Items.Add(Item("Место для выбранных...", Place));
+            MenuItem copy = Item("Копировать", null); copy.Items.Add(Item("IP: " + d.IpText, () => Put(d.IpText))); if (d.Mac != "") foreach (string form in Macs.Forms(d.Mac)) { string x = form; copy.Items.Add(Item("MAC: " + x, () => Put(x))); } if (d.HostName != "") copy.Items.Add(Item("Имя: " + d.HostName.Replace("_", "__"), () => Put(d.HostName)));
             copy.Items.Add(Item("Строки целиком", CopyRows, new KeyGesture(Key.C, KeyModifiers.Control))); m.Items.Add(copy); MenuItem del = Item("Удалить из списка", Delete, new KeyGesture(Key.Delete)); del.IsEnabled = free; m.Items.Add(new Separator()); m.Items.Add(del);
         }
-        void CopyRows() { Copy(d => string.Join("\t", table.Shown.Select(c => Table.Cell(d, c)))); }
+        void CopyRows() { Copy(d => string.Join("\t", table.Shown.Select(c => table.ScreenText(d, c)))); }
     }
 }

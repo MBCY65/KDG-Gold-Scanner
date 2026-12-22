@@ -1,7 +1,7 @@
 ﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
 // Author and project lead: Dmitry Kalinichenko
 // SPDX-License-Identifier: Apache-2.0
-// Окно "Сообщить об ошибке или пожелании" для Linux. Человек видит всё, что уйдёт, и отправляет сам. Отправка и очистка от личного - в общем Feedback.cs.
+// Окно "Сообщить об ошибке или пожелании" для Linux. Автоматические отчёты о сбоях включаются по желанию. Отправка и очистка от личного - в общем Feedback.cs.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -31,12 +31,26 @@ namespace KdgNetScanner
 
         static readonly HashSet<string> told = new HashSet<string>(); static bool open;
         /// <summary>Сбой в окне: программа работает дальше и предлагает сообщить. Об одном и том же сбое - один раз за запуск.</summary>
-        public static void Watch(Window main)
+        public static void Watch(Window main, Func<bool> auto, Action<bool> change)
         {
             Dispatcher.UIThread.UnhandledException += (s, e) =>
             {
                 string t = Describe(e.Exception); Console.Error.WriteLine(t); e.Handled = true; if (open || !told.Add(t)) return; open = true;
-                Dispatcher.UIThread.Post(async () => { try { await new ReportWindow(main, t).ShowDialog(main); } catch (InvalidOperationException) { } finally { open = false; } });
+                Dispatcher.UIThread.Post(async () =>
+                {
+                    try
+                    {
+                        if (auto() && App.Feedback != "")
+                        {
+                            string details = About(main.RenderScaling) + "\n\n" + t;
+                            string body = Body("crash", "", "", details, Array.Empty<KeyValuePair<string, byte[]>>());
+                            await System.Threading.Tasks.Task.Run(() => Send(App.Feedback, body));
+                        }
+                        else await new ReportWindow(main, t, change).ShowDialog(main);
+                    }
+                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                    finally { open = false; }
+                });
             };
         }
     }
@@ -99,12 +113,18 @@ namespace KdgNetScanner
         readonly CheckBox add = new CheckBox { Content = "Приложить сведения о программе. Лишнее здесь можно стереть:", IsChecked = true }; readonly TextBlock ask = new TextBlock { TextWrapping = TextWrapping.Wrap }, state = new TextBlock { TextWrapping = TextWrapping.Wrap, MinHeight = 34 };
         readonly Button send, copy, close, file, snap; readonly StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 }; readonly List<Photo> pics = new List<Photo>(); readonly string crash; readonly Window main; bool busy, done;
 
-        public ReportWindow(Window on, string crashed) : base(on, crashed == null ? "Обратная связь" : App.Title + ": произошла ошибка", 640, 100)
+        public ReportWindow(Window on, string crashed, Action<bool> change = null) : base(on, crashed == null ? "Обратная связь" : App.Title + ": произошла ошибка", 640, 100)
         {
             main = on; crash = crashed ?? ""; Height = double.NaN; SizeToContent = SizeToContent.Height; CanResize = false;
             send = Act("Отправить", Send); copy = Act("Скопировать", async () => { if (Clipboard == null) return; await Clipboard.SetTextAsync(App.Title + " " + App.Version + "\n\n" + ((text.Text ?? "").Trim() + (add.IsChecked == true ? "\n\n---\n" + info.Text : "")).Trim()); state.Text = "Скопировано."; }); close = Act("Закрыть", Close); file = Act("Добавить картинку...", Pick); snap = Act("Снять окно сканера", Snap);
             var box = new StackPanel { Margin = new Thickness(16, 12), Spacing = 8 }; if (crash == "") box.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Children = { bug, wish } });
             box.Children.Add(ask); box.Children.Add(text); box.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { file, snap, new TextBlock { Text = "или вставьте снимок: Ctrl+V", VerticalAlignment = VerticalAlignment.Center } } }); box.Children.Add(row); box.Children.Add(add); box.Children.Add(info);
+            if (change != null)
+            {
+                var always = new CheckBox { Content = "Дальше отправлять отчёты о сбоях автоматически, без этого окна" };
+                box.Children.Add(always);
+                Closed += delegate { if (done && always.IsChecked == true) change(true); };
+            }
             box.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = "Ваша почта, если нужен ответ:", VerticalAlignment = VerticalAlignment.Center }, mail } }); box.Children.Add(state); box.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { send, copy, close } }); Content = box;
             info.Text = Words.Each(Feedback.About(on.RenderScaling)) + (crash == "" ? "" : "\n\n" + crash); bug.IsCheckedChanged += delegate { Prompt(); }; text.TextChanged += delegate { Ready(); }; add.IsCheckedChanged += delegate { Ready(); };
             Closing += (s, e) => { if (busy) e.Cancel = true; }; Closed += delegate { row.Children.Clear(); foreach (Photo p in pics) p.Dispose(); }; AddHandler(KeyDownEvent, (s, e) => { if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control && !busy && !done) Paste(); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);

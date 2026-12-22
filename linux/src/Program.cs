@@ -17,7 +17,7 @@ namespace KdgNetScanner
         [STAThread]
         static int Main(string[] args)
         {
-            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); try { Lang.Use(Settings.Load().Lang); } catch (Exception) { Lang.Use(""); }      // до первого окна
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); try { Settings settings = Settings.Load(); People.Off = !settings.BaseOn; Lang.Use(settings.Lang); } catch (Exception) { Lang.Use(""); }      // до первого окна
             if (args.Length > 0 && args[0] == "/scan") return Console_(args);
             if (args.Length > 0 && args[0] == "/shares") return Smb.Child(args);
             if (args.Length > 0 && args[0] == "/wifi") return Wifi_();
@@ -44,13 +44,14 @@ namespace KdgNetScanner
             if (to < from || to - from > 4095) { Console.Error.WriteLine("Use a range of up to 4096 addresses"); return 1; }
             Out(a + " " + Net.ToText(from) + " - " + Net.ToText(to));
             var ips = new List<uint>(); for (uint i = 0; i <= to - from; i++) ips.Add(from + i);
-            var done = new ManualResetEvent(false); var l = new List<HostResult>(); var sc = new Scanner(Settings.Load()); Kind.Refresh(); var w = System.Diagnostics.Stopwatch.StartNew();
+            var done = new ManualResetEvent(false); var l = new List<HostResult>(); var settings = Settings.Load(); var sc = new Scanner(settings) { Plan = ScanPlan.ForRange(ips, a, Net.Adapters(), null, settings) }; Kind.Refresh(); var w = System.Diagnostics.Stopwatch.StartNew();
             sc.Detailed += r => { lock (l) l.Add(r); }; sc.Finished += s => done.Set(); sc.Start(ips); done.WaitOne();
             bool air; long mine = Pace.Mine(a.Ip, out air);
             foreach (HostResult r in l.OrderBy(x => x.Ip))
             {
                 var d = new Device { Ip = r.Ip, Mac = r.Mac, HostName = r.HostName ?? "", Says = r.Says, Services = r.Services, Ports = r.Ports ?? new List<int>(), TvPorts = r.TvPorts, Lag = r.Lag, Web = r.Web, Ttl = r.Ttl, AppleHint = r.AppleHint, Online = true };
-                Out(string.Join(" | ", d.IpText, d.Mac, d.HostName, Kind.Guess(d), Oui.Find(d.Mac), r.Ping + " ms", r.Ip == a.Ip ? mine > 0 ? Advice.Rate(mine) : "" : Pace.Tell(Pace.Measure(r.Ip, () => false), mine, air || Kind.Link(d) == "Wi-Fi"), string.Join(",", d.Ports)));
+                sc.Plan.Mark(d, a);
+                Out(string.Join(" | ", d.IpText, d.Mac, d.HostName, Kind.Guess(d), Oui.Find(d.Mac), (d.Says ?? "").Replace("|", "/"), r.Ping + " ms", d.Remote || !a.Contains(r.Ip) ? "" : r.Ip == a.Ip ? mine > 0 ? Advice.Rate(mine) : "" : SpeedWhy.PingCell(Pace.Limited(Pace.Measure(r.Ip, () => false), mine)), string.Join(",", d.Ports)));
             }
             Out("devices " + l.Count + ", seconds " + (int)w.Elapsed.TotalSeconds); return 0;
         }

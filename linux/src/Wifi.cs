@@ -93,14 +93,14 @@ namespace KdgNetScanner
         static bool Lost(Bss b, long start) { return b.Rssi > -75 && b.Heard < start; }
 
         /// <summary>К какой точке подключён этот компьютер и насколько хорошо её слышит; null - не по Wi-Fi.</summary>
-        public static WifiLink Linked(string card = "")
+        public static WifiLink Linked(string card = "", bool frequency = false)
         {
             try
             {
                 using (var k = new Kernel())
                     foreach (int c in Cards(k).Where(x => card == "" || x.Value == card).Select(x => x.Key))
                     {
-                        Bss on; Heard(k, c, out on); if (on == null) continue; var w = new WifiLink { Ssid = on.Ssid, Mac = on.Mac, NoDbm = on.NoDbm, Rssi = on.Rssi, Quality = on.NoDbm ? on.Quality : Percent(on.Rssi) };
+                        Bss on; Heard(k, c, out on); if (on == null) continue; var w = new WifiLink { Ssid = on.Ssid, Mac = on.Mac, Mhz = frequency ? on.Mhz : 0, NoDbm = on.NoDbm, Rssi = on.Rssi, Quality = on.NoDbm ? on.Quality : Percent(on.Rssi) };
                         foreach (var m in k.List(17, c))
                         {
                             byte[] a, nest, v; if (!m.TryGetValue(6, out a) || Mac(a) != on.Mac || !m.TryGetValue(21, out nest)) continue; Dictionary<int, byte[]> d = Kernel.Parse(nest, 0, nest.Length);

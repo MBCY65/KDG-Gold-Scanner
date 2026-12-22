@@ -94,9 +94,9 @@ namespace KdgNetScanner
         /// <summary>Окно подключения. true - порты прочитаны.</summary>
         async System.Threading.Tasks.Task<bool> AskSwitch(Window over)
         {
-            List<SwitchKey> keys = SwitchKey.Parse(set.Switches); Adapter a = Here1; List<Device> gear = devices.Where(d => d.Online && d.Ip != 0 && NetMap.Class(d) == "Сетевое оборудование").OrderBy(d => d.Ip).ToList();
+            List<SwitchKey> keys = SwitchKey.Parse(set.Switches); Adapter a = Here1; List<Device> gear = devices.Where(d => !d.Remote && d.Online && d.Ip != 0 && NetMap.Class(d) == "Сетевое оборудование").OrderBy(d => d.Ip).ToList();
             List<Device> near = gear.Where(d => a == null || d.Ip != a.Gateway).OrderBy(d => Kind.Guess(d).Contains("точка") || d.What == "Точка Wi-Fi" ? 1 : 0).ThenBy(d => d.Ip).ToList();
-            var f = new SwitchWindow(over, near, keys, gear) { Wake = devices.Where(d => d.Online && d.Ip != 0).Select(d => d.Ip).ToArray() }; await f.ShowDialog<bool?>(over);
+            var f = new SwitchWindow(over, near, keys, gear) { Wake = devices.Where(d => !d.Remote && d.Online && d.Ip != 0).Select(d => d.Ip).ToArray() }; await f.ShowDialog<bool?>(over);
             if (f.Forget != 0) { keys.RemoveAll(x => x.Ip == f.Forget); switches.RemoveAll(x => x.Ip == f.Forget); KeepKeys(keys); FillPorts(); return false; }
             if (f.Result == null) return false;
             // Прежнее слово убираем, только когда новое уже зашифровано
@@ -112,7 +112,7 @@ namespace KdgNetScanner
         /// <summary>Для советов годятся только свежие данные: за четверть часа кабель могли переткнуть. На карте остаются и прежние, там написано время чтения.</summary>
         List<Switch> Recent() { return switches.Where(x => DateTime.Now - x.When < TimeSpan.FromMinutes(15)).ToList(); }
         /// <summary>Запомненные свичи, которые сейчас видны под своим MAC. Слово уходит только им: в чужой сети по этому адресу может оказаться другое устройство.</summary>
-        List<SwitchKey> Near() { return SwitchKey.Parse(set.Switches).Where(x => x.Mac != "" && SwitchKey.Near(x.Ip) && devices.Any(d => d.Online && d.Ip == x.Ip && d.Mac == x.Mac)).ToList(); }
+        List<SwitchKey> Near() { return SwitchKey.Parse(set.Switches).Where(x => x.Mac != "" && SwitchKey.Near(x.Ip) && devices.Any(d => !d.Remote && d.Online && d.Ip == x.Ip && d.Mac == x.Mac)).ToList(); }
 
         /// <summary>Не из главного потока. Возвращает прочитанные, в silent - адреса не ответивших.</summary>
         List<Switch> ReadAll(List<SwitchKey> l, Func<bool> stop, List<string> silent)
@@ -127,7 +127,7 @@ namespace KdgNetScanner
         /// <summary>После сканирования: ушедшие свичи забываем, запомненные читаем заново.</summary>
         void ReadSwitches(Action then)
         {
-            switches = switches.Where(s => devices.Any(d => d.Online && d.Ip == s.Ip && (s.Mac == "" || d.Mac == s.Mac))).ToList(); FillPorts(); List<SwitchKey> l = Near(); if (l.Count == 0) { then(); return; } int at = turn;
+            switches = switches.Where(s => devices.Any(d => !d.Remote && d.Online && d.Ip == s.Ip && (s.Mac == "" || d.Mac == s.Mac))).ToList(); FillPorts(); List<SwitchKey> l = Near(); if (l.Count == 0) { then(); return; } int at = turn;
             new Thread(() =>
             {
                 var silent = new List<string>(); ReadAll(l, () => at != turn, silent);
