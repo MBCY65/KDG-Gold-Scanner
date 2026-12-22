@@ -26,7 +26,7 @@ namespace KdgNetScanner
         const string Key = "<RSAKeyValue><Modulus>w0xEUVACnSq/RTVCn9vvcdtzxSzgkJqa1JmWrl3tpA1gNyUbtJHzXT1uMAL46VVNpq0NMTTwfUowo4cV3YGwLqLgmZdOs7NgCdXUKi9n72suJBDM211FERrA5ImFTaiksJha9AF5D5MtYeY4G4311mUER9LRV4PIC2uyqzmnSxNFgSxAHgpzkDFKmf7OjEe1E4TYR9E3LUckTM5FFNGnsNOGnZG6Q3xBQXD7Im83BZ29Hak1o+dFB2AGuMdJLZdcT2a9Sssj68MwsHeLNnKgKcr9HXBW+SuR8LanlXCOYf40VD1vfW8qJdiAF4Qio9Ql0PNHvJ9c2HL5ElCxLy0RkCYdr1AqQDb09VStlS0vucjpEC6MSrcgfNu56XoB4ZDtxI9d9VXYwqAYM11luB+bzCQEHj1DIa0NM/ePYOCyqxKsrB46EFJioBslARlwm1DZlSziGn7lgliKsAgLTNqPYE8Um7UV7ZsL8RMrv7+C5dD0O0cBN042UQei3LaPXY+d</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
         const int MaxBytes = 8 * 1024 * 1024, MaxDevices = 200000;
 
-        class Entry { public string What, Brand, Model, Oui; public int[] Ports; public string[] Can; public int Votes; public bool Mute;      // Mute - люди её отвергли, но спор не кончен: сама ответом не бывает, только мешает назвать похожую
+        class Entry { public string What, Brand, Model, Oui; public int[] Ports; public string[] Can; public int Votes; public bool Mute, Ask;      // Mute - люди её отвергли, но спор не кончен: сама ответом не бывает, только мешает назвать похожую
             public string[] Row { get { return new[] { What, Brand, Model, Oui, string.Join(",", Ports.Select(x => x.ToString()).ToArray()), string.Join(",", Can) }; } } }
         class Data { public DateTime Date, Next; public bool Ordinary; public long Serial; public string Sig = "";      // Next - когда ждать следующего обычного выпуска
             public Dictionary<string, List<Entry>> ByOui = new Dictionary<string, List<Entry>>(); public int Count;
@@ -89,8 +89,9 @@ namespace KdgNetScanner
             if (x.Root.Name != "people" || (string)x.Root.Attribute("version") != "1" || !long.TryParse((string)x.Root.Attribute("serial") ?? "", out b.Serial)
                 || !DateTime.TryParseExact((string)x.Root.Attribute("date") ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out b.Date)) throw new InvalidDataException("не тот файл");
             DateTime day; b.Ordinary = DateTime.TryParseExact((string)x.Root.Attribute("issued") ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day); if (b.Ordinary) b.Date = day;
+            Updates.Take(x.Root);      // извещение о новой версии едет вместе с базой
             if (!DateTime.TryParseExact((string)x.Root.Attribute("next") ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out b.Next) || b.Next <= b.Date) b.Next = b.Date.AddDays(14);
-            foreach (XElement e in x.Root.Elements().Where(z => z.Name == "device" || z.Name == "alt" || z.Name == "mute").Take(MaxDevices))
+            foreach (XElement e in x.Root.Elements().Where(z => z.Name == "device" || z.Name == "alt" || z.Name == "mute" || z.Name == "ask").Take(MaxDevices))
             {
                 var d = new Entry { What = Get(e, "what"), Brand = Get(e, "brand"), Model = Get(e, "model"), Oui = Get(e, "oui").ToUpperInvariant() };
                 if (!Base.Kinds.Contains(d.What) || d.Brand == "" || d.Model == "" || d.Oui.Length != 6 || !d.Oui.All(Uri.IsHexDigit)) continue;      // без начала MAC не с чем сравнивать
@@ -99,7 +100,7 @@ namespace KdgNetScanner
                 d.Can = Get(e, "can").Split(',').Where(c => c.StartsWith("_")).ToArray();
                 bool alt = e.Name == "alt"; var to = alt ? b.Alts : b.ByOui;
                 List<Entry> l; if (!to.TryGetValue(d.Oui, out l)) to[d.Oui] = l = new List<Entry>();
-                l.Add(d); d.Mute = e.Name == "mute"; if (!alt && !d.Mute) b.Count++;
+                l.Add(d); d.Mute = e.Name == "mute"; d.Ask = e.Name == "ask"; if (!alt && !d.Mute && !d.Ask) b.Count++;      // ask - вопрос: названо одной-четырьмя сетями, ещё не подтверждено
             }
             return b;
         }
@@ -213,7 +214,7 @@ namespace KdgNetScanner
         static void Checked(bool helper, DateTime next) { Write(n => { if (helper) n.New = DateTime.UtcNow; else { n.Old = DateTime.UtcNow; n.Next = DateTime.SpecifyKind(next, DateTimeKind.Utc); } }); }
         /// <summary>База отключена в настройках (ShareUrl="off"): ни загрузки, ни подсказок из неё.</summary>
         public static bool Off { get { return off; } set { if (off == value) return; off = value; Library.Forget(); } }
-        static bool off;
+        static volatile bool off;
         /// <summary>Пора за базой: помощнику раз в сутки, остальным - когда вышел следующий обычный выпуск (его выкладывают утром).</summary>
         public static bool Due(bool helper) { Data d = All; return d.Serial <= 0 || (helper ? d.Ordinary || !Within(Memo.New, 24) : Late && !Within(Memo.Old, 6)); }
         static bool Late { get { return DateTime.UtcNow >= Memo.Next.AddHours(6); } }      // срок обычного выпуска прошёл или неизвестен: помощник о нём не знает
@@ -229,6 +230,7 @@ namespace KdgNetScanner
 
         static byte[] Fetch(string url, int max, string pass)
         {
+            if (Off || !Settings.MayFetch()) throw new OperationCanceledException();
             var q = (HttpWebRequest)WebRequest.Create(url); q.Proxy = WebRequest.GetSystemWebProxy();
             q.Timeout = q.ReadWriteTimeout = 60000; q.UserAgent = "KDG"; q.AllowAutoRedirect = false; if (pass != "") q.Headers["X-KDG-Pass"] = pass;
             using (var a = (HttpWebResponse)q.GetResponse())
@@ -251,24 +253,30 @@ namespace KdgNetScanner
             List<Entry> l; if (!All.ByOui.TryGetValue(BitConverter.ToString(mac, 0, 3).Replace("-", ""), out l)) return null;
             var open = new HashSet<int>(d.Ports.Concat(d.TvPorts));
             var fit = new List<Entry>(); int top = 0;
-            foreach (Entry e in l)
+            foreach (bool asks in new[] { false, true })      // вопрос - только когда не подошла ни одна подтверждённая запись: один ответ одной сети не глушит факт
+            {
+            if (fit.Count > 0) break;
+            foreach (Entry e in l.Where(z => z.Ask == asks))
             {
                 if (Denied(d, e.Brand, e.Model)) continue;
                 bool ports = e.Ports.All(open.Contains), can = e.Can.Length > 0 && e.Can.All(d.Services.Contains) && ports;
                 int score = can ? 2 : ports && e.Ports.Length >= 2 && e.Can.Length == 0 ? 1 : 0;
                 if (score > 0) { fit.Add(e); top = Math.Max(top, score); }
             }
+            }
             // подходят разные модели (хоть уверенно, хоть слабо) - не называем никакую
             if (fit.Count == 0 || fit.Any(e => e.Mute) || fit.Select(e => Name(e.Brand, e.Model)).Distinct().Count() > 1) return null;
             Entry x = fit[0];
             string kind = x.What.Length > 1 && char.IsLower(x.What[1]) ? char.ToLowerInvariant(x.What[0]) + x.What.Substring(1) : x.What;
-            return new Hit { Kind = kind, Brand = x.Brand, Model = x.Model, From = "общая база", Source = Source, Weak = top < 2, Row = x.Row };
+            return new Hit { Kind = kind, Brand = x.Brand, Model = x.Model, From = "общая база", Source = Source, Weak = top < 2 || x.Ask, Row = x.Row };
         }
 
         static string Name(string brand, string model) { return Base.Norm(brand) + "|" + Base.Norm(model); }
+        public static string Same(string brand, string model) { return Name(brand, model); }
+        public static string Pass { get { return Memo.Pass; } }
         /// <summary>Одна и та же модель, хоть и записана по-разному: "QE55" и "QE-55". Так же считает сборщик базы.</summary>
         public static bool Same(string[] row, string brand, string model) { return Name(row[1], row[2]) == Name(brand, model); }
-        static bool Denied(Device d, string brand, string model) { return d.Not != "" && d.Not.Split(',').Contains(Name(brand, model)); }
+        public static bool Denied(Device d, string brand, string model) { return d.Not != "" && d.Not.Split(',').Contains(Name(brand, model)); }
         /// <summary>Человек сказал "нет, это не она": у этого устройства больше не показываем.</summary>
         public static string Deny(string not, string brand, string model) { string n = Name(brand, model); return not.Split(',').Contains(n) ? not : not == "" ? n : not + "," + n; }
 
@@ -278,9 +286,9 @@ namespace KdgNetScanner
             byte[] mac = Off ? null : Net.ParseMac(d.Mac); if (mac == null || Kind.IsRandom(d.Mac) || Kind.IsVirtual(d.Mac)) return new List<string[]>();
             string oui = BitConverter.ToString(mac, 0, 3).Replace("-", ""); Data b = All; List<Entry> x, y; var open = new HashSet<int>(d.Ports.Concat(d.TvPorts));
             b.ByOui.TryGetValue(oui, out x); b.Alts.TryGetValue(oui, out y);
-            return (x ?? new List<Entry>()).Concat(y ?? new List<Entry>()).Where(e => !e.Mute && !Denied(d, e.Brand, e.Model))
-                .OrderByDescending(e => e.Can.All(d.Services.Contains) && e.Ports.All(open.Contains)).ThenByDescending(e => e.Votes)
-                .GroupBy(e => Name(e.Brand, e.Model)).Select(g => g.First().Row).Take(max).ToList();
+            return Near.Rows(d).Concat((x ?? new List<Entry>()).Concat(y ?? new List<Entry>()).Where(e => !e.Mute && !Denied(d, e.Brand, e.Model))      // сначала названное в этой же сети
+                .OrderByDescending(e => e.Can.All(d.Services.Contains) && e.Ports.All(open.Contains)).ThenByDescending(e => e.Votes).Select(e => e.Row))
+                .GroupBy(r => Name(r[1], r[2])).Select(g => g.First()).Take(max).ToList();
         }
     }
 }

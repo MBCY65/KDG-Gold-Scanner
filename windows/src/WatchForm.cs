@@ -22,9 +22,10 @@ namespace KdgNetScanner
         readonly ToolStripMenuItem watchItem = new ToolStripMenuItem("Следить за сетью и сообщать о новых устройствах") { ToolTipText = Lang.T("Каждые 5 минут сканер смотрит, кто в сети. О новом устройстве сообщит уведомлением Windows. Если свернуть окно, сканер уйдёт к часам и продолжит следить.") };
         readonly System.Windows.Forms.Timer watchTimer = new System.Windows.Forms.Timer { Interval = 5000 };
         Hints hints; Hints Tips { get { return hints ?? (hints = new Hints(set, SaveSettings)); } }
-        readonly Panel warnRow = new Panel { Dock = DockStyle.Top, Visible = false, Name = "warn" }; string warnKey = ""; bool warnSet;
+        readonly Panel warnRow = new Panel { Dock = DockStyle.Top, Visible = false, Name = "warn" }; string warnKey = "";
         readonly FlowLayoutPanel warnSide = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, Margin = Padding.Empty };
-        readonly CheckBox warnOne = new CheckBox { Text = Hints.This, AutoSize = true, Name = "warnOne" }, warnAll = new CheckBox { Text = Hints.All, AutoSize = true, Name = "warnAll" };
+        readonly Button details = new Button { Text = "Подробнее", AutoSize = true, FlatStyle = FlatStyle.Flat };
+        readonly Button moreWarnings = new Button { AutoSize = true, FlatStyle = FlatStyle.Flat };
         readonly Label warnBar = new Label { Dock = DockStyle.Fill, AutoEllipsis = true, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand };
         Clash clash = new Clash();
         readonly Dictionary<uint, List<string>> dhcpBy = new Dictionary<uint, List<string>>();      // ответы по каждому подключению этого ПК
@@ -38,21 +39,133 @@ namespace KdgNetScanner
         void SetupWatch()
         {
             watchItem.Click += delegate { set.Watch = !set.Watch; Watch(); SaveSettings(); };
-            watchTimer.Tick += delegate { if (set.Watch && DateTime.Now >= watchNext) WatchNow(); };
-            warnRow.Height = (int)(26 * k); foreach (CheckBox c in new[] { warnOne, warnAll }) c.Margin = new Padding((int)(8 * k), (int)(4 * k), 0, 0);
-            var shut = new Label { Text = "\u2715", AutoSize = true, Cursor = Cursors.Hand, AccessibleName = "Закрыть", AccessibleRole = AccessibleRole.PushButton, Margin = new Padding((int)(10 * k), (int)(5 * k), (int)(8 * k), 0) }; shut.Click += delegate { warnRow.Visible = false; };
-            warnSide.Controls.AddRange(new Control[] { warnOne, warnAll, shut }); warnRow.Controls.Add(warnBar); warnRow.Controls.Add(warnSide);
-            warnOne.CheckedChanged += delegate { if (!warnSet) return; Tips.Mute(warnKey, true); warnRow.Visible = false; HintsChanged(); lbStatus.Text = "Эта подсказка отключена. " + Hints.Back; };
-            warnAll.CheckedChanged += delegate { if (!warnSet) return; Tips.Quiet = true; warnRow.Visible = false; HintsChanged(); lbStatus.Text = "Подсказки отключены. " + Hints.Back; };
+            watchTimer.Tick += delegate
+            {
+                if (set.Watch && DateTime.Now >= watchNext) WatchNow();
+                important.Tick(set, memory, cbNet.SelectedItem as Adapter, plan, Ui, Silent);
+            };
+            warnRow.Height = (int)(38 * k);
+            details.FlatAppearance.BorderSize = moreWarnings.FlatAppearance.BorderSize = 0;
+            details.Click += delegate { WarningDetails(); };
+            moreWarnings.Click += delegate { ShowTips(); };
+            var shut = new Label { Text = "\u2715", AutoSize = true, Cursor = Cursors.Hand, AccessibleName = "Закрыть", AccessibleRole = AccessibleRole.PushButton, Margin = new Padding((int)(10 * k), (int)(5 * k), (int)(8 * k), 0) }; shut.Click += delegate { warnings.Dismiss(warned, Tips); warnRow.Visible = false; };
+            warnSide.Controls.AddRange(new Control[] { details, moreWarnings, shut });
+            warnRow.Controls.Add(warnBar); warnRow.Controls.Add(warnSide);
             warnBar.Padding = new Padding((int)(6 * k), 0, 0, 0);
-            warnBar.Click += delegate { ShowTips(); };
-            Resize += delegate { if (WindowState == FormWindowState.Minimized) { if (set.Watch && tray != null) Hide(); } else wasMax = WindowState == FormWindowState.Maximized; };
+            warnBar.Click += delegate { WarningDetails(); };
+            shotPane.BaselineChanged += RefreshWarnings;
+            Resize += delegate { if (WindowState == FormWindowState.Minimized) { if (tray != null) Hide(); } else wasMax = WindowState == FormWindowState.Maximized; };
         }
 
-        void Watch()
+        void ShowWatch()
         {
-            watchItem.Checked = set.Watch; watchTimer.Enabled = set.Watch;
-            if (!set.Watch) { DropTray(); watchNext = DateTime.MaxValue; return; }
+            using (var f = new Form { Text = ImportantWatch.Title, Icon = Icon, Font = Font, ShowInTaskbar = false,
+                StartPosition = FormStartPosition.CenterParent, ClientSize = new Size((int)(760*k), (int)(520*k)), MinimumSize = new Size(520, 390) })
+            {
+                var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 9, Padding = new Padding(10) };
+                layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                for (int i = 0; i < 9; i++) layout.RowStyles.Add(i == 5 || i == 7 ? new RowStyle(SizeType.Percent, 50) : new RowStyle(SizeType.AutoSize));
+                var discover = new CheckBox { Text = ImportantWatch.Discover, Checked = set.Watch, AutoSize = true };
+                var enable = new CheckBox { Text = ImportantWatch.Enable, Checked = set.WatchImportant, AutoSize = true };
+                var reply = new CheckBox { Text = "Отклик", Checked = set.WatchReply, AutoSize = true };
+                var ports = new CheckBox { Text = ImportantWatch.Services, Checked = set.WatchPorts, AutoSize = true };
+                var seconds = new NumericUpDown { Minimum = 10, Maximum = 3600, Value = set.WatchSeconds, Width = (int)(78*k) };
+                var minutes = new NumericUpDown { Minimum = 1, Maximum = 1440, Value = set.WatchMinutes, Width = (int)(78*k) };
+                var devicesList = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true, IntegralHeight = false };
+                var journal = new ListBox { Dock = DockStyle.Fill, HorizontalScrollbar = true, IntegralHeight = false };
+                var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
+                var cancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, AutoSize = true };
+                var options = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
+                options.Controls.AddRange(new Control[] { reply, ports });
+                var timing = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
+                timing.Controls.AddRange(new Control[] { new Label { Text = ImportantWatch.Frequency, AutoSize = true }, seconds,
+                    new Label { Text = ImportantWatch.Delay, AutoSize = true }, minutes });
+                var actions = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right };
+                actions.Controls.AddRange(new Control[] { ok, cancel });
+                layout.Controls.AddRange(new Control[] { discover, enable, options, timing, new Label { AutoSize = true, Text = ImportantWatch.Info },
+                    devicesList, new Label { AutoSize = true, Text = ImportantWatch.Log }, journal, actions });
+                f.Controls.Add(layout);
+                f.AcceptButton = ok; f.CancelButton = cancel;
+                Theme.Apply(f);
+                EventHandler validate = delegate { ok.Enabled = reply.Checked || ports.Checked; };
+                reply.CheckedChanged += validate; ports.CheckedChanged += validate;
+                Action<ListBox, string[]> fill = (box, lines) =>
+                {
+                    if (box.Items.Cast<string>().SequenceEqual(lines)) return;
+                    int first = box.TopIndex;
+                    box.BeginUpdate(); box.Items.Clear(); box.Items.AddRange(lines);
+                    if (first > 0 && first < lines.Length) box.TopIndex = first;
+                    box.EndUpdate();
+                };
+                EventHandler refresh = delegate
+                {
+                    fill(devicesList, important.Rows(memory, cbNet.SelectedItem as Adapter, plan));
+                    fill(journal, important.Journal());
+                };
+                refresh(null, null);
+                watchTimer.Tick += refresh;
+                try { if (f.ShowDialog(this) != DialogResult.OK) return; }
+                finally { watchTimer.Tick -= refresh; }
+                bool start = !set.Watch && discover.Checked;
+                set.Watch = discover.Checked;
+                important.Configure(set, enable.Checked, reply.Checked, ports.Checked, (int)seconds.Value, (int)minutes.Value);
+                Watch(start); SaveSettings();
+            }
+        }
+
+        // В Framework 4.8 ShowBalloonTip не передаёт NIIF_NOSOUND.
+        // Меняем только сообщение у уже созданного NotifyIcon, сохраняя значок и его меню.
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        struct Balloon
+        {
+            internal int Size;
+            internal IntPtr Window;
+            internal int Id, Flags, Callback;
+            internal IntPtr Icon;
+            [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 128)]
+            internal string Tip;
+            internal int State, Mask;
+            [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 256)]
+            internal string Text;
+            internal int Timeout;
+            [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 64)]
+            internal string Title;
+            internal int Info;
+        }
+        [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern bool Shell_NotifyIcon(int action, ref Balloon data);
+
+        void Silent(string message)
+        {
+            if (tray == null) return;
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var window = typeof(NotifyIcon).GetField("window", flags);
+            var id = typeof(NotifyIcon).GetField("id", flags);
+            if (window == null || id == null) return;
+            var handle = window.GetValue(tray) as NativeWindow;
+            if (handle == null) return;
+            trayPick = null;
+            const int NifInfo = 0x10, NiifNoSound = 0x10, NiifInfo = 1, NimModify = 1;
+            var data = new Balloon { Size = System.Runtime.InteropServices.Marshal.SizeOf(typeof(Balloon)),
+                Window = handle.Handle, Id = (int)id.GetValue(tray), Flags = NifInfo, Info = NiifNoSound | NiifInfo,
+                Title = Lang.T(ImportantWatch.Title), Text = message, Timeout = 10000 };
+            if (!Shell_NotifyIcon(NimModify, ref data)) Debug.WriteLine("Shell_NotifyIcon");
+        }
+
+        readonly ImportantWatch important = new ImportantWatch();
+        void ToggleImportant(List<Device> selection)
+        {
+            ImportantWatch.Mark(memory, selection);
+            important.Changed(memory, selection);
+            SaveList(); Rebuild();
+        }
+        void Watch(bool restart = true)
+        {
+            watchItem.Checked = set.Watch;
+            watchTimer.Interval = set.WatchImportant ? 1000 : 5000;
+            watchTimer.Enabled = set.Watch || set.WatchImportant;
+            if (!set.Watch) watchNext = DateTime.MaxValue;
+            if (!watchTimer.Enabled) { DropTray(); return; }
             if (tray == null)
             {
                 var m = new ContextMenuStrip();
@@ -61,9 +174,10 @@ namespace KdgNetScanner
                 tray.DoubleClick += delegate { trayPick = null; Reveal(); };
                 tray.BalloonTipClicked += delegate { Reveal(); };
             }
+            if (!set.Watch || !restart) return;
             // Сравнивать можно только с уже известной сетью, поэтому сначала обычное сканирование
             if (scannedOnce) watchNext = DateTime.Now;
-            else if (scanner == null) { if (tabs.Current >= TabBlue) tabs.Current = 0; StartScan(); }
+            else if (scanner == null) { watchNext = DateTime.Now.AddMinutes(1); if (tabs.Current >= TabBlue) tabs.Current = 0; StartScan(); }      // сканирование не началось (нет карты, пустой диапазон) - наблюдение само попробует снова
         }
 
         void DropTray() { if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; } }
@@ -84,7 +198,7 @@ namespace KdgNetScanner
 
         void Tell(string title, string text, Device d, string key)
         {
-            if (tray == null || Tips.Off(key)) return;
+            if (!set.Watch || tray == null || Tips.Off(key)) return;
             if (!Notice.Busy()) { Notice.Pop(Font, k, title, text, Tips, key, () => { trayPick = d; Reveal(); }, HintsChanged); return; }
             trayPick = d; tray.ShowBalloonTip(10000, Lang.T(title), Lang.T(text), ToolTipIcon.Info);
         }
@@ -94,32 +208,37 @@ namespace KdgNetScanner
         {
             if (watchBusy || scanner != null) return;
             // Сеть ещё не просмотрена целиком: первое сканирование остановили или компьютер перешёл в другую сеть
-            if (!scannedOnce) { watchNext = DateTime.Now.AddMinutes(5); ScanQuiet(); return; }
+            if (!scannedOnce || scanNet == null) { watchNext = DateTime.Now.AddMinutes(5); ScanQuiet(); return; }      // карта пропадала: без неё обход сеть не подтверждает, нужно полное сканирование
             watchBusy = true; watchNext = DateTime.MaxValue; AskDhcp();
-            uint a = scanFrom, b = scanTo; int run = era; var sc = new Scanner(set); sweeper = sc;
+            uint a = scanFrom, b = scanTo; int run = era; var sc = new Scanner(set) { Plan = plan }; sweeper = sc; Near.Open();      // обход - отдельный проход с самого начала опроса
+            var known = devices.Where(d => scanIps.Contains(d.Ip)).GroupBy(d => d.Ip)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(d => d.LastSeen).First().Mac);
             new Thread(() =>
             {
                 Dictionary<uint, string> up = null;
                 var asked = new HashSet<uint>();
-                try { up = sc.Sweep(a, b, asked); } catch (Exception ex) { Debug.WriteLine(ex); }
+                try { up = sc.Sweep(a, b, asked); sc.WatchRemote(up, asked, known); } catch (Exception ex) { Debug.WriteLine(ex); }
                 Ui(() =>
                 {
                     watchBusy = false; if (run == era || watchNext == DateTime.MaxValue) watchNext = DateTime.Now.AddMinutes(5);
-                    if (run == era && up != null && up.Count > 0 && scanner == null && set.Watch) { swept = asked; OnSweep(up); }      // за это время сеть не сменилась и нового сканирования не было
+                    if (run == era && up != null && (up.Count > 0 || known.Keys.Any(ip => sc.Plan != null && sc.Plan.Route(ip) != null)) && scanner == null && set.Watch) { swept = asked; OnSweep(up); }
+                    else if (run == era && up != null && up.Count == 0 && scanner == null && set.Watch) { exchange.ClearScan(); Rebuild(); if (Near.Close(false)) CheckRouter(scanNet, false); }      // никто не ответил: роутер всё равно проверить (сеть могла смениться)
+                    else if (run == era && scanner == null) Near.Close(true);      // обход не удался или наблюдение выключили: проход ничего не отмечает
                 });
             }) { IsBackground = true, Name = "watch" }.Start();
         }
 
         void OnSweep(Dictionary<uint, string> up)
         {
+            exchange.ClearScan();
             var look = new List<uint>();
             foreach (KeyValuePair<uint, string> x in up)
             {
-                CheckClash(x.Key, x.Value);
+                if (x.Value != "" && (plan == null || plan.Route(x.Key) == null)) CheckClash(x.Key, x.Value);
                 Device d = devices.FirstOrDefault(y => y.Ip == x.Key && y.Mac == x.Value);
-                if (d == null) look.Add(x.Key); else See(d);
+                if (d == null) look.Add(x.Key); else { if (x.Value != "") exchange.Seen(d); See(d); }
             }
-            foreach (Device d in devices.Where(y => y.Online && y.Ip >= scanFrom && y.Ip <= scanTo))
+            foreach (Device d in devices.Where(y => y.Online && scanIps.Contains(y.Ip)))
             {
                 string m;
                 if (!swept.Contains(d.Ip)) continue;
@@ -127,18 +246,22 @@ namespace KdgNetScanner
                 else if (++d.Missed >= 3) d.Online = false;        // телефон засыпает и пропускает одну-две проверки
             }
             dirty = true;
-            if (look.Count == 0) { Rebuild(); SaveList(); return; }
+            if (look.Count == 0) { if (Near.Close(false)) CheckRouter(scanNet, false); Rebuild(); SaveList(); return; }      // новых нет, но роутер мог смениться (та же адресация, другая сеть)
             watchRun = true; Run(look, false);
             seen.UnionWith(up.Keys);      // прежние адреса живы: второй адрес той же карты - это не переезд
         }
 
         /// <summary>Устройство сейчас в сети.</summary>
-        static void See(Device d) { d.Online = d.Checked = true; d.Missed = 0; d.LastSeen = DateTime.Now; d.Visits = Visits.Add(d.Visits, d.LastSeen); }
+        void See(Device d, bool pass = true)
+        {
+            d.LastNetwork = NetworkData.Id(cbNet.SelectedItem as Adapter);
+            d.Online = d.Checked = true; d.Missed = 0; d.LastSeen = DateTime.Now; d.Visits = Visits.Add(d.Visits, d.LastSeen); if (pass) Near.Seen(d);
+        }
 
         void AfterScan(List<Device> fresh, bool home, bool stopped)
         {
             ShowDhcp();      // теперь известно, как зовётся раздатчик
-            if (rangeScan && !stopped && scanEra == era) scannedOnce = true;
+            if (rangeScan && !stopped && scanEra == era && scanNet != null) scannedOnce = true;      // без карты сеть не просмотрена: наблюдение повторит полное сканирование
             if (set.Watch) watchNext = DateTime.Now.AddMinutes(5);
             if (!watchRun) return;
             watchRun = false;
@@ -155,14 +278,57 @@ namespace KdgNetScanner
         }
 
         // ---------- предупреждения ----------
+        readonly Warnings warnings = new Warnings();
+
+        void RefreshWarnings()
+        {
+            warnings.Update(warned, cbNet.SelectedItem as Adapter, dropped ? null : completed, devices, Recent());
+            tipsNow.RemoveAll(t => Warnings.Special(t.Key));
+            CountTips(null);
+            ShowWarning();
+        }
+
+        void ShowWarning()
+        {
+            var active = warnings.Banner(warned, Tips);
+            if (active.Count == 0) { warnRow.Visible = false; return; }
+            warnKey = active[0].Key;
+            warnBar.Text = "!  " + Lang.T(active[0].Title);
+            moreWarnings.Text = active.Count > 1 ? Warnings.More(active.Count - 1) : "";
+            foreach (Control c in new Control[] { warnRow, warnBar, warnSide, details, moreWarnings })
+            {
+                c.BackColor = Theme.NewRow; c.ForeColor = Theme.NewText;
+            }
+            moreWarnings.Visible = active.Count > 1;
+            warnRow.Visible = true;
+        }
+
+        void CheckUpnp()
+        {
+            var view = new SecurityView(devices, () => cbNet.SelectedItem as Adapter, rules => {
+                warnings.Rules = rules;
+                RefreshWarnings();
+                if (card.Key is Device) FillCard(card.Key);
+            });
+            ShowSecurity(view);
+        }
+
+        void WarningDetails()
+        {
+            if (warnKey == Warnings.Base) CompareBaseline();
+            else if (warnKey == Warnings.Offline) ShowWhy();
+            else if (warnKey.StartsWith(Warnings.Ports)) CheckUpnp();
+            else if (warnKey.StartsWith(Warnings.Risk)) CheckSecurity();
+            else ShowTips();
+        }
+
         void Alarm(Tip t)
         {
             if (warned.ContainsKey(t.Key)) return;
             t.When = DateTime.Now; warned[t.Key] = t;
             if (!Tips.Off(t.Key))
             {
-                warnKey = t.Key; warnSet = false; warnOne.Checked = warnAll.Checked = false; warnSet = true;
-                warnBar.Text = t.Title + ". Нажмите, чтобы узнать, что сделать."; warnRow.BackColor = Theme.NewRow; warnRow.ForeColor = Theme.NewText; foreach (Control c in new Control[] { warnBar, warnSide, warnOne, warnAll }) { c.BackColor = Theme.NewRow; c.ForeColor = Theme.NewText; } warnRow.Visible = true;
+                ShowWarning();
                 Tell("Обратите внимание", t.Title, null, t.Key);
             }
             CountTips(null);
@@ -193,20 +359,24 @@ namespace KdgNetScanner
         /// <summary>После сканирования: то, что видно сразу, без ping и эфира. Явная ошибка появляется строкой над таблицей.</summary>
         void QuickTips()
         {
+            foreach (string key in warned.Keys.Where(x => !Warnings.Special(x) && !x.StartsWith("ip") && !x.StartsWith("dhcp")).ToArray())
+                warned.Remove(key);
+            RefreshWarnings();
             Facts f = Known(); int run = era; bool ask = !Tips.Quiet && new[] { "learnports", "learncable" }.Any(x => !Learned().Contains(x) && !Tips.Muted(x));      // всё уже прочитано или отключено - оборудование не опрашиваем
             new Thread(() =>
             {
                 List<Tip> l = null;
                 try { if (ask) f.AskGear(() => IsDisposed); f.Cards = Advice.Cards(); l = Advice.Of(f); } catch (Exception ex) { Debug.WriteLine(ex); }
-                if (l != null) Ui(() => { if (run != era) return; cards = f.Cards; FillPorts(); foreach (Tip t in l.Where(x => x.Weight == Weight.Bad)) Alarm(t); CountTips(l); });
+                if (l != null) Ui(() => { if (run != era) return; cards = f.Cards; FillPorts(); foreach (Tip t in l.Where(x => x.Weight == Weight.Bad && !Warnings.Special(x.Key))) Alarm(t); CountTips(l.Where(x => !Warnings.Special(x.Key)).ToList()); });
             }) { IsBackground = true, Name = "tips" }.Start();
         }
 
         void ShowTips()
         {
+            warnings.Dismiss(warned, Tips);
             warnRow.Visible = false;
             // Ошибки самого компьютера проверяются заново, а одинаковые адреса и второй раздатчик замечает только слежение
-            using (var w = new AdviceForm(Font, Icon, k, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip") && !x.StartsWith("dhcp")).ToArray()) warned.Remove(x); int at = turn, at2 = airTurn; Facts f = Known(); f.Same = () => at == turn && at2 == airTurn; return f; }, l => CountTips(l), AskSwitch, Tips)) w.ShowDialog(this);
+            using (var w = new AdviceForm(Font, Icon, k, () => { foreach (string x in warned.Keys.Where(x => !x.StartsWith("ip") && !x.StartsWith("dhcp") && !Warnings.Special(x)).ToArray()) warned.Remove(x); int at = turn, at2 = airTurn; Facts f = Known(); f.Same = () => at == turn && at2 == airTurn; return f; }, l => CountTips(l), AskSwitch, Tips)) w.ShowDialog(this);
             HintsChanged();
             // О возможностях напоминаем один раз: прочитанные в счётчике больше не появляются
             string[] fresh = tipsNow.Where(t => t.Weight == Weight.New).Select(t => t.Key).Except(Learned()).ToArray();
@@ -234,7 +404,7 @@ namespace KdgNetScanner
             bool win = said == "" && net != null && net.Dhcp != 0; if (win) said = Net.ToText(net.Dhcp);      // сами не спрашивали, но Windows знает, кто выдал адрес ей
             lbDhcp.Text = said == "" ? why == "" ? "Кто раздаёт адреса: проверяю..." : "Кто раздаёт адреса: неизвестно" : "Адреса раздаёт: " + string.Join(", ", said.Split(new[] { ", " }, StringSplitOptions.None).Select(x =>
             {
-                Device d = devices.FirstOrDefault(y => y.IpText == x); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Base.KindOf(d.Guess) == "" ? "" : Kind.Up(d.Guess);
+                Device d = devices.FirstOrDefault(y => y.IpText == x); string n = Kind.Giver(d, x);
                 return x + (n == "" ? "" : " (" + (n.Length > 30 ? n.Substring(0, 30) + "..." : n) + ")");
             }).ToArray());
             lbDhcp.IsLink = (said == "" || win) && why != "";
@@ -315,21 +485,104 @@ namespace KdgNetScanner
         // ---------- столбцы ----------
         int[] widths = new int[0];
         bool sizing;
-        HashSet<int> Hidden() { return new HashSet<int>((set.Hidden ?? "").Split(',').Select(x => { int v; return int.TryParse(x, out v) ? v : -1; }).Where(v => v > 0 && v < ColNames.Length)); }
+        HashSet<int> Hidden(bool auto = true)
+        {
+            var h = new HashSet<int>();
+            foreach (string value in (set.ViewHidden ?? "").Split(','))
+            {
+                int col;
+                if (int.TryParse(value, out col) && col > 0 && col < ColNames.Length) h.Add(col);
+            }
+            if (!set.Compact) h.Add(16);
+            else { h.Add(9); if (placeShown) h.Remove(12); else h.Add(12); }
+            if (auto && !subShown) h.Add(SubCol);
+            return h;
+        }
+        const int SubCol = 14; bool subShown;      // столбец "Подсеть" нужен, только когда в таблице есть устройства за роутером
+        bool placeShown;
+        void SubnetColumn()
+        {
+            bool subnet = devices.Any(d => d.Remote), place = Story.HasPlace(devices);
+            if (subnet == subShown && place == placeShown) return;
+            subShown = subnet;
+            placeShown = place;
+            if (Hidden().Contains(sortCol)) { sortCol = 0; sortDesc = false; }
+            ApplyColumns();
+        }
+
+        void ArrangeColumns()
+        {
+            int[] order = set.ViewOrder;
+            for (int i = 0; i < order.Length; i++) list.Columns[order[i]].DisplayIndex = i;
+        }
 
         void SetupColumns()
         {
-            widths = list.Columns.Cast<ColumnHeader>().Select(c => c.Width).ToArray();
+            manualWidths = set.ViewColumns != "";
+            list.SizeChanged += delegate { if (!sizing) ApplyColumns(); };
             ApplyColumns();
             list.ColumnWidthChanging += (s, e) => { if (!sizing && Hidden().Contains(e.ColumnIndex)) { e.Cancel = true; e.NewWidth = 0; } };
-            list.ColumnWidthChanged += (s, e) => { if (!sizing && !Hidden().Contains(e.ColumnIndex)) widths[e.ColumnIndex] = Math.Max(20, list.Columns[e.ColumnIndex].Width); };
+            list.ColumnWidthChanged += (s, e) =>
+            {
+                if (sizing || Hidden().Contains(e.ColumnIndex)) return;
+                // Ширину меняет и сама Windows (создание окна, масштаб): ручной считаем, только когда человек держит кнопку мыши.
+                bool dragging = Control.MouseButtons != MouseButtons.None;
+#if VIEW_TEST
+                dragging |= dragForTest;
+#endif
+                if (!dragging) { if (list.IsHandleCreated) list.BeginInvoke((Action)ApplyColumns); return; }
+                manualWidths = true;
+                pinned[e.ColumnIndex] = true;
+                widths[e.ColumnIndex] = Math.Max(20, list.Columns[e.ColumnIndex].Width);
+                if (list.IsHandleCreated) list.BeginInvoke((Action)ApplyColumns);
+            };
+        }
+
+        bool manualWidths;
+#if VIEW_TEST
+        internal bool dragForTest;      // испытания имитируют перетаскивание без мыши
+#endif
+        readonly bool[] pinned = new bool[ViewLayout.Names.Length];
+        void StoreWidths()
+        {
+            if (manualWidths) set.ViewColumns = string.Join(",", widths.Select((x, i) => pinned[i] ? x : 0));
+        }
+        void SelectView(bool compact, bool reset)
+        {
+            if (!reset && set.Compact == compact) return;
+            StoreWidths();
+            set.Compact = compact;
+            if (reset && !compact) set.PreviousOrder = set.FB1Details = false;
+            ArrangeColumns();
+            if (reset) { set.ViewHidden = compact ? ViewLayout.CompactHidden : "11"; set.ViewColumns = ""; }
+            manualWidths = set.ViewColumns != "";
+            widths = InitialWidths();
+            ApplyColumns(); fitToolbar(); list.Invalidate(true); DarkList.Redraw(list);
+            SaveSettings(); FitHeight();
         }
 
         void ApplyColumns()
         {
-            HashSet<int> h = Hidden(); sizing = true;
-            for (int i = 0; i < widths.Length; i++) { int w = h.Contains(i) ? 0 : widths[i]; if (list.Columns[i].Width != w) list.Columns[i].Width = w; }
-            sizing = false;
+            if (sizing || list.IsDisposed) return;
+            HashSet<int> h = Hidden();
+            sizing = true;
+            try
+            {
+                // ClientRectangle уже исключает видимые полосы и рамку. Пока меняются
+                // ширины, горизонтальная полоса может вызвать появление вертикальной.
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    int room = list.ClientRectangle.Width;
+                    int[] fit = ViewLayout.Fit(widths.Select((x, i) => h.Contains(i) ? 0 : x).ToArray(), room, pinned, k);
+                    // Сначала освобождаем место, потом показываем новые столбцы.
+                    for (int i = 0; i < widths.Length; i++)
+                        if (list.Columns[i].Width > fit[i]) list.Columns[i].Width = fit[i];
+                    for (int i = 0; i < widths.Length; i++)
+                        if (list.Columns[i].Width < fit[i]) list.Columns[i].Width = fit[i];
+                    if (room == list.ClientRectangle.Width) break;
+                }
+            }
+            finally { sizing = false; }
         }
 
         void FlipMac()
@@ -340,12 +593,12 @@ namespace KdgNetScanner
 
         void FillColumns(ToolStripItemCollection m)
         {
-            m.Clear(); HashSet<int> h = Hidden();
+            m.Clear(); HashSet<int> h = Hidden(false);
             m.Add(new ToolStripMenuItem("MAC через двоеточие", null, delegate { FlipMac(); }) { Checked = Macs.Colon }); m.Add("-");
-            foreach (int i in list.Columns.Cast<ColumnHeader>().OrderBy(c => c.DisplayIndex).Select(c => c.Index).Where(i => i > 0))
+            foreach (int i in list.Columns.Cast<ColumnHeader>().OrderBy(c => c.DisplayIndex).Select(c => c.Index).Where(i => i > 0 && (set.Compact ? i != 12 && i != 9 : i != 16) && (i != SubCol || subShown)))
             {
                 int n = i;
-                m.Add(new ToolStripMenuItem(ColNames[i], null, delegate { if (!h.Remove(n)) h.Add(n); set.Hidden = string.Join(",", h.OrderBy(x => x).Select(x => x.ToString()).ToArray()); ApplyColumns(); SaveSettings(); }) { Checked = !h.Contains(i) });
+                m.Add(new ToolStripMenuItem(ColNames[i], null, delegate { if (!h.Remove(n)) h.Add(n); set.ViewHidden = string.Join(",", h.Where(x => !set.Compact || x != 12).OrderBy(x => x).Select(x => x.ToString()).ToArray()); ApplyColumns(); SaveSettings(); }) { Checked = !h.Contains(i) });
             }
         }
 

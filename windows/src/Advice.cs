@@ -15,6 +15,71 @@ using System.Threading;
 
 namespace KdgNetScanner
 {
+    // Данные полосы также доступны в "Советах". Закрытие полосы не удаляет их.
+    internal sealed class Warnings
+    {
+        public const string Offline = "view.offline", Base = "view.base", Ports = "view.upnp", Risk = "view.security.";
+        public List<Mapping> Rules = new List<Mapping>();
+        string dismissed = "";
+        static string Signature(List<Tip> items)
+        {
+            return string.Join("\n", items.Select(t => t.Key + ":" + t.Title));
+        }
+        public void Dismiss(Dictionary<string, Tip> alarms, Hints hints)
+        {
+            dismissed = Signature(Visible(alarms, hints));
+        }
+        public List<Tip> Banner(Dictionary<string, Tip> alarms, Hints hints)
+        {
+            var active = Visible(alarms, hints);
+            if (Signature(active) == dismissed) active.Clear();
+            else dismissed = "";
+            return active;
+        }
+        public static bool Special(string key) { return key.StartsWith("view.", StringComparison.Ordinal); }
+
+        public void Update(Dictionary<string, Tip> alarms, Adapter net, Shot completed, List<Device> devices, List<Switch> recent)
+        {
+            foreach (string key in alarms.Keys.Where(Special).ToArray()) alarms.Remove(key);
+            if (net == null)
+            {
+                Rules.Clear();
+                alarms[Offline] = new Tip { Key = Offline, Title = "Подключение к сети не найдено.", See = Why.Title };
+                return;
+            }
+            string text = "";
+            try { text = Baseline.Warning(net, completed); }
+            catch (System.IO.InvalidDataException) { }
+            catch (System.IO.IOException) { }
+            catch (UnauthorizedAccessException) { }
+            if (text != "") alarms[Base] = new Tip { Key = Base, Title = text, See = Baseline.Compare, Do = Baseline.Title };
+            foreach (Mapping rule in Rules)
+            {
+                string key = Ports + "." + rule.Protocol + "." + rule.Outside;
+                alarms[key] = new Tip { Key = key, Title = Lang.T(Igd.Title) + " - " + rule.Show(devices).Split('\n')[0],
+                    See = "Внешний порт -> устройство. Доступ извне не проверялся.", Do = Igd.Title };
+            }
+            foreach (Finding f in Security.All(devices, recent).Where(x => x.Important))
+            {
+                string key = Risk + f.Device.IpText + "." + f.Port + "." + f.Category;
+                alarms[key] = new Tip { Key = key, Title = Security.DeviceTarget(f.Device, f.Port) + " - " + f.Problem,
+                    See = f.Risk, Do = f.Advice, When = f.When };
+            }
+        }
+
+        public static List<Tip> Visible(Dictionary<string, Tip> alarms, Hints hints)
+        {
+            return alarms.Values.Where(t => !hints.Off(t.Key) && (!alarms.ContainsKey(Offline) || t.Key == Offline))
+                .OrderBy(t => t.Key == Offline ? 0 : t.Key.StartsWith(Risk) ? 1 : t.Key.StartsWith(Ports) ? 2 : t.Key == Base ? 4 : 3)
+                .ThenByDescending(t => t.When).ToList();
+        }
+
+        public static string More(int count)
+        {
+            return Lang.F("Ещё {0} {0|замечание|замечания|замечаний}", count);
+        }
+    }
+
     public enum Weight { Bad, Better, Note, New }
 
     public class Tip
@@ -25,7 +90,14 @@ namespace KdgNetScanner
     }
 
     /// <summary>Подключение этого компьютера к Wi-Fi.</summary>
-    public class WifiLink { public string Ssid = ""; public ulong Mac; public int Quality, Down, Up, Rssi; public bool NoDbm; }     // качество в процентах, скорость в Мбит/с, Rssi - измеренная сила в дБм, если NoDbm = false
+    public class WifiLink
+    {
+        public string Ssid = "";
+        public ulong Mac;
+        // Качество в процентах, скорость в Мбит/с, Rssi в дБм при NoDbm = false.
+        public int Quality, Down, Up, Rssi, Mhz;
+        public bool NoDbm;
+    }
 
     /// <summary>Всё, что известно о сети; советы считаются только отсюда, поэтому их можно проверить на придуманных данных.</summary>
     public class Facts
@@ -58,19 +130,14 @@ namespace KdgNetScanner
                 if (c.Ip >> 16 == 0xA9FE && !f.Cards.Any(x => x.Gateway != 0))
                     add(Weight.Bad, "noip" + c.Name, "Компьютер не получил адрес от роутера", card + " подключена, но адрес у неё временный: " + Net.ToText(c.Ip) + ". Такой компьютер назначает себе сам, когда раздатчик адресов молчит.",
                         "роутер выключен или завис, кабель включён не в тот порт, или в роутере отключена раздача адресов (DHCP).", "Проверьте, включён ли роутер, и перезапустите его. Если не помогло, переставьте кабель в другой порт роутера.");
+                long speed;
+                var diagnosis = SpeedWhy.Card(c, f.Switches, out speed);
+                if (diagnosis != null)
+                    add(diagnosis.Weight, (c.Half ? "half" : "slow") + c.Name, Lang.T("Скорость") + " - " + c.Name +
+                        (speed > 0 ? (c.Speed > 0 ? " - " : " - SNMP ") + Lang.T(Rate(speed)) : ""),
+                        diagnosis.Reason, "", diagnosis.Step);
                 if (!c.Wired) continue;
-                if (c.Half)
-                    add(Weight.Bad, "half" + c.Name, "Кабель работает в полудуплексе", card + " не может одновременно передавать и принимать (полудуплекс" + (c.Speed > 0 ? ", " + Rate(c.Speed) : "") + "). Связь заметно медленнее обычной и с повторами.",
-                        c.Forced ? "скорость в настройках карты задана вручную, а не автоматически." : "на одном конце скорость задана вручную, на другом автоматически, или на том конце очень старое устройство.",
-                        c.Forced ? ByHand : "В настройках карты, а если свич управляемый, то и на его порту поставьте автоматическое согласование. Если свич старый, его лучше заменить.");
-                else if (c.Speed > 0 && c.Speed < 1000 && c.Can >= 1000)
-                    add(Weight.Better, "slow" + c.Name, "Кабель работает на " + Rate(c.Speed) + ", хотя карта умеет " + Rate(c.Can), card + " подключена на " + Rate(c.Speed) + ". Через этот кабель всё идёт не быстрее, даже если остальная сеть гигабитная.",
-                        c.Forced ? "скорость в настройках карты задана вручную." : "чаще всего кабель: для гигабита нужны все восемь жил, и из-за одной повреждённой скорость падает до 100 Мбит/с. Реже на том конце старый свич или роутер, который быстрее не умеет.",
-                        c.Forced ? ByHand : "Переставьте кабель в другой порт роутера или свича, затем попробуйте другой кабель, категории 5e или выше. Если скорость не изменилась, посмотрите в описании роутера или свича, какие у него порты.");
-                else if (c.Speed > 0 && c.Speed < 1000 && c.Can > 0)
-                    add(Weight.Better, "old" + c.Name, "Сетевая карта компьютера не умеет быстрее " + Rate(c.Can), card + " (" + c.Model + ") подключена на " + Rate(c.Speed) + ", это её предел.", "старая или самая простая карта.",
-                        "Если файлы по сети копируются медленно, поможет гигабитная карта, в том числе внешняя, в порт USB 3.");
-                else if (c.Speed >= 1000 && c.Can > c.Speed)
+                if (c.Speed >= 1000 && c.Can > c.Speed)
                     add(Weight.Note, "more" + c.Name, "Карта умеет " + Rate(c.Can) + ", сейчас работает на " + Rate(c.Speed), "это нормальная скорость, ничего чинить не нужно.", "порт роутера или свича на том конце рассчитан на " + Rate(c.Speed) + ".",
                         "Быстрее станет, только если и свич, и второе устройство, например NAS, тоже умеют " + Rate(c.Can) + ".");
                 if (c.Errors > 100 && c.Packets > 0 && c.Errors > c.Packets / 10000)
@@ -84,6 +151,13 @@ namespace KdgNetScanner
                 add(Weight.Note, "both", "Компьютер подключён к одной сети и кабелем, и по Wi-Fi", "у кабеля адрес " + Net.ToText(wire.Ip) + ", у Wi-Fi " + Net.ToText(air.Ip) + ".", "", "Это не ошибка, но кабель быстрее и надёжнее. Если он подключён всегда, Wi-Fi на этом компьютере можно выключить.");
             Ping1(f, add, wire != null && (f.Router & wire.Mask) == (wire.Ip & wire.Mask));
             Wireless(f, add); foreach (Switch s in f.Switches) Sockets(f, s, add);
+            foreach (Device d in f.Devices.Where(SpeedWhy.FromPing))
+            {
+                var diagnosis = SpeedWhy.PingAdvice(d.PathRate, d);
+                if (diagnosis != null)
+                    add(diagnosis.Weight, "slowping" + d.Ip, d.IpText + " - " + Lang.T(SpeedWhy.PingCell(d.PathRate)) +
+                        " (" + Lang.T(SpeedWhy.EstimateTitle) + ")", diagnosis.Reason, "", diagnosis.Step);
+            }
             List<MapItem> nas = NetMap.Build(f.Devices, MapView.Wifi, false, false, null).Items.Where(i => NetMap.Class(i.D) == "Хранилища (NAS)").ToList();
             if (nas.Count > 0)
                 add(Weight.Better, "nas", "Хранилище (NAS), похоже, подключено по Wi-Fi", string.Join(", ", nas.Select(i => i.Name + " " + i.D.IpText).ToArray()) + ". Так показывает скорость ответа, изредка она ошибается.", "", "Подключите хранилище кабелем к роутеру или свичу: копирование станет быстрее и надёжнее для всех.");
@@ -93,11 +167,6 @@ namespace KdgNetScanner
             Chances(f, l);
             return l.OrderBy(t => t.Weight).ToList();
         }
-#if LINUX
-        const string ByHand = "Верните автоматическое согласование в настройках подключения. Командой: sudo ethtool -s CARD autoneg on (вместо CARD - название карты).";
-#else
-        const string ByHand = "Диспетчер устройств, Сетевые адаптеры, свойства этой карты, вкладка \"Дополнительно\", строка \"Скорость и дуплекс\": выберите \"Автосогласование\".";
-#endif
 
         /// <summary>Возможности, о которых человек мог не знать. Только когда в его сети есть чем воспользоваться.</summary>
         static void Chances(Facts f, List<Tip> l)
@@ -118,24 +187,22 @@ namespace KdgNetScanner
         /// <summary>Порты управляемого свича: полудуплекс, повреждённые данные, 100 Мбит там, где это мешает.</summary>
         static void Sockets(Facts f, Switch s, Action<Weight, string, string, string, string, string> add)
         {
-            bool quick = s.Ports.Any(p => p.Up && p.Speed >= 1000); var calm = new List<string>();
             foreach (Port p in s.Ports.Where(x => x.Up && !x.Group && x.Macs.Count > 0))
             {
                 List<MapItem> l = NetMap.Named(f.Devices.Where(d => d.Online && p.Macs.Contains(d.Mac))); if (l.Any(x => x.Kind != NetMap.Virtual)) l.RemoveAll(x => x.Kind == NetMap.Virtual);
                 int total = l.Count + p.Macs.Count(x => f.Devices.All(d => !d.Online || d.Mac != x)); string who = total == 0 ? "" : l.Count == 0 ? "устройства, которые сканеру не ответили" : total == 1 ? l[0].Name : "несколько устройств", port = "порт " + p.Name + " свича " + SwitchPorts.Title(s);
                 string see = port + (who == "" ? "" : ", за ним " + who) + (p.Speed > 0 ? ", " + Rate(p.Speed) : ""), key = s.Ip + p.Name;
-                if (p.Duplex == 2)
-                    add(Weight.Bad, "porthalf" + key, "Полудуплекс: " + port + (who == "" ? "" : " (" + who + ")"), see + ". Передавать и принимать одновременно он не может, связь заметно медленнее.", "на одном конце скорость задана вручную, на другом автоматически, или там очень старое устройство.", "Поставьте автоматическое согласование и на порту свича, и в устройстве. Если не помогло, замените кабель.");
+                var endpoint = total == 1 && l.Count == 1 ? l[0].D : null;
+                if (l.Count > 0 && !f.Cards.Any(n => n.Mac != "" && p.Macs.Contains(n.Mac)))
+                {
+                    var diagnosis = SpeedWhy.Socket(endpoint, s, p);
+                    if (diagnosis != null)
+                        add(diagnosis.Weight, (p.Duplex == 2 ? "porthalf" : "portslow") + key, see,
+                            diagnosis.Reason, "", diagnosis.Step);
+                }
                 if (p.Errors > 100 && p.Packets > 0 && p.Errors > p.Packets / 10000)
                     add(Weight.Better, "porterr" + key, "Повреждённые данные: " + port + (who == "" ? "" : " (" + who + ")"), see + ". Повреждённых пакетов " + p.Errors + " с тех пор, как включён свич или обнулены счётчики. На исправном кабеле их почти не бывает.", "повреждённый кабель или плохой контакт в разъёме.", "Вставьте кабель до щелчка с обеих сторон. Не помогло - замените кабель и проверьте, растёт ли число дальше.");
-                if (p.Duplex == 2 || !quick || p.Speed <= 0 || p.Speed >= 1000 || l.Count == 0) continue;      // выключенный компьютер держит 10 или 100 Мбит, чтобы его можно было разбудить: о нём молчим
-                string kind = NetMap.Class(l[0].D); bool big = total > 1 || kind == "Хранилища (NAS)" || (kind == "Компьютеры и серверы" || kind == "Сетевое оборудование") && !Kind.Guess(l[0].D).Contains("KVM") && l[0].D.What != "KVM-консоль";
-                if (!big) { calm.Add(who + " (" + p.Name + ", " + Lang.T(Rate(p.Speed)) + ")"); continue; }
-                add(Weight.Better, "portslow" + key, (total > 1 ? "Несколько устройств" : who) + " на " + Rate(p.Speed) + " среди гигабитных портов", see + ". Всё, что идёт через этот порт, не быстрее.",
-                    total > 1 ? "там старый свич или точка Wi-Fi на 100 Мбит/с, или повреждён кабель." : "чаще всего кабель: для гигабита нужны все восемь жил. Реже сетевая карта самого устройства не умеет быстрее.",
-                    "Попробуйте другой кабель, категории 5e или выше, и другой порт. Если скорость не изменилась, посмотрите в описании " + (total > 1 ? "того свича или точки" : "устройства") + ", какие у него порты.");
             }
-            if (calm.Count > 0) add(Weight.Note, "portcalm" + s.Ip, "Медленнее гигабита, и это нормально", string.Join(", ", calm.ToArray()) + ". У телевизоров, принтеров, KVM-консолей и умной техники порт часто сам рассчитан на 100 Мбит/с, им этого хватает.", "", "");
         }
 
         static void Ping1(Facts f, Action<Weight, string, string, string, string, string> add, bool wired)
@@ -146,10 +213,10 @@ namespace KdgNetScanner
             string see = "из " + f.Sent + " запросов к роутеру без ответа " + (lost == 0 ? "не осталось ни одного" : "осталось " + lost) + ", обычный отклик " + Ms(mid) + ", медленные ответы " + Ms(late) + ".";
             if (lost * 20 >= f.Sent && lost >= 2)
                 add(Weight.Better, "loss", wired ? "Роутер отвечает не на все запросы" : "Связь с роутером по Wi-Fi прерывается", see,
-                    wired ? "плохой контакт или кабель, перегруженный роутер. Некоторые роутеры нарочно отвечают не на каждый запрос, тогда это не неисправность." : "слабый сигнал, помехи от соседних сетей или далёкая точка Wi-Fi.",
-                    wired ? "Проверьте ещё раз через несколько минут. Если повторяется и связь действительно пропадает, замените кабель и перезапустите роутер." : "Подойдите ближе к роутеру и проверьте снова. Если стало хорошо, поможет точка Wi-Fi ближе к этому месту.");
+                    wired ? "Задержки или потери уже до роутера. Возможна нагрузка на роутер." : "слабый сигнал, помехи от соседних сетей или далёкая точка Wi-Fi.",
+                    wired ? "Проверьте ещё раз, когда никто ничего не качает." : "Подойдите ближе к роутеру и проверьте снова. Если стало хорошо, поможет точка Wi-Fi ближе к этому месту.");
             else if (wired ? mid >= 10 : mid >= 40)
-                add(Weight.Better, "lag", "Роутер отвечает медленно", see, wired ? "роутер или канал сейчас загружен, например кто-то качает большие файлы. Бывает, что кабель идёт через мост Wi-Fi или адаптер по электропроводке." : "загруженный эфир или слабый сигнал.",
+                add(Weight.Better, "lag", "Роутер отвечает медленно", see, wired ? "Задержки или потери уже до роутера. Возможна нагрузка на роутер." : "загруженный эфир или слабый сигнал.",
                     "Проверьте ещё раз, когда никто ничего не качает." + (wired ? "" : " Если не изменилось, подойдите ближе к роутеру или перейдите на 5 ГГц."));
         }
         static string Ms(double v) { return v < 1 ? "меньше 1 мс" : v.ToString("0") + " мс"; }
@@ -187,7 +254,11 @@ namespace KdgNetScanner
             t.Add(f.Air == null ? ("Эфир Wi-Fi не проверен. " + f.AirWhy.Replace("Проверить каналы", "Проверить снова")).Trim() : f.Own == "" ? "Эфир Wi-Fi: какая сеть ваша, понять не удалось. Выберите её на вкладке \"Wi-Fi\", кнопка \"Проверить каналы\"." : "Эфир Wi-Fi: каналы сети \"" + f.Own + "\".");
             t.Add(f.Devices.Any(d => d.Online) ? "Список устройств: два устройства на одном адресе, второй раздатчик адресов, хранилища на Wi-Fi, свободные адреса." : "Список устройств пуст: сначала просканируйте сеть, тогда советов может быть больше.");
             foreach (Switch s in f.Switches) t.Add("Свич " + SwitchPorts.Title(s) + ": портов " + s.Ports.Count(p => !p.Group) + ", подключено " + s.Ports.Count(p => p.Up && !p.Group) + ", прочитаны в " + Dates.Time(s.When) + ".");
-            if (f.Switches.Count == 0) t.Add("Скорость порта других устройств отсюда не видна: её знает только управляемый свич. Если он у вас есть: Карта сети, вкладка \"По портам свича\". За обычным свичом её узнать нельзя.");
+            if (f.Devices.Any(d => SpeedWhy.FromPing(d) && !SpeedWhy.ReplyOnly(d)))
+                t.Add(Lang.T(SpeedWhy.PathInfo) + " " + Lang.T(SpeedWhy.PortHelp));
+            if (f.Devices.Any(SpeedWhy.ReplyOnly))
+                t.Add(Lang.T(SpeedWhy.ReplyTitle) + " - " + Lang.T(SpeedWhy.ReplyInfo) + " " + Lang.T(SpeedWhy.PortHelp));
+            else if (f.Switches.Count == 0 && !f.Devices.Any(SpeedWhy.FromPing)) t.Add("Скорость порта других устройств отсюда не видна: её знает только управляемый свич. Если он у вас есть: Карта сети, вкладка \"По портам свича\". За обычным свичом её узнать нельзя.");
             return string.Join("\n", t.ToArray()) + "\n";
         }
 
@@ -233,24 +304,63 @@ namespace KdgNetScanner
         /// <summary>Настоящие подключённые карты. Виртуальные (VPN, виртуальные машины) не считаются. Занимает до секунды, вызывать не из потока окна.</summary>
         public static List<Nic> Cards()
         {
+            var speeds = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
             var real = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); bool known = false;      // карта и её дуплекс: 1 - полу, 2 - полный
             try
             {
-                using (var s = new System.Management.ManagementObjectSearcher(@"root\StandardCimv2", "SELECT InterfaceGuid, HardwareInterface, Virtual, MediaDuplexState FROM MSFT_NetAdapter"))
+                using (var s = new System.Management.ManagementObjectSearcher(@"root\StandardCimv2", "SELECT InterfaceGuid, HardwareInterface, Virtual, MediaDuplexState, ReceiveLinkSpeed FROM MSFT_NetAdapter"))
                     foreach (System.Management.ManagementBaseObject o in s.Get())
                     {
+                        long bits;
+                        if (long.TryParse(Convert.ToString(o["ReceiveLinkSpeed"]), out bits) && bits > 0 && bits <= 1000000000000)
+                            speeds[Convert.ToString(o["InterfaceGuid"])] = bits / 1000000;
                         known = true;
                         if (o["HardwareInterface"] is bool && (bool)o["HardwareInterface"] && !(o["Virtual"] is bool && (bool)o["Virtual"])) real[Convert.ToString(o["InterfaceGuid"])] = o["MediaDuplexState"] == null ? 0 : Convert.ToInt32(o["MediaDuplexState"]);
                     }
             }
             catch (System.Management.ManagementException) { } catch (System.Runtime.InteropServices.COMException) { } catch (UnauthorizedAccessException) { }
+            if (speeds.Count == 0)
+            {
+                try
+                {
+                    using (var s = new System.Management.ManagementObjectSearcher(
+                        "SELECT GUID, Speed FROM Win32_NetworkAdapter WHERE NetConnectionStatus = 2"))
+                        foreach (System.Management.ManagementBaseObject o in s.Get())
+                        {
+                            long bits;
+                            if (long.TryParse(Convert.ToString(o["Speed"]), out bits) && bits > 0 && bits <= 1000000000000)
+                                speeds[Convert.ToString(o["GUID"])] = bits / 1000000;
+                        }
+                }
+                catch (System.Management.ManagementException) { }
+                catch (System.Runtime.InteropServices.COMException) { }
+                catch (UnauthorizedAccessException) { }
+            }
             var l = new List<Nic>();
             foreach (NetworkInterface ni in NetworkInterface.GetAllNetworkInterfaces())
             {
                 bool air = ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211, wire = ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet || ni.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet; int duplex = 0;
                 if (ni.OperationalStatus != OperationalStatus.Up || !air && !wire || known && !real.TryGetValue(ni.Id, out duplex)) continue;
-                var n = new Nic { Name = ni.Name, Model = ni.Description, Wired = wire, Half = wire && duplex == 1, Speed = ni.Speed <= 0 || ni.Speed > 1000000000000 ? 0 : ni.Speed / 1000000 };
+                var n = new Nic { Name = ni.Name, Model = ni.Description, Wired = wire, Half = wire && duplex == 1, Full = wire && duplex == 2, Speed = 0 };
+                long reported;
+                if (speeds.TryGetValue(ni.Id, out reported) && reported > 0) n.Speed = reported;
+                else
+                {
+                    try
+                    {
+                        long bits = ni.Speed;
+                        if (bits > 0 && bits <= 1000000000000) n.Speed = bits / 1000000;
+                    }
+                    catch (NetworkInformationException) { }
+                }
+                n.Mac = BitConverter.ToString(ni.GetPhysicalAddress().GetAddressBytes());
                 if (wire) Settings(n, ni.Id);
+                // Список ручных режимов может заканчиваться на 100 даже у гигабитной карты.
+                n.MayBe100 = n.Can == 100 && n.Speed == 100;
+                if (n.Can < 1000 || n.Can < n.Speed) n.Can = 0;
+                if (wire && n.Speed == 100 && n.Can == 0 &&
+                    Regex.IsMatch(n.Model, @"\b(Fast Ethernet|FE Family Controller)\b", RegexOptions.IgnoreCase))
+                    n.Can = 100;
                 try
                 {
                     IPInterfaceProperties p = ni.GetIPProperties();

@@ -19,6 +19,7 @@ namespace KdgNetScanner
     public class Port
     {
         public int If; public string Name = "", Label = "", Neighbor = ""; public bool Up, Group; public long Speed, Errors, Packets; public int Duplex;      // Мбит/с; дуплекс: 2 - полу, 3 - полный
+        internal string NeighborName = "", NeighborDescription = "";
         public List<string> Macs = new List<string>();
         public string Rate { get { return !Up ? "не подключён" : Speed <= 0 ? "" : Advice.Rate(Speed) + (Duplex == 2 ? ", полудуплекс" : ""); } }
     }
@@ -27,6 +28,11 @@ namespace KdgNetScanner
     public class Switch
     {
         public uint Ip; public string Mac = "", Name = "", Model = ""; public DateTime When; public List<Port> Ports = new List<Port>();
+        internal int DefaultSnmpPort;
+        internal void RecordCommunity(string community, int port)
+        {
+            DefaultSnmpPort = community == "public" || community == "private" ? port : 0;
+        }
         public Port Of(string mac) { return mac == "" ? null : Ports.FirstOrDefault(p => p.Macs.Contains(mac)); }
         /// <summary>Порт, за которым только это устройство: тогда скорость порта - скорость самого устройства.</summary>
         public Port Own(string mac) { Port p = Of(mac); return p != null && p.Macs.Count == 1 ? p : null; }
@@ -229,8 +235,20 @@ namespace KdgNetScanner
                     if (x.Key.Length != 3 || x.Value.Text == "") continue;
                     int n = (int)x.Key[1]; string a = Word(loc, n), b = Word(about, n);
                     Port p = w.Ports.FirstOrDefault(q => a != "" && (q.Name == a || Word(descr, q.If) == a)) ?? w.Ports.FirstOrDefault(q => b != "" && (q.Name == b || Word(descr, q.If) == b)) ?? w.Ports.FirstOrDefault(q => q.If == (at.ContainsKey(n) ? at[n] : n));
-                    if (p != null && p.Neighbor == "") p.Neighbor = x.Value.Text;
+                    if (p == null || p.Neighbor != "") continue;
+                    p.Neighbor = x.Value.Text;
+                    // sysName и sysDescr должны относиться к одной записи LLDP.
+                    if (who.Contains(x))
+                    {
+                        var description = info.FirstOrDefault(y => y.Key.SequenceEqual(x.Key));
+                        if (description.Value != null)
+                        {
+                            p.NeighborName = x.Value.Text;
+                            p.NeighborDescription = description.Value.Text;
+                        }
+                    }
                 }
+                w.RecordCommunity(community, port);
                 return w;
             }
         }

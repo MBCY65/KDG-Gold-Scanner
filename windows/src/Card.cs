@@ -28,7 +28,7 @@ namespace KdgNetScanner
             lv.Disposed += delegate { if (under != null) under.Dispose(); };
         }
 
-        Font Under { get { if (under == null || plain != lv.Font) { if (under != null) under.Dispose(); plain = lv.Font; under = new Font(plain, plain.Style | FontStyle.Underline); } return under; } }
+        internal Font Under { get { if (under == null || plain != lv.Font) { if (under != null) under.Dispose(); plain = lv.Font; under = new Font(plain, plain.Style | FontStyle.Underline); } return under; } }
 
         /// <summary>Над чьей ссылкой мышь, -1 - ни над чьей. Ссылка - сам текст, а не вся ячейка.</summary>
         int At(Point p)
@@ -40,7 +40,7 @@ namespace KdgNetScanner
 
         void Hover(Point p)
         {
-            int now = At(p); lv.Cursor = now >= 0 ? Cursors.Hand : Cursors.Default; if (now == hot) return;
+            int now = At(p); lv.Cursor = now >= 0 || p.X >= 0 && busy(p) ? Cursors.Hand : Cursors.Default; if (now == hot) return;
             int was = hot; hot = now; Redo(was); Redo(now);
         }
         void Redo(int i)
@@ -70,14 +70,37 @@ namespace KdgNetScanner
         readonly float k; List<string[]> rows = new List<string[]>(); string title = ""; bool filling, ready; readonly Font bold;
         /// <summary>О чём карточка.</summary>
         public object Key;
+        internal readonly Button Take = new Button { Dock = DockStyle.Right, Text = LocalUI.Own, AutoSize = true, Visible = false };
         public event Action Closed;
+        public readonly Button Rename = new Button { Dock = DockStyle.Right, Text = "Изменить название...", AutoSize = true };
+        readonly Label status = new Label { Dock = DockStyle.Right, AutoSize = true, Padding = new Padding(6, 4, 8, 0) };
+        readonly FlowLayoutPanel sections = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
+        internal readonly CheckBox Star = new CheckBox { Text = ImportantWatch.Star, AutoSize = true, Margin = new Padding(6, 6, 3, 0) };
+        internal readonly ComboBox Mark = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Метка" };
+        internal readonly Button EditInventory = new Button { Text = "Изменить инвентарь...", AutoSize = true, Margin = new Padding(1) };
+        HashSet<string[]> faded = new HashSet<string[]>();
+        Story[] pages;
+        int section;
 
         public CardPane(Font font, float scale)
         {
             k = scale; Font = font; bold = new Font(font, FontStyle.Bold); Dock = DockStyle.Bottom; Visible = false; Height = (int)(200 * k);
-            var top = new Panel { Dock = DockStyle.Top, Height = (int)(28 * k), Padding = new Padding((int)(4 * k), (int)(1 * k), (int)(2 * k), (int)(1 * k)), BackColor = SystemColors.MenuBar };
-            head.Font = bold; top.Controls.Add(head); top.Controls.Add(shut); lv.Columns.Add(""); lv.Columns.Add("");
-            Controls.Add(lv); Controls.Add(top);
+            var top = new Panel { Dock = DockStyle.Top, Height = (int)(32 * k), Padding = new Padding((int)(4 * k), (int)(1 * k), (int)(2 * k), (int)(1 * k)), BackColor = SystemColors.MenuBar };
+            head.Font = bold; top.Controls.Add(head); top.Controls.Add(status); top.Controls.Add(Rename); top.Controls.Add(Take); top.Controls.Add(shut); lv.Columns.Add(""); lv.Columns.Add("");
+            Controls.Add(lv); Controls.Add(sections); Controls.Add(top);
+            for (int i = 0; i < Story.Sections.Length; i++)
+            {
+                int index = i;
+                var tab = new Button { Text = Story.Sections[i], AutoSize = true, Margin = new Padding(1) };
+                tab.Click += delegate { section = index; SelectSection(true); };
+                sections.Controls.Add(tab);
+            }
+            sections.Controls.Add(Star);
+            sections.Controls.Add(EditInventory);
+            sections.Controls.Add(new Label { Text = "Метка", AutoSize = true, Margin = new Padding(8, 6, 2, 0) });
+            Mark.Items.AddRange(Inventory.Marks);
+            Mark.Width = (int)(160 * k);
+            sections.Controls.Add(Mark);
             shut.Click += delegate { if (Closed != null) Closed(); };
             lv.ClientSizeChanged += delegate { Fill(); }; lv.HandleCreated += delegate { BeginInvoke(new Action(() => { ready = lv.IsHandleCreated; Fill(); })); }; lv.HandleDestroyed += delegate { ready = false; };      // пока окно списка создаётся, ни столбцов, ни строк в нём ещё нет: спросить о них - ошибка
             lv.KeyDown += (s, e) =>
@@ -94,11 +117,34 @@ namespace KdgNetScanner
             if (l.Length > 0) try { Clipboard.SetDataObject(string.Join("\r\n", l), true, 5, 100); } catch (System.Runtime.InteropServices.ExternalException) { }
         }
 
-        public void Put(object key, string name, Story a)
+        public void Put(object key, string name, params Story[] data)
         {
+            Take.Visible = key is Device && ((Device)key).Received != null;
             bool other = !ReferenceEquals(key, Key); Key = key; name = Story.Plain(name);
-            if (title == name && a.Rows.Count == rows.Count && a.Rows.Zip(rows, (x, y) => x[0] == y[0] && x[1] == y[1]).All(x => x)) return;
-            rows = a.Rows; title = name; head.Text = name; if (other && lv.Items.Count > 0) lv.EnsureVisible(0); Fill();
+            Device device = key as Device;
+            sections.Visible = Rename.Visible = status.Visible = device != null;
+            pages = data;
+            if (other || section >= data.Length) section = 0;
+            if (device != null)
+            {
+                Star.Checked = device.Important;
+                Mark.SelectedIndex = (int)device.Mark;
+                status.Text = Story.State(device) + "    " + device.IpText;
+                int count = data[1].Issues;
+                sections.Controls[1].Text = Lang.T(Story.Sections[1]) + (count > 0 ? " (" + count + ")" : "");
+            }
+            if (device != null && name == "") name = Lang.T("(без имени)");
+            if (title != name) { title = name; head.Text = name; }
+            SelectSection(other);
+        }
+
+        void SelectSection(bool other)
+        {
+            for (int i = 0; i < Story.Sections.Length; i++) sections.Controls[i].Enabled = section != i;
+            EditInventory.Visible = Key is Device && section == 3;
+            Story a = pages[section];
+            if (!other && a.Rows.Count == rows.Count && a.Rows.Zip(rows, (x, y) => x[0] == y[0] && x[1] == y[1] && a.Faded.Contains(x) == faded.Contains(y)).All(x => x)) return;
+            rows = a.Rows; faded = a.Faded; Fill(); if (other && lv.Items.Count > 0) lv.EnsureVisible(0);
         }
         public void Repaint() { Fill(); }
 
@@ -110,8 +156,18 @@ namespace KdgNetScanner
                 int top = lv.TopItem == null ? 0 : lv.TopItem.Index;
                 int one = rows.Count == 0 ? 0 : rows.Max(r => TextRenderer.MeasureText(r[0], lv.Font).Width) + (int)(14 * k); one = Math.Min(one, Math.Max((int)(80 * k), lv.ClientSize.Width * 2 / 5));
                 int two = Math.Max((int)(120 * k), lv.Width - one - SystemInformation.VerticalScrollBarWidth - 6);
-                lv.BeginUpdate(); lv.Items.Clear(); lv.Columns[0].Width = one; lv.Columns[1].Width = two;
-                foreach (string[] r in rows) { bool first = true; foreach (string s in Wrap(r[1], two - (int)(14 * k))) { lv.Items.Add(new ListViewItem(new[] { first ? r[0] : "", s }) { Tag = r }); first = false; } }
+                lv.BeginUpdate(); lv.Items.Clear(); lv.Columns[0].Width = Lang.Rtl ? two : one; lv.Columns[1].Width = Lang.Rtl ? one : two;
+                foreach (string[] r in rows)
+                {
+                    bool first = true;
+                    foreach (string s in Wrap(r[1], two - (int)(14 * k)))
+                    {
+                        var item = new ListViewItem(Lang.Rtl ? new[] { s, first ? r[0] : "" } : new[] { first ? r[0] : "", s }) { Tag = r };
+                        if (faded.Contains(r)) item.ForeColor = Theme.Muted;
+                        lv.Items.Add(item);
+                        first = false;
+                    }
+                }
                 lv.EndUpdate(); if (top > 0 && top < lv.Items.Count) lv.TopItem = lv.Items[top];
             }
             finally { filling = false; }

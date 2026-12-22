@@ -26,7 +26,7 @@ namespace KdgNetScanner
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
         public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
-        public const string Version = "1.37.1";
+        public const string Version = "1.38.0";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -50,20 +50,50 @@ namespace KdgNetScanner
     /// <summary>Одно устройство = одна строка таблицы. Меняется только в потоке окна.</summary>
     public class Device
     {
+        internal DeviceMark Mark;
+        internal string Asset = "", Serial = "", Purchased = "", Warranty = "", Supplier = "", Responsible = "", InventoryNote = "";
+        internal readonly Dictionary<int, DateTime> Opened = new Dictionary<int, DateTime>();
+        public string Subnet = "", RemoteNet = "", Via = "";
+        // Обмен названиями в одной сети: в каком проходе устройство видели и при каком роутере (эпоха Near). Только в памяти
+        public int SeenPass = -1, NearEpoch = -1; public bool SeenChecked;      // проход, в котором ответило, эпоха роутера, ответило ли после проверки роутера в проходе (Near)
+        public bool HasOui
+        {
+            get
+            {
+                byte[] m = Net.ParseMac(Mac);
+                return m != null && (m[0] & 3) == 0 && m.Any(b => b != 0) && !Kind.IsVirtual(Mac);
+            }
+        }
+        public bool CanShare { get { return !Remote && HasOui; } }
+        public bool Remote { get { return RemoteNet != ""; } }
         public uint Ip;                 // 192.168.10.1 = 0xC0A80A01
         public string Mac = "";         // AA-BB-CC-DD-EE-FF или пусто
         public string HostName = "";
+        internal Local.View Received;
         public string CustomName = "";  // имя, заданное в программе
-        public string Speed = "", Path = "", Socket = "", SocketRate = "";      // скорость для столбца, измеренная отсюда до устройства, порт свича и его скорость; не сохраняются, каждый раз узнаются заново
+        internal bool PathWifi;
+        internal Nic LocalCard;
+        internal Port SpeedPort;
+        internal Switch SpeedSwitch;
+        public string Speed = "", Socket = "", SocketRate = "";
+        // Для выбора диапазона сохраняем число до округления для показа.
+        internal double PathRate;
+        public string Path
+        {
+            get { return Pace.Tell(PathRate, 0); }
+            set { PathRate = string.IsNullOrEmpty(value) ? 0 : Pace.Number(value); }
+        }
         public string Comment = "", Place = "";      // Place - где стоит: "2-й этаж", "бойлерная"
         public string What = "", Brand = "", Model = "";   // ответ человека "Да, это оно"
         public bool Answered { get { return What != ""; } }
         /// <summary>Модель, как её объявило само устройство в этом запуске. Имя устройства (в нём бывает имя хозяина) сюда не попадает. Не сохраняется</summary>
         public string SaysModel = "";
+        internal string SwitchDescription = "";
         /// <summary>Ответ что-то называет. "Другое" без марки и модели - нет: остаётся догадка</summary>
         public bool Told { get { return Answered && Base.Text(What, Brand, Model) != ""; } }
         public long Ping = -1;          // мс; -1 = на ping не отвечает
         public double[] Lag = new double[0];   // точные времена отклика, мс, по возрастанию; пусто = не мерили
+        internal ServiceCheck Check;
         public List<int> Ports = new List<int>();
         public List<string> Shares = new List<string>();
         public string ShareNote = "";   // почему нет списка папок
@@ -76,6 +106,8 @@ namespace KdgNetScanner
         public bool NeedLogin { get { return ShareNote == "(нужен вход)"; } }
         /// <summary>Прочитанные папки больше не годятся, ответа на начатый запрос не ждём.</summary>
         public void DropShares() { Shares = new List<string>(); Locked = new HashSet<string>(); Unsure = new HashSet<string>(); ShareNote = Ports.Contains(445) ? Unread : ""; ShareRun++; }
+        internal bool Important;
+        internal string LastNetwork = "";
         public DateTime LastSeen = DateTime.MinValue, FirstSeen = DateTime.MinValue;
         public DateTime Probed = DateTime.MinValue;      // когда узнавали порты и имя: тихий обход видит только, что устройство в сети
         public string Shared = "";      // что уже отправлено в общую базу
@@ -87,6 +119,7 @@ namespace KdgNetScanner
         public bool IsNew;
         public bool Fresh;              // в памяти программы его не было; новым назовём в конце сканирования
         public List<int> TvPorts = new List<int>();   // открытые служебные порты телевизоров, в столбце портов не показываются
+        internal HashSet<string> ScanServices;
         public HashSet<string> Services = new HashSet<string>();   // что устройство умеет (Bonjour): _airplay, _googlecast...
         public string Says = "";        // марка и модель, которые устройство само сообщает в сети (UPnP)
         public string Web = "";         // заголовок страницы, веб-сервер, сертификат, SSH
@@ -110,9 +143,12 @@ namespace KdgNetScanner
         public string SharesText { get { return Shares.Count > 0 ? string.Join(", ", Shares.Select(s => Locked.Contains(s) ? s + " (закрыта)" : Unsure.Contains(s) ? s + " (не проверена)" : s).ToArray()) : ShareNote; } }
         /// <summary>Имя папки - как есть, пометка - на языке программы.</summary>
         public string ShareName(string s) { return Locked.Contains(s) ? Lang.F("{0} (закрыта)", s) : Unsure.Contains(s) ? Lang.F("{0} (не проверена)", s) : s; }
+        public bool PaceFailed;      // последний замер скорости ответа не получил
+        /// <summary>Почему нет отклика или скорости, словами для человека: чаще всего телефон просто спит (Тим 20.12.2026). Пусто - объяснять нечего.</summary>
+        public string Asleep { get { return !Online || !Checked ? "" : Ping < 0 ? "Устройство в сети, но на ping не отвечает. Возможно, оно спит: так телефоны и планшеты берегут батарею. Или ответы на ping в нём отключены. Это не поломка. Разбудите его и просканируйте ещё раз." : PaceFailed && Speed == "" ? "Измерить скорость не удалось. Возможно, устройство спит: так телефоны и планшеты берегут батарею. Или оно не отвечает на большие запросы. Это не поломка. Разбудите его и измерьте ещё раз." : ""; } }
         public string PingText
         {
-            get { return !Online ? "" : Ping < 0 ? "нет ping" : Ping == 0 ? "<1 мс" : Ping + " мс"; }
+            get { return !Online ? "" : Ping < 0 ? "нет пинга" : Ping == 0 ? "<1 мс" : Ping + " мс"; }
         }
         public string StateText { get { return Online ? (IsNew ? "новое" : "в сети") : Checked ? "не в сети" : "ещё не проверено"; } }
         public string FirstText { get { return FirstSeen == DateTime.MinValue ? "" : Dates.Full(FirstSeen); } }
@@ -125,7 +161,7 @@ namespace KdgNetScanner
         public int Index;               // номер подключения в Windows
         public uint Ip, Mask, Gateway;
         public uint Dhcp;               // кто выдал адрес этому компьютеру, по данным Windows; 0 - неизвестно
-        public bool HasGateway;
+        public bool HasGateway, Vpn;
         public bool Wired;              // этот ПК сам подключён кабелем
         public uint First { get { uint n = Ip & Mask; return Mask >= 0xFFFFFFFE ? n : n + 1; } }
         public uint Last { get { uint b = Broadcast; return Mask >= 0xFFFFFFFE ? b : b - 1; } }
@@ -138,6 +174,7 @@ namespace KdgNetScanner
         public override string ToString() { return Name + "  (" + Net.ToText(Ip) + "/" + Net.Bits(Mask) + ")"; }
         /// <summary>Чем эта сеть отличается от другой с такими же адресами.</summary>
         public string Id = "", Wifi = "";        // номер карты и имя сети Wi-Fi: дома и в гостях адреса бывают одинаковые
+        public string NetKey { get { return First + "|" + Last + "|" + Gateway + "|" + Wifi; } }
         public string Sign { get { return Index + "|" + Wifi + "|" + ToString() + "|" + Net.ToText(Gateway) + "|" + Net.ToText(Dhcp); } }
     }
 
@@ -172,10 +209,10 @@ namespace KdgNetScanner
 
         /// <summary>Сетевые карты с IPv4; первой идёт та, через которую есть выход (шлюз).</summary>
         static readonly Dictionary<string, KeyValuePair<int, string>> lastWifi = new Dictionary<string, KeyValuePair<int, string>>();
-        public static List<Adapter> Adapters()
+        internal static List<Adapter> Addresses(IEnumerable<NetworkInterface> interfaces)
         {
             var list = new List<Adapter>();
-            foreach (NetworkInterface ni in NetworkInterface.GetAllNetworkInterfaces())
+            foreach (NetworkInterface ni in interfaces)
             {
                 if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
                 IPInterfaceProperties pr = ni.GetIPProperties();
@@ -191,9 +228,15 @@ namespace KdgNetScanner
                     if (u.Address.AddressFamily != AddressFamily.InterNetwork || u.IPv4Mask == null) continue;
                     uint mask = ToUint(u.IPv4Mask);
                     if (mask == 0) continue;
-                    list.Add(new Adapter { Id = ni.Id, Name = ni.Name, Index = v4 == null ? 0 : v4.Index, Dhcp = giver == null ? 0 : ToUint(giver), Ip = ToUint(u.Address), Mask = mask, Gateway = gw, HasGateway = gw != 0, Wired = (ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet || ni.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet) && !OnAir(ni) });
+                    list.Add(new Adapter { Id = ni.Id, Vpn = Routes.IsVpn(ni), Name = ni.Name, Index = v4 == null ? 0 : v4.Index, Dhcp = giver == null ? 0 : ToUint(giver), Ip = ToUint(u.Address), Mask = mask, Gateway = gw, HasGateway = gw != 0, Wired = (ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet || ni.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet) && !OnAir(ni) });
                 }
             }
+            return list;
+        }
+
+        public static List<Adapter> Adapters()
+        {
+            var list = Addresses(NetworkInterface.GetAllNetworkInterfaces());
             foreach (Adapter a in list.Where(x => !x.Wired))
             {
                 // Не ответили - считаем, что сеть прежняя: случайная заминка не должна выглядеть как переход в другую сеть
@@ -248,7 +291,7 @@ namespace KdgNetScanner
             var sent = new List<string>();
             foreach (Adapter a in Adapters())
             {
-                if (a.Mask >= 0xFFFFFFFE) continue;
+                if (a.Vpn || a.Mask >= 0xFFFFFFFE) continue;
                 try
                 {
                     using (var u = new UdpClient(new IPEndPoint(ToAddress(a.Ip), 0)))
@@ -285,13 +328,18 @@ namespace KdgNetScanner
         public static int Count { get { return Current.Map.Count; } }
         public static bool IsOld { get { return (DateTime.Today - Date).TotalDays > 90; } }
 
-        // Скачанная база лежит в папке пользователя; берётся, только если она цела и новее вшитой
-        static Base Load()
+        // Установщик проверяет ресурс без обращения к профилю.
+        static Base Embedded()
         {
-            Base own;
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("oui.gz"))
             using (var z = new GZipStream(s, CompressionMode.Decompress))
-            using (var r = new StreamReader(z, Encoding.UTF8)) own = Read(r);
+            using (var r = new StreamReader(z, Encoding.UTF8)) return Read(r);
+        }
+        internal static int EmbeddedCount { get { return Embedded().Map.Count; } }
+        // Скачанная база из профиля берётся, только если она цела и новее вшитой.
+        static Base Load()
+        {
+            Base own = Embedded();
             try
             {
                 if (File.Exists(FileName))
@@ -417,23 +465,25 @@ namespace KdgNetScanner
         // Кого узнаём только по производителю из базы MAC-адресов. Стоит после портов и имён: те точнее
         static readonly string[][] Brands =
         {
-            new[] { "смартфон (Android)", "xiaomi comm", "beijing xiaomi mobile", "oppo", "oneplus", "vivo mobile", "honor device", "motorola mobility", "huawei device", "realme", "nothing tech", "fairphone", "htc corp", "tcl comm", "lenovo mobile", "hmd global" },
+            // Платёжные терминалы (идея Тима 20.12): незнакомое устройство в офисе пугает, а это терминал для карт. По MAC это догадка, поэтому "похоже"
+            new[] { "похоже на платёжный терминал", "verifone", "ingenico", "pax computer tech", "pax technology", "bbpos", "dspread", "fujian landi", "newland payment", "xinguodu", "spectra technologies", "clover network", "toast, inc", "hypercom", "castles tech", "miura systems" },
+            new[] { "похоже на кассу или платёжный терминал", "shanghai sunmi", "urovo", "ncr corp", "diebold" },      // делают и другое: осторожнее
+            new[] { "смартфон (Android)", "oppo", "oneplus", "vivo mobile", "honor device", "motorola mobility", "huawei device", "realme", "nothing tech", "fairphone", "htc corp", "tcl comm", "lenovo mobile", "hmd global" },
             new[] { "компьютер или принтер HP", "hewlett packard", "hp inc" },
             new[] { "принтер", "canon inc", "canon korea", "seiko epson", "brother ind", "kyocera", "lexmark", "ricoh", "konica", "xerox", "zebra tech", "oki electric" },
             new[] { "Raspberry Pi", "raspberry pi" },
             new[] { "компьютер", "intel corporate", "dell inc", "asustek", "micro-star", "giga-byte", "lcfc", "compal info", "quanta comp", "wistron", "asrock", "clevo", "pegatron", "elitegroup" },
-            new[] { "робот-пылесос", "irobot", "roborock", "dreame", "ecovacs", "narwal" },
-            new[] { "пылесос или очиститель воздуха", "dyson" },
-            new[] { "кондиционер или бытовая техника", "gd midea", "midea group" },
-            new[] { "кондиционер", "gree electric", "daikin", "mitsubishi electric corp", "fujitsu general", "carrier corp", "trane" },
             new[] { "термостат или отопление", "tado", "ecobee", "vaillant", "viessmann", "resideo", "honeywell" },
             new[] { "камера видеонаблюдения", "blink by", "wyze", "arlo tech" },
             new[] { "весы или медприбор", "withings" },
             new[] { "садовая техника", "husqvarna", "gardena" },
             new[] { "умный свет", "signify", "philips lighting", "yeelight", "wiz iot", "wiz connected", "nanoleaf", "ledvance", "osram", "ikea of", "lifi labs", "lifx" },
-            new[] { "крупная бытовая техника", "bsh haus", "bsh electro", "miele", "electrolux", "whirlpool", "haier", "qingdao haier", "qing dao haier", "ge appliances", "sub-zero", "candy hoover", "arcelik", "liebherr", "panasonic appl", "qingdao hisense" },
-            new[] { "мелкая бытовая техника", "groupe seb", "sharkninja", "versuni", "delonghi", "de longhi" },
-            new[] { "устройство умного дома", "espressif", "tuya", "shelly", "allterco", "lumi united", "ring llc", "nest labs", "netatmo", "chengdu meross", "hangzhou broadlink", "somfy", "legrand", "robert bosch smart", "xiaomi", "beijing xiaomi" },
+            new[] { "умное устройство", "espressif", "tuya" },
+            new[] { "техника Xiaomi", "xiaomi" },
+            new[] { "техника Panasonic", "panasonic" },
+            new[] { "техника Philips", "philips" },
+            new[] { "техника Mitsubishi Electric", "mitsubishi electric" },
+            new[] { "устройство умного дома", "shelly", "allterco", "lumi united", "ring llc", "nest labs", "netatmo", "chengdu meross", "hangzhou broadlink", "somfy", "legrand", "robert bosch smart" },
             new[] { "IP-телефон", "yealink", "grandstream", "snom", "gigaset" },
             new[] { "шлюз телефонии (IP-телефон)", "mediatrix", "audiocodes", "patton elec" },
             new[] { "камера или умный дом (IMILAB, Xiaomi)", "shanghai imilab" },
@@ -441,14 +491,76 @@ namespace KdgNetScanner
             new[] { "роутер или точка Wi-Fi", "tp-link", "tenda", "keenetic", "avm ", "zte corp", "sercomm", "huawei tech", "mercusys", "linksys", "arcadyan" }
         };
 
-        // Как техника сама называет себя в сети
+        // Профильные регистрации IEEE. По этой же таблице ограничиваем опрос.
+        // Не путать BSH с Bosch Security, Arcelik с BEKO Technologies, Haier с Haier Telecom.
+        static readonly string[][] ApplianceBrands =
+        {
+            new[] { "робот-пылесос", "irobot corporation", "roborock technology", "narwal" },
+            new[] { "пылесос", "dreame technology", "dreame innovation" },
+            new[] { "пылесос или очиститель воздуха", "dyson limited" },
+            new[] { "кондиционер", "gree electric appliances", "daikin", "gd midea air-conditioning", "fujitsu general", "carrier corp", "trane" },
+            new[] { "климатическая техника", "gd midea heating" },
+            new[] { "кухонная техника", "smeg s.p.a." },
+            new[] { "бытовая техника", "bsh haus", "bsh electr", "miele & cie", "electrolux", "whirlpool corporation", "ge appliances", "sub-zero", "hisense home appliances", "arcelik a.s",
+                "haier group", "haiertechnology", "haier technology", "haier intelligent home appliance", "midea group", "groupe seb", "sharkninja", "versuni" }
+        };
+
+        static string ApplianceVendor(string vendor)
+        {
+            if (vendor == "") return "";
+            if (HasWord(vendor, "liebherr - elektronik")) return "похоже на бытовую технику";
+            if (vendor.Equals("Haier", StringComparison.OrdinalIgnoreCase)) return "бытовая техника";
+            foreach (string[] b in ApplianceBrands) if (b.Skip(1).Any(x => HasWord(vendor, x))) return b[0];
+            return "";
+        }
+
+        // Общие для Bluetooth, DNS, mDNS и DHCP имена. Вид важнее марки и экосистемы.
+        static readonly string[][] ApplianceNames =
+        {
+            new[] { "холодильник", "fridge", "refrigerator", "freezer", "холодильник" },
+            new[] { "кухонная техника", "dishwasher", "dish washer", "dishwashing", "oven", "microwave", "cooktop", "hob", "hood",
+                "coffee machine", "coffeemachine", "coffee system", "coffee maker", "coffeemaker", "philips coffee", "espressomachine", "espresso", "airfryer", "air fryer", "kettle",
+                "thermomix", "monsieur cuisine", "delonghi", "de longhi", "nespresso", "jura", "tefal", "smeg", "gaggenau", "neff", "кофемашина", "духовка", "посудомойка" },
+            new[] { "стиральная машина", "washer", "washing", "washingmachine", "washmachine", "washerdryer", "стиральная" },
+            new[] { "сушильная машина", "dryer", "сушильная" },
+            new[] { "робот-пылесос", "roomba", "irobot", "roborock", "deebot", "robot vacuum", "robotvacuum", "mijia vacuum", "mi robot", "rockrobo", "робот пылесос" },
+            new[] { "пылесос", "vacuum", "vacuumcleaner", "пылесос" },
+            new[] { "кондиционер", "daikin", "gree", "net ac", "airco", "aircon", "airconditioner", "air conditioner", "lg ac", "samsung ac", "panasonic ac", "midea ac", "mitsubishi ac", "mitsubishi electric ac", "melcloud", "кондиционер" },
+            new[] { "климатическая техника", "air purifier", "airpurifier", "purifier", "humidifier", "dehumidifier", "heat pump", "очиститель воздуха" },
+            new[] { "пылесос или очиститель воздуха", "dyson" },
+            new[] { "бытовая техника", "home connect", "homeconnect", "bsh", "miele", "mieleathome", "electrolux", "zanussi", "whirlpool", "hotpoint", "indesit",
+                "haier", "candy simply fi", "hoover", "midea", "beko", "arcelik", "arçelik", "versuni", "liebherr", "vorwerk", "sharkninja", "groupe seb", "ecovacs", "dreame" }
+        };
+
+        internal static string ApplianceName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "";
+            string n = name.Replace('-', ' ').Replace('_', ' ').Replace('\'', ' ');
+            if (HasWhole(n, "camera") || HasWhole(n, "ipcam") || HasWhole(n, "tv") || HasWhole(n, "webos")) return "";
+            if (HasWhole(n, "galaxy") || HasWhole(n, "redmi") || HasWhole(n, "poco") || HasWhole(n, "phone")) return "";
+            if (Has(n, "hair dryer", "hairdryer", "dyson supersonic", "dyson airwrap")) return "бытовая техника";
+            foreach (string[] b in ApplianceNames) if (b.Skip(1).Any(x => HasWhole(n, x))) return b[0];
+            // Платформы управляют и светом, датчиками, телевизорами.
+            if (HasWhole(n, "thinq") || HasWhole(n, "smartthinq") || HasWhole(n, "smartthings") || HasWhole(n, "mijia") || HasWhole(n, "tuya") || HasWord(n, "esp32")) return "умное устройство";
+            return "";
+        }
+
+        internal static string ApplianceService(ICollection<string> services)
+        {
+            if (services.Contains("_dkapi")) return "кондиционер";
+            if (services.Contains("_aicu-http")) return "робот-пылесос";
+            if (services.Contains("_homeconnect") || services.Contains("_mieleathome")) return "бытовая техника";
+            return "";
+        }
+
+        internal static bool Gentle(string mac, string name, ICollection<string> services)
+        {
+            string g = ApplianceName(name);
+            return (g != "" && g != "умное устройство") || ApplianceService(services) != "" || ApplianceVendor(Oui.Find(mac ?? "")) != "";
+        }
+
         static readonly string[][] HomeNames =
         {
-            new[] { "кондиционер", "midea", "net_ac", "airco", "daikin" },
-            new[] { "холодильник", "fridge", "refrigerator" },
-            new[] { "стиральная или посудомоечная машина", "washer", "dryer", "washing" },
-            new[] { "робот-пылесос", "roborock", "dreame", "vacuum", "roomba", "deebot" },
-            new[] { "крупная бытовая техника", "bosch-", "siemens-", "neff-", "miele" },
             new[] { "камера видеонаблюдения", "ipcam", "camera" },
             new[] { "устройство умного дома", "shelly", "tasmota", "esp_", "esp-", "sonoff", "tuya", "wled", "switchbot" }
         };
@@ -460,19 +572,20 @@ namespace KdgNetScanner
         static bool IsHome(string g)
         {
             return g == "похоже на бытовую технику" || g == "кухонная машина" || g == "умный свет" || g == "садовая техника" || g == "весы или медприбор" || g == "термостат или отопление" || g.StartsWith("устройство умного")
-                || HomeNames.Any(b => b[0] == g && !g.StartsWith("камера")) || Has(g, "кондиционер", "бытовая техника", "пылесос");
+                || HomeNames.Any(b => b[0] == g && !g.StartsWith("камера")) || ApplianceNames.Any(b => b[0] == g) || Has(g, "бытовая техника", "умное устройство");
         }
 
         // "Wi-Fi", "кабель" или "", если не ясно. Кабель отвечает быстро и ровно, Wi-Fi медленнее и с разбросом
         public static string Link(Device d)
         {
+            if (d.Remote) return "";
             Adapter me = local.FirstOrDefault(a => a.Ip == d.Ip);
             if (me != null) return me.Wired ? "кабель" : "";
             string g = Guess(d);
             if (g == "роутер" || g == "виртуальная машина") return "";
             if (Has(g, "iPhone", "iPad", "смартфон (", "часы")) return "Wi-Fi";
             // Свич отвечает медленно, но он всегда на кабеле. У D-Link, Netgear и похожих марок много техники с Wi-Fi, там решает замер
-            if (d.What == "Коммутатор (свитч)" || g == "сетевое оборудование" && Has(d.Vendor, "cisco", "juniper", "hewlett packard enterprise")) return "кабель";
+            if (d.What == "Коммутатор (свитч)" || g == "коммутатор" || g == "сетевое оборудование" && Has(d.Vendor, "cisco", "juniper", "hewlett packard enterprise")) return "кабель";
             string m = Measured(d);
             if (m != "") return m;
             return IsRandom(d.Mac) || Has(d.Vendor, "espressif", "tuya") ? "Wi-Fi" : "";
@@ -494,33 +607,35 @@ namespace KdgNetScanner
         }
 
         // Ответ человека важнее догадки, потом ответ о таком же устройстве. Просто похожее - только когда сами ничего не поняли
-        public const string Provider = "роутер провайдера";      // точно ли - видно по уровню уверенности (знак вопроса в таблице)
+        public const string Provider = "роутер провайдера";
         public static int Era;      // растёт при каждой перестройке таблицы: уверенность пересчитывается
         /// <summary>Факт: устройство само сказало, место в сети однозначно или подтвердил человек</summary>
         public static bool IsFact(string level) { return level == "точно" || level.StartsWith("подтверждено") || level == "такая же модель уже подтверждена"; }
-        /// <summary>Роутер, через который идёт интернет, сделан фирмой, чью технику обычно выдают провайдеры. Это не доказательство: такой можно и купить, поэтому в тексте "вероятно".</summary>
-        /// <summary>Роутер провайдера точно: его страница сама называет профиль оператора, который его выдал. Остальное (марка, модель) - только догадка</summary>
-        public static bool ProviderKnown(Device d)
+        // Марка и профиль прошивки сами по себе не определяют модель шлюза.
+        public static bool IsProvider(Device d)
         {
-            return local.Any(a => a.HasGateway && a.Gateway == d.Ip) && Has(d.Vendor, "huawei tech") && d.Web.Split(new[] { "; " }, StringSplitOptions.None).Any(p => Operators.Any(o => p == "профиль оператора: " + o));      // целиком: CYTAFTTR_TEST - уже не он
+            if (d.Answered && Base.IsRouter(d.What)) return d.What == "Роутер провайдера";
+            return local.Any(a => a.HasGateway && a.Gateway == d.Ip) &&
+                System.Text.RegularExpressions.Regex.IsMatch(d.SaysModel + " " + d.Model + " " + d.Web,
+                    @"\b(?:Livebox [4567]|Speedport (?:Smart [234]|W 724V)|BTHub[56])\b",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         }
-        // Проверенные профили операторов в прошивке Huawei (страница сама называет): остальные значения - только признак для догадки
-        static readonly string[] Operators = { "CYTAFTTR", "CYPRUSCYTA" };
+
+        public static string Giver(Device d, string ip = "")
+        {
+            if (d == null) return local.Any(a => a.HasGateway && Net.ToText(a.Gateway) == ip) ? "Роутер" : "";
+            if (d.CustomName != "") return d.CustomName;
+            return Base.KindOf(d.Guess) == "" ? "" : Up(d.Guess);
+        }
 
         /// <summary>Вид без способа подключения: то, что подтверждают "Да" или "Нет"</summary>
         public static string What(Device d) { string g = Guess(d), known = FromBase(d, g); return known != "" ? known : g; }
-
-        public static bool IsProvider(Device d)
-        {
-            return local.Any(a => a.HasGateway && a.Gateway == d.Ip) && (Has(d.Web + " " + d.Says, "профиль оператора:", "echolife", "optixstar", "livebox", "speedport", "fritz!box cable", "gpon")
-                || Has(d.Vendor, "huawei tech", "zte corp", "sercomm", "arcadyan", "sagemcom", "technicolor", "vantiva", "askey", "arris", "commscope", "hitron", "compal broadband", "fiberhome", "kaon", "nokia", "alcatel"));
-        }
 
         public static string FromBase(Device d, string guess)
         {
             if (d.Answered) return Base.Text(d.What, d.Brand, d.Model) == "" ? "" : Base.Text(d.What, d.Brand, d.Model);
             int sure; Known k = Base.Find(d, out sure);
-            if ((k == null || sure == 0) && guess == "роутер" && IsProvider(d)) return Provider;
+            if (guess == "роутер" && (k == null || sure == 0)) return IsProvider(d) ? Provider : guess;
             return k == null || sure == 0 && guess != "" && !guess.StartsWith("есть ") ? Library.Better(d, guess) : sure > 0 ? k.Text : "похоже на: " + k.Text;
         }
 
@@ -599,17 +714,76 @@ namespace KdgNetScanner
             return false;
         }
 
+        /// <summary>Производитель платёжных терминалов (по началу MAC): такие устройства проверяем бережно, без лишних портов (терминал не любит чужих подключений).</summary>
+        public static bool IsPayment(string mac) { string v = Oui.Find(mac ?? ""); return v != "" && Brands.Where(b => b[0].Contains("платёжный терминал")).Any(b => b.Skip(1).Any(x => HasWord(v, x))); }
+        // Заводское имя содержит весь MAC. Произвольные имена вроде "NAS" не доказывают вид.
+        static bool PrinterName(string name)
+        {
+            if (name.Length < 15) return false;
+            if (name.EndsWith(".local", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 6);
+            return name.Length == 15 && (name.StartsWith("XRX", StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith("BRN", StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith("BRW", StringComparison.OrdinalIgnoreCase)) && name.Skip(3).All(Uri.IsHexDigit);
+        }
+
+        static string Declared(Device d)
+        {
+            string model = d.SaysModel == "" ? d.Says : d.SaysModel;
+            string description = d.SwitchDescription;
+            if (description != "")
+            {
+                if (HasWhole(description, "switch") || HasWhole(description, "коммутатор")) return "коммутатор";
+                if (Has(description, "access point")) return "точка Wi-Fi";
+                if (Has(description, "ip phone")) return "IP-телефон";
+                if (HasWhole(description, "printer")) return "принтер";
+                if (HasWhole(description, "NAS")) return "NAS-хранилище";
+            }
+            if (model == "" && d.HostName == "" && d.Dhcp == "" && d.Services.Count == 0) return "";
+            if (HasWhole(d.SaysModel, "NAS") || Has(model, "diskstation", "rackstation", "readynas", "truenas")
+                || d.Services.Contains("_adisk") && Has(d.Says, "synology", "qnap")) return "NAS-хранилище";
+            if (PrinterName(d.HostName) || PrinterName(Library.Part(d.Dhcp, "имя: "))
+                || Has(model, "laserjet", "officejet", "workcentre", "versalink") || HasWhole(model, "printer")
+                || Has(d.Dhcp, "jetdirect", "laserjet") || d.Services.Contains("_ipp") || d.Services.Contains("_ipps")
+                || d.Services.Contains("_printer") || d.Services.Contains("_pdl-datastream")) return "принтер";
+            if (Has(model, "iphone")) return "iPhone";
+            if (Has(model, "ipad")) return "iPad";
+            if (Has(model, "ip camera", "network camera")) return "камера";
+            return "";
+        }
+
+        // Проверяем источник именно показанного вывода. Чужой баннер или произвольная
+        // служба рядом с догадкой по портам не делают эту догадку достоверной.
+        internal static bool Reported(Device d, string guess, Hit hit)
+        {
+            string shown = FromBase(d, guess);
+            if (shown != "") return hit != null && hit.Identifies && hit.Text == shown;
+            if (guess == "" || guess.StartsWith("похоже") || guess.StartsWith("есть ")) return false;
+            if (guess == Declared(d)) return true;
+            if (hit != null && hit.Identifies && hit.Kind == guess) return true;
+            if (guess == "NAS-хранилище" && Has(d.Web, "diskstation", "rackstation", "readynas", "truenas")) return true;
+            if (guess == "принтер" && Has(d.Web, "laserjet", "officejet", "deskjet", "ecotank")) return true;
+            if (guess == "iPhone" || guess == "iPad") return HasWhole(d.HostName, guess);
+            if (guess == "IP-телефон" && Has(d.Dhcp, "yealink", "snom", "polycom")) return true;
+            if (guess == "приставка Xbox" && Has(d.Dhcp + " " + d.HostName, "xbox")) return true;
+            if (guess == "приставка PlayStation" && Has(d.Dhcp + " " + d.HostName, "playstation", "ps5-", "ps4-")) return true;
+            if (d.Says != "" && Guess(new Device { Says = d.Says }) == guess) return true;
+            if (d.Services.Count > 0 && Guess(new Device { Services = d.Services }) == guess) return true;
+            string name = Library.Part(d.Dhcp, "имя: ");
+            return (name != "" && ApplianceName(name) == guess) || (d.HostName != "" && ApplianceName(d.HostName) == guess);
+        }
+
         public static string Guess(Device d)
         {
             if (local.Any(a => a.Ip == d.Ip)) return "этот компьютер";
             if (local.Any(a => a.HasGateway && a.Gateway == d.Ip)) return "роутер";
+            string declared = Declared(d);
+            if (declared != "") return declared;
             string n = d.HostName, v = d.Vendor, say = n + " " + d.Says; List<int> p = d.Ports;
             // Игровые приставки. Steam Deck: имя steamdeck у всех одинаковое, пока его не сменили; модуль Wi-Fi чужой, по MAC не узнать
             if (Has(n, "steamdeck", "steam-deck") || Has(v, "valve corporation")) return "Steam Deck";
             if (Has(v, "nintendo") || Has(n, "nintendo")) return "Nintendo Switch";
             if (Has(v, "sony interactive", "sony computer") || Has(n, "playstation", "ps5-", "ps4-")) return "приставка PlayStation";
             if (Has(n, "xbox")) return "приставка Xbox";
-            if (Has(n, "monsieur", "thermomix") || Has(v, "vorwerk")) return "кухонная машина";
             if (Has(n, "iphone")) return "iPhone";
             if (Has(n, "ipad")) return "iPad";
             if (Has(d.Says, "appletv")) return "приставка Apple TV";
@@ -632,12 +806,20 @@ namespace KdgNetScanner
             if (Has(v, "tcl comm")) return "смартфон (Android)";
             if (tv != "") return tv;
             if (d.TvPorts.Contains(7000) && !p.Contains(22)) return "похоже на колонку или телевизор";       // AirPlay
-            if (d.Services.Contains("_ipp") || d.Services.Contains("_ipps") || d.Services.Contains("_printer") || d.Services.Contains("_pdl-datastream")) return "принтер";
             if (d.Services.Contains("_spotify-connect")) return "похоже на музыкальную технику";
-            if (d.Services.Contains("_hap") || d.Services.Contains("_matter")) return "устройство умного дома";
             if (Has(v, "cisco", "netgear", "mikrotik", "routerboard", "zyxel", "d-link", "juniper", "hewlett packard enterprise")) return "сетевое оборудование";
             if (Has(v, "hikvision", "dahua", "axis comm", "reolink", "ezviz") || p.Contains(554)) return "камера";
-            if (Has(n, "android", "galaxy")) return "смартфон (Android)";
+            string dhcpName = Library.Part(d.Dhcp, "имя: ");
+            string names = (say + " " + dhcpName).Trim();
+            if (Has(n + " " + dhcpName, "android", "galaxy", "redmi", "pocophone", "xiaomi phone", "xiaomi-phone") || HasWhole(names, "poco")) return "смартфон (Android)";
+            if (web != "" && web != "устройство умного дома") return web;
+            string appliance = ApplianceName(names);
+            if (appliance != "" && appliance != "умное устройство") return appliance;
+            string service = ApplianceService(d.Services);
+            if (service != "") return service;
+            if (d.Services.Contains("_hap") || d.Services.Contains("_matter")) return "устройство умного дома";
+            string odd = Case.ByOdd(d.Odd);
+            if (appliance != "") return odd == "" ? appliance : odd;
             foreach (string[] b in HomeNames) if (b.Skip(1).Any(x => HasWord(n, x))) return b[0];
             if (web != "") return web;
 #if LINUX
@@ -646,23 +828,25 @@ namespace KdgNetScanner
             string dh = KdgNetScanner.Dhcp.Guess(d.Dhcp);
 #endif
             if (dh != "" && !dh.StartsWith("похоже")) return dh;
-            foreach (string[] b in Brands) if (b.Skip(1).Any(x => HasWord(v, x))) return b[0];
+            foreach (string[] b in Brands)
+                if (b.Skip(1).Any(x => HasWord(v, x)))
+                    return odd != "" && (b[0].Contains("платёжный терминал") || b[0] == "умное устройство" || b[0].StartsWith("техника ")) ? odd : b[0];
+            string home = ApplianceVendor(v);
+            if (home != "") return home;
             if (Has(v, "apple")) return "техника Apple";
             if (Has(v, "microsoft")) return "Xbox или Surface";
+            if (odd != "" && Has(v, "samsung", "lg electronics", "lg innotek")) return odd;
             if (Has(v, "samsung")) return "техника Samsung";
             if (Has(v, "lg electronics", "lg innotek")) return "техника LG";
             if (Has(v, "google")) return "техника Google";
             if (Has(v, "amazon")) return "Amazon (Fire TV, Echo)";
-            string odd = Case.ByOdd(d.Odd);
             if (odd != "") return odd;
             bool win = d.Ttl > 64 && d.Ttl <= 128;
             if (IsRandom(d.Mac)) return dh.EndsWith("Android") ? "смартфон (Android)" : win ? "компьютер с Windows" : "смартфон/планшет";      // телефоны отвечают с TTL 64
-            if (Modules.Any(x => HasWord(v, x)) && !p.Contains(22)) return "похоже на бытовую технику";
+            if (Modules.Any(x => HasWord(v, x)) && !p.Contains(22)) return "умное устройство";
             if (dh != "") return dh;
             if (p.Contains(80) || p.Contains(443) || p.Contains(8080)) return "есть веб-страница";
             if (win) return "похоже на компьютер с Windows";
-            // Молчащее устройство по Wi-Fi: ни портов, ни имени. Так ведёт себя умная техника, она общается только со своим облаком
-            if (d.Mac != "" && p.Count == 0 && d.TvPorts.Count == 0 && n == "" && Measured(d) == "Wi-Fi") return "похоже на бытовую технику";
             return "";
         }
 
@@ -693,7 +877,7 @@ namespace KdgNetScanner
         {
             List<int> t = d.TvPorts;
             if (t.Contains(36669) || t.Contains(8001) && t.Contains(8002) || t.Contains(3001) && Has(v, "lg ") || t.Contains(1925) && Has(v, "tpv", "tp vision", "philips")
-                || Has(v, "hisense visual", "vizio", "tcl king") || Has(n + " " + d.Says, "bravia", "webostv", "smart-tv", "smarttv", "smart tv", "vidaa")) return "телевизор";
+                || HasWhole(n, "tv") && Has(n, "lg", "samsung", "panasonic", "philips") || HasWhole(n, "webos") || Has(v, "hisense visual", "vizio", "tcl king") || Has(n + " " + d.Says, "bravia", "webostv", "smart-tv", "smarttv", "smart tv", "vidaa")) return "телевизор";
             if (t.Contains(8060) || Has(v, "roku")) return "телевизор или Roku";
             if (t.Contains(6466)) return "телевизор или ТВ-приставка";
             if (d.Ports.Contains(22)) return "";      // на сервере эти порты бывают заняты другим
@@ -715,7 +899,7 @@ namespace KdgNetScanner
             string can = Can(d), sum = d.Told ? "" : new Case(d).Summary();
             if (can != "") what += (what == "" ? "" : "\n") + "Само сообщает, что умеет: " + can + ".";
             Hit lib = d.Answered ? null : Library.Find(d); string year = Library.Since(d.Mac);
-            if (lib != null) what += (what == "" ? "" : "\n") + (lib.Source == People.Source ? "Общая база KDG (ответы людей из разных сетей): " + lib.Text + "." : "Открытая база (" + lib.Source + "), " + lib.From + ": " + lib.Text + ".");
+            if (lib != null) what += (what == "" ? "" : "\n") + (lib.Source == People.Source ? (lib.From == Near.From ? "Общая база KDG (названо на другом компьютере этой сети): " : "Общая база KDG (ответы людей из разных сетей): ") + lib.Text + "." : "Открытая база (" + lib.Source + "), " + lib.From + ": " + lib.Text + ".");
             if (year != "") what += (what == "" ? "" : "\n") + "Такие MAC-адреса выдаются с " + year + " года, значит, устройство не старше.";
             if (d.Says != "") what = "Само называет себя: " + (Library.Apple(d.Says.Split(' ')[0]) == "" ? d.Says : Library.Apple(d.Says.Split(' ')[0]) + ", код " + d.Says) + (what == "" ? "" : "\n" + what);
             if (sum != "") what += "\n" + sum;
@@ -757,6 +941,7 @@ namespace KdgNetScanner
         static readonly string[][] Abilities =
         {
             new[] { "_airplay", "AirPlay" }, new[] { "_raop", "AirPlay" }, new[] { "_googlecast", "Chromecast" }, new[] { "_spotify-connect", "Spotify" }, new[] { "_sonos", "Sonos" },
+            new[] { "_homeconnect", "Home Connect" }, new[] { "_mieleathome", "Miele@home" }, new[] { "_dkapi", "Daikin" }, new[] { "_aicu-http", "ROMY" },
             new[] { "_androidtvremote2", "пульт Android TV" }, new[] { "_ipp", "печать" }, new[] { "_ipps", "печать" }, new[] { "_printer", "печать" }, new[] { "_hap", "Apple HomeKit" }, new[] { "_matter", "умный дом Matter" },
             new[] { "_smb", "общие папки" }, new[] { "_ssh", "вход SSH" }
         };
@@ -766,8 +951,8 @@ namespace KdgNetScanner
             const string find = "\nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет \"не в сети\" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.";
             if (g == "") return d.CustomName != "" || d.Lag.Length == 0 && d.Ports.Count == 0 ? "" : "Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом." + find;
             if (g.StartsWith("есть ")) return "Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.\nЧаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.";
-            if (g == "роутер") return "Через этот роутер компьютер выходит в интернет.\n" + (ProviderKnown(d) ? "Его выдал провайдер: на его странице записан профиль оператора, который его выдал." : IsProvider(d) ? "Вероятно, его выдал провайдер: такие обычно выдают с договором. " : "Роутер бывает свой и от провайдера, по сети это не видно. ")
-                + (ProviderKnown(d) ? "" : "Чтобы пометить точно: правый щелчок, \"Да, это оно...\", и выбрать \"Роутер\" (свой) или \"Роутер провайдера\".");
+            if (g == "роутер") return "Через этот роутер компьютер выходит в интернет.\n" + (IsProvider(d) ? "Вероятно, его выдал провайдер: такие обычно выдают с договором. " : "Роутер бывает свой и от провайдера, по сети это не видно. ")
+                + "Чтобы пометить точно: правый щелчок, \"Да, это оно...\", и выбрать \"Роутер\" (свой) или \"Роутер провайдера\".";
             string s = (g.StartsWith("похоже") ? "По косвенным признакам " : "Вероятно, это ") + g + ".";
             if (g == "техника Samsung" || g == "техника LG") s += "\nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.";
             if (g == "техника Apple") s += "\nУ этой марки это может быть Mac, iPhone, iPad, Apple TV или колонка HomePod.";
@@ -802,11 +987,174 @@ namespace KdgNetScanner
         }
     }
 
+    // Номера первых 15 полей совпадают с прежним settings.xml.
+    internal static class ViewLayout
+    {
+        public const string OldHidden = "1,2,3,4,6,7,8,11,12,13";
+        public const string FB1Hidden = "1,2,3,4,6,7,8,9,11";
+        public const string CompactHidden = "1,2,4,6,7,8,9,11";
+        public static readonly int[] Order = { 0, 3, 16, 1, 10, 13, 5, 12, 14, 2, 4, 6, 7, 8, 9, 11, 15 };
+        public static readonly int[] FB1Order = { 0, 3, 14, 16, 1, 10, 12, 13, 5, 2, 4, 6, 7, 8, 9, 11, 15 };
+        public static readonly int[] Previous = { 0, 3, 14, 16, 1, 10, 15, 12, 2, 4, 5, 13, 6, 7, 8, 9, 11 };
+        public static readonly string[] Names = { "IP", "Моё название", "Имя в сети", "MAC", "Производитель", "Отклик", "Открытые порты", "Общие папки", "Комментарий", "Был в сети", "Что это", "Впервые замечено", "Место", "Скорость", "Подсеть", "Статус", "Название" };
+
+        public static bool TryWidth(string value, int minimum, out int width)
+        {
+            return int.TryParse(value, out width) && width >= minimum && width <= 32767;
+        }
+
+        public static int[] CompactWidths(int room, bool subnet, bool place)
+        {
+            return Fit(CompactDefaults(subnet, place), room, new bool[Names.Length], 1);
+        }
+
+        public static int[] CompactDefaults(bool subnet, bool place)
+        {
+            int[] widths = new int[Names.Length];
+            widths[0] = 160;
+            widths[3] = 158;
+            widths[13] = 124;
+            widths[5] = 96;
+            widths[15] = 174;
+            if (subnet) widths[14] = 142;
+            if (place) widths[12] = 96;
+            widths[16] = 128;
+            widths[10] = 160;
+            return widths;
+        }
+
+        // Нулевые ширины скрыты. Ручные ширины сохраняются отдельно от добавки до края.
+        public static int[] Fit(int[] sizes, int room, bool[] fixedWidth, double scale)
+        {
+            int[] result = (int[])sizes.Clone();
+            int extra = room - result.Sum();
+            int name = result[16] > 0 ? 16 : 1;
+            if (extra > 0)
+            {
+                bool a = result[name] > 0 && !fixedWidth[name], b = result[10] > 0 && !fixedWidth[10];
+                if (a && b)
+                {
+                    int left = name == 16 ? extra * 4 / 9 : extra * 2 / 5;
+                    result[name] += left;
+                    result[10] += extra - left;
+                }
+                else
+                {
+                    int fill = a ? name : b ? 10 : Order.LastOrDefault(i => result[i] > 0 && !fixedWidth[i]);
+                    if (result[fill] > 0 && !fixedWidth[fill]) result[fill] += extra;
+                }
+            }
+            else if (extra < 0)
+            {
+                // В компактном виде "Название" и "Что это" делят ширину в отношении 4 к 5.
+                // С появлением места или подсети сначала убираем запас у остальных столбцов.
+                bool compact = result[16] > 0;
+                int[] minimum = compact
+                    ? new[] { 146, 55, 45, 0, 50, 58, 45, 45, 45, 52, 130, 50, 84, 0, 70, 88, 104 }
+                    : new[] { 152, 55, 45, 0, 50, 58, 45, 45, 45, 52, 65, 50, 45, 0, 50, 78, 55 };
+                Shrink(result, room, fixedWidth, scale, minimum);
+                if (compact && result.Sum() > room)
+                    Shrink(result, room, fixedWidth, scale,
+                        new[] { 108, 40, 35, 0, 38, 42, 35, 35, 35, 40, 80, 38, 68, 84, 46, 54, 64 });
+                if (result.Sum() > room)
+                {
+                    var small = Enumerable.Repeat(16, result.Length).ToArray();
+                    small[0] = 96;
+                    small[3] = 0;
+                    small[13] = 60;
+                    if (compact) small[12] = 60;
+                    Shrink(result, room, fixedWidth, scale, small);
+                }
+                // При нескольких ручных ширинах даже MAC может не поместиться целиком.
+                if (compact && result.Sum() > room)
+                    Shrink(result, room, fixedWidth, scale, Enumerable.Repeat(16, result.Length).ToArray());
+            }
+            return result;
+        }
+
+        static void Shrink(int[] sizes, int room, bool[] fixedWidth, double scale, int[] minimum)
+        {
+            var spare = new int[sizes.Length];
+            for (int i = 0; i < sizes.Length; i++)
+            {
+                // Ноль в таблице минимумов сохраняет полную ширину на этом проходе.
+                if (fixedWidth[i] || minimum[i] == 0) continue;
+                spare[i] = Math.Max(0, sizes[i] - (int)Math.Ceiling(minimum[i] * scale));
+            }
+            int total = spare.Sum(), need = Math.Min(sizes.Sum() - room, total);
+            for (int i = 0; need > 0; i++)
+            {
+                int take = (int)((long)need * spare[i] / total);
+                sizes[i] -= take;
+                need -= take;
+                total -= spare[i];
+            }
+        }
+
+        public static string Seen(Device d)
+        {
+            if (d.Online) return Lang.T("Сейчас");
+            int days = (DateTime.Today - d.LastSeen.Date).Days;
+            if (days == 0 || days == 1) return Lang.T(days == 0 ? "Сегодня" : "Вчера") + " " + d.LastSeen.ToShortTimeString();
+            return d.SeenText;
+        }
+
+        public static string Validate(string start, string end, out uint x, out uint y)
+        {
+            y = 0;
+            if (!Net.TryParse(start.Trim(), out x)) return "Начало диапазона: нужен адрес вида 192.168.1.0";
+            if (!Net.TryParse(end.Trim(), out y)) return "Конец диапазона: нужен адрес вида 192.168.1.255";
+            if (y < x) return "Конец диапазона меньше начала";
+            return y - x > 4095 ? "Слишком большой диапазон: не больше 4096 адресов за раз" : "";
+        }
+
+        public static string[] Range(Adapter a)
+        {
+            if (a == null) return new[] { "", "" };
+            uint f = a.From, l = a.To;
+            if (l - f > 1023) { f = a.Ip & 0xFFFFFF00; l = f + 255; }
+            return new[] { Net.ToText(f), Net.ToText(l) };
+        }
+    }
+
+    // Размеры в логических пикселях. В first и second входят только постоянные элементы.
+    internal sealed class ToolbarFit
+    {
+        public bool Folders, AutoTop, AutoBelow, Subnets, Compare, Map, Wrap, Narrow;
+        public double Network, Filter;
+        public ToolbarFit(bool compact, double room, double first, double second, double folders, double auto,
+                          double subnets, double compare, double map, double pair)
+        {
+            Subnets = Folders = AutoTop = !compact;
+            Compare = Map = true;
+            Func<double> net = () => room - first - (AutoTop ? auto : 0) + (Wrap ? pair : 0);
+            Func<double> filter = () => room - second - (Subnets ? subnets : 0) - (Folders ? folders : 0)
+                - (AutoBelow ? auto : 0) - (Compare ? compare : 0) - (Map ? map : 0);
+            Narrow = (!compact && room < 970) || net() < 230 || filter() < 180;
+            Func<bool> tight = () => net() < 130 || filter() < 76;
+            if (!compact && (room < 970 || tight()))
+            {
+                Folders = false;
+                if (room < 970 || tight()) { AutoTop = false; AutoBelow = true; }
+                if (tight()) Subnets = false;
+                if (tight()) AutoBelow = false;
+            }
+            if (tight()) Compare = false;
+            if (tight()) Map = false;
+            Wrap = net() < 130;
+            Network = Math.Max(90, Math.Min(230, net()));
+            Filter = Math.Max(60, Math.Min(180, filter()));
+        }
+    }
+
     public class Settings
     {
         public string Ports = "22, 80, 443, 445, 515, 554, 3389, 5000, 5001, 8080, 9100, 62078";
-        public int HostThreads = 32;
-        public int DetailThreads = 8;
+        public int HostThreads = 64;
+        public int VpnThreads = 4, VpnTimeout = 3000;
+        public string Subnets = "";
+        public int DetailThreads = 16;
+        public bool Swift = true;      // с 1.37.2 потоков вдвое больше; прежние обычные 32 и 8 из старого файла меняем один раз
         public int PingTimeout = 2000;
         public int Tries = 2;
         public int PortTimeout = 2000;
@@ -818,15 +1166,42 @@ namespace KdgNetScanner
         public static bool UsualDark = true;
         public bool Dark = UsualDark;   // тёмная схема
         public string DarkColor = "#22272E";
+        public bool WatchImportant, WatchReply = true, WatchPorts;
+        public int WatchSeconds = 60, WatchMinutes = 3;
         public bool Watch;              // следить за сетью в фоне
+        public bool Compact = true;
+        public bool PreviousOrder, FB1Details;
+        public bool LayoutFB2 = true;
+        public bool AutoWidths = true;      // с этой версии ширина считается ручной, только если её тянул человек
+        public int[] ViewOrder { get { return Compact ? ViewLayout.Order : PreviousOrder ? ViewLayout.Previous :
+                FB1Details ? ViewLayout.FB1Order : ViewLayout.Order; } }
+        public string CompactColumns = "";
+        public string CompactHidden = ViewLayout.CompactHidden;
+        public string ViewHidden
+        {
+            get { return Compact ? CompactHidden : Hidden; }
+            set { if (Compact) CompactHidden = value; else Hidden = value; }
+        }
+        public string ViewColumns
+        {
+            get { return Compact ? CompactColumns : Columns; }
+            set { if (Compact) CompactColumns = value; else Columns = value; }
+        }
         public string Hidden = "11";    // скрытые столбцы
         public string SshUser = "admin";
+        public string SavedShareUrl = "";
         public string ShareUrl = "";    // приёмник общей базы; пусто - наш (App.ShareTo)
         public string Vote = "";        // помогать общей базе: "yes адрес получателя", "no" или пусто - ещё не спрашивали
+        public bool NearTold;           // помощнику рассказали об обмене названиями в одной сети (с 1.38)
         public int Shots = 20;          // сколько последних снимков хранить для каждой сети
         public string BaseDir = "";     // общая папка базы ответов для своих ПК
         public string LastFrom = "", LastTo = "";
         public string Window = "";      // x,y,w,h,развёрнуто
+        public string Rows = "";      // сколько строк дало последнее сканирование каждой сети: "метка=число", новые впереди, не больше десяти
+        /// <summary>Сколько строк ждать в этой сети; 0 - ещё не сканировали.</summary>
+        public int RowsOf(string net) { int n; string was = Rows.Split(';').FirstOrDefault(x => x.StartsWith(Label(net) + "=")); return was != null && int.TryParse(was.Substring(was.IndexOf('=') + 1), out n) && n > 0 ? Math.Min(n, 1000) : 0; }
+        public void KeepRows(string net, int n) { string l = Label(net) + "="; Rows = string.Join(";", new[] { l + n }.Concat(Rows.Split(';').Where(x => x != "" && !x.StartsWith(l))).Take(10).ToArray()); }
+        static string Label(string net) { uint h = 2166136261; foreach (char c in net) h = unchecked((h ^ c) * 16777619); return h.ToString("x8"); }
         public string Columns = "";     // ширины
         public string TabColors = "";   // свои цвета ярлычков
         public bool PaceAfter = true;   // измерять скорость после каждого сканирования, а не только кнопкой (Тим 20.12.2026: сразу включено; прежнее имя было SpeedAfter и по умолчанию "нет")
@@ -834,9 +1209,12 @@ namespace KdgNetScanner
         public bool Quiet;              // не показывать никакие подсказки
         public string Lang = "";        // язык программы; пусто - по языку Windows
         public int Glow;                // огоньки в верхней строке: 0 - по оформлению (в тёмном тусклее), 1 ярко, 2 тускло, 3 огоньков нет
+        public bool FitRows = true;     // высота окна по числу устройств; потянули за край - снимается (Тим 20.12.2026)
         public bool Chime;              // звук, когда сканирование закончено
         public bool CrashAuto;          // отчёты о сбоях отправлять сами, без окна: человек согласился в окне сбоя или в меню Справка
         public bool AdminShares;        // запуск с правами администратора: про чтение папок больше не спрашивать
+        public string UpdateSkip = "";
+        public string UpdateUrl = "";       // только для испытаний: свой адрес app.xml      // версия, о которой человек закрыл извещение
         public string Muted = "";       // отключённые по одной, через |
         public string Learned = "";     // о каких возможностях человеку уже рассказали
         public string Switches = "";    // запомненные свичи, слово доступа зашифровано (SwitchKey)
@@ -889,18 +1267,32 @@ namespace KdgNetScanner
         Dictionary<string, string> seen;
         HashSet<string> bad = new HashSet<string>();      // значения, которые в файле не прочитались
         bool blind;      // настройки не прочитаны: здесь пока обычные, а не те, что выбрал человек
-        static readonly string[] Auto = { "Window", "Columns", "LastFrom", "LastTo" };      // это программа записывает сама
+        static readonly string[] Auto = { "Window", "Columns", "CompactColumns", "LastFrom", "LastTo" };      // это программа записывает сама
         static FieldInfo[] Fields { get { return typeof(Settings).GetFields(BindingFlags.Public | BindingFlags.Instance); } }
         string Text(FieldInfo f) { return Store.Clean(Convert.ToString(f.GetValue(this), CultureInfo.InvariantCulture)); }
         Dictionary<string, string> All() { return Fields.ToDictionary(f => f.Name, f => Text(f)); }
 
+        // Только отсутствие обоих файлов означает первый запуск. При потере настроек
+        // сохраняем "off" и после обычной записи при выходе.
+        static bool Missing(string path)
+        {
+            try { File.GetAttributes(path); return false; }
+            catch (FileNotFoundException) { return true; }
+            catch (DirectoryNotFoundException) { return true; }
+        }
+        static Settings Unreadable() { return new Settings { blind = true, ShareUrl = "off" }; }
+        static Settings Fallback()
+        {
+            return From(Store.Spare(PathName, "settings")) ??
+                (Missing(PathName) && Missing(PathName + ".bak") ? new Settings() : Unreadable());
+        }
         public static Settings Load()
         {
             Settings s = null;
             try
             {
                 s = From(Store.Parse(Store.Bytes(PathName), "settings"));
-                if (s == null) s = From(Store.Spare(PathName, "settings"));      // испорченный файл не должен мешать запуску
+                if (s == null) s = Fallback();
                 else if (s.bad.Count > 0)      // испорчены отдельные значения: берём их из запасного
                 {
                     Settings old = null; try { old = From(Store.Spare(PathName, "settings")); } catch (IOException) { } catch (UnauthorizedAccessException) { }      // запасной занят: исправные настройки из основного остаются
@@ -908,9 +1300,9 @@ namespace KdgNetScanner
                 }
             }
             // Файл занят: работаем с обычными настройками, а при записи прочитаем его ещё раз и сохраним всё, чего здесь не меняли
-            catch (IOException) { s = new Settings { blind = true }; }
-            catch (UnauthorizedAccessException) { s = new Settings { blind = true }; }
-            s = s ?? new Settings(); s.seen = s.All();
+            catch (IOException) { s = Unreadable(); }
+            catch (UnauthorizedAccessException) { s = Unreadable(); }
+            s.seen = s.All();
             Shot.Hold = s.blind; Shot.Keep = s.Shots; Macs.Colon = s.MacColon;
 #if !LINUX
             TabColor.Text = s.TabColors;
@@ -925,19 +1317,35 @@ namespace KdgNetScanner
             catch (IOException) { return int.MaxValue; } catch (UnauthorizedAccessException) { return int.MaxValue; }
         }
 
+        internal void Participate(bool enabled)
+        {
+            if (enabled == BaseOn) return;
+            if (enabled)
+            {
+                ShareUrl = Share.Allowed(SavedShareUrl) ? SavedShareUrl : "";
+                SavedShareUrl = "";
+            }
+            else
+            {
+                SavedShareUrl = ShareUrl;
+                ShareUrl = "off";
+            }
+            Vote = "no";
+        }
+
         /// <summary>Общая база включена. Настройки не прочитаны - считаем, что нет: в них могло быть "off".</summary>
         public bool BaseOn { get { return !blind && (ShareUrl == "" || Share.Allowed(ShareUrl)); } }
         /// <summary>Общую базу не отключили (ShareUrl="off") - по файлу: занят или не читается, значит сейчас за базой не идём.</summary>
         public static bool MayFetch()
         {
-            try { Settings s = From(Store.Parse(Store.Bytes(PathName), "settings")) ?? From(Store.Spare(PathName, "settings")); return s == null ? !File.Exists(PathName) : s.BaseOn; }
+            try { return (From(Store.Parse(Store.Bytes(PathName), "settings")) ?? Fallback()).BaseOn; }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
 
         /// <summary>Согласие помогать общей базе - по файлу, а не по памяти: отозвать его могла другая копия программы. Не прочитали - считаем, что согласия нет.</summary>
         public static bool Helps(string to)
         {
-            try { Settings s = From(Store.Parse(Store.Bytes(PathName), "settings")); return s != null && s.Vote == "yes " + to; }
+            try { Settings s = From(Store.Parse(Store.Bytes(PathName), "settings")); return s != null && s.BaseOn && s.Vote == "yes " + to; }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
 
@@ -950,6 +1358,42 @@ namespace KdgNetScanner
                 XAttribute a = r.Attribute(f.Name); if (a == null) { if (f.Name == "Shots") s.bad.Add(f.Name); continue; }      // предел снимков неизвестен: по обычному числу удалять нельзя
                 try { f.SetValue(s, Convert.ChangeType(a.Value, f.FieldType, CultureInfo.InvariantCulture)); } catch (FormatException) { s.bad.Add(f.Name); } catch (OverflowException) { s.bad.Add(f.Name); }      // одно испорченное число не отменяет остальные настройки
             }
+            if (r.Attribute("Compact") == null) s.Compact = false;
+            // Пробная FB2 выставляла эти флаги сама даже при LayoutFB2=true. Пользователь выбирал только ширины и видимость.
+            s.PreviousOrder = s.FB1Details = false;
+            // Пробные сборки 1.38 записывали ширины компактного вида сами, как будто их задал человек: сбрасываем один раз.
+            if (r.Attribute("AutoWidths") == null) s.CompactColumns = "";
+            if (r.Attribute("LayoutFB2") == null)
+            {
+                bool configured = s.Columns != "" || s.Hidden != "11";
+                // Прежний "Состояние" был узким значком, новый "Статус" - текст: старую ширину не переносим.
+                string[] old = s.Columns.Split(',');
+                if (configured && old.Length > 15) { int w; if (int.TryParse(old[15], out w) && w > 0 && w < 90) { old[15] = "0"; s.Columns = string.Join(",", old); } }
+                var hidden = new HashSet<string>(s.CompactHidden.Split(','));
+                if (hidden.SetEquals(ViewLayout.OldHidden.Split(',')) || r.Attribute("CompactHidden") == null && s.CompactColumns != "")
+                {
+                    s.CompactHidden = ViewLayout.CompactHidden;
+                    s.CompactColumns = "";
+                }
+                else if (hidden.SetEquals(ViewLayout.FB1Hidden.Split(',')))
+                {
+                    s.CompactHidden = ViewLayout.CompactHidden;
+                    // FB1 сохранял все ширины, даже у скрытого MAC. У него ещё не было ручной ширины.
+                    string[] saved = s.CompactColumns.Split(',');
+                    int mac;
+                    if (saved.Length > 3 && int.TryParse(saved[3], out mac) && mac < 158)
+                    {
+                        saved[3] = "0";
+                        s.CompactColumns = string.Join(",", saved);
+                    }
+                }
+            }
+            if (r.Attribute("Swift") == null && s.HostThreads == 32 && s.DetailThreads == 8) { s.HostThreads = 64; s.DetailThreads = 16; }
+            s.WatchSeconds = Math.Max(10, Math.Min(3600, s.WatchSeconds));
+            s.WatchMinutes = Math.Max(1, Math.Min(1440, s.WatchMinutes));
+            if (!s.WatchReply && !s.WatchPorts) s.WatchReply = true;
+            s.VpnThreads = Math.Max(1, Math.Min(8, s.VpnThreads));
+            s.VpnTimeout = Math.Max(500, Math.Min(5000, s.VpnTimeout));
             s.HostThreads = Math.Max(1, Math.Min(64, s.HostThreads));
             s.DetailThreads = Math.Max(1, Math.Min(32, s.DetailThreads));
             s.Tries = Math.Max(1, Math.Min(5, s.Tries));
@@ -960,7 +1404,7 @@ namespace KdgNetScanner
             string who = (string)r.Attribute("For") ?? "";
             if (who != Me)
             {
-                s.CrashAuto = s.AdminShares = false; s.Vote = "";
+                s.CrashAuto = s.AdminShares = false; s.Vote = s.SavedShareUrl = "";
                 if (Place.Beside) { if (s.ShareUrl != "off") s.ShareUrl = ""; if (s.BaseDir.StartsWith("\\\\") || s.BaseDir.StartsWith("//")) s.BaseDir = ""; }      // к чужому серверу сами не обращаемся
             }
             return s;
@@ -978,7 +1422,7 @@ namespace KdgNetScanner
                     {
                         char by = f.Name == "Switches" ? ';' : f.Name == "Muted" ? '|' : f.Name == "Learned" ? ',' : '\0';
                         if (by != '\0') { my = put = Mix(was, my, other, by); f.SetValue(this, my); }
-                        else if (my == was && (f.Name == "CrashAuto" || f.Name == "AdminShares" || f.Name == "Vote" || f.Name == "Shots" || f.Name == "ShareUrl") || blind && Auto.Contains(f.Name)) { my = put = other; f.SetValue(this, f.GetValue(his)); }      // согласие отозвано, снимков хранить больше: действует сразу
+                        else if (my == was && (f.Name == "CrashAuto" || f.Name == "AdminShares" || f.Name == "Vote" || f.Name == "Shots" || f.Name == "ShareUrl" || f.Name == "SavedShareUrl") || blind && Auto.Contains(f.Name)) { my = put = other; f.SetValue(this, f.GetValue(his)); }      // согласие отозвано, снимков хранить больше: действует сразу
                         else if (my == was) put = other;      // у себя оставляем как есть: окно уже нарисовано с прежним значением
                     }
                     now[f.Name] = my; r.SetAttributeValue(f.Name, put);
@@ -1014,11 +1458,80 @@ namespace KdgNetScanner
 
         static void Find()
         {
-            if (dir != null) return;
-            string at = Path.GetDirectoryName(Setup.Me), near = Path.Combine(at, "KDG_Gold_Scanner_data");
-            beside = !Setup.Here && !at.StartsWith(Path.GetTempPath().TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase) && CanWrite(Directory.Exists(near) ? near : at);
-            dir = beside ? near : Own;
+            lock (placeLock)
+            {
+                if (dir != null) return;
+                string at = Path.GetDirectoryName(Setup.Me), near = Path.Combine(at, "KDG_Gold_Scanner_data");
+                beside = !Setup.Here && !at.StartsWith(Path.GetTempPath().TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase) && !Catalog(at) && CanWrite(Directory.Exists(near) ? near : at);
+                if (Catalog(at)) Adopt(near, Own);
+                dir = beside ? near : Own;
+            }
         }
+        static readonly object placeLock = new object();
+        /// <summary>До 1.38 копия из Chocolatey или winget хранила данные рядом с собой. Переносим их в профиль один раз,
+        /// пока каталог их не стёр: только если в профиле ещё нет своих настроек и списка, ничего не перезаписывая.</summary>
+        internal static void Adopt(string near, string own)
+        {
+            try
+            {
+                if (!Directory.Exists(near) || Link(near)) return;
+                string pending = Path.Combine(own, "adopt.pending"), done = Path.Combine(own, "adopt.done");
+                if ((Directory.Exists(own) && Link(own)) || File.Exists(done)) return;
+                // Даже одна уцелевшая копия профиля важнее списка и настроек из пакета.
+                if (!File.Exists(pending))
+                {
+                    foreach (string name in new[] { "settings.xml", "devices.xml" })
+                        foreach (string suffix in new[] { "", ".bak", ".save", ".bak.save" })
+                            if (File.Exists(Path.Combine(own, name + suffix))) return;
+                    Directory.CreateDirectory(own);
+                    using (File.Open(pending, FileMode.CreateNew)) { }
+                }
+                // После прерывания допишем только недостающее. Завершённый перенос не возвращает удалённые снимки.
+                if (AdoptFiles(near, own)) File.Move(pending, done);
+            }
+            catch (UnauthorizedAccessException) { } catch (IOException) { }
+        }
+        static bool Link(string path) { return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0; }
+        static bool AdoptFiles(string from, string to)
+        {
+            bool ok = true;
+            foreach (string path in Directory.GetFileSystemEntries(from))
+            {
+                try
+                {
+                    string name = Path.GetFileName(path), dest = Path.Combine(to, name);
+                    if (Link(path) || File.Exists(dest) || name.Equals("adopt.pending", StringComparison.OrdinalIgnoreCase) ||
+                        name.Equals("adopt.done", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (Directory.Exists(path))
+                    {
+                        Directory.CreateDirectory(dest);
+                        if (!Link(dest)) ok &= AdoptFiles(path, dest);
+                        continue;
+                    }
+                    // При обрыве копирования неполный файл не должен получить рабочее имя.
+                    string temp = Path.Combine(to, Path.GetRandomFileName());
+                    bool created = false;
+                    try
+                    {
+                        using (var input = File.OpenRead(path))
+                        using (var output = File.Open(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        {
+                            created = true;
+                            input.CopyTo(output);
+                            output.Flush(true);
+                        }
+                        File.Move(temp, dest);
+                        created = false;
+                    }
+                    finally { if (created) File.Delete(temp); }
+                }
+                catch (UnauthorizedAccessException) { ok = false; }
+                catch (IOException) { ok = false; }
+            }
+            return ok;
+        }
+        /// <summary>Папку поставил Chocolatey или winget: при обновлении он её заменяет, данные рядом пропали бы.</summary>
+        public static bool Catalog(string at) { at = at.Replace('/', '\\') + "\\"; return at.IndexOf(@"\chocolatey\lib\", StringComparison.OrdinalIgnoreCase) >= 0 || at.IndexOf(@"\WinGet\Packages\", StringComparison.OrdinalIgnoreCase) >= 0; }
         static bool CanWrite(string folder)
         {
             try { using (new FileStream(Path.Combine(folder, Path.GetRandomFileName()), FileMode.CreateNew, FileAccess.Write, FileShare.None, 8, FileOptions.DeleteOnClose)) return true; }
@@ -1182,7 +1695,7 @@ namespace KdgNetScanner
 
         static string Key(Device d) { return d.Mac != "" ? d.Mac : d.IpText; }
         static string Spot(Device d) { return Key(d) + "|" + d.IpText; }      // у одного устройства бывает два адреса
-        static string[] Said(Device d) { return new[] { Clean(d.CustomName), Clean(d.Comment), Clean(d.Place), Clean(d.Shared), d.What + "\n" + Clean(d.Brand) + "\n" + Clean(d.Model), Clean(d.Not) }; }
+        static string[] Said(Device d) { return new[] { Clean(d.CustomName), Clean(d.Comment), Clean(d.Place), Clean(d.Shared), d.What + "\n" + Clean(d.Brand) + "\n" + Clean(d.Model), Clean(d.Not), d.Mark.ToString(), d.Important.ToString() }.Concat(Inventory.Values(d).Select(Clean)).ToArray(); }
         static void Keep(byte[] data, IEnumerable<Device> l)
         {
             print = data ?? new byte[0]; before.Clear(); origin.Clear();
@@ -1242,7 +1755,7 @@ namespace KdgNetScanner
         // а не устройство с устройством: у одной карты бывает два адреса, и удалить могли только один
         static void Join(List<Device> memory, List<Device> file)
         {
-            string[] none = { "", "", "", "", "\n\n", "" }; var used = new HashSet<Device>(); var at = new Dictionary<string, Device>(); foreach (Device y in file) at[Spot(y)] = y;
+            string[] none = Said(new Device()); var used = new HashSet<Device>(); var at = new Dictionary<string, Device>(); foreach (Device y in file) at[Spot(y)] = y;
             ILookup<string, Device> byMac = file.Where(y => y.Mac != "").ToLookup(y => y.Mac); ILookup<uint, Device> byIp = file.ToLookup(y => y.Ip);
             var ours = new HashSet<string>(memory.Select(Spot)); var keys = new HashSet<string>(memory.Select(Key)); var gone = new HashSet<Device>();
             foreach (Device x in memory.ToList())
@@ -1257,18 +1770,25 @@ namespace KdgNetScanner
                 {
                     // Другая копия программы удалила эту строку. Мы нашли устройство уже после того, как читали список, - остаётся строка без названия
                     if (!x.Online || x.LastSeen <= near.Seen) { gone.Add(x); continue; }
-                    if (kin == null) { x.CustomName = x.Comment = x.Place = x.Shared = x.Not = x.What = x.Brand = x.Model = ""; continue; }
+                    if (kin == null) { x.CustomName = x.Comment = x.Place = x.Shared = x.Not = x.What = x.Brand = x.Model = ""; Inventory.Copy(x, new Device()); continue; }
                 }
                 if (kin == null) continue;
                 if (my[0] == old[0]) x.CustomName = kin.CustomName;
                 if (my[1] == old[1]) x.Comment = kin.Comment;
                 if (my[2] == old[2]) x.Place = kin.Place;
+                if (my[6] == old[6]) x.Mark = kin.Mark;
+                if (my[7] == old[7]) x.Important = kin.Important;
+                var values = Inventory.Values(x);
+                var other = Inventory.Values(kin);
+                for (int i = 0; i < values.Length; i++)
+                    if (my[i + 8] == old[i + 8]) values[i] = other[i];
+                Inventory.Set(x, values);
                 if (my[3] == old[3]) x.Shared = kin.Shared;
                 if (my[5] == old[5]) x.Not = kin.Not; else x.Not = string.Join(",", x.Not.Split(',').Concat(kin.Not.Split(',')).Where(z => z != "").Distinct().ToArray());      // отказы двух копий программы складываются
                 if (my[4] == old[4]) { x.What = kin.What; x.Brand = kin.Brand; x.Model = kin.Model; }
                 if (kin.FirstSeen != DateTime.MinValue && (x.FirstSeen == DateTime.MinValue || kin.FirstSeen < x.FirstSeen)) x.FirstSeen = kin.FirstSeen;
                 if (n == null) continue;
-                used.Add(n); if (x.Mac == "") x.Mac = n.Mac; Renew(x, n);
+                used.Add(n); if (x.Mac == "") { x.Mac = n.Mac; Near.Unsee(x); } Renew(x, n);      // строка стала другой: подтверждение сети снимаем
             }
             if (gone.Count > 0) memory.RemoveAll(gone.Contains);
             // Чего у нас нет: нашла другая копия - берём; было у нас и мы удалили - не возвращаем
@@ -1277,6 +1797,7 @@ namespace KdgNetScanner
         // Другая копия видела устройство позже - берём адрес; позже спрашивала, кто оно, - берём ответы. Тихий обход ответов не обновляет
         static void Renew(Device x, Device n)
         {
+            PortHistory.Merge(x, n);
             bool later = n.LastSeen > x.LastSeen;
             if (n.Probed > x.Probed || n.Probed == x.Probed && n.Probed == DateTime.MinValue && later)
             {
@@ -1285,12 +1806,13 @@ namespace KdgNetScanner
             }
             x.Visits = Visits.Both(x.Visits, n.Visits);
             if (!later) return;
-            if (x.Ip != n.Ip) { x.Ip = n.Ip; x.Ping = -1; x.Lag = new double[0]; x.DropShares(); }      // измерено и прочитано было по прежнему адресу
-            x.LastSeen = n.LastSeen;
+            if (x.Ip != n.Ip) { x.Ip = n.Ip; x.Ping = -1; x.Lag = new double[0]; x.DropShares(); Near.Unsee(x); }      // измерено и прочитано было по прежнему адресу
+            x.LastSeen = n.LastSeen; x.LastNetwork = n.LastNetwork;
         }
         /// <summary>Устройство перешло на новый адрес: запись о новом получает то, что знали о старом.</summary>
         public static void Follow(Device to, Device old)
         {
+            PortHistory.Merge(to, old);
             if (to.Not == "") to.Not = old.Not; to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
             if (to.HostName == "") to.HostName = old.HostName; if (to.Says == "") { to.Says = old.Says; to.SaysModel = old.SaysModel; } if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
         }
@@ -1329,13 +1851,14 @@ namespace KdgNetScanner
             var root = new XElement("devices", new XAttribute("version", 1));
             foreach (Device d in devices.OrderBy(x => x.Ip))
                 root.Add(new XElement("device",
-                    new XAttribute("ip", d.IpText), new XAttribute("mac", d.Mac),
+                    Inventory.Attributes(d), new XAttribute("ip", d.IpText), new XAttribute("mac", d.Mac),
+                    new XAttribute("remote", d.RemoteNet), new XAttribute("subnet", Clean(d.Subnet)), new XAttribute("via", Clean(d.Via)),
                     new XAttribute("name", Clean(d.CustomName)), new XAttribute("comment", Clean(d.Comment)), new XAttribute("place", Clean(d.Place)), new XAttribute("what", d.What), new XAttribute("brand", Clean(d.Brand)), new XAttribute("model", Clean(d.Model)),
                     new XAttribute("host", Clean(d.HostName)), new XAttribute("ports", d.PortsText),
                     new XAttribute("says", Clean(d.Says)), new XAttribute("web", Clean(d.Web)), new XAttribute("can", Clean(string.Join(",", d.Services.OrderBy(x => x).ToArray()))),
                     new XAttribute("tv", Join(d.TvPorts)), new XAttribute("odd", Join(d.Odd)), new XAttribute("ttl", d.Ttl), new XAttribute("dhcp", Clean(d.Dhcp)), new XAttribute("blue", Clean(d.BlueName)), new XAttribute("blueis", Clean(d.BlueGuess)), new XAttribute("blueat", d.BlueName == "" || d.BlueAt == DateTime.MinValue ? "" : d.BlueAt.ToString("s", CultureInfo.InvariantCulture)),
                     new XAttribute("first", d.FirstSeen == DateTime.MinValue ? "" : d.FirstSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("visits", d.Visits), new XAttribute("shared", Clean(d.Shared)), new XAttribute("not", Clean(d.Not)),
-                    new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("probed", d.Probed == DateTime.MinValue ? "" : d.Probed.ToString("s", CultureInfo.InvariantCulture))));
+                    new XAttribute("network", d.LastNetwork), new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("probed", d.Probed == DateTime.MinValue ? "" : d.Probed.ToString("s", CultureInfo.InvariantCulture)), PortHistory.Save(d)));
             return new XDocument(root);
         }
 
@@ -1347,7 +1870,14 @@ namespace KdgNetScanner
             {
                 List<Device> same = memory.Where(x => n.Mac != "" ? x.Mac == n.Mac : x.Mac == "" && x.Ip == n.Ip).ToList();
                 if (same.Count == 0) { memory.Add(n); added++; continue; }
-                if (n.CustomName == "" && n.Comment == "" && n.Place == "" && !n.Answered) continue;
+                var incoming = Inventory.Values(n);
+                if (n.CustomName == "" && n.Comment == "" && n.Place == "" && !n.Answered && !n.Important && n.Mark == DeviceMark.Unchecked && incoming.All(v => v == "")) continue;
+                foreach (Device x in same)
+                {
+                    if (n.Important) x.Important = true;
+                    if (n.Mark != DeviceMark.Unchecked) x.Mark = n.Mark;
+                    Inventory.Set(x, Inventory.Values(x).Select((v, i) => incoming[i] == "" ? v : incoming[i]).ToArray());
+                }
                 if (n.Answered) foreach (Device x in same) { x.What = n.What; x.Brand = n.Brand; x.Model = n.Model; }
                 foreach (Device x in same) { if (n.CustomName != "") x.CustomName = n.CustomName; if (n.Comment != "") x.Comment = n.Comment; if (n.Place != "") x.Place = n.Place; }
                 named++;
@@ -1361,7 +1891,8 @@ namespace KdgNetScanner
         {
             lost = 0; if (doc == null || doc.Root == null || doc.Root.Name != "devices") return null;
             int v; if (int.TryParse(Attr(doc.Root, "version"), NumberStyles.None, CultureInfo.InvariantCulture, out v)) { if (v > 1) throw new InvalidDataException("devices.xml: version " + v); }      // список новой программы: не читаем и, главное, не переписываем
-            else if (Attr(doc.Root, "version") != "") lost++;
+            // При удалении всех устройств Xml оставляет version="1". Пустой корень без версии подозрителен.
+            else if (Attr(doc.Root, "version") != "" || !doc.Root.HasElements) lost++;
             var list = new List<Device>();
             foreach (XElement e in doc.Root.Elements())
             {
@@ -1372,6 +1903,7 @@ namespace KdgNetScanner
                 {
                     Ip = ip,
                     Mac = mac == null ? "" : BitConverter.ToString(mac),
+                    LastNetwork = Attr(e, "network"), RemoteNet = Attr(e, "remote"), Subnet = Attr(e, "subnet"), Via = Attr(e, "via"),
                     CustomName = Attr(e, "name"),
                     Comment = Attr(e, "comment"), Place = Attr(e, "place"), What = Attr(e, "what"), Brand = Attr(e, "brand"), Model = Attr(e, "model"),
                     HostName = Attr(e, "host"), Says = Attr(e, "says"), Web = Attr(e, "web"), Dhcp = Attr(e, "dhcp"), BlueName = Attr(e, "blue"), BlueGuess = Attr(e, "blueis"),
@@ -1387,6 +1919,8 @@ namespace KdgNetScanner
                 if (DateTime.TryParse(Attr(e, "first"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.FirstSeen = t; else if (Attr(e, "first") != "") bad = true;
                 if (DateTime.TryParse(Attr(e, "probed"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.Probed = t; else if (Attr(e, "probed") != "") bad = true;
                 d.BlueAt = DateTime.TryParse(Attr(e, "blueat"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : d.BlueName == "" ? DateTime.MinValue : d.LastSeen;      // до 1.32.2 время не записывалось
+                if (!Inventory.Read(d, e)) bad = true;
+                if (!PortHistory.Read(d, e)) bad = true;
                 d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared"); d.Not = Attr(e, "not");
                 list.Add(d); if (bad) lost++;
             }
@@ -1396,12 +1930,12 @@ namespace KdgNetScanner
 
     public static class Export
     {
-        static readonly string[] Head = { "Состояние", "IP", "Моё имя", "Что это", "Уверенность", "Имя в сети", "MAC", "Производитель", "Отклик", "Порты", "Общие папки", "Комментарий", "Последний раз в сети", "Впервые замечено", "Место", "Скорость", "Порт свича" };
+        static readonly string[] Head = new[] { "Состояние", "IP", "Моё имя", "Что это", "Уверенность", "Имя в сети", "MAC", "Производитель", "Отклик", "Открытые порты", "Общие папки", "Комментарий", "Последний раз в сети", "Впервые замечено", "Место", "Скорость", "Порт свича", "Подсеть", "Метка" }.Concat(Inventory.Labels).ToArray();
         static string[] Cells(Device d)
         {
             // Названия, место и комментарий человека - как есть, остальное на языке программы
             string shares = d.Shares.Count > 0 ? string.Join(", ", d.Shares.Select(d.ShareName).ToArray()) : Lang.T(d.SharesText);
-            return new[] { Lang.T(d.StateText), d.IpText, d.CustomName, Lang.T(Kind.Up(d.Guess)), Lang.T(new Case(d).Level), d.HostName, Macs.Show(d.Mac), d.Vendor, Lang.T(d.PingText), d.PortsText, shares, d.Comment, Lang.T(d.SeenText), Lang.T(d.FirstText), d.Place, Lang.T(d.Speed), Lang.T(d.Socket) }.Select(Plain).ToArray();
+            return new[] { Lang.T(d.StateText), d.IpText, d.CustomName, Lang.T(Kind.Up(d.Guess)), Lang.T(new Case(d).Level), d.HostName, Macs.Show(d.Mac), d.Vendor, Lang.T(d.PingText), d.PortsText, shares, d.Comment, Lang.T(d.SeenText), Lang.T(d.FirstText), d.Place, Lang.T(d.Speed), Lang.T(d.Socket), d.Subnet, Inventory.Mark(d) }.Concat(Inventory.Values(d)).Select(Plain).ToArray();
         }
         // Метки направления нужны только окнам программы
         static string Plain(string s) { return (s ?? "").Replace("\u200E", "").Replace("\u200F", ""); }

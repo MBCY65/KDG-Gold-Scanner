@@ -40,7 +40,7 @@ namespace KdgNetScanner
         /// <summary>Какой вкладке какой цвет; правой кнопкой человек меняет его сам.</summary>
         public void Paints(params int[] which)
         {
-            tint = which; tip = new ToolTip { InitialDelay = 900 }; tip.SetToolTip(this, Lang.T("Правая кнопка на ярлычке: выбрать его цвет"));
+            tint = which; tip = new ToolTip { InitialDelay = 900 }; tip.SetToolTip(this, Theme.Fold(Lang.T("Правая кнопка на ярлычке: выбрать его цвет")));
             TabColor.Changed += Invalidate; Invalidate();
         }
         Color Tint(int i) { return tint == null ? Theme.Caption : TabColor.Get(tint[i]); }

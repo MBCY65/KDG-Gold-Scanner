@@ -24,22 +24,59 @@ namespace KdgNetScanner
 
         public static string Read(uint ip, ICollection<int> ports, Func<bool> stop)
         {
+            return Read(ip, ports, stop, new ServiceCheck());
+        }
+
+        internal static string Read(uint ip, ICollection<int> ports, Func<bool> stop, ServiceCheck check)
+        {
             var said = new List<string>();
             string host = Net.ToText(ip);
-            int plain = new[] { 80, 8080, 5000 }.FirstOrDefault(ports.Contains), tls = new[] { 443, 5001 }.FirstOrDefault(ports.Contains);
-            if (plain != 0) Page(host, plain, false, said);
-            if (tls != 0 && !stop() && !said.Any(x => x.StartsWith("сертификат"))) Page(host, tls, true, said);
+            int plain = new[] { 80, 8080, 5000 }.FirstOrDefault(ports.Contains);
+            int tls = new[] { 443, 5001 }.FirstOrDefault(ports.Contains);
+            var tried = new HashSet<int>();
+            if (plain != 0) Page(host, plain, false, said, check, tried);
+            if (tls != 0 && !stop() && !tried.Contains(tls) && !said.Any(x => x.StartsWith("сертификат"))) Page(host, tls, true, said, check, tried);
+            foreach (int port in RemainingTls(ports, tried))
+                if (!stop()) Fetch(host, port, true, null, check);
             if (ports.Contains(22) && !stop()) { string b = Banner(host); if (b != "") said.Add("SSH: " + b); }
             return string.Join("; ", said.Distinct().ToArray());
         }
 
-        static void Page(string host, int port, bool tls, List<string> said)
+        internal static IEnumerable<int> RemainingTls(ICollection<int> ports, HashSet<int> tried)
+        {
+            return new[] { 443, 5001, 8443 }.Where(p => ports.Contains(p) && !tried.Contains(p));
+        }
+
+        internal static bool Password(string head, string body)
+        {
+            const RegexOptions options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+            if (Regex.IsMatch(head, @"^HTTP/\S+\s+401\b", options) &&
+                Regex.IsMatch(head, @"^WWW-Authenticate:[ \t]*(Basic|Digest)\b", options | RegexOptions.Multiline)) return true;
+            if (!Regex.IsMatch(head, @"^HTTP/\S+\s+200\b", options)) return false;
+            // Не принимаем за поле пароля комментарий, скрипт или текст другого атрибута.
+            const string tags = @"<!--.*?-->|<script\b.*?</script\s*>|<input(?=\s)[^<>]{1,2048}>";
+            const string attributes = @"""[^""]*""|'[^']*'|\stype\s*=\s*(?<pass>""password""|'password'|password(?=[\s/>]))";
+            try
+            {
+                TimeSpan limit = TimeSpan.FromMilliseconds(100);
+                foreach (Match tag in Regex.Matches(body, tags, options | RegexOptions.Singleline, limit))
+                    if (tag.Value.StartsWith("<input", StringComparison.OrdinalIgnoreCase))
+                        foreach (Match attr in Regex.Matches(tag.Value, attributes, options, limit))
+                            if (attr.Groups["pass"].Success) return true;
+            }
+            catch (RegexMatchTimeoutException) { }
+            return false;
+        }
+
+        static void Page(string host, int port, bool tls, List<string> said, ServiceCheck check, HashSet<int> tried)
         {
             string path = "/";
             for (int hop = 0; hop < 3; hop++)
             {
-                Answer a = Fetch(host, port, tls, path);
+                if (tls) tried.Add(port);
+                Answer a = Fetch(host, port, tls, path, check);
                 if (a == null) return;
+                if (!tls && Password(a.Head, a.Body)) check.Logins.Add(port);
                 if (a.Cert != "") said.Add("сертификат: " + a.Cert);
                 string server = Header(a.Head, "Server"), realm = Regex.Match(Header(a.Head, "WWW-Authenticate"), "realm=\"([^\"]{1,80})\"", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant).Groups[1].Value;
                 if (server != "") said.Add("веб-сервер: " + Cut(server));
@@ -53,7 +90,7 @@ namespace KdgNetScanner
                     continue;
                 }
                 string op = Regex.Match(a.Body, "var CfgMode = '([A-Za-z0-9_]{2,30})'", RegexOptions.CultureInvariant).Groups[1].Value;      // оптические терминалы Huawei: профиль оператора, который их выдал
-                if (op != "") said.Add("профиль оператора: " + op);      // фактом станет только проверенный профиль (Kind.ProviderKnown)
+                if (op != "") said.Add("профиль оператора: " + op);      // профиль сам по себе не доказывает, кто выдал роутер
                 string t = Cut(WebUtility.HtmlDecode(Regex.Match(a.Body, "<title[^>]*>([^<]{1,300})</title>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant).Groups[1].Value));
                 if (t != "" && !Regex.IsMatch(t, "^([1-5]\\d\\d\\b|moved|found|error|document|index|login|untitled|welcome to nginx)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) said.Add("страница: " + t);
                 return;
@@ -62,12 +99,13 @@ namespace KdgNetScanner
 
         // Свой простой запрос, а не HttpWebRequest: сертификат у домашней техники почти всегда самодельный, и здесь мы его
         // не проверяем, а читаем. Общие настройки TLS программы при этом не ослабляются
-        static Answer Fetch(string host, int port, bool tls, string path)
+        static Answer Fetch(string host, int port, bool tls, string path, ServiceCheck check)
         {
             try
             {
                 using (var c = new TcpClient(AddressFamily.InterNetwork))
-                using (new System.Threading.Timer(x => { try { c.Close(); } catch (Exception) { } }, null, 9000, System.Threading.Timeout.Infinite))      // устройство, которое отвечает по букве, не должно держать нас вечно
+                using (new System.Threading.Timer(x => { try { c.Close(); } catch (Exception) { } }, null,
+                    path == null ? 3000 : 9000, System.Threading.Timeout.Infinite))
                 {
                     if (!Reached(c.BeginConnect(IPAddress.Parse(host), port, null, null)) || !c.Connected) return null;
                     c.ReceiveTimeout = c.SendTimeout = 2500;
@@ -83,7 +121,18 @@ namespace KdgNetScanner
 #else
                         ssl.AuthenticateAsClient(host, null, SslProtocols.Tls12 | SslProtocols.Tls11 | SslProtocols.Tls, false);
 #endif
-                        if (ssl.RemoteCertificate != null) r.Cert = CertName(ssl.RemoteCertificate.Subject);
+                        if (ssl.RemoteCertificate != null)
+                        {
+                            using (var cert = new X509Certificate2(ssl.RemoteCertificate))
+                            {
+                                check.Certificates[port] = new ServiceCheck.Certificate {
+                                    UntilUtc = cert.NotAfter.ToUniversalTime(),
+                                    SameIssuer = cert.SubjectName.RawData.SequenceEqual(cert.IssuerName.RawData)
+                                };
+                                if (path != null) r.Cert = CertName(cert.Subject);
+                            }
+                        }
+                        if (path == null) return r;
                         s = ssl;
                     }
                     byte[] q = Encoding.ASCII.GetBytes("GET " + path + " HTTP/1.0\r\nHost: " + host + "\r\nUser-Agent: KDG-NetScanner\r\nAccept: text/html\r\nConnection: close\r\n\r\n");
@@ -103,6 +152,7 @@ namespace KdgNetScanner
             }
             catch (SocketException) { return null; }
             catch (IOException) { return null; }
+            catch (System.Security.Cryptography.CryptographicException) { return null; }
             catch (AuthenticationException) { return null; }
             catch (InvalidOperationException) { return null; }
         }
@@ -114,6 +164,7 @@ namespace KdgNetScanner
             {
                 string v = Regex.Match(subject, "(?:^|, )" + key + "=(\"[^\"]*\"|[^,]*)").Groups[1].Value.Trim('"', ' ');
                 v = Cut(Regex.Replace(v, "\\s*\\bSN-?\\w+", ""));                  // серийный номер не храним
+                if (key == "O" && Regex.IsMatch(v, "^(default company( ltd)?|internet widgits pty ltd|my company|company|organization|organisation|none|unknown|unspecified|example|acme|test|n/?a|-+)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) v = "";      // заглушка из образца самодельного сертификата: это не марка
                 if (v != "" && v != "localhost" && !Regex.IsMatch(v, "^[\\d.]+$") && !parts.Contains(v)) parts.Add(v);
             }
             return string.Join(", ", parts.ToArray());
@@ -202,12 +253,13 @@ namespace KdgNetScanner
             string v = d.Vendor;
             if (Guess == "этот компьютер" || Guess == "роутер")
             {
-                Level = Guess == "роутер" && Kind.FromBase(d, Guess) == Kind.Provider && !Kind.ProviderKnown(d) ? "предположительно" : "точно";      // роутер точно; чей он - точно, только если страница называет оператора
+                Level = "точно";
                 Clues.Add(new Clue { From = "Место в сети", Text = Guess == "роутер" ? "через него этот компьютер выходит в интернет" : "адрес этого компьютера", Means = Guess });
                 For.Add(Clues[0]);
             }
             bool exact = Level != "";
             Add("Имя в сети", d.HostName, new Device { HostName = d.HostName });
+            Add("Само называет себя", d.SwitchDescription, new Device { SwitchDescription = d.SwitchDescription });
             Add("Само называет себя", d.Says, new Device { Says = d.Says });
             if (Kind.IsRandom(d.Mac)) Clues.Add(new Clue { From = "MAC-адрес", Text = "случайный: так прячутся от слежки телефоны, планшеты, иногда ноутбуки", Means = "похоже на смартфон/планшет" });
             else Add("Производитель по MAC", v, new Device { Mac = d.Mac });
@@ -220,7 +272,7 @@ namespace KdgNetScanner
             Add("Запрос адреса (DHCP)", d.Dhcp, new Device { Dhcp = d.Dhcp });
             Hit lib = Library.Find(d); Clue people = null;
             // Общая база - только пояснение: в счёт уверенности не идёт (её совпадение опирается на те же службы и порты, что уже учтены выше)
-            if (lib != null && lib.Source == People.Source) people = new Clue { From = "Общая база KDG", Text = "ответы людей из разных сетей", Means = lib.Text.Replace("возможно, ", "") };
+            if (lib != null && lib.Source == People.Source) people = new Clue { From = "Общая база KDG", Text = lib.From == Near.From ? Near.From : "ответы людей из разных сетей", Means = lib.Text.Replace("возможно, ", "") };
             else if (lib != null) Clues.Add(new Clue { From = "Открытая база", Text = lib.Source + ", " + lib.From, Means = lib.Weak ? "похоже на: " + lib.Text.Replace("возможно, ", "") : lib.Text });
             if (d.BlueName != "") Clues.Add(new Clue { From = "Bluetooth", Text = d.BlueAt != DateTime.MinValue && (DateTime.Now - d.BlueAt).TotalHours > 1 ? "раньше рядом было слышно \"" + d.BlueName + "\" (" + Dates.Full(d.BlueAt) + "), вероятно, это же устройство" : "рядом слышно \"" + d.BlueName + "\", вероятно, это же устройство", Means = d.BlueGuess });
             if (d.Ttl > 0) Clues.Add(new Clue { From = "Тип системы", Text = d.Ttl <= 64 ? "Linux, Android или Apple: так отвечает и почти вся бытовая техника" : d.Ttl <= 128 ? "так отвечает Windows" : "так отвечает сетевое оборудование и простая умная техника", Means = d.Ttl > 64 && d.Ttl <= 128 ? "компьютер с Windows" : "" });
@@ -241,7 +293,7 @@ namespace KdgNetScanner
             bool weak = Guess.StartsWith("похоже") || Guess.StartsWith("есть ");
             int sure; Known k = Base.Find(d, out sure); if (k != null && k.Text == "") { k = null; sure = 0; }      // "Другое" ничего не называет
             if (k != null) Clues.Add(new Clue { From = "Своя база", Text = k.Text + (sure == 2 ? ": так ответили на другом вашем ПК" : sure == 1 ? ": такая же модель уже подтверждена" : ": у неё такие же порты и производитель, но это может быть и другая модель") });
-            Level = d.Told ? "подтверждено вами" : sure == 2 ? "подтверждено на другом вашем ПК" : sure == 1 ? "такая же модель уже подтверждена" : Guess == "" ? "" : weak || me.Count > 0 && firm == 0 ? "предположительно" : firm >= 2 && Against.Count == 0 ? "почти наверняка" : "вероятно";
+            Level = d.Told ? "подтверждено вами" : sure == 2 ? "подтверждено на другом вашем ПК" : sure == 1 ? "такая же модель уже подтверждена" : Kind.Reported(d, Guess, lib) ? "точно" : Guess == "" ? "" : weak || me.Count > 0 && firm == 0 ? "предположительно" : firm >= 2 && Against.Count == 0 ? "почти наверняка" : "вероятно";
         }
 
         /// <summary>К какому роду техники относится догадка. Пусто - род не назван ("техника Samsung").</summary>
@@ -253,14 +305,14 @@ namespace KdgNetScanner
             put("звук", new[] { "колонк", "аудио", "радио", "ресивер", "звуковой", "музыкальн", "саундбар", "наушники" });
             put("телефон", new[] { "iPhone", "iPad", "смартфон" });
             put("игры", new[] { "PlayStation", "Xbox", "Nintendo", "Steam Deck" });
-            put("пк", new[] { "компьютер", "Surface", "NAS", "сервер", "виртуальная", "Raspberry" });
+            put("пк", new[] { "компьютер", "Surface", "NAS-хранилище", "сервер", "виртуальная", "Raspberry" });
             put("сеть", new[] { "роутер", "точка Wi-Fi", "сетевое оборудование" });
             put("печать", new[] { "принтер" });
             put("камера", new[] { "камера", "видеорегистратор" });
             put("kvm", new[] { "KVM" });
             put("часы", new[] { "часы" });
             put("ip-тел", new[] { "IP-телефон" });
-            put("дом", new[] { "бытов", "умного дома", "умный свет", "кондиционер", "холодильник", "пылесос", "машина", "термостат", "садовая", "весы" });
+            put("дом", new[] { "бытов", "кухонная", "климатическая", "умное устройство", "умного дома", "умный свет", "кондиционер", "холодильник", "пылесос", "машина", "термостат", "садовая", "весы" });
             if (g.Contains("виртуальная машина")) f.Remove("дом");
             return f;
         }

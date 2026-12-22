@@ -376,7 +376,7 @@ namespace KdgNetScanner
         }
 
         /// <summary>К какой точке подключён этот компьютер и насколько хорошо её слышит; null - не по Wi-Fi.</summary>
-        public static WifiLink Linked(string card = "")
+        public static WifiLink Linked(string card = "", bool frequency = false)
         {
             IntPtr h = IntPtr.Zero, p; int used, size;
             try
@@ -395,7 +395,25 @@ namespace KdgNetScanner
                         IntPtr r; int rs; if (WlanQueryInterface(h, ref c, 0x10000102, IntPtr.Zero, out rs, out r, IntPtr.Zero) == 0) { int dbm = rs >= 4 ? Marshal.ReadInt32(r) : 0; WlanFreeMemory(r); if (dbm < 0 && dbm > -120) { w.Rssi = dbm; w.NoDbm = false; } }
                         for (int j = 0; j < 6; j++) w.Mac = w.Mac << 8 | Marshal.ReadByte(p + 560 + j);
                     }
-                    WlanFreeMemory(p); if (w != null) return w;
+                    WlanFreeMemory(p);
+                    if (w == null) continue;
+                    // Только кеш WLAN для текущего BSSID, без сканирования эфира.
+                    if (frequency && WlanGetNetworkBssList(h, ref c, IntPtr.Zero, 3, false, IntPtr.Zero, out p) == 0)
+                    {
+                        try
+                        {
+                            int total = Marshal.ReadInt32(p), count = Marshal.ReadInt32(p + 4);
+                            for (int i = 0; i < count && i < (total - 8) / Entry; i++)
+                            {
+                                IntPtr q = p + 8 + i * Entry;
+                                ulong mac = 0;
+                                for (int j = 0; j < 6; j++) mac = mac << 8 | Marshal.ReadByte(q + 40 + j);
+                                if (mac == w.Mac) { w.Mhz = Marshal.ReadInt32(q + 92) / 1000; break; }
+                            }
+                        }
+                        finally { WlanFreeMemory(p); }
+                    }
+                    return w;
                 }
                 return null;
             }

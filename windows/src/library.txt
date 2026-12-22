@@ -122,7 +122,6 @@ N	^zentrios\-.*$		термостат или отопление	IntelliFire		Home
 N	^isy.*$	0021B9	центр умного дома	Universal Devices ISY/IoX		Home Assistant
 N	^eisy.*$	0021B9	центр умного дома	Universal Devices ISY/IoX		Home Assistant
 N	^polisy.*$	000DB9	центр умного дома	Universal Devices ISY/IoX		Home Assistant
-M		34E6E6	крупная бытовая техника	LG		Home Assistant
 M		D073D5	умный свет	LIFX		Home Assistant
 N	^litter\-robot4$		устройство умного дома	Whisker		Home Assistant
 N	^whiskerrobots$		устройство умного дома	Whisker		Home Assistant
@@ -214,7 +213,6 @@ N	^hub.*$	24FD5B	центр умного дома	SmartThings		Home Assistant
 N	^hub.*$	D052A8	центр умного дома	SmartThings		Home Assistant
 N	^hub.*$	286D97	центр умного дома	SmartThings		Home Assistant
 N	^smarthub$	683A48	центр умного дома	SmartThings		Home Assistant
-N	^samsung\-.*$		центр умного дома	SmartThings		Home Assistant
 N	^target$	002702	солнечная станция или накопитель	SolarEdge		Home Assistant
 N	^somfy_.*$	B8B7F1	центр умного дома	Somfy MyLink		Home Assistant
 N	^squeezebox.*$	000420	сетевой аудиоплеер	Squeezebox		Home Assistant

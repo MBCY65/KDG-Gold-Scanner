@@ -25,14 +25,16 @@ namespace KdgNetScanner
         readonly Button drop = new Button { Text = "Удалить отмеченные", AutoSize = true, Name = "drop" }, last = new Button { Text = "Сравнить два последних", AutoSize = true, Name = "last" };
         readonly SplitContainer split = new SplitContainer { Dock = DockStyle.Fill };
         readonly Func<string, string> myName; readonly Action keepChanged; readonly float k;
+        readonly Baseline baseline;
         readonly List<Shot> picked = new List<Shot>();      // не больше двух, в порядке отметки
         List<Shot> items = new List<Shot>(); readonly List<Shot> foreign = new List<Shot>();      // открытые из файла
         bool filling, placed;
 
         /// <param name="nameOf">Нынешнее название устройства по MAC: человек мог дать его уже после того сканирования.</param>
         /// <param name="changed">Человек выбрал, сколько снимков хранить (Shot.Keep).</param>
-        public ComparePane(float scale, Func<string, string> nameOf, Action changed)
+        public ComparePane(float scale, Baseline baseline, Func<string, string> nameOf, Action changed)
         {
+            this.baseline = baseline;
             k = scale; myName = nameOf; keepChanged = changed; Func<int, int> z = v => (int)(v * k);
             how.Padding = new Padding(z(8), z(6), z(8), 0); how.Height = z(46);
             how.Text = "Каждое полное сканирование сохраняется само, это снимок сети. Отметьте щелчком любые два снимка, и справа будет видно, что изменилось.";
@@ -57,10 +59,31 @@ namespace KdgNetScanner
             keep.Width = z(60); keep.SelectedItem = Shot.Keep.ToString(); keep.SelectionChangeCommitted += delegate { Limit(int.Parse((string)keep.SelectedItem)); };
             all.CheckedChanged += delegate { ShowDiff(); };
             FlowLayoutPanel a = Row(last, drop, open, dir), b = Row(Word("Хранить последних снимков:"), keep, Word("для каждой сети, старые удаляются сами")), c = Row(all, copy);
-            split.Panel1.Controls.Add(shots); split.Panel1.Controls.Add(b); split.Panel1.Controls.Add(a);
+            split.Panel1.Controls.Add(shots);
+            split.Panel1.Controls.Add(Row(BaseButton(Baseline.Set), BaseButton(Baseline.Compare), BaseButton(Baseline.Remove)));
+            split.Panel1.Controls.Add(b); split.Panel1.Controls.Add(a);
             split.Panel2.Controls.Add(lv); split.Panel2.Controls.Add(sum); split.Panel2.Controls.Add(c);
             Controls.Add(split); Controls.Add(how);
             split.SizeChanged += delegate { if (placed || split.Width < z(700)) return; placed = true; split.Panel1MinSize = z(250); split.Panel2MinSize = z(250); split.SplitterDistance = Math.Min(z(631), split.Width / 2); };
+        }
+
+        public event Action BaselineChanged;
+        public void CompareBaseline() { RunBaseline(Baseline.Compare); }
+        Button BaseButton(string command)
+        {
+            var button = new Button { Text = command, AutoSize = true };
+            button.Click += delegate { RunBaseline(command); };
+            return button;
+        }
+
+        async void RunBaseline(string command)
+        {
+            string message = await baseline.Run(command, picked, text => System.Threading.Tasks.Task.FromResult(
+                Theme.Say(FindForm(), text, Baseline.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, null, null, true) == DialogResult.Yes));
+            if (message == null) return;
+            Show2();
+            if (command != Baseline.Compare && BaselineChanged != null) BaselineChanged();
+            if (message != "") Theme.Say(FindForm(), message, Baseline.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         FlowLayoutPanel Row(params Control[] l)
@@ -74,16 +97,24 @@ namespace KdgNetScanner
         /// <summary>Перечитать снимки с диска. fresh - отметить два последних, иначе оставить прежние отметки.</summary>
         public void Reload(bool fresh)
         {
+            baseline.Reset();
             items = Shot.All(); List<string> was = picked.Select(p => p.Path).ToList();
             picked.Clear(); picked.AddRange(was.Select(p => Everything().FirstOrDefault(s => s.Path == p)).Where(s => s != null));
             if (fresh || picked.Count == 0) Latest();
             Show2();
+        }
+        public void LeaveNetwork()
+        {
+            if (baseline.Was == null) return;
+            baseline.Reset();
+            ShowDiff();
         }
         IEnumerable<Shot> Everything() { return foreign.Concat(items); }
 
         /// <summary>Последний снимок и предыдущий снимок той же сети.</summary>
         void Latest()
         {
+            baseline.Reset();
             picked.Clear(); if (items.Count == 0) return;
             Shot b = items[0], a = items.Skip(1).FirstOrDefault(s => s.Same(b)) ?? items.Skip(1).FirstOrDefault();
             if (a != null) picked.Add(a); picked.Add(b);
@@ -91,11 +122,12 @@ namespace KdgNetScanner
 
         void Toggle(Shot s)
         {
+            baseline.Reset();
             if (!picked.Remove(s)) { picked.Add(s); if (picked.Count > 2) picked.RemoveAt(0); }      // третий снимок снимает самую давнюю отметку
             Show2();
         }
-        Shot Was { get { return picked.Count < 2 ? null : picked.OrderBy(x => x.When).First(); } }
-        Shot Now { get { return picked.Count < 2 ? null : picked.OrderBy(x => x.When).Last(); } }
+        Shot Was { get { return picked.Count < 2 ? baseline.Was : picked.OrderBy(x => x.When).First(); } }
+        Shot Now { get { return picked.Count < 2 ? baseline.Now : picked.OrderBy(x => x.When).Last(); } }
 
         void Show2() { ShowShots(); ShowDiff(); }
         /// <summary>Сменилась схема: у строк свои цвета.</summary>
@@ -112,7 +144,7 @@ namespace KdgNetScanner
                     int at = items.IndexOf(s); Shot before = at < 0 ? null : items.Skip(at + 1).FirstOrDefault(x => x.Same(s));
                     string n = before == null ? "" : Diff.Find(before, s).Count(d => d.Kind != Change.Same).ToString();
                     shots.Items.Add(new ListViewItem(new[] { "", Dates.Exact(s.When), s.Items.Count.ToString(), n, Lang.T(at < 0 ? "файл " + Path.GetFileName(s.Path) : Net.ToText(s.From) + " - " + Net.ToText(s.To)) })
-                        { Tag = s, ToolTipText = Lang.T(before == null ? "Предыдущего снимка этой сети нет, сравнить не с чем" : "Изменений с предыдущего снимка этой сети: " + n) });
+                        { Tag = s, ToolTipText = Theme.Fold(Lang.T(before == null ? "Предыдущего снимка этой сети нет, сравнить не с чем" : "Изменений с предыдущего снимка этой сети: " + n)) });
                 }
                 shots.EndUpdate();
             }
@@ -137,13 +169,13 @@ namespace KdgNetScanner
                 return;
             }
             List<Diff> l = Diff.Find(a, b); Func<Change, int> n = c => l.Count(d => d.Kind == c);
-            sum.Text = "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропало: " + n(Change.Gone) + ", изменилось: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
+            sum.Text = (baseline.Was == null ? "" : Lang.T(Baseline.Title) + "\n") + "Было " + Dates.Exact(a.When) + ", стало " + Dates.Exact(b.When) + ".\nНовых: " + n(Change.New) + ", пропало: " + n(Change.Gone) + ", изменилось: " + n(Change.Changed) + ", без изменений: " + n(Change.Same) + "." +
                 (!a.Same(b) ? "\nПохоже, это разные сети или разные диапазоны адресов: почти всё будет новым или пропавшим." : n(Change.Gone) > 0 ? "\nПропало - значит не ответило в тот раз: телефон мог спать, а компьютер быть выключен." : "") + Diff.Blind(a, b);
             lv.BeginUpdate();
             foreach (Diff d in l.Where(x => all.Checked || x.Kind != Change.Same))
             {
                 Seen s = d.Any; string name = s.Mac == "" ? "" : myName(s.Mac); if (name == "") name = s.Name != "" ? s.Name : d.Was != null ? d.Was.Name : "";
-                lv.Items.Add(new ListViewItem(new[] { Lang.T(Words[(int)d.Kind]), s.IpText, name, Lang.T(KdgNetScanner.Kind.Up(s.Kind)), Lang.T(d.Text), s.Host, Macs.Show(s.Mac), Oui.Find(s.Mac) }) { BackColor = Tint(d.Kind), ForeColor = Theme.Text, ToolTipText = Lang.T(d.Text) });
+                lv.Items.Add(new ListViewItem(new[] { Lang.T(Words[(int)d.Kind]), s.IpText, name, Lang.T(KdgNetScanner.Kind.Up(s.Kind)), d.Description, s.Host, Macs.Show(s.Mac), Oui.Find(s.Mac) }) { BackColor = Tint(d.Kind), ForeColor = Theme.Text, ToolTipText = Theme.Fold(d.Description) });
             }
             lv.EndUpdate();
         }

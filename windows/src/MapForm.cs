@@ -157,10 +157,12 @@ namespace KdgNetScanner
         }
     }
 
-    /// <summary>Полотно с картой: колесо - прокрутка, Ctrl и колесо - масштаб, пустое место можно тащить мышью.</summary>
+    /// <summary>Полотно с картой: колесо - прокрутка, Ctrl и колесо - масштаб, пустое место можно тащить мышью. Карточки, рамки (за заголовок) и роутер тоже тащатся: место запоминается.</summary>
     class MapBoard : Panel
     {
-        public NetMap Map; public Device Picked; public event Action Edit; public event Action Zoomed;
+        public NetMap Map; public Device Picked; public event Action Edit; public event Action Zoomed; public event Action Placed;
+        MapGrip held; Point heldAt; bool moving;      // взятое мышью на карте; moving - уже тянут, а не просто щёлкнули
+        public bool Holding { get { return held != null; } }
         float zoom; readonly float k; Point grab, start; bool drag, laying; readonly ToolTip tip = new ToolTip(); Device over; MapLook look = new MapLook();
         public MapBoard(float scale)
         {
@@ -174,7 +176,8 @@ namespace KdgNetScanner
         /// <summary>Мельче 85% читать трудно, тогда лучше прокрутка.</summary>
         public float Now { get { return Map == null || Map.Size.Width < 1 ? 1 : zoom > 0 ? zoom : Math.Max(Least, Math.Min(1.4f, Math.Min((Width - 4) / k / Map.Size.Width, (Height - 4) / k / Map.Size.Height))); } }
 
-        public void Show(NetMap m) { Map = m; look = MapLook.Screen(); BackColor = look.Back; Lay(); }
+        public void Show(NetMap m) { if (held != null) { held = null; moving = false; Capture = false; Cursor = Cursors.Default; } Map = m;      // карту сменили посреди переноса (Ctrl+2): тянутое к новой карте не относится
+            look = MapLook.Screen(); BackColor = look.Back; Lay(); }
         void Lay()
         {
             if (Map == null || laying || Width < 50 || Height < 50) return;
@@ -191,22 +194,37 @@ namespace KdgNetScanner
             PointF o = Origin; e.Graphics.TranslateTransform(o.X, o.Y); e.Graphics.ScaleTransform(Now * k, Now * k); Map.Draw(e.Graphics, look, Picked);
         }
 
-        MapItem At(Point p) { if (Map == null) return null; PointF o = Origin; float z = Now * k; var q = new PointF((p.X - o.X) / z, (p.Y - o.Y) / z); return Map.Items.FirstOrDefault(i => i.Box.Contains(q)); }
+        PointF On(Point p) { PointF o = Origin; float z = Now * k; return new PointF((p.X - o.X) / z, (p.Y - o.Y) / z); }
+        MapItem At(Point p) { return Map == null ? null : Map.Hit(On(p)); }
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e); Focus(); MapItem i = At(e.Location); Picked = i == null ? null : i.D; Invalidate();
-            if (e.Button == MouseButtons.Left && i == null) { drag = true; grab = e.Location; start = AutoScrollPosition; Cursor = Cursors.SizeAll; }
+            if (e.Button != MouseButtons.Left || Map == null) return;
+            held = Map.Grip(On(e.Location)); heldAt = e.Location; moving = false;
+            if (held == null) { drag = true; grab = e.Location; start = AutoScrollPosition; Cursor = Cursors.SizeAll; } else Capture = true;
         }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); drag = false; Cursor = Cursors.Default; if (e.Button == MouseButtons.Right && At(e.Location) != null && Edit != null) Edit(); }
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e); drag = false; Cursor = Cursors.Default;
+            if (held != null) { MapGrip m = held; bool was = moving; held = null; moving = false; Capture = false; if (was && Map != null) { Map.Keep(m); Lay(); if (Placed != null) Placed(); } return; }
+            if (e.Button == MouseButtons.Right && At(e.Location) != null && Edit != null) Edit();
+        }
+        protected override void OnMouseCaptureChanged(EventArgs e) { base.OnMouseCaptureChanged(e); if (held != null && !Capture) { held = null; moving = false; Lay(); } }      // мышь увели (Alt+Tab): тянутое возвращается на место
         protected override void OnMouseDoubleClick(MouseEventArgs e) { base.OnMouseDoubleClick(e); drag = false; Cursor = Cursors.Default; if (e.Button == MouseButtons.Left && At(e.Location) != null && Edit != null) Edit(); }
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
             if (drag) { AutoScrollPosition = new Point(-start.X - e.X + grab.X, -start.Y - e.Y + grab.Y); Invalidate(); return; }
+            if (held != null)
+            {
+                int far = (int)(4 * k); if (!moving && Math.Abs(e.X - heldAt.X) <= far && Math.Abs(e.Y - heldAt.Y) <= far) return;      // дрогнула рука при щелчке - это ещё не перенос
+                moving = true; Cursor = Cursors.SizeAll; tip.SetToolTip(this, ""); float z = Now * k; Map.Move(held, (e.X - heldAt.X) / z, (e.Y - heldAt.Y) / z); heldAt = e.Location; Invalidate(); return;
+            }
+            MapGrip g = Map == null ? null : Map.Grip(On(e.Location)); Cursor = g != null && g.Item == null ? Cursors.SizeAll : Cursors.Default;      // рамку за заголовок и роутер видно, что можно тащить
             MapItem i = At(e.Location); Device d = i == null ? null : i.D; if (d == over) return; over = d;
             tip.SetToolTip(this, d == null ? "" : Theme.Fold(string.Join("\n", new[] { i.Own ? i.Name : Lang.T(i.Name), Lang.T(Kind.Up(d.Guess)), string.Join("\n", i.All.Select(y => y.IpText + "  " + Macs.Show(y.Mac)).ToArray()), d.HostName, d.Vendor, i.Place == "" ? "" : Lang.F("Место: {0}", i.Place), d.Comment }.Where(x => x != "").Distinct().ToArray())));
         }
-        protected override void OnMouseWheel(MouseEventArgs e) { if ((ModifierKeys & Keys.Control) != 0) Zoom = Now * (e.Delta > 0 ? 1.15f : 1 / 1.15f); else { base.OnMouseWheel(e); Invalidate(); } }
+        protected override void OnMouseWheel(MouseEventArgs e) { if (held != null) return; if ((ModifierKeys & Keys.Control) != 0) Zoom = Now * (e.Delta > 0 ? 1.15f : 1 / 1.15f); else { base.OnMouseWheel(e); Invalidate(); } }
         protected override void OnScroll(ScrollEventArgs e) { base.OnScroll(e); Invalidate(); }
         protected override void Dispose(bool all) { if (all) tip.Dispose(); base.Dispose(all); }
     }
@@ -219,6 +237,8 @@ namespace KdgNetScanner
         readonly ComboBox how = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Name = "how", AccessibleName = "Собрать устройства" };
         readonly ComboBox which = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Name = "which", AccessibleName = "Свич", Visible = false }; int was;
         readonly CheckBox off = new CheckBox { Text = "И те, что не в сети", AutoSize = true, Name = "off" };
+        readonly Button plan = new Button { Text = "План помещения...", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "plan" };
+        readonly Button reset = new Button { Text = "Вернуть раскладку программы", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "reset" }; readonly ToolTip tip = new ToolTip();      // кнопка всегда доступна: на выключенной подсказка не видна, а из неё человек узнаёт, что значки можно тащить
         readonly Label zoomed = new Label { AutoSize = true }; readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1500 }; string last = "";
 
         public MapForm(Font font, Icon icon, float k, Func<List<Device>> all, Func<Adapter> adapter, Func<string> scanning, Action<Form, Device> change, Func<List<Switch>> read = null, Func<List<Device>> memory = null, Func<Form, bool> connect = null)
@@ -233,14 +253,19 @@ namespace KdgNetScanner
             Func<string, EventHandler, Button> b = (t, h) => { var x = new Button { Text = t, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink }; x.Click += h; return x; };
             Func<Control, int, Control> down = (c, v) => { c.Margin = new Padding(z(6), z(v), z(6), 0); return c; };
             Button less = b("-", delegate { board.Zoom = board.Now / 1.2f; }), more = b("+", delegate { board.Zoom = board.Now * 1.2f; }); less.AccessibleName = "Мельче"; more.AccessibleName = "Крупнее";
-            row.Controls.AddRange(new Control[] { down(how, 4), down(which, 4), down(off, 6), b("Название и место...", delegate { Change(); }), b("Свич...", delegate { if (ask != null) { ask(this); Fresh(); } }), b("Сохранить в PDF...", delegate { SaveMap(); }), b("Печать...", delegate { PrintMap(); }), less, more, b("По окну", delegate { board.Zoom = 0; }), down(zoomed, 8) });
+            row.Controls.AddRange(new Control[] { down(how, 4), down(which, 4), down(off, 6), b("Название и место...", delegate { Change(); }), b("Свич...", delegate { if (ask != null) { ask(this); Fresh(); } }), b("Сохранить в PDF...", delegate { SaveMap(); }), b("Печать...", delegate { PrintMap(); }), less, more, b("По окну", delegate { board.Zoom = 0; }), plan, reset, down(zoomed, 8) });
             Controls.Add(board); Controls.Add(row); Controls.Add(tabs);
             int placed = all().Count(d => d.Online && d.Place != ""); if (placed * 2 > all().Count(d => d.Online)) how.SelectedIndex = 1;
             tabs.Changed += delegate { Turn(); }; which.SelectedIndexChanged += delegate { Fresh(); }; how.SelectedIndexChanged += delegate { Fresh(); }; off.CheckedChanged += delegate { Fresh(); };
             board.Edit += Change; board.Zoomed += delegate { zoomed.Text = (int)Math.Round(board.Now * 100) + "%"; };
+            var pm = new ContextMenuStrip(); ToolStripItem pick = pm.Items.Add("Выбрать картинку...", null, delegate { Pick(); }), big = pm.Items.Add("Крупнее", null, delegate { Grow(1.2f); }), small = pm.Items.Add("Мельче", null, delegate { Grow(1 / 1.2f); }), drop = pm.Items.Add("Убрать план", null, delegate { if (board.Map != null) board.Map.SetPlan(""); Fresh(); });
+            pm.Opening += delegate { bool on = board.Map != null && board.Map.HasPlan; big.Enabled = small.Enabled = drop.Enabled = on; pick.Enabled = board.Map != null; Theme.Apply(pm); };
+            plan.Click += delegate { pm.Show(plan, new Point(0, plan.Height)); };
+            tip.SetToolTip(plan, Lang.T("Положить под карту план помещения (картинку или скан) и расставить значки по нему мышью. План свой у каждого вида карты."));
+            reset.Click += delegate { if (board.Map != null) board.Map.Forget(); Fresh(); }; tip.SetToolTip(reset, Lang.T("Значки, рамки (за заголовок) и роутер можно перетаскивать мышью, место запоминается для каждого вида карты. Эта кнопка возвращает раскладку программы."));
             Theme.Apply(this);
             Fresh();
-            tick.Tick += delegate { if (Sign() != last) Fresh(); }; tick.Start();      // сканирование идёт - карта пополняется сама
+            tick.Tick += delegate { if (Sign() != last && !board.Holding) Fresh(); }; tick.Start();      // сканирование идёт - карта пополняется сама
         }
 
         /// <summary>Открыть сразу на вкладке "По портам свича" (меню "Сканирование").</summary>
@@ -265,6 +290,17 @@ namespace KdgNetScanner
             for (int i = 0; i < 4; i++) { if (i == (int)MapView.Ports && sw.Count == 0) { tabs.Count(i, -1); continue; } NetMap x = Make((MapView)i); tabs.Count(i, x.Total); if (i == tabs.Current) m = x; }
             board.Show(m);
         }
+        void Pick()
+        {
+            if (board.Map == null) return;
+            using (var d = new OpenFileDialog { Title = Lang.T("План помещения"), Filter = Lang.T("Картинки") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif", RestoreDirectory = true })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return; string name, err = MapPlaces.Take(d.FileName, out name);
+                if (err != "") { Theme.Say(this, Lang.T("Картинка не подошла:") + "\n" + Lang.T(err), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                board.Map.SetPlan(name); Fresh();
+            }
+        }
+        void Grow(float by) { if (board.Map == null) return; board.Map.Scale(by); Fresh(); }
         void Change()
         {
             if (board.Picked == null) { Theme.Say(this, "Сначала щёлкните на карте по устройству.\n\nМожно подписать, где оно стоит: \"2-й этаж\", \"гостиная\", \"бойлерная\".", Text, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -314,6 +350,6 @@ namespace KdgNetScanner
             catch (InvalidPrinterException ex) { Theme.Say(this, "Принтер не найден или не отвечает.\n" + ex.Message + "\n\nКарту можно сохранить в PDF.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             catch (System.ComponentModel.Win32Exception ex) { Theme.Say(this, "Не напечаталось:\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
-        protected override void OnFormClosed(FormClosedEventArgs e) { tick.Dispose(); base.OnFormClosed(e); }
+        protected override void OnFormClosed(FormClosedEventArgs e) { tick.Dispose(); tip.Dispose(); base.OnFormClosed(e); }
     }
 }

@@ -1,8 +1,7 @@
 ﻿// KDG Gold Scanner. Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD
 // Author and project lead: Dmitry Kalinichenko
 // SPDX-License-Identifier: Apache-2.0
-// Скорость от этого компьютера до устройства. На устройстве ничего не нужно: посылаем обычный ping, маленький и большой.
-// Чем медленнее линия, тем дольше по ней идёт большой, и по разнице видна скорость самого медленного места на пути.
+// Разница во времени ответов на маленький и большой ping зависит в том числе от обработки ICMP.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -15,13 +14,30 @@ namespace KdgNetScanner
 {
     public static class Pace
     {
-        public const string Go = "Измерить скорость", Halt = "Остановить замер", After = "Измерять скорость после каждого сканирования",
-            About = "Узнать скорость связи от этого компьютера до каждого устройства: столбец \"Скорость\". Каждому посылаются 20 ping, из них 10 крупных. Во время замера этот пункт его останавливает",
-            AfterAbout = "Снята - сканирование ничего лишнего в сеть не посылает, скорость измеряется только кнопкой со спидометром в заголовке столбца \"Скорость\" или пунктом меню \"" + Go + "\"";
+        public const string Go = "Оценить ответ на ping", Halt = "Остановить замер", After = "Оценивать ответ на ping после каждого сканирования",
+            About = "До 20 ping на устройство, из них 10 крупных. Оценка ответа не показывает скорость порта. Нажмите ещё раз, чтобы остановить.";
         public const string Nothing = "Измерять нечего: в списке нет включённых устройств из сети этого компьютера";
         /// <summary>Есть ли что мерить: включённое устройство из сети одной из карт этого компьютера, кроме самого компьютера. Тот же отбор, что у замера.</summary>
-        public static Adapter Where(IEnumerable<Device> devices) { return KdgNetScanner.Net.Adapters().FirstOrDefault(x => devices.Any(d => d.Online && d.Ip != x.Ip && x.Contains(d.Ip))); }
-        public static string Sum(int ok, int all) { return ok == all ? "Скорость измерена, устройств: " + all : "Скорость измерена у " + ok + " из " + all + ". Остальные не отвечают на большие запросы"; }
+        public static Adapter Where(IEnumerable<Device> devices) { return KdgNetScanner.Net.Adapters().FirstOrDefault(x => !x.Vpn && devices.Any(d => !d.Remote && d.Online && d.Ip != x.Ip && x.Contains(d.Ip))); }
+        public static string Sum(int ok, int all) { return Lang.F("Оценка ответа на ping получена для {0} из {1} устройств", ok, all); }
+        public static string Progress(int done, int all) { return Lang.F("Проверяю ответы на ping - {0} из {1}", done, all); }
+
+        internal static string Reply(string path)
+        {
+            if (path == "") return "";
+            return "ответ " + (path.StartsWith("~") ? path : "~" + path);
+        }
+
+        internal static string Tip(Device d, bool pacing, bool paced)
+        {
+            if (SpeedWhy.ReplyOnly(d)) return Lang.T(d.Speed) + " (ping)\n" + SpeedWhy.ReplyNote(d);
+            if (SpeedWhy.FromPing(d)) return Lang.T(d.Speed) + " (" + Lang.T(SpeedWhy.EstimateTitle) + ")\n" + SpeedWhy.ReplyNote(d);
+            string port = d.Socket == "" || d.SocketRate == "" ? "" : "\nПорт свича " + d.Socket + ": " + d.SocketRate;
+            if (SpeedWhy.ShowPort(d)) return Lang.T(port.TrimStart());
+            if (d.Speed != "") return Lang.T("Скорость: " + d.Speed + ", с такой скоростью этот компьютер подключён к сети." + port);
+            if (!d.Online) return Lang.T("Скорость: неизвестна, устройство не в сети." + port);
+            return Lang.T(pacing ? "Проверяю ответы на ping" : paced ? "Не удалось оценить ответ на ping" : Go);
+        }
 
         const int Small = 1400, Big = 16000, Times = 10;
         /// <summary>Разница в битах на линии, туда и обратно, вместе со служебными.</summary>
@@ -53,20 +69,17 @@ namespace KdgNetScanner
             }
         }
 
-        /// <summary>Как написать. mine - скорость карты этого компьютера (0 - неизвестна): быстрее неё измерить нельзя. air - на пути Wi-Fi, там ровных ступеней нет.</summary>
-        public static string Tell(double mbit, long mine, bool air)
+        internal static double Limited(double mbit, long mine)
+        {
+            return mine > 0 ? Math.Min(mbit, mine) : mbit;
+        }
+
+        // Не округляем ответ до стандартных скоростей Ethernet.
+        public static string Tell(double mbit, long mine)
         {
             if (mbit <= 0) return "";
-            if (mine > 0 && mbit >= mine * 0.6 && mine <= 1000) return Advice.Rate(mine);
-            if (!air)
-            {
-                // Выше гигабита разница во времени меньше случайных колебаний, поэтому точную ступень не называем
-                if (mbit >= 250) return mine > 0 && mine <= 1000 ? Advice.Rate(Math.Min(mine, 1000)) : "от 1 Гбит/с";
-                if (mbit >= 60 && mbit <= 130) return Advice.Rate(100);
-                if (mbit >= 7 && mbit <= 13) return Advice.Rate(10);
-            }
-            if (air && mbit > 1000) return "~1 Гбит/с";
-            double step = Math.Pow(10, Math.Floor(Math.Log10(mbit))); return "~" + Math.Max(1, Math.Round(mbit / step) * step).ToString("0", CultureInfo.InvariantCulture) + " Мбит/с";
+            mbit = Limited(mbit, mine);
+            return "~" + Advice.Rate(Math.Max(1, (long)Math.Round(mbit)));
         }
 
         /// <summary>Мбит/с из написанного, для сортировки столбца.</summary>
@@ -76,11 +89,9 @@ namespace KdgNetScanner
             return double.TryParse(n, NumberStyles.AllowDecimalPoint, CultureInfo.GetCultureInfo("ru-RU"), out v) ? s.Contains("Гбит") ? v * 1000 : v : 0;
         }
 
-        /// <summary>Цвет огонька, как у портов роутера: -1 - скорость неизвестна, 0 - меньше 100 Мбит/с, 1 - от 100 Мбит/с, 2 - от гигабита, 3 - от 2,5, 4 - от 5, 5 - от 10 Гбит/с.
-        /// Время ответа ступеней выше гигабита не различает: там, где вышло "от гигабита", берём меньшую из скоростей карты (mine) и порта свича (port), если обе известны.</summary>
-        public static int Step(string speed, string port = "", long mine = 0)
+        public static int Step(Device d)
         {
-            double v = Number(speed), p = Number(port); if (v >= 1000 && mine > 1000 && p > 1000) v = Math.Max(v, Math.Min(mine, p));
+            long v = SpeedWhy.FromPing(d) ? SpeedWhy.Estimate(d.PathRate) : SpeedWhy.LinkRate(d.LocalCard, d.SpeedPort);
             return v <= 0 ? -1 : v < 100 ? 0 : v < 1000 ? 1 : v < 2500 ? 2 : v < 5000 ? 3 : v < 10000 ? 4 : 5;
         }
 

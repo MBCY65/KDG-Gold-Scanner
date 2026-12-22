@@ -25,27 +25,29 @@ namespace KdgNetScanner
     {
         public static readonly string[] Kinds = {
             "Роутер", "Роутер провайдера", "Точка Wi-Fi", "Коммутатор (свитч)", "NAS-хранилище", "Сервер", "Компьютер", "Ноутбук", "Мини-компьютер", "KVM-консоль", "Смартфон", "Планшет", "Часы или браслет",
-            "Телевизор", "ТВ-приставка", "Игровая приставка", "Колонка или саундбар", "Ресивер или усилитель", "Аудиоплеер", "Интернет-радио", "Принтер или МФУ", "Камера", "Видеорегистратор", "IP-телефон",
-            "Умная розетка или выключатель", "Умный свет", "Датчик", "Центр умного дома", "Термостат или отопление", "Кондиционер", "Холодильник", "Стиральная машина", "Кухонная техника", "Робот-пылесос", "Садовая техника", "Электронная книга", "Другое" };
+            "Телевизор", "ТВ-приставка", "Игровая приставка", "Колонка или саундбар", "Ресивер или усилитель", "Аудиоплеер", "Интернет-радио", "Принтер или МФУ", "Камера", "Видеорегистратор", "IP-телефон", "Платёжный терминал",
+            "Умная розетка или выключатель", "Умный свет", "Датчик", "Центр умного дома", "Термостат или отопление", "Кондиционер", "Холодильник", "Стиральная машина", "Кухонная техника", "Робот-пылесос", "Сушильная машина", "Пылесос", "Климатическая техника", "Бытовая техника", "Садовая техника", "Электронная книга", "Другое" };
 
         // Слово из догадки программы - строка списка. Порядок важен: "точка Wi-Fi" раньше "роутера"
         static readonly string[][] Map = {
             new[] { "телевизор или", "" }, new[] { "или телевизор", "" }, new[] { "роутер или", "" }, new[] { "iPhone или", "" }, new[] { "Xbox или", "" },
-            new[] { "точка Wi-Fi", "Точка Wi-Fi" }, new[] { "роутер", "Роутер" }, new[] { "NAS", "NAS-хранилище" }, new[] { "KVM", "KVM-консоль" }, new[] { "Raspberry", "Мини-компьютер" }, new[] { "умного дома", "" }, new[] { "сервер", "Сервер" },
+            new[] { "точка Wi-Fi", "Точка Wi-Fi" }, new[] { "роутер", "Роутер" }, new[] { "NAS-хранилище", "NAS-хранилище" }, new[] { "KVM", "KVM-консоль" }, new[] { "Raspberry", "Мини-компьютер" }, new[] { "умного дома", "" }, new[] { "сервер", "Сервер" },
             new[] { "телевизор", "Телевизор" }, new[] { "Apple TV", "ТВ-приставка" }, new[] { "ТВ-приставк", "ТВ-приставка" }, new[] { "PlayStation", "Игровая приставка" }, new[] { "Xbox", "Игровая приставка" }, new[] { "Nintendo", "Игровая приставка" }, new[] { "Steam Deck", "Игровая приставка" },
             new[] { "радио", "Интернет-радио" }, new[] { "аудиоплеер", "Аудиоплеер" }, new[] { "ресивер", "Ресивер или усилитель" }, new[] { "колонк", "Колонка или саундбар" }, new[] { "3D-принтер", "Другое" }, new[] { "принтер", "Принтер или МФУ" },
             new[] { "видеорегистратор", "" }, new[] { "камера", "Камера" }, new[] { "IP-телефон", "IP-телефон" }, new[] { "iPhone", "Смартфон" }, new[] { "iPad", "Планшет" }, new[] { "смартфон", "Смартфон" }, new[] { "часы", "Часы или браслет" },
-            new[] { "свет", "Умный свет" }, new[] { "кондиционер", "Кондиционер" }, new[] { "холодильник", "Холодильник" }, new[] { "стиральная", "Стиральная машина" }, new[] { "кухонная", "Кухонная техника" }, new[] { "пылесос", "Робот-пылесос" }, new[] { "садовая", "Садовая техника" }, new[] { "термостат", "Термостат или отопление" },
-            new[] { "компьютер", "Компьютер" } };
+            new[] { "свет", "Умный свет" }, new[] { "кондиционер", "Кондиционер" }, new[] { "холодильник", "Холодильник" }, new[] { "стиральная", "Стиральная машина" }, new[] { "кухонная", "Кухонная техника" }, new[] { "робот-пылесос", "Робот-пылесос" },
+            new[] { "пылесос или очиститель", "Бытовая техника" }, new[] { "пылесос", "Пылесос" }, new[] { "сушильная", "Сушильная машина" }, new[] { "климатическая", "Климатическая техника" }, new[] { "бытовая техника", "Бытовая техника" }, new[] { "бытовую технику", "Бытовая техника" }, new[] { "садовая", "Садовая техника" }, new[] { "термостат", "Термостат или отопление" },
+            new[] { "кассу или", "" }, new[] { "платёжный терминал", "Платёжный терминал" }, new[] { "компьютер", "Компьютер" } };
         public static bool IsRouter(string what) { return what == "Роутер" || what == "Роутер провайдера"; }
         public static string KindOf(string guess) { foreach (string[] m in Map) if (guess.IndexOf(m[0], StringComparison.OrdinalIgnoreCase) >= 0) return m[1]; return ""; }
 
         // Марки, которые видно в названии производителя. Первое слово ищем, второе показываем
         static readonly string[] Brands = {
             "Apple", "Samsung", "Xiaomi", "Huawei", "Honor", "Google", "Motorola", "Nokia", "OPPO", "OnePlus", "Sony", "LG Electronics=LG", "Hisense", "Philips", "Panasonic", "TCL", "Sharp", "Roku", "Amazon",
-            "Synology", "QNAP", "TerraMaster=TerraMaster", "Asustor", "Cisco", "Ruckus", "Ubiquiti", "MikroTik", "Routerboard=MikroTik", "NETGEAR", "D-Link", "Zyxel", "TP-Link", "Tenda", "Keenetic", "AVM=AVM", "Aruba", "Sipeed", "Raspberry", 
+            "Verifone", "Ingenico", "PAX Computer=PAX", "BBPOS", "Dspread", "Clover Network=Clover", "Sunmi", "Toast, Inc=Toast", "Synology", "QNAP", "TerraMaster=TerraMaster", "Asustor", "Cisco", "Ruckus", "Ubiquiti", "MikroTik", "Routerboard=MikroTik", "NETGEAR", "D-Link", "Zyxel", "TP-Link", "Tenda", "Keenetic", "AVM=AVM", "Aruba", "Sipeed", "Raspberry", 
             "ASUSTek=ASUS", "Micro-Star=MSI", "Dell", "Lenovo", "Hewlett Packard=HP", "HP Inc=HP", "Acer", "Gigabyte", "Intel Corporate=", "Microsoft", "Nintendo", "Valve",
-            "Canon", "Brother", "Epson", "Kyocera", "Lexmark", "Xerox", "Hikvision", "Dahua", "Reolink", "Axis", "Sonos", "Bose", "Denon", "Marantz", "Yamaha", "Onkyo", "Pioneer", "WiiM", "Linkplay=", "Bosch", "Siemens", "Miele", "Dyson", "Shelly", "Yealink", "Grandstream" };
+            "Canon", "Brother", "Epson", "Kyocera", "Lexmark", "Xerox", "Hikvision", "Dahua", "Reolink", "Axis", "Sonos", "Bose", "Denon", "Marantz", "Yamaha", "Onkyo", "Pioneer", "WiiM", "Linkplay=", "Bosch", "Siemens", "BSH", "Miele", "Electrolux", "Whirlpool", "Haier", "Midea", "Gree", "Daikin", "Mitsubishi Electric", "Arcelik", "Smeg", "Versuni", "Dyson",
+            "iRobot", "Roborock", "Dreame", "Liebherr", "Groupe SEB", "SharkNinja", "Shelly", "Yealink", "Grandstream" };
         public static List<string> BrandList(IEnumerable<Device> mine)
         {
             return Brands.Select(b => b.Split('=').Last()).Concat(mine.Select(d => d.Brand)).Concat(shared.Select(x => x.Brand)).Where(b => b != "").Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(b => b, StringComparer.OrdinalIgnoreCase).ToList();
@@ -57,6 +59,8 @@ namespace KdgNetScanner
             return "";
         }
 
+        /// <summary>Вариант для меню: вид устройства на языке программы, марка и модель как есть.</summary>
+        public static string Shown(string[] r) { string w = Text(r[0], "", ""), m = Text("", r[1], r[2]); return w == "" ? m : Lang.T(w) + " " + m; }
         public static string Text(string what, string brand, string model)
         {
             if (what == "Другое") what = "";
@@ -124,7 +128,7 @@ namespace KdgNetScanner
 
         public static void Own(IEnumerable<Device> mine)
         {
-            own = mine.Where(d => d.Answered && d.Mac != "").Select(d => new Known { Mac = d.Mac, What = d.What, Brand = d.Brand, Model = d.Model, Says = d.Says, Ports = Signs(d), Can = Abilities(d) }).ToArray();
+            own = mine.Where(d => d.Answered && d.HasOui).Select(d => new Known { Mac = d.Mac, What = d.What, Brand = d.Brand, Model = d.Model, Says = d.Says, Ports = Signs(d), Can = Abilities(d) }).ToArray();
         }
 
         /// <summary>Что база говорит об устройстве. sure: 2 - это же самое устройство (тот же MAC), 1 - та же модель, 0 - только похоже.</summary>

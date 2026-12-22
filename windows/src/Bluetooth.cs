@@ -206,7 +206,11 @@ namespace KdgNetScanner
         static void Finish(BtItem x)
         {
             string m = Kind.ByBlueName(x.Name);
-            if (m == "" && x.Guess == "") m = Library.Blue(x.Name);
+            if (m == "" && (x.Guess == "" || x.Guess == "умное устройство" || x.Guess == "бытовая техника" || x.Guess == "пылесос или очиститель воздуха"))
+            {
+                string byName = Library.Blue(x.Name);
+                if (Weight(byName) >= Weight(x.Guess)) m = byName;
+            }
             if (m != "" && !(m.StartsWith("наушники") && x.Guess.StartsWith("наушники"))) x.Guess = m;      // "AirPods Pro 2" точнее, чем просто наушники
             if (x.Maker != "" || x.Le) return;      // у Bluetooth LE адрес обычно случайный, производителя по нему не узнать
             string v = Oui.Find(x.AddressText);
@@ -239,7 +243,12 @@ namespace KdgNetScanner
         static readonly Dictionary<ushort, string> Makers = new Dictionary<ushort, string>
         {
             { 0x004C, "Apple" }, { 0x0006, "Microsoft" }, { 0x0075, "Samsung" }, { 0x00E0, "Google" }, { 0x009E, "Bose" }, { 0x0057, "Harman" },
-            { 0x0087, "Garmin" }, { 0x012D, "Sony" }, { 0x038F, "Xiaomi" }, { 0x0157, "Huami (Amazfit)" }, { 0x05A7, "Sonos" }, { 0x01DA, "Logitech" }
+            { 0x0087, "Garmin" }, { 0x012D, "Sony" }, { 0x038F, "Xiaomi" }, { 0x0157, "Huami (Amazfit)" }, { 0x05A7, "Sonos" }, { 0x01DA, "Logitech" },
+            // Короткие подписи для записей C из library.txt (Bluetooth SIG).
+            { 0x0014, "Mitsubishi Electric" }, { 0x003A, "Panasonic" }, { 0x00C4, "LG" }, { 0x01CF, "BSH" }, { 0x01DD, "Philips" },
+            { 0x0225, "Nespresso" }, { 0x02E5, "Espressif" }, { 0x0600, "iRobot" }, { 0x06A8, "Midea" }, { 0x0705, "Electrolux" },
+            { 0x07D0, "Tuya" }, { 0x086E, "Vorwerk" }, { 0x0929, "Haier" }, { 0x0A12, "Dyson" }, { 0x0BC1, "Miele" },
+            { 0x0C25, "JURA" }, { 0x0C4F, "SharkNinja" }, { 0x0D23, "Gree" }, { 0x0DB2, "Whirlpool" }, { 0x0E65, "Daikin" }, { 0x10D9, "Liebherr" }
         };
 
         // Номера моделей наушников Apple и Beats (таблица открытой программы CAPod, 13.12.2026)
@@ -280,7 +289,12 @@ namespace KdgNetScanner
         }
 
         // Одно устройство шлёт разные объявления. Точнее то, где названа модель, потом вид, потом общее слово
-        static int Weight(string g) { return g == "" ? 0 : g.EndsWith("не передают") || g == "наушники AirPods" ? 4 : g.StartsWith("наушники") ? 5 : g.StartsWith("метка или") ? 2 : g.StartsWith("техника Apple") ? 1 : 3; }
+        static int Weight(string g)
+        {
+            if (g == "умное устройство") return 1;
+            if (g == "бытовая техника" || g == "пылесос или очиститель воздуха") return 2;
+            return g == "" ? 0 : g.EndsWith("не передают") || g == "наушники AirPods" ? 4 : g.StartsWith("наушники") ? 5 : g.StartsWith("метка или") ? 2 : g.StartsWith("техника Apple") ? 1 : 3;
+        }
 
         // Вид из объявления Bluetooth LE: марка, данные Apple, объявленные службы (короткие номера)
         public static string ByAdvert(ushort company, byte[] data, IEnumerable<ushort> services)
@@ -298,7 +312,18 @@ namespace KdgNetScanner
                 }
             if (company == 0x004C && data.Length > 0)
                 return ByApple(data);
-            if (company == 0x0006) return "компьютер с Windows";
+            // Служба важнее изготовителя. Samsung, LG, Philips и Xiaomi выпускают и другие устройства.
+            switch (company)
+            {
+                case 0x0006: return "компьютер с Windows";
+                case 0x01CF: case 0x0705: case 0x086E: case 0x0929: case 0x0BC1:
+                case 0x0C4F: case 0x0DB2: case 0x10D9: return "бытовая техника";
+                case 0x0225: case 0x0C25: return "кухонная техника";
+                case 0x0600: return "робот-пылесос";
+                case 0x06A8: case 0x0D23: case 0x0E65: return "кондиционер";
+                case 0x0A12: return "пылесос или очиститель воздуха";
+                case 0x02E5: case 0x07D0: return "умное устройство";
+            }
             return "";
         }
 
@@ -306,10 +331,10 @@ namespace KdgNetScanner
         static List<ushort> Short(IEnumerable<string> l) { return l.Where(t => t.StartsWith("0000") && t.EndsWith("-0000-1000-8000-00805f9b34fb")).Select(t => Convert.ToUInt16(t.Substring(4, 4), 16)).ToList(); }
 
         /// <summary>Услышали объявление Bluetooth LE.</summary>
-        static void Hear(BtItem x, int signal, string name, ushort company, byte[] data, List<ushort> ids)
+        internal static void Hear(BtItem x, int signal, string name, ushort company, byte[] data, List<ushort> ids)
         {
             x.Le = true; if (signal > -127 && signal < 20) x.Signal = signal; name = Names.Tidy(name); if (name != "") x.Name = name; string mk;
-            if (data.Length > 0) { if (Makers.TryGetValue(company, out mk)) x.Maker = mk; else if (x.Maker == "") x.Maker = Library.Firm(company); }
+            if (company != 0 || data.Length > 0) { if (Makers.TryGetValue(company, out mk)) x.Maker = mk; else if (x.Maker == "") x.Maker = Library.Firm(company); }
             string q = ByAdvert(company, data, ids); if (Weight(q) > Weight(x.Guess)) x.Guess = q; Finish(x);
         }
 
@@ -317,6 +342,7 @@ namespace KdgNetScanner
         // Ответ - изменилось ли что-нибудь: тогда список надо записать заново
         public static bool Twins(List<BtItem> lastBlue, List<Device> devices)
         {
+            devices = devices.Where(d => !d.Remote).ToList();
             string was = string.Join("|", devices.Select(d => d.BlueName + "/" + d.BlueGuess).ToArray());
             foreach (Device d in devices) if (d.Online) d.BlueName = d.BlueGuess = "";      // прежние догадки: сейчас этого Bluetooth рядом может уже не быть
             foreach (BtItem b in lastBlue)

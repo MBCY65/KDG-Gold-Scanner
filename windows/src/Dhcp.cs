@@ -127,7 +127,7 @@ namespace KdgNetScanner
                 try
                 {
                     HashSet<int> pub = Wall.Publics() ?? new HashSet<int>();
-                    foreach (Adapter a in Net.Adapters().Where(x => x.HasGateway && x.Mask < 0xFFFFFFFE)) { if (stop) return; List<string> l = pub.Contains(a.Index) ? null : Ask(a); if (!stop) found(a.Ip, l); }
+                    foreach (Adapter a in Net.Adapters().Where(x => !x.Vpn && x.HasGateway && x.Mask < 0xFFFFFFFE)) { if (stop) return; List<string> l = pub.Contains(a.Index) ? null : Ask(a); if (!stop) found(a.Ip, l); }
                 }
                 finally { Interlocked.Exchange(ref asking, 0); Again(); }
             }) { IsBackground = true, Name = "dhcp servers" }.Start();
@@ -263,6 +263,9 @@ namespace KdgNetScanner
     public static class Access
     {
         public const string Sign = "Global\\KDG_NetScanner_listen";
+        internal const string LocalSign = "Global\\KDG_NetScanner_local";
+        internal const string LocalTcp = "KDG Сканер сети: местный обмен TCP";
+        internal const string LocalUdp = "KDG Сканер сети: местный обмен UDP";
         internal const string Rule = "KDG Сканер сети: запросы адреса (DHCP)";
         internal const string Rule2 = "KDG Сканер сети: раздатчики адресов (DHCP)";      // ответы на вопрос "кто раздаёт адреса?", порт 68
         internal const string TaskName = "\\KDG\\NetScanner access";
@@ -271,7 +274,10 @@ namespace KdgNetScanner
         static bool Own(dynamic r, string name)
         {
             return r.Name as string == name && r.Grouping as string == "KDG" && string.Equals(r.ApplicationName as string, Assembly.GetExecutingAssembly().Location, StringComparison.OrdinalIgnoreCase) &&
-                (int)r.Direction == 1 && (int)r.Action == 1 && (int)r.Protocol == 17 && r.LocalPorts as string == (name == Rule ? "67" : "68") && ((int)r.Profiles & 4) == 0;      // 4 - общественная сеть: в ней не открываем
+                (int)r.Direction == 1 && (int)r.Action == 1 && (int)r.Protocol == (name == LocalTcp ? 6 : 17) &&
+                r.LocalPorts as string == (name == Rule ? "67" : name == Rule2 ? "68" : "48138") &&
+                (int)r.Profiles == 3 && (name == Rule || name == Rule2 ||
+                String.Equals(r.RemoteAddresses as string, "LocalSubnet", StringComparison.OrdinalIgnoreCase));
         }
         static dynamic Find(string name)
         {
@@ -279,12 +285,15 @@ namespace KdgNetScanner
             foreach (dynamic r in rules) if (Own(r, name)) return r;      // первым попалось чужое с тем же именем
             throw new System.IO.FileNotFoundException(name);
         }
-        static bool IsOpen() { return (bool)Find(Rule).Enabled; }
+        static bool IsOpen(bool local)
+        {
+            return local ? (bool)Find(LocalTcp).Enabled && (bool)Find(LocalUdp).Enabled : (bool)Find(Rule).Enabled;
+        }
         // Каждое правило отдельно: сбой с одним не мешает закрыть второе. Неудачу видно в журнале Windows "Приложение"
-        static bool Set(bool on)
+        static bool Set(bool on, bool local)
         {
             bool ok = true;
-            foreach (string name in new[] { Rule2, Rule })
+            foreach (string name in local ? new[] { LocalUdp, LocalTcp } : new[] { Rule2, Rule })
                 for (int i = 1; ; i++)
                     try { Turn(name, on); break; }
                     catch (Exception ex)
@@ -302,18 +311,22 @@ namespace KdgNetScanner
         static void Turn(string name, bool on) { Find(name).Enabled = on; }
 
         /// <summary>Пустая строка - открыто.</summary>
-        public static string Open(Func<bool> stop)
+        public static string Open(Func<bool> stop, bool local = false)
         {
             try
             {
                 // Порт открываем, только когда правило наше и в этой сети действует: иначе Windows покажет человеку своё окно с вопросом
-                try { Find(Rule); }
+                try { IsOpen(local); }
                 catch (Exception ex)
                 {
                     if (!Setup.Here) return Wall.NoSetup;
                     return (ex.InnerException ?? ex) is System.IO.FileNotFoundException ? "доступ в брандмауэре Windows не настроен, установите сканер заново" : "служба брандмауэра Windows не отвечает";
                 }
-                string shut = Wall.Shut(); if (shut != "") return shut;
+                if (!local)
+                {
+                    string shut = Wall.Shut();
+                    if (shut != "") return shut;
+                }
                 for (int i = 0; i < 40 && !stop(); i++)
                 {
                     // Прежняя задача могла как раз закрывать доступ, поэтому просим не один раз
@@ -321,16 +334,16 @@ namespace KdgNetScanner
                         using (Process p = Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "schtasks.exe"), "/run /tn \"" + TaskName + "\"") { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden }))
                             if (p.WaitForExit(10000) && p.ExitCode != 0) return "нет задачи Windows, переустановите сканер";
                     Thread.Sleep(400);
-                    if (IsOpen()) { Thread.Sleep(1500); if (IsOpen()) return ""; }
+                    if (IsOpen(local)) { Thread.Sleep(1500); if (IsOpen(local)) return ""; }
                 }
                 return "доступ в брандмауэре не открылся";
             }
             catch (Exception) { return "доступ в брандмауэре не открылся"; }
         }
 
-        static bool Listening()
+        static bool Listening(string signal)
         {
-            try { Mutex m; if (!Mutex.TryOpenExisting(Sign, out m)) return false; m.Dispose(); }
+            try { Mutex m; if (!Mutex.TryOpenExisting(signal, out m)) return false; m.Dispose(); }
             catch (UnauthorizedAccessException) { }       // есть, но чужой
             int me = Process.GetCurrentProcess().Id;
             string path = Assembly.GetExecutingAssembly().Location;
@@ -346,12 +359,31 @@ namespace KdgNetScanner
         {
             try
             {
-                bool ok = Set(false);      // прошлый раз могли прервать: начинаем с закрытого
-                try { if (Listening()) { Set(true); while (Listening()) Thread.Sleep(1000); } }
-                finally { ok = Set(false) && ok; }
+                bool ok = Set(false, false) & Set(false, true);
+                bool dhcp = false, local = false;
+                try
+                {
+                    for (;;)
+                    {
+                        bool wantDhcp = Listening(Sign), wantLocal = Listening(LocalSign);
+                        if (wantDhcp != dhcp) dhcp = SwitchRules(wantDhcp, false);
+                        if (wantLocal != local) local = SwitchRules(wantLocal, true);
+                        if (!wantDhcp && !wantLocal) break;
+                        Thread.Sleep(1000);
+                    }
+                }
+                finally { ok = Set(false, false) & Set(false, true) & ok; }
                 return ok ? 0 : 1;
             }
             catch (Exception ex) { Note("Доступ: " + ex.Message); return 1; }
+        }
+
+        static bool SwitchRules(bool on, bool local)
+        {
+            if (Set(on, local)) return on;
+            // Если открылась лишь часть входов, сразу закрыть их.
+            if (on && Set(false, local)) return false;
+            throw new InvalidOperationException("Не удалось закрыть входы");
         }
     }
 }

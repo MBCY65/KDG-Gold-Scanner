@@ -404,7 +404,7 @@ namespace KdgNetScanner
         {
             if (pics.Count >= Pic.Most) { p.Dispose(); state.Text = "Можно приложить не больше пяти картинок."; return; }
             pics.Add(p); var b = new PictureBox { Size = new Size((int)(92 * k), (int)(56 * k)), SizeMode = PictureBoxSizeMode.Zoom, Image = p.Image, BorderStyle = BorderStyle.FixedSingle, Cursor = Cursors.Hand, AccessibleName = "Приложенная картинка" };
-            tip.SetToolTip(b, Lang.T("Щёлкните, чтобы посмотреть крупно, закрасить лишнее или убрать")); row.Controls.Add(b); Ready();
+            tip.SetToolTip(b, Theme.Fold(Lang.T("Щёлкните, чтобы посмотреть крупно, закрасить лишнее или убрать"))); row.Controls.Add(b); Ready();
             b.Click += delegate
             {
                 if (busy) return; bool gone; using (var w = new PicForm(Font, k, p)) { w.ShowDialog(this); gone = w.Removed; }

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Установка и удаление. Сканер работает и без установки. Кто хочет большего, выбирает в меню "Установить на этот компьютер":
 // этот же exe показывает короткое окно, а после согласия перезапускает себя с правами администратора (/install). Подтверждение Windows одно.
-// Всё, что меняется на компьютере: папка в Program Files, список устройств в ProgramData, ярлыки, два правила брандмауэра
+// Всё, что меняется на компьютере: папка в Program Files, список устройств в ProgramData, ярлыки, четыре правила брандмауэра
 // (выключенные), задача Windows, которая включает их на время работы, и запись в "Программах и компонентах".
 using System;
 using System.Collections.Generic;
@@ -26,6 +26,9 @@ namespace KdgNetScanner
 {
     public static class Setup
     {
+        internal const string Firewall = "При установке Windows запросит права администратора. Установка добавит четыре выключенных правила брандмауэра только для сканера в частных и доменных сетях. Служебная задача Windows включает их на время работы DHCP (UDP 67 и 68) или местного обмена (TCP и UDP 48138, только местная подсеть).";
+        internal const string ExchangeBusy = "Обмен открыт. Закройте сканер, включая переносные копии у всех пользователей, и повторите удаление.";
+        internal const string CleanupFailed = "Очистка не завершена. Закройте все копии сканера и повторите удаление. Остались файлы или папки:";
         public static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"KDG\NetScanner");
         public static readonly string Exe = Path.Combine(Dir, "KDG_Gold_Scanner.exe");
         static readonly string Before = Path.Combine(Dir, "KDG_NetScanner.exe");      // так файл назывался до 1.25.0
@@ -103,14 +106,63 @@ namespace KdgNetScanner
         public static void Launch() { Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + Exe + "\"") { UseShellExecute = false }); }
 
         // ---------- установка ----------
-        public static int Install(bool quiet) { return Do(quiet, "Установить не удалось", delegate { Put(); }); }
+        public static int Install(bool quiet, bool close = false) { return Do(quiet, "Установить не удалось", delegate { Put(close); }); }
+
+        /// <summary>Просим закрыться штатно и ждём 15 секунд. Кто не закрылся (окно свёрнуто к часам, окно другого пользователя,
+        /// зависшая копия), того завершаем: список и настройки пишутся сразу при изменении и с копией .bak, а обновление
+        /// не должно вставать из-за чужого открытого окна.</summary>
+        static void Shut()
+        {
+            var left = new List<Process>();
+            try
+            {
+                foreach (Process p in Running())
+                    if (p.Id != Process.GetCurrentProcess().Id && p.SessionId != 0 && IsExe(p)) left.Add(p);
+                    else p.Dispose();
+                if (!Closed(left, 15000))
+                    foreach (Process p in left) try { if (!p.HasExited) { p.Kill(); p.WaitForExit(5000); } } catch (InvalidOperationException) { } catch (Win32Exception) { }
+                if (Open()) throw new InvalidOperationException("Сканер не закрылся. Закройте его и повторите.");
+            }
+            finally { foreach (Process p in left) p.Dispose(); }
+        }
+
+        internal static bool Closed(List<Process> left, int ms)
+        {
+            foreach (Process p in left) try { p.CloseMainWindow(); } catch (InvalidOperationException) { }
+            var elapsed = Stopwatch.StartNew();
+            return left.All(p => p.WaitForExit((int)Math.Max(0, ms - elapsed.ElapsedMilliseconds)));
+        }
+
+        /// <summary>Новый файл запускается и отвечает: ключ /check, без окна. Иначе остаётся прежняя версия.</summary>
+        internal static bool Works(string exe, int timeout)
+        {
+            try
+            {
+                // До выхода /check держим именно тот файл, который сверили с установщиком.
+                using (var held = new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (var from = new FileStream(Me, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (var h = System.Security.Cryptography.SHA256.Create())
+                {
+                    if (!h.ComputeHash(from).SequenceEqual(h.ComputeHash(held))) return false;
+                    using (Process p = Process.Start(new ProcessStartInfo(exe, "/check " + App.Version) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory }))
+                    {
+                        if (p.WaitForExit(timeout)) return p.ExitCode == 0;
+                        try { p.Kill(); } catch (InvalidOperationException) { }
+                        p.WaitForExit(5000);
+                        return false;
+                    }
+                }
+            }
+            catch (Win32Exception) { return false; }
+        }
+        public static int Check(string version) { try { return version == App.Version && Oui.EmbeddedCount > 30000 && Lang.T("Сканировать") != "" ? 0 : 1; } catch (Exception) { return 1; } }
 
         static int Do(bool quiet, string what, Action work)
         {
             try
             {
                 if (!Admin) throw new InvalidOperationException("Нужны права администратора.");
-                work(); return 0;
+                Exclusive(@"Global\KDG_Gold_Scanner_Setup", work); return 0;
             }
             catch (Exception ex)
             {
@@ -120,21 +172,44 @@ namespace KdgNetScanner
             }
         }
 
-        static void Put()
+        internal static void Exclusive(string name, Action work)
+        {
+            bool first;
+            using (var only = new Mutex(false, name, out first))
+            {
+                if (!first) throw new InvalidOperationException("Установка или удаление уже идёт.");
+                work();
+            }
+        }
+
+        static void Put(bool close)
         {
             string no = Unfit(); if (no != "") throw new InvalidOperationException(no);
             if (Here) throw new InvalidOperationException("Программа уже стоит на своём месте.");
-            if (Open()) throw new InvalidOperationException("Сканер сейчас открыт. Закройте его и повторите.");
-            Directory.CreateDirectory(Dir); CheckDir(false);      // до первой записи и до того, как убрали доступ прежней версии
-            PutData();           // если эта папка не даст себя создать, остальное ещё не тронуто
+            if (!close && Open()) throw new InvalidOperationException("Сканер сейчас открыт. Закройте его и повторите.");
+            Directory.CreateDirectory(Dir); CheckDir(null);
             string fresh = Exe + ".new";
-            using (var from = new FileStream(Me, FileMode.Open, FileAccess.Read, FileShare.Read)) using (var to = new FileStream(fresh, FileMode.Create)) from.CopyTo(to);
-            // Прежний файл может держать антивирус или не закрывшаяся копия: удалить его тогда нельзя, а переименовать можно
+            File.Delete(fresh);      // не наследовать права и ссылки старого .new
             string old = Exe + "." + DateTime.Now.Ticks + ".old";
-            RemoveAccess();      // задача держит файл программы открытым
-            File.Delete(Exe + ".bye");      // с этой минуты команда, оставшаяся от удаления, наш файл не тронет
-            if (File.Exists(Exe)) File.Move(Exe, old);
-            File.Move(fresh, Exe);
+            bool restore = false;
+            try
+            {
+                using (var from = new FileStream(Me, FileMode.Open, FileAccess.Read, FileShare.Read)) using (var to = new FileStream(fresh, FileMode.CreateNew)) from.CopyTo(to);
+                CheckDir(fresh);
+                if (!Works(fresh, 60000)) throw new InvalidOperationException("Новая версия не запустилась. Оставлена прежняя.");
+                if (Open()) { if (close) Shut(); else throw new InvalidOperationException("Сканер сейчас открыт. Закройте его и повторите."); }
+                PutData();
+                File.Delete(Exe + ".bye");      // с этой минуты команда, оставшаяся от удаления, наш файл не тронет
+                restore = File.Exists(Exe);
+                RemoveAccess();      // задача держит файл программы открытым
+                ReplaceExe(Exe, old, delegate { CheckDir(Exe); return true; });
+            }
+            catch
+            {
+                if (restore && File.Exists(Exe)) try { PutAccess(); } catch (Exception ex) { Access.Note("Доступ не восстановлен: " + ex); }
+                throw;
+            }
+            finally { try { File.Delete(fresh); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             if (File.Exists(Before)) File.Move(Before, Before + "." + DateTime.Now.Ticks + ".old");      // прежнее имя: второй программы рядом не оставляем
             Sweep();
             foreach (string p in Papers)
@@ -150,6 +225,33 @@ namespace KdgNetScanner
             // Последним: служба брандмауэра может быть выключена. Сканер тогда всё равно работает и сам объясняет, чего не видит
             try { PutAccess(); }
             catch (Exception ex) { Access.Note("Доступ на время работы не настроен: " + ex); try { RemoveAccess(); } catch (Exception) { } }
+        }
+
+        // Оба имени в одной папке. Одна замена на том же томе, без промежутка, когда у ярлыков нет цели.
+        static void Swap(string from, string to)
+        {
+            const int replace = 1, writeThrough = 8;
+            if (!MoveFileEx(from, to, replace | writeThrough)) throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+
+        internal static void ReplaceExe(string exe, string old, Func<bool> verify)
+        {
+            bool had = File.Exists(exe), moved = false;
+            if (had) File.Copy(exe, old);
+            try
+            {
+                if (had) Swap(exe + ".new", exe);
+                else File.Move(exe + ".new", exe);
+                moved = true;
+                if (!verify()) throw new InvalidOperationException("Новая версия не запустилась.");
+            }
+            catch
+            {
+                if (had && moved) Swap(old, exe);
+                else if (had) File.Delete(old);
+                else if (moved) File.Move(exe, exe + ".new");
+                throw;
+            }
         }
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool MoveFileEx(string from, string to, int how);
@@ -220,6 +322,23 @@ namespace KdgNetScanner
                 foreach (string m in files) foreach (string f in Directory.GetFiles(dir, m)) try { File.Delete(f); } catch (UnauthorizedAccessException) { } catch (IOException) { }
             }
         }
+        internal static void RemoveNetworkData(string own, bool keep)
+        {
+            if (keep) return;
+            foreach (string folder in new[] { "Baselines", "Plans" })
+            {
+                string dir = Path.Combine(own, folder);
+                using (SafeFileHandle h = Hold(dir))
+                {
+                    if (!Real(h, dir)) continue;
+                    // NetworkData.FileFor использует 64 цифры SHA-256. Чужие XML оставляем.
+                    foreach (string file in Directory.GetFiles(dir))
+                        if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(file), @"\A[0-9A-F]{64}\.xml(?:\.bak)?\z"))
+                            File.Delete(file);
+                }
+                DropEmpty(dir);
+            }
+        }
         // Удаляем именно ту папку, чей настоящий путь сверили: по дескриптору, а не по имени, которое могли перенаправить.
         // Непустую Windows так не удалит, отсутствующую не откроет
         static void DropEmpty(string dir)
@@ -256,7 +375,7 @@ namespace KdgNetScanner
         static readonly string[] Notes = { @"_Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache", @"\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility Assistant\Store", @"\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers" };
         static bool OurName(string file) { return file.StartsWith("KDG_NetScanner", StringComparison.OrdinalIgnoreCase) || file.StartsWith("KDG Gold Scanner", StringComparison.OrdinalIgnoreCase) || file.StartsWith("KDG_Gold_Scanner", StringComparison.OrdinalIgnoreCase); }
         // Windows называет своё правило по описанию программы или по имени файла. Любое другое имя дал администратор, это его правило
-        static readonly string[] RuleNames = { Access.Rule, Access.Rule2, "KDG Gold Scanner", "KDG_Gold_Scanner", "KDG_Gold_Scanner.exe", "KDG Gold Scanner.exe", "KDG NetScanner", "KDG_NetScanner", "KDG_NetScanner.exe", "KDG Сканер сети" };
+        static readonly string[] RuleNames = { Access.Rule, Access.Rule2, Access.LocalTcp, Access.LocalUdp, "KDG Gold Scanner", "KDG_Gold_Scanner", "KDG_Gold_Scanner.exe", "KDG Gold Scanner.exe", "KDG NetScanner", "KDG_NetScanner", "KDG_NetScanner.exe", "KDG Сканер сети" };
         // Своё правило установка помечает группой KDG, а Windows в своём повторяет имя в описании. У правила, которое человек завёл сам, этого нет
         static bool Made(dynamic r) { string n = r.Name as string, d = r.Description as string, g = r.Grouping as string; return g == "KDG" || !string.IsNullOrEmpty(d) && string.Equals(d, n, StringComparison.OrdinalIgnoreCase); }
         static string Back13(string s) { return new string(s.Select(c => c >= 'a' && c <= 'z' ? (char)((c - 'a' + 13) % 26 + 'a') : c >= 'A' && c <= 'Z' ? (char)((c - 'A' + 13) % 26 + 'A') : c).ToArray()); }
@@ -330,18 +449,18 @@ namespace KdgNetScanner
         static dynamic Rules() { dynamic p = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2")); return p.Rules; }
         static readonly SecurityIdentifier Installer = new SecurityIdentifier("S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464");      // сама Windows
         /// <summary>Задача запускает наш файл от SYSTEM. Если файл или его папку может поменять не администратор, такой задачи не создаём.</summary>
-        static void CheckDir(bool all)      // all - и сам файл программы, он уже на месте
+        static void CheckDir(string file)      // null - до создания файла, затем проверяем и сам файл программы
         {
             string up = Path.GetDirectoryName(Dir), top = Path.GetDirectoryName(up); 
-            foreach (string p in all ? new[] { top, up, Dir, Exe } : new[] { up, Dir })
+            foreach (string p in file != null ? new[] { top, up, Dir, file } : new[] { up, Dir })
             {
                 if ((File.GetAttributes(p) & FileAttributes.ReparsePoint) != 0) throw Loose(p);
                 const AccessControlSections what = AccessControlSections.Owner | AccessControlSections.Access;
-                FileSystemSecurity s = p == Exe ? (FileSystemSecurity)File.GetAccessControl(p, what) : Directory.GetAccessControl(p, what); var who = (SecurityIdentifier)s.GetOwner(typeof(SecurityIdentifier));
+                FileSystemSecurity s = p == file ? (FileSystemSecurity)File.GetAccessControl(p, what) : Directory.GetAccessControl(p, what); var who = (SecurityIdentifier)s.GetOwner(typeof(SecurityIdentifier));
                 if (who != Adm && who != Sys18 && who != Installer && p != top)
                 {
                     // Владелец (другой администратор, который ставил прежнюю версию) и без прав администратора может открыть себе доступ, поэтому владельцем делаем администраторов
-                    s.SetOwner(Adm); if (p == Exe) File.SetAccessControl(p, (FileSecurity)s); else Directory.SetAccessControl(p, (DirectorySecurity)s); who = Adm;
+                    s.SetOwner(Adm); if (p == file) File.SetAccessControl(p, (FileSecurity)s); else Directory.SetAccessControl(p, (DirectorySecurity)s); who = Adm;
                 }
                 if (who != Adm && who != Sys18 && who != Installer) throw Loose(p);
                 foreach (FileSystemAccessRule r in s.GetAccessRules(true, true, typeof(SecurityIdentifier)))
@@ -354,7 +473,7 @@ namespace KdgNetScanner
         static Exception Loose(string p) { return new InvalidOperationException("Папку программы " + p + " может менять не только администратор, поэтому установка остановлена. Прежняя версия, если она стояла, не тронута."); }
         static void PutAccess()
         {
-            CheckDir(true); string[] t = Access.TaskName.Split('\\');
+            CheckDir(Exe); string[] t = Access.TaskName.Split('\\');
             dynamic svc = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")); svc.Connect();
             dynamic folder, alien = null;
             try { folder = svc.GetFolder("\\" + t[1]); } catch (Exception) { folder = svc.GetFolder("\\").CreateFolder(t[1]); }
@@ -365,7 +484,9 @@ namespace KdgNetScanner
             AddRule(rules, Access.Rule, "67", "*", "LocalSubnet,0.0.0.0");
             // Лишний роутер может быть с адресом из другой сети, поэтому отправитель - любая частная сеть, но только с порта раздатчика 67
             AddRule(rules, Access.Rule2, "68", "67", "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16");
-            string xml = "<Task version=\"1.3\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><RegistrationInfo><Author>KDG Gold</Author><Description>" + SecurityElement.Escape("Открывает два входа в брандмауэре, только пока работает " + App.Title) + "</Description></RegistrationInfo>" +
+            AddRule(rules, Access.LocalTcp, "48138", "*", "LocalSubnet", 6);
+            AddRule(rules, Access.LocalUdp, "48138", "*", "LocalSubnet");
+            string xml = "<Task version=\"1.3\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><RegistrationInfo><Author>KDG Gold</Author><Description>" + SecurityElement.Escape("Открывает входы в брандмауэре, только пока работает " + App.Title) + "</Description></RegistrationInfo>" +
                 "<Triggers><BootTrigger><Enabled>true</Enabled></BootTrigger></Triggers><Principals><Principal id=\"Author\"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>" +
                 "<Settings><MultipleInstancesPolicy>Queue</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Enabled>true</Enabled></Settings>" +
                 "<Actions Context=\"Author\"><Exec><Command>" + SecurityElement.Escape("\"" + Exe + "\"") + "</Command><Arguments>/access</Arguments></Exec></Actions></Task>";
@@ -373,11 +494,11 @@ namespace KdgNetScanner
             dynamic task = folder.RegisterTask(t[2], xml, 2, null, null, 5, who);      // 2 - только создать, чужую не заменять, 5 - служебная учётка
             task.SetSecurityDescriptor(who, 0);
         }
-        static void AddRule(dynamic rules, string name, string local, string remote, string from)
+        static void AddRule(dynamic rules, string name, string local, string remote, string from, int protocol = 17)
         {
             dynamic r = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FWRule"));
             r.Name = name; r.Description = "Открыто, только пока сканер слушает. Включает задача " + Access.TaskName; r.Grouping = "KDG"; r.ApplicationName = Exe;
-            r.Protocol = 17; r.LocalPorts = local; r.RemotePorts = remote; r.RemoteAddresses = from;
+            r.Protocol = protocol; r.LocalPorts = local; r.RemotePorts = remote; r.RemoteAddresses = from;
             r.Direction = 1; r.Action = 1; r.Profiles = 3; r.Enabled = false;      // вход, разрешить, частная и доменная сеть
             rules.Add(r);
         }
@@ -404,10 +525,61 @@ namespace KdgNetScanner
             {
                 dynamic rules = Rules();
                 var ours = new List<object>();
-                foreach (dynamic r in rules) { string n = r.Name as string; if ((n == Access.Rule || n == Access.Rule2) && Ours(r.ApplicationName as string) && r.Grouping as string == "KDG" && (int)r.Direction == 1 && (int)r.Protocol == 17) ours.Add(r); }
+                foreach (dynamic r in rules) { string n = r.Name as string; if ((n == Access.Rule || n == Access.Rule2 || n == Access.LocalTcp || n == Access.LocalUdp) && Ours(r.ApplicationName as string) && r.Grouping as string == "KDG" && (int)r.Direction == 1 && (int)r.Protocol == (n == Access.LocalTcp ? 6 : 17)) ours.Add(r); }
                 foreach (object r in ours) Drop(rules, r);
             }
             catch (COMException ex) { Access.Note("Правила брандмауэра не убраны, его служба не отвечает: " + ex.Message); }
+        }
+
+        static string LocalDir(string home) { return Path.Combine(home, @"AppData\Local\KDG\NetScanner"); }
+
+        internal static bool LocalBusy(string home)
+        {
+            string dir = LocalDir(home);
+            using (var h = Hold(dir))
+            {
+                if (!Real(h, dir)) return false;
+                string path = Path.Combine(dir, "local.lock");
+                // Проверяем совместный доступ без создания файла в чужом профиле.
+                using (var file = CreateFile(path, 0x80000000, 0, IntPtr.Zero, 3, 0x00200000, IntPtr.Zero))
+                    return file.IsInvalid && Marshal.GetLastWin32Error() == 32;
+            }
+        }
+
+        internal static List<string> RemoveLocal(string home)
+        {
+            string dir = LocalDir(home);
+            var left = new List<string>();
+            try
+            {
+                using (var h = Hold(dir))
+                {
+                    int error = Marshal.GetLastWin32Error();
+                    if (!Real(h, dir))
+                    {
+                        if (!h.IsInvalid || error != 2 && error != 3) left.Add(dir);
+                        return left;
+                    }
+                    foreach (string file in Directory.GetFiles(dir))
+                    {
+                        string name = Path.GetFileName(file);
+                        Guid temp;
+                        int dot = name.LastIndexOf('.');
+                        if (dot > 0 && Guid.TryParseExact(name.Substring(dot + 1), "N", out temp))
+                            name = name.Substring(0, dot);
+                        if (!new[] { "local.key", "signed.xml", "local-ui.xml", "local.lock" }
+                            .Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
+                        try { File.Delete(file); }
+                        catch (UnauthorizedAccessException) { left.Add(file); }
+                        catch (IOException) { left.Add(file); }
+                    }
+                }
+                DropEmpty(dir);
+                DropEmpty(Path.GetDirectoryName(dir));
+            }
+            catch (UnauthorizedAccessException) { left.Add(dir); }
+            catch (IOException) { left.Add(dir); }
+            return left;
         }
 
         // ---------- удаление ----------
@@ -425,6 +597,13 @@ namespace KdgNetScanner
             {
                 for (int i = 0; i < 10 && Open(); i++) Thread.Sleep(300);      // окно, которое спросило согласие, ещё закрывается
                 if (Open()) throw new InvalidOperationException("Сканер сейчас открыт. Закройте его и повторите.");
+                var homes = Homes().ToList();
+                if (homes.Any(LocalBusy))
+                    throw new InvalidOperationException(ExchangeBusy);
+                var left = homes.SelectMany(RemoveLocal).ToList();
+                if (left.Count != 0)
+                    throw new IOException(CleanupFailed + "\n" +
+                        string.Join(Environment.NewLine, left));
                 RemoveAccess(true);
                 // Запреты, которые Windows записала сама, если человек когда-то закрыл её окно "Разрешить доступ"
                 try
@@ -435,19 +614,26 @@ namespace KdgNetScanner
                 }
                 catch (Exception ex) { Access.Note("Правила брандмауэра не удалены: " + ex.Message); }      // служба выключена: ошибка бывает разная, удалению программы она не мешает
                 foreach (string d in LinkDirs()) File.Delete(Path.Combine(d, Link));
-                Registry.LocalMachine.DeleteSubKeyTree(Reg, false);
                 if (!keep) using (SafeFileHandle h = Hold(Store.SharedDir)) if (!h.IsInvalid && Ours(h)) foreach (string n in names) File.Delete(Path.Combine(Store.SharedDir, n));
                 if (!keep) DropEmpty(Store.SharedDir);
-                foreach (string home in Homes())
+                foreach (string home in homes)
                 {
                     string own = Path.Combine(home, @"AppData\Roaming\KDG\NetScanner");
-                    if (!keep) Sweep(own, "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt", "people.dat", "people.dat.*.tmp", "people.chk", "people.chk.tmp", "people.lock"); string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
+                    RemoveNetworkData(own, keep);
+                    if (!keep) Sweep(own, "adopt.pending", "adopt.done", "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt", "people.dat", "people.dat.*.tmp", "people.chk", "people.chk.tmp", "people.lock", "near.xml", "near_*.xml", "near_*.tmp", "map_layout.xml", "map_layout.xml.*");
+                    if (!keep) { string maps = Path.Combine(own, "maps"); Sweep(maps, "plan_*.*"); DropEmpty(maps); }      // картинки планов помещений
+                    string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
                     string logs = Path.Combine(home, @"AppData\Local\Microsoft\CLR_v4.0\UsageLogs");      // журнал .NET о запуске программы
                     Sweep(logs, "KDG*Scanner*.exe.log"); DropEmpty(logs); DropEmpty(Path.GetDirectoryName(logs));
                 }
                 ForgetCrashes(); ForgetNames();
+                if (Directory.Exists(Dir))
+                {
+                    Sweep();
+                    foreach (string p in Papers) File.Delete(Path.Combine(Dir, p));
+                }
+                Registry.LocalMachine.DeleteSubKeyTree(Reg, false);
                 if (!Directory.Exists(Dir)) return;
-                Sweep(); foreach (string p in Papers) File.Delete(Path.Combine(Dir, p));
                 if (!quiet) Theme.Say(null, App.Title + " удалён. Спасибо, что попробовали.", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 // Работающая программа не может удалить свой файл: это делает командная строка, когда мы закроемся. Папки удалятся, только если пусты
                 // Сначала даём ему другое имя: если программу тут же поставят снова, новый файл команда не тронет
@@ -496,17 +682,20 @@ namespace KdgNetScanner
             var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding((int)(14 * k)) };
             t.Controls.Add(new PictureBox { Image = SystemIcons.Question.ToBitmap(), SizeMode = PictureBoxSizeMode.AutoSize, Margin = new Padding(0, 0, (int)(12 * k), 0) }, 0, 0);
             t.Controls.Add(new Label { Text = "Удалить " + App.Title + "?\n\nОн уберёт за собой всё: свои файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре. Список устройств и настройки удалятся у всех пользователей этого компьютера.", AutoSize = true, MaximumSize = new Size((int)(430 * k), 0), UseMnemonic = false }, 1, 0);
+            var hint = new Label { Text = "На другом компьютере исключите этот ПК из группы обмена.", AutoSize = true,
+                MaximumSize = new Size((int)(430 * k), 0), UseMnemonic = false };
+            t.Controls.Add(hint, 1, 3);
             // Список сохраняем тот, который прочитали: сам файл может быть испорчен, а прочитана прошлая версия
             List<Device> mine = new List<Device>(); string bad = "", note = null, own = Store.FileName; try { mine = Store.LoadMain(out note); } catch (Exception ex) { bad = ex.Message; }
             // Испорченные копии прежних списков: в них могли уцелеть имена, даже если сам список сейчас исправен и пуст
             bool more; try { more = Torn().Length > 0 || Spare(own).Length > 0; } catch (Exception ex) { more = true; if (bad == "") bad = ex.Message; }      // не узнать: предлагаем сохранить, а при сохранении ошибка остановит удаление
             int named = mine.Count(d => d.CustomName != "" || d.Place != "" || d.Comment != "" || d.Answered);
-            save.Text = "Сохранить список устройств в \"Документы\" (" + mine.Count + ", подписано вами " + named + ")"; save.Checked = named > 0 || note != null || more; save.Margin = new Padding(0, (int)(12 * k), 0, 0);
+            save.Text = "Сохранить список устройств в \"Документы\" (" + mine.Count + ", подписано вами " + named + ")"; save.Checked = named > 0 || mine.Any(Inventory.HasRecord) || note != null || more; save.Margin = new Padding(0, (int)(12 * k), 0, 0);
             if (mine.Count > 0 || note != null || more) t.Controls.Add(save, 1, 1);
             if (bad != "") t.Controls.Add(new Label { Text = "Список устройств сейчас не прочитать, сохранить его нельзя:\n" + bad, AutoSize = true, MaximumSize = new Size((int)(430 * k), 0), UseMnemonic = false, Margin = new Padding(0, (int)(12 * k), 0, 0) }, 1, 2);
             var p = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Anchor = AnchorStyles.Right, Margin = new Padding(0, (int)(14 * k), 0, 0) };
             var ok = new Button { Text = "Удалить", AutoSize = true }; var no = new Button { Text = "Отмена", AutoSize = true, DialogResult = DialogResult.Cancel };
-            p.Controls.Add(no); p.Controls.Add(ok); t.Controls.Add(p, 0, 3); t.SetColumnSpan(p, 2); Controls.Add(t); CancelButton = no; AcceptButton = no;
+            p.Controls.Add(no); p.Controls.Add(ok); t.Controls.Add(p, 0, 4); t.SetColumnSpan(p, 2); Controls.Add(t); CancelButton = no; AcceptButton = no;
             ok.Click += delegate
             {
                 if (save.Checked) try
@@ -551,7 +740,7 @@ namespace KdgNetScanner
             t.Controls.Add(Words("Чем установленный сканер лучше", wide, FontStyle.Bold, px(14)), 1, 1);
             t.Controls.Add(Words("Портативный тоже находит все устройства. Но без прав администратора порты в брандмауэре Windows не открыть, поэтому он не видит двух вещей: кто подключается к сети прямо сейчас и нет ли в ней лишнего роутера. Установщик получает эти права один раз и даёт сканеру нужный доступ. Плюс ярлыки и один список устройств для всех пользователей компьютера.", wide, FontStyle.Regular, px(6)), 1, 2);
             t.Controls.Add(Words("Что изменится в Windows", wide, FontStyle.Bold, px(12)), 1, 3);
-            t.Controls.Add(Words("При запуске сканер откроет в брандмауэре Windows только два нужных ему порта, UDP 67 и 68: только для себя и только для местных (частных) адресов. При выходе он сам их закроет. Если сканер завершится со сбоем, порты закроет его служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.", wide, FontStyle.Regular, px(6)), 1, 4);
+            t.Controls.Add(Words(Setup.Firewall, wide, FontStyle.Regular, px(6)), 1, 4);
             t.Controls.Add(Words("Как удалить", wide, FontStyle.Bold, px(12)), 1, 5);
             t.Controls.Add(Words("Как любую программу, в параметрах Windows. Сканер уберёт за собой файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.", wide, FontStyle.Regular, px(6)), 1, 6);
             note.MaximumSize = new Size(wide, 0); note.Margin = new Padding(0, px(10), 0, 0); t.Controls.Add(note, 1, 7);
@@ -576,9 +765,13 @@ namespace KdgNetScanner
 
         void Go()
         {
-            if (Setup.Open()) { note.Text = "Сканер сейчас открыт. Закройте его и нажмите ещё раз."; return; }
+            Version was = Setup.Installed, mine = new Version(App.Version);
+            if (was != null && was > mine && Theme.Say(this, Lang.F("Установлена более новая версия {0}. Поставить вместо неё старую {1}?", was, mine), App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            bool close = Setup.Open();
+            if (close && Theme.Say(this, Lang.T("Сканер сейчас открыт. Закрыть его и продолжить? Названия и настройки сохранятся."), App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             Process p = null; string alone = null; FileStream held = null; Action drop = () => { if (held != null) held.Dispose(); if (alone != null) Setup.Forget(alone); };
-            try { alone = Setup.Alone(out held); p = Setup.Raise(alone, "/install " + Setup.Speak); }
+            try { alone = Setup.Alone(out held); p = Setup.Raise(alone, "/install " + Setup.Speak + (close ? " /close" : "")); }
+            catch (Win32Exception ex) { note.Text = Lang.T("Установить может только администратор этого компьютера. Сканер работает и без установки: просто откройте файл.") + " (" + ex.NativeErrorCode + ")"; drop(); return; }
             catch (Exception ex) { note.Text = "Установка не началась: " + ex.Message; drop(); return; }
             if (p == null) { drop(); note.Text = "Подтверждения не было, на компьютере ничего не изменилось."; return; }
             yes.Enabled = run.Enabled = no.Enabled = false; note.Text = "Устанавливаю...";

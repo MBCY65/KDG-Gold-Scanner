@@ -13,7 +13,10 @@ namespace KdgNetScanner
     /// <summary>Сетевая карта этого компьютера, только настоящая и подключённая.</summary>
     public class Nic
     {
-        public string Name = "", Model = ""; public bool Wired, Half, Forced; public long Speed, Can;      // Мбит/с, 0 - неизвестно
+        public string Name = "", Model = "", Mac = "";
+        public bool Wired, Half, Full, Forced, MayBe100;
+        // Мбит/с, 0 - неизвестно
+        public long Speed, Can, PeerCan;
         public uint Ip, Mask, Gateway; public long Packets, Errors;
     }
 
@@ -33,13 +36,29 @@ namespace KdgNetScanner
         /// <summary>Порт, за которым только это устройство, и его свич.</summary>
         public static Port Own(IEnumerable<Switch> l, string mac, out Switch of) { of = null; foreach (Switch s in l) { Port p = s.Own(mac); if (p != null) { of = s; return p; } } return null; }
 
-        /// <summary>Столбец "Скорость": свой компьютер - по данным Windows, остальные - измеренная отсюда (Pace). Скорость порта свича хранится отдельно.</summary>
+        /// <summary>Столбец "Скорость": этот ПК - по системе, затем порт SNMP, иначе только оценка ответа.</summary>
         public static void Fill(IEnumerable<Device> devices, List<Switch> l, List<Nic> cards)
         {
             foreach (Device d in devices)
             {
-                Nic me = cards.FirstOrDefault(c => c.Ip == d.Ip && c.Ip != 0); Switch s; Port p = Own(l, d.Mac, out s);
-                d.Speed = me != null && me.Speed > 0 ? Advice.Rate(me.Speed) + (me.Half ? ", полудуплекс" : "") : d.Online ? d.Path : "";
+                Switch self = d.Remote ? null : l.FirstOrDefault(x => x.Ip == d.Ip && (x.Mac == "" || x.Mac == d.Mac));
+                d.SwitchDescription = self == null ? "" : self.Model;
+                d.LocalCard = null;
+                d.SpeedPort = null;
+                d.SpeedSwitch = null;
+                if (d.Remote) { d.Speed = d.SocketRate = d.Socket = ""; continue; }
+                Nic me = cards.FirstOrDefault(c => c.Ip == d.Ip && c.Ip != 0); Switch s; Port p = Own(l, me != null && me.Mac != "" ? me.Mac : d.Mac, out s);
+                // Одного номера порта мало, за ним может быть другая сеть.
+                if (self == null && p != null && p.Up && p.NeighborName != "" &&
+                    string.Equals(p.NeighborName, d.HostName, StringComparison.OrdinalIgnoreCase))
+                    d.SwitchDescription = p.NeighborDescription;
+                d.LocalCard = me;
+                if (d.Online && (me == null || me.Wired) && p != null && p.Up && !p.Group && p.Speed > 0)
+                {
+                    d.SpeedPort = p;
+                    d.SpeedSwitch = s;
+                }
+                d.Speed = SpeedWhy.Cell(d);
                 d.SocketRate = p != null && p.Up ? p.Rate : "";
                 d.Socket = p == null ? "" : p.Name + (l.Count > 1 ? ", " + Title(s) : "");
             }

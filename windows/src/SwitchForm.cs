@@ -132,7 +132,7 @@ namespace KdgNetScanner
             Action<string, string> part = (h, s) => { t.Controls.Add(new Label { Text = h, Font = bold, AutoSize = true, Margin = new Padding(3, 0, 3, z(3)) }); t.Controls.Add(new Label { Text = s, AutoSize = true, MaximumSize = new Size(z(520), 0), Margin = new Padding(3, 0, 3, z(12)) }); };
             foreach (string[] p in Learn.Parts(topic)) part(p[0], p[1]);
             var tip = new ToolTip(); Disposed += delegate { tip.Dispose(); };
-            Action<string, string> link = (s, url) => { var a = new LinkLabel { Text = s, AutoSize = true, MaximumSize = new Size(z(520), 0), Margin = new Padding(3, 0, 3, z(6)) }; a.LinkClicked += delegate { Open(url); }; tip.SetToolTip(a, Lang.T(url)); t.Controls.Add(a); };
+            Action<string, string> link = (s, url) => { var a = new LinkLabel { Text = s, AutoSize = true, MaximumSize = new Size(z(520), 0), Margin = new Padding(3, 0, 3, z(6)) }; a.LinkClicked += delegate { Open(url); }; tip.SetToolTip(a, Theme.Fold(Lang.T(url))); t.Controls.Add(a); };
             foreach (string[] a in Learn.Links(name, topic)) link(a[0], a[1]);
             var ok = new Button { Text = "Закрыть", AutoSize = true, DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Right }; t.Controls.Add(ok); Controls.Add(t); AcceptButton = CancelButton = ok;
             Theme.Apply(this); foreach (LinkLabel a in t.Controls.OfType<LinkLabel>()) a.LinkColor = a.ActiveLinkColor = a.VisitedLinkColor = Theme.Dark ? Theme.Text : SystemColors.HotTrack;
@@ -153,8 +153,8 @@ namespace KdgNetScanner
         bool AskSwitch(Form over)
         {
             List<SwitchKey> keys = SwitchKey.Parse(set.Switches);
-            List<Device> near = devices.Where(d => d.Online && NetMap.Class(d) == "Сетевое оборудование" && (cbNet.SelectedItem as Adapter == null || d.Ip != ((Adapter)cbNet.SelectedItem).Gateway)).OrderBy(d => Kind.Guess(d).Contains("точка") || d.What == "Точка Wi-Fi" ? 1 : 0).ThenBy(d => d.Ip).ToList();
-            using (var f = new SwitchForm(Font, Icon, k, near, keys, devices.Where(d => d.Online && d.Ip != 0 && NetMap.Class(d) == "Сетевое оборудование").OrderBy(d => d.Ip).ToList()) { Wake = devices.Where(d => d.Online && d.Ip != 0).Select(d => d.Ip).ToArray() })
+            List<Device> near = devices.Where(d => !d.Remote && d.Online && NetMap.Class(d) == "Сетевое оборудование" && (cbNet.SelectedItem as Adapter == null || d.Ip != ((Adapter)cbNet.SelectedItem).Gateway)).OrderBy(d => Kind.Guess(d).Contains("точка") || d.What == "Точка Wi-Fi" ? 1 : 0).ThenBy(d => d.Ip).ToList();
+            using (var f = new SwitchForm(Font, Icon, k, near, keys, devices.Where(d => !d.Remote && d.Online && d.Ip != 0 && NetMap.Class(d) == "Сетевое оборудование").OrderBy(d => d.Ip).ToList()) { Wake = devices.Where(d => !d.Remote && d.Online && d.Ip != 0).Select(d => d.Ip).ToArray() })
             {
                 DialogResult r = f.ShowDialog(over);
                 if (r == DialogResult.Abort) { keys.RemoveAll(x => x.Ip == f.Forget); switches.RemoveAll(x => x.Ip == f.Forget); set.Switches = SwitchKey.ToText(keys); SaveSettings(); FillPorts(); return false; }
@@ -173,12 +173,12 @@ namespace KdgNetScanner
         /// <summary>Для советов и столбца "Скорость" годятся только свежие данные: за четверть часа кабель могли переткнуть. На карте остаются и прежние, там написано время чтения.</summary>
         List<Switch> Recent() { return switches.Where(x => DateTime.Now - x.When < TimeSpan.FromMinutes(15)).ToList(); }
         /// <summary>Свича в этой сети больше нет, или по его адресу другое устройство: его порты забываем.</summary>
-        void CheckSwitches() { switches = switches.Where(s => devices.Any(d => d.Online && d.Ip == s.Ip && (s.Mac == "" || d.Mac == s.Mac))).ToList(); SwitchPorts.Fill(devices, Recent(), cards); }
+        void CheckSwitches() { switches = switches.Where(s => devices.Any(d => !d.Remote && d.Online && d.Ip == s.Ip && (s.Mac == "" || d.Mac == s.Mac))).ToList(); SwitchPorts.Fill(devices, Recent(), cards); }
         /// <summary>Выбрана другая сеть.</summary>
         void LeaveSwitches(Adapter a) { if (a == null || switches.Count == 0) return; List<Switch> l = switches.Where(s => a.Contains(s.Ip)).ToList(); if (l.Count == switches.Count) return; switches = l; FillPorts(); }
 
         /// <summary>Запомненные свичи, которые сейчас видны под своим MAC. Слово уходит только им: в чужой сети по этому адресу может оказаться другое устройство.</summary>
-        List<SwitchKey> Here() { return SwitchKey.Parse(set.Switches).Where(x => x.Mac != "" && SwitchKey.Near(x.Ip) && devices.Any(d => d.Online && d.Ip == x.Ip && d.Mac == x.Mac)).ToList(); }
+        List<SwitchKey> Here() { return SwitchKey.Parse(set.Switches).Where(x => x.Mac != "" && SwitchKey.Near(x.Ip) && devices.Any(d => !d.Remote && d.Online && d.Ip == x.Ip && d.Mac == x.Mac)).ToList(); }
 
         /// <summary>Не из главного потока. Возвращает прочитанные, в silent - адреса не ответивших.</summary>
         List<Switch> ReadAll(List<SwitchKey> l, Func<bool> stop, List<string> silent)

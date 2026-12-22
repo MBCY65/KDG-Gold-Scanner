@@ -20,6 +20,16 @@ namespace KdgNetScanner
         public string Kind = "", Brand = "", Model = "", From = "", Source = ""; public bool Weak;
         /// <summary>Модель вырезана из текста, который прислало устройство: там может оказаться имя хозяина или серийный номер. Показываем, но в ответ сами не подставляем</summary>
         public bool Caught;
+        internal char RuleCode;
+        internal bool Identifies
+        {
+            get
+            {
+                if (Weak) return false;
+                if (Source == People.Source || RuleCode == 'H' || RuleCode == 'S') return true;
+                return Model != "";
+            }
+        }
         /// <summary>Запись общей базы, из которой это взято: вид, марка, модель, начало MAC, порты, службы. null - не из неё</summary>
         public string[] Row;
         public string Text { get { string s = string.Join(" ", new[] { Kind, Brand, Model }.Where(x => x != "").ToArray()); return Weak ? "возможно, " + s : s; } }
@@ -89,7 +99,7 @@ namespace KdgNetScanner
             string model = Regex.Replace(r.Model, @"\$(\d)", x => m == null ? "" : m.Groups[int.Parse(x.Groups[1].Value)].Value).Trim();
             if (model.Length > 40 || r.Brand != "" && string.Equals(model, r.Brand, StringComparison.OrdinalIgnoreCase)) model = "";
             if (r.Brand != "" && model.StartsWith(r.Brand + " ", StringComparison.OrdinalIgnoreCase)) model = model.Substring(r.Brand.Length + 1);
-            return new Hit { Kind = r.Kind, Brand = r.Brand, Model = model, From = from, Source = r.Source, Weak = weak, Caught = model != "" && r.Model.Contains("$") };
+            return new Hit { RuleCode = r.Code, Kind = r.Kind, Brand = r.Brand, Model = model, From = from, Source = r.Source, Weak = weak, Caught = model != "" && r.Model.Contains("$") };
         }
 
         static Hit ByRules(char code, string text, string from)
@@ -102,7 +112,7 @@ namespace KdgNetScanner
 
         static string Hex(string mac) { return new string((mac ?? "").Where(Uri.IsHexDigit).ToArray()).ToUpperInvariant(); }
 
-        static string Part(string text, string key)
+        internal static string Part(string text, string key)
         {
             foreach (string x in (text ?? "").Split(new[] { "; " }, StringSplitOptions.None)) if (x.StartsWith(key)) return x.Substring(key.Length);
             return "";
@@ -111,7 +121,7 @@ namespace KdgNetScanner
         /// <summary>Что говорят об устройстве открытые базы: самый надёжный признак или null.</summary>
         public static Hit Find(Device d)
         {
-            string key = string.Join("\n", new[] { d.Not, d.Mac, d.HostName, d.Says, d.Web, d.Dhcp, string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()), string.Join(",", d.Ports.Concat(d.TvPorts).Select(x => x.ToString()).ToArray()) });
+            string key = string.Join("\n", new[] { d.Ip.ToString(), d.NearEpoch.ToString(), Near.Fresh ? "1" : "0", d.RemoteNet, d.Not, d.Mac, d.HostName, d.Says, d.Web, d.Dhcp, string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()), string.Join(",", d.Ports.Concat(d.TvPorts).Select(x => x.ToString()).ToArray()) });
             Hit h; int was;
             lock (seen) { if (seen.TryGetValue(key, out h)) return h; was = era; }
             lock (gate) h = Look(d);
@@ -144,20 +154,22 @@ namespace KdgNetScanner
                 ?? ByRules('W', Part(d.Web, "веб-сервер: "), "веб-сервер") ?? ByRules('X', Part(d.Web, "SSH: "), "SSH") ?? ByRules('V', Part(d.Dhcp, "система: "), "запрос адреса (DHCP)");
             if (h != null) return h;
             if (p != null) return p;      // только порты: "возможно", но модель точнее, чем одна марка по MAC
+            Hit near = d.Remote ? null : Near.Find(d); if (near != null) return near;      // названо на другом компьютере этой сети: только вопросом
             if (mac != "" && b.Rules.TryGetValue('M', out l))
                 foreach (Rule r in l) if (mac.StartsWith(r.Mac, StringComparison.Ordinal)) return Make(r, null, "начало MAC", true);
             return null;
         }
 
-        static readonly string[] Vague = { "устройство умного дома", "похоже на бытовую технику", "сетевое оборудование", "похоже на музыкальную технику", "крупная бытовая техника", "мелкая бытовая техника", "компьютер или принтер HP", "роутер или точка Wi-Fi", "Xbox или Surface", "Amazon (Fire TV, Echo)" };
+        static readonly string[] Vague = { "бытовая техника", "пылесос или очиститель воздуха", "умное устройство", "похоже на платёжный терминал", "похоже на кассу или платёжный терминал", "устройство умного дома", "похоже на бытовую технику", "сетевое оборудование", "похоже на музыкальную технику", "крупная бытовая техника", "мелкая бытовая техника", "компьютер или принтер HP", "роутер или точка Wi-Fi", "Xbox или Surface", "Amazon (Fire TV, Echo)" };
         /// <summary>Своя догадка пустая или слишком общая, её можно уточнить.</summary>
         public static bool IsVague(string guess) { return string.IsNullOrEmpty(guess) || guess.StartsWith("есть ") || guess.StartsWith("техника ") || Vague.Contains(guess); }
 
         /// <summary>Уточнение общей догадки или "".</summary>
         public static string Better(Device d, string guess)
         {
-            if (!IsVague(guess)) return "";
             Hit h = Find(d);
+            if (!IsVague(guess))
+                return h != null && h.Identifies && h.Kind == guess && h.Model != "" ? h.Text : "";
             // Начало MAC говорит только о марке: свою общую догадку оно не отменяет
             return h == null || h.Weak && !string.IsNullOrEmpty(guess) && !guess.StartsWith("есть ") && !guess.StartsWith("техника ") ? "" : h.Text;
         }
@@ -166,7 +178,13 @@ namespace KdgNetScanner
         public static string Apple(string id) { string s; return All.Apple.TryGetValue(id ?? "", out s) ? s : ""; }
 
         /// <summary>Устройство по имени в Bluetooth или "".</summary>
-        public static string Blue(string name) { lock (gate) { Hit h = ByRules('B', name, "имя в Bluetooth"); return h == null ? "" : h.Text; } }
+        public static string Blue(string name)
+        {
+            Hit h;
+            lock (gate) h = ByRules('B', name, "имя в Bluetooth");
+            if (h != null) return h.Text;
+            return Kind.ApplianceName(name);
+        }
 
         /// <summary>Название и производитель по коду USB вида 145F:0224 или null.</summary>
         /// <summary>Любое устройство USB по коду: название и производитель, чего база не знает - пусто.</summary>
