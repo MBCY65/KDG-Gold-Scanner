@@ -1119,7 +1119,7 @@ Sonra: {0}
 {0} (закрыта)
 {0} (kapalı)
 
-нет ping
+нет пинга
 ping yok
 
 <1 мс
@@ -2055,8 +2055,8 @@ Kendi ayar sayfası olan yönetilebilir switch'lerde. Ayarı olmayan basit switc
 Как включить
 Nasıl açılır
 
-1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.\n3. Включите SNMP, версия 2c.\n4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.\n5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.\n6. Сохраните настройки, чтобы они остались после выключения свича.\n7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
-1. Switch'in ayar sayfasını web tarayıcısında açın.\n2. SNMP bölümünü, içinde de Communities öğesini bulun. Bölüm ayrı veya Management, System, Administration ya da Security içinde olabilir.\n3. SNMP'yi açın, sürüm 2c.\n4. Bir erişim sözcüğü (community) uydurun ve yalnızca okuma hakkıyla ekleyin: Read Only. Parolanızı veya public sözcüğünü kullanmayın: onu herkes bilir, bazı switch'lerde fabrikadan ayarlıdır.\n5. Switch izin veriyorsa erişimi yalnızca bu bilgisayarın adresinden bırakın.\n6. Switch kapatıldıktan sonra kalması için ayarları kaydedin.\n7. Switch'in adresini ve bu sözcüğü tarayıcıya yazın: "Tarama" menüsü, "Switch portları...".
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.\n3. Включите SNMP, версия 2c.\n4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.\n5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.\n6. Сохраните настройки, чтобы они остались после выключения свича.\n7. Введите адрес свича и это слово в сканере: меню "Инструменты", "Порты свича...".
+1. Switch'in ayar sayfasını web tarayıcısında açın.\n2. SNMP bölümünü, içinde de Communities öğesini bulun. Bölüm ayrı veya Management, System, Administration ya da Security içinde olabilir.\n3. SNMP'yi açın, sürüm 2c.\n4. Bir erişim sözcüğü (community) uydurun ve yalnızca okuma hakkıyla ekleyin: Read Only. Parolanızı veya public sözcüğünü kullanmayın: onu herkes bilir, bazı switch'lerde fabrikadan ayarlıdır.\n5. Switch izin veriyorsa erişimi yalnızca bu bilgisayarın adresinden bırakın.\n6. Switch kapatıldıktan sonra kalması için ayarları kaydedin.\n7. Switch'in adresini ve bu sözcüğü tarayıcıya yazın: "Araçlar" menüsü, "Switch portları...".
 
 Подробнее о таком способе в Википедии
 Bu yöntem hakkında Wikipedia'da daha fazla bilgi
@@ -3273,8 +3273,8 @@ Taşınabilir sürüm de tüm cihazları bulur. Ama yönetici hakları olmadan W
 Что изменится в Windows
 Windows'ta ne değişecek
 
-При запуске сканер откроет в брандмауэре Windows только два нужных ему порта, UDP 67 и 68: только для себя и только для местных (частных) адресов. При выходе он сам их закроет. Если сканер завершится со сбоем, порты закроет его служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-Tarayıcı başlarken Windows Güvenlik Duvarı'nda yalnızca ihtiyaç duyduğu iki bağlantı noktasını, UDP 67 ve 68'i açar: yalnızca kendisi ve yalnızca yerel (özel) adresler için. Çıkışta bunları kendisi kapatır. Tarayıcı çökerse bağlantı noktalarını, kurulumun eklediği kendi zamanlanmış Windows görevi kapatır. Bilgisayarın diğer korumaları değişmez. Windows şimdi bir kez onay isteyecek.
+При установке Windows запросит права администратора. Установка добавит четыре выключенных правила брандмауэра только для сканера в частных и доменных сетях. Служебная задача Windows включает их на время работы DHCP (UDP 67 и 68) или местного обмена (TCP и UDP 48138, только местная подсеть).
+Windows kurulum için yönetici izni ister. Kurulum, özel ağlarda ve etki alanı ağlarında yalnızca tarayıcı için dört devre dışı güvenlik duvarı kuralı ekler. Bir Windows görevi bunları DHCP izleme (UDP 67 ve 68) veya yerel paylaşım (TCP ve UDP 48138, yalnızca yerel alt ağ) sırasında etkinleştirir.
 
 Как удалить
 Nasıl kaldırılır
@@ -4041,8 +4041,8 @@ Verileriniz
 Портативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.
 Taşınabilir sürüm yönetici hakları olmadan çalışır, Windows Güvenlik Duvarı'nda bir bağlantı noktası ise yalnızca bu haklarla açılabilir. Bu yüzden tüm cihazları bulur, ama şu anda ağa kimin bağlandığını ve ağda adresleri kimin dağıttığını görmez: bu mesajlar kapalı bağlantı noktalarına gelir. Buna karşılık Windows'ta hiçbir şeyi değiştirmez ve ayarlarını yanındaki klasörde tutar, USB bellekte taşınabilir. Artık gerekmiyorsa klasörü silin.
 
-Установщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
-Kurulum programı yönetici haklarıyla çalışır: Windows bir kez onay ister. Bu haklarla tarayıcının çalıştığı sürece iki bağlantı noktasını, UDP 67 ve 68'i açmasına izin verir. Bu yüzden kurulu sürüm, taşınabilir sürümün göremediğini gösterir: şu anda ağa kimin bağlandığını ve ağda adres dağıtan ikinci bir yönlendirici olup olmadığını. Böyle bir yönlendirici yüzünden bazı cihazlar interneti kaybeder. Kurulumdan sonra programın kendisi normal haklarla çalışır. Ayrıca kısayollar ve bilgisayarın tüm kullanıcıları için tek bir cihaz listesi.
+Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Kurulumdan sonra programın kendisi normal haklarla çalışır. Ayrıca kısayollar ve bilgisayarın tüm kullanıcıları için tek bir cihaz listesi.
 
 Мы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.
 Programların kayıt defterinde ve sistem dosyalarında tonlarca çöp bırakmasını biz de sevmeyiz. Bu yüzden buna, her şeyden önce kendimiz için, özel önem verdik: kaldırıldıktan sonra kurulu sürüm, temizlik açısından taşınabilir sürüme olabildiğince yakındır.
@@ -4242,12 +4242,11 @@ veri depolama
 Wi-Fi, карта "{#0}".
 Wi-Fi, "{0}" bağdaştırıcısı.
 
-Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
-Açıkken yönlendiriciden kimin adres istediğini dinler; başlarken ve tararken ağda adresleri kimin dağıttığını sorar. Bunun için kurulu tarayıcı, Windows Güvenlik Duvarı'nda yalnızca ihtiyaç duyduğu iki bağlantı noktasını, UDP 67 ve 68'i açar. Çıkışta bunları kendisi kapatır. Paylaşılan klasörler listesini açtığınızda Windows cihazda sizin hesabınızla kimlik doğrular.
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+Açıkken yönlendiriciden kimin adres istediğini dinler; başlarken ve tararken ağda adresleri kimin dağıttığını sorar. Paylaşılan klasörler listesini açtığınızda Windows cihazda sizin hesabınızla kimlik doğrular.
 
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. İnternete yalnızca siz üretici veritabanını güncellediğinizde (IEEE sitesinden indirir), bize mesaj gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
-
 
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Cihaz listesi şu anda okunamıyor, bu yüzden kaydedilemez:\n{0}
@@ -4476,8 +4475,8 @@ Kablo çok kısaysa veya diğer uçtaki cihaz kapalıysa sonuç kesin olmayabili
 6. Сохраните настройки, чтобы они остались после выключения свича.
 6. Switch kapatıldıktan sonra kalması için ayarları kaydedin.
 
-7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
-7. Switch'in adresini ve bu sözcüğü tarayıcıya yazın: "Tarama" menüsü, "Switch portları...".
+7. Введите адрес свича и это слово в сканере: меню "Инструменты", "Порты свича...".
+7. Switch'in adresini ve bu sözcüğü tarayıcıya yazın: "Araçlar" menüsü, "Switch portları...".
 
 Настройки не сохранены:
 Ayarlar kaydedilemedi:
@@ -4962,8 +4961,6 @@ Yalnızca bir kez soruyoruz. Değiştirmek için: Yardım menüsü.
 Если вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
 Ortak cihaz veritabanına yardım etmeyi kabul ettiyseniz, onu günde bir kez sitemizden indirir ve içindeki modeller için verdiğiniz "evet" ve "hayır" yanıtlarını hemen gönderir.
 
-
-
 Получатель: {0}
 Alıcı: {0}
 
@@ -5072,8 +5069,8 @@ Her web sitesi gibi sunucu internet adresinizi görür ve barındırma hizmeti i
 Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, "Помогать общей базе устройств".
 Birkaç farklı ağdan insanlar aynı yanıtı verince yanıt ortak veritabanına kendiliğinden girer. Veritabanına yardım edenler onu her gün güncel olarak alır: Yardım menüsü, "Ortak cihaz veritabanına yardım et".
 
-Данные о вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Ağınızla ilgili verileri kendiliğinden hiçbir yere göndermez. Ortak cihaz veritabanını sitemizden kendisi indirir. Bunun dışında internete yalnızca siz üretici veritabanını (IEEE sitesinden indirir) güncellediğinizde, bize mesaj ya da ortak veritabanı için yanıt gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
+Если вы не согласились помогать общей базе, сведения об устройствах вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Ortak veritabanına yardım etmeyi kabul etmediyseniz, ağınızdaki cihazlarla ilgili bilgileri kendiliğinden hiçbir yere göndermez. Ortak cihaz veritabanını sitemizden kendisi indirir. Bunun dışında internete yalnızca siz üretici veritabanını (IEEE sitesinden indirir) güncellediğinizde, bize mesaj ya da ortak veritabanı için yanıt gönderdiğinizde veya otomatik hata raporlarını açtıysanız bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
 
 Яркость огоньков
 Işıkların parlaklığı
@@ -5113,3 +5110,990 @@ Nasıl yanıt verilir: cihaza sağ tıklayın. O zamana kadar olağan sürüm ge
 
 Теперь свежая база приходит каждый день.
 Artık güncel veritabanı her gün geliyor.
+
+Высота окна по списку
+Pencere yüksekliği listeye göre
+
+Окно само становится ниже или выше, чтобы под таблицей оставалась одна пустая строка. Потянете за край окна - высота останется вашей, а галочка снимется
+Pencere, tablonun altında bir boş satır kalacak şekilde kendiliğinden uzar veya kısalır. Kenarını sürüklerseniz yükseklik sizin seçtiğiniz gibi kalır ve işaret kalkar
+
+Проверяю, свежая ли база устройств...
+Cihaz veritabanının güncel olup olmadığı denetleniyor...
+
+Почему нет пинга
+Neden ping yok
+
+Устройство в сети, но на ping не отвечает. Возможно, оно спит: так телефоны и планшеты берегут батарею. Или ответы на ping в нём отключены. Это не поломка. Разбудите его и просканируйте ещё раз.
+Cihaz ağda, ancak ping isteğine yanıt vermiyor. Uyku modunda olabilir: telefonlar ve tabletler pili böyle korur. Ya da ping yanıtları kapatılmıştır. Bu bir arıza değildir. Cihazı uyandırın ve yeniden tarayın.
+
+Почему нет скорости
+Neden hız yok
+
+Измерить скорость не удалось. Возможно, устройство спит: так телефоны и планшеты берегут батарею. Или оно не отвечает на большие запросы. Это не поломка. Разбудите его и измерьте ещё раз.
+Hız ölçülemedi. Cihaz uyku modunda olabilir: telefonlar ve tabletler pili böyle korur. Ya da büyük isteklere yanıt vermiyordur. Bu bir arıza değildir. Cihazı uyandırın ve yeniden ölçün.
+
+Открытые порты - это входы, через которые к устройству можно обратиться по сети. Например, 80 и 443 - его веб-страница, 445 - общие папки, 3389 - удалённый рабочий стол.
+Açık portlar, cihaza ağ üzerinden erişilebilen girişlerdir. Örneğin 80 ve 443 web sayfası, 445 paylaşılan klasörler, 3389 uzak masaüstüdür.
+
+Вернуть раскладку программы
+Varsayılan düzeni geri yükle
+
+Значки, рамки (за заголовок) и роутер можно перетаскивать мышью, место запоминается для каждого вида карты. Эта кнопка возвращает раскладку программы.
+Simgeler, çerçeveler (başlığından) ve yönlendirici fareyle sürüklenebilir; konum her harita görünümü için hatırlanır. Bu düğme programın kendi düzenini geri yükler.
+
+План помещения...
+Kat planı...
+
+Выбрать картинку...
+Resim seç...
+
+Убрать план
+Planı kaldır
+
+План помещения
+Kat planı
+
+Картинки
+Resimler
+
+Картинка не подошла:
+Resim kullanılamadı:
+
+Файл не найден.
+Dosya bulunamadı.
+
+Картинка больше 25 МБ. Уменьшите её или сохраните в JPG.
+Resim 25 MB'tan büyük. Küçültün veya JPG olarak kaydedin.
+
+Это не картинка или она слишком мала.
+Bu bir resim değil ya da çok küçük.
+
+Положить под карту план помещения (картинку или скан) и расставить значки по нему мышью. План свой у каждого вида карты.
+Haritanın altına bir kat planı (resim veya tarama) koyun ve simgeleri fareyle üzerine yerleştirin. Her harita görünümünün kendi planı vardır.
+
+Картинка слишком большая: больше 8000 точек по стороне или 30 миллионов точек всего. Уменьшите её.
+Resim çok büyük: bir kenarda 8000 pikselden fazla veya toplam 30 milyon piksel. Küçültün.
+
+Папка maps - ссылка на другое место, план туда не кладём.
+maps klasörü başka bir yere bağlantı; plan oraya konmaz.
+
+названо на другом компьютере этой сети
+bu ağdaki başka bir bilgisayarda adlandırıldı
+
+Новое в общей базе
+Ortak veritabanında yeni
+
+При следующем обмене второй компьютер этой же сети сможет предложить названия, которые вы дали здесь, и наоборот, ещё до подтверждения другими людьми. Для этого с ответом и с вопросом сканер передаёт серверу отпечаток MAC-адреса роутера (сам MAC не передаётся), а о неузнанных устройствах спрашивает только первой половиной их MAC. Сервер 90 дней хранит с моделью отметку, составленную из вашего адреса в интернете и отпечатка роутера: ни адреса, ни отпечатка в ней нет. Такие названия может увидеть каждый, кто за тем же роутером, поэтому они только предлагаются вопросом "Да или нет".
+Bir sonraki paylaşımda aynı ağdaki ikinci bir bilgisayar burada verdiğiniz adları önerebilecek, tersi de geçerli; başkaları onaylamadan önce. Bunun için tarayıcı her yanıt ve her soruyla sunucuya yönlendiricinin MAC adresinin bir parmak izini gönderir (MAC'in kendisi gönderilmez) ve tanınmayan cihazları yalnızca MAC'lerinin ilk yarısıyla sorar. Sunucu, modelle birlikte 90 gün boyunca internet adresinizden ve yönlendirici parmak izinden oluşturulan bir işaret saklar: içinde ne adres ne de parmak izi bulunur. Aynı yönlendiricinin arkasındaki herkes bu adları görebilir, bu yüzden yalnızca "Evet mi Hayır mı" sorusuyla önerilir.
+
+Если не хотите, можно перестать помогать базе: тогда и это не работает.
+İstemiyorsanız veritabanına yardım etmeyi bırakabilirsiniz: o zaman bu da çalışmaz.
+
+Помогать дальше
+Yardıma devam et
+
+Не помогать
+Yardımı bırak
+
+Общая база KDG (названо на другом компьютере этой сети): {0}.
+KDG ortak veritabanı (bu ağdaki başka bir bilgisayarda adlandırıldı): {0}.
+
+похоже на платёжный терминал
+ödeme terminaline (POS) benziyor
+
+похоже на кассу или платёжный терминал
+yazar kasaya veya ödeme terminaline benziyor
+
+Платёжный терминал
+Ödeme terminali (POS)
+
+Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
+Tablodakiler ve ağınızdaki paylaşım için bir yönlendirici parmak izi gönderilecek. Alıcı: {0}
+
+Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+Teşekkürler, yanıt kabul edildi. Ağınızda tarayıcı bu modeli bir sonraki paylaşımda, başkaları onaylamadan önce önerebilecek.
+
+Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
+Aynı anda, ağınızda ad paylaşımı için bir yönlendirici parmak izi ve tanınmayan cihazların MAC adreslerinin ilk yarılarını gönderir.
+
+Подсети...
+Alt ağlar...
+
+Подсеть
+Alt ağ
+
+Источник
+Kaynak
+
+Шлюз и интерфейс
+Ağ geçidi ve arayüz
+
+Добавлено вручную
+Elle eklendi
+
+SNMP роутера
+Yönlendirici SNMP
+
+Добавить
+Ekle
+
+Сканировать отмеченные
+İşaretli alt ağları tara
+
+Потоки VPN
+VPN iş parçacıkları
+
+Ожидание VPN, мс
+VPN bekleme süresi, ms
+
+Для VPN выберите от 1 до 8 потоков и от 500 до 5000 мс.
+VPN için 1 ile 8 arasında iş parçacığı ve 500 ile 5000 ms arasında süre seçin.
+
+Не больше 4096 адресов. Добавьте часть сети, например 10.1.2.0/24.
+En fazla 4096 adres. Ağın bir kısmını ekleyin, örneğin 10.1.2.0/24.
+
+Введите другую частную подсеть, например 10.1.2.0/24.
+Başka bir özel alt ağ girin, örneğin 10.1.2.0/24.
+
+Сушильная машина
+Çamaşır kurutma makinesi
+
+Пылесос
+Elektrikli süpürge
+
+Климатическая техника
+İklimlendirme cihazı
+
+умное устройство
+akıllı cihaz
+
+Бытовая техника
+Ev aleti
+
+техника Xiaomi
+Xiaomi cihazı
+
+техника Panasonic
+Panasonic cihazı
+
+техника Philips
+Philips cihazı
+
+техника Mitsubishi Electric
+Mitsubishi Electric cihazı
+
+Почему нет интернета?
+Neden internete bağlanamıyorum?
+
+Подробнее
+Ayrıntılar
+
+Скопировать результат
+Sonucu kopyala
+
+Что случилось
+Ne oldu?
+
+Что сделать
+Ne yapmalı?
+
+Подключитесь к сети заново.
+Ağa yeniden bağlanın.
+
+Перезагрузите роутер.
+Yönlendiriciyi yeniden başlatın.
+
+Попробуйте открыть другой сайт.
+Başka bir site açmayı deneyin.
+
+Проверьте настройки VPN и прокси.
+VPN ve proxy ayarlarını kontrol edin.
+
+Не удалось прочитать настройки сети.
+Ağ ayarları okunamadı.
+
+Нет подключения к сети.
+Ağ bağlantısı yok.
+
+Проверьте кабель или подключитесь к Wi-Fi.
+Kabloyu kontrol edin veya Wi-Fi ağına bağlanın.
+
+Нет рабочего адреса IPv4.
+Kullanılabilir IPv4 adresi yok.
+
+Проверьте настройки IPv4 и DHCP.
+IPv4 ve DHCP ayarlarını kontrol edin.
+
+Не задан шлюз для выхода в интернет.
+İnternet için ağ geçidi ayarlanmamış.
+
+Прямое соединение по IP не удалось.
+Doğrudan IP bağlantısı kurulamadı.
+
+Роутер не отвечает.
+Yönlendirici yanıt vermiyor.
+
+Проверьте правила брандмауэра.
+Güvenlik duvarı kurallarını kontrol edin.
+
+Роутер отвечает. Проблема, вероятно, на роутере или у провайдера.
+Yönlendirici yanıt veriyor. Sorun büyük olasılıkla yönlendiricide veya internet sağlayıcısında.
+
+Если не помогло, позвоните провайдеру.
+Sorun devam ederse internet sağlayıcınızı arayın.
+
+Связь по IP есть, но DNS не находит адреса сайтов.
+IP bağlantısı çalışıyor ancak DNS site adreslerini bulamıyor.
+
+Проверьте настройки DNS.
+DNS ayarlarını kontrol edin.
+
+DNS нашёл адрес только одного сайта.
+DNS yalnızca bir sitenin adresini buldu.
+
+Связь по IP и DNS работает.
+IP bağlantısı ve DNS çalışıyor.
+
+Вручную
+Elle
+
+Серверы DNS
+DNS sunucuları
+
+Прокси
+Proxy
+
+Внешние проверки пропущены.
+Dış bağlantı testleri atlandı.
+
+Только соединение TCP или ping. Данные приложения не отправляются.
+Yalnızca TCP bağlantısı veya ping. Uygulama verisi gönderilmez.
+
+Поиск адресов через систему, возможен ответ из кеша.
+Sistem üzerinden ad çözümleme. Yanıtlar önbellekten gelebilir.
+
+Скрыть подробности
+Ayrıntıları gizle
+
+Опасные службы и сертификаты
+Riskli hizmetler ve sertifikalar
+
+Без шифрования можно перехватить пароль и данные.
+Şifreleme olmadan parola ve veriler ele geçirilebilir.
+
+Открыт порт Telnet.
+Telnet bağlantı noktası açık.
+
+Отключите Telnet и используйте SSH.
+Telnet'i kapatın ve SSH kullanın.
+
+Открыт порт {0}. Шифрование не проверено.
+{0} bağlantı noktası açık. Şifreleme kontrol edilmedi.
+
+Используйте SFTP или требуйте TLS для FTP.
+SFTP kullanın veya FTP için TLS zorunluluğu getirin.
+
+Без шифрования посторонние могут видеть экран.
+Şifreleme olmadan başkaları ekranı görebilir.
+
+Отключите удалённый доступ или разрешите его только через VPN.
+Uzaktan erişimi kapatın veya yalnızca VPN üzerinden izin verin.
+
+Вход с паролем по HTTP.
+HTTP üzerinden parolayla giriş.
+
+Страницу входа можно подменить.
+Giriş sayfası değiştirilebilir.
+
+Используйте HTTPS и отключите вход по HTTP.
+HTTPS kullanın ve HTTP üzerinden girişi kapatın.
+
+Сертификат HTTPS истёк {0}.
+HTTPS sertifikasının süresi {0} tarihinde doldu.
+
+Сертификат HTTPS истекает {0}.
+HTTPS sertifikasının süresi {0} tarihinde dolacak.
+
+Браузер может заблокировать вход.
+Tarayıcı girişi engelleyebilir.
+
+Обновите сертификат.
+Sertifikayı yenileyin.
+
+Вероятно, сертификат самоподписанный.
+Sertifika büyük olasılıkla kendinden imzalı.
+
+Браузер может не доверять устройству.
+Tarayıcı cihaza güvenmeyebilir.
+
+Сверьте отпечаток сертификата на устройстве.
+Sertifika parmak izini cihazdakiyle karşılaştırın.
+
+SNMP ответил со стандартным словом доступа.
+SNMP varsayılan topluluk adıyla yanıt verdi.
+
+Посторонние могут читать данные сети.
+Yetkisiz kişiler ağ verilerini okuyabilir.
+
+Смените слово доступа и ограничьте доступ по IP.
+Topluluk adını değiştirin ve erişimi IP ile sınırlayın.
+
+По имеющимся данным замечаний нет.
+Mevcut verilerde sorun bulunamadı.
+
+Сначала выполните сканирование или нажмите F3.
+Önce tarama yapın veya F3'e basın.
+
+[!] Требует внимания    [i] Для сведения
+[!] Dikkat gerektirir    [i] Bilgi
+
+Включено
+Etkin
+
+Выключено
+Devre dışı
+
+Доступ из интернета (UPnP)
+İnternetten erişim (UPnP)
+
+В выбранной сети нет доступного локального шлюза.
+Seçili ağda kullanılabilir yerel ağ geçidi yok.
+
+UPnP выключен или роутер не ответил на запрос правил.
+UPnP kapalı veya yönlendirici kural isteğine yanıt vermedi.
+
+Роутер не сообщил ни одного правила UPnP.
+Yönlendirici hiçbir UPnP kuralı bildirmedi.
+
+Внешний порт -> устройство. Доступ извне не проверялся.
+Dış bağlantı noktası -> cihaz. Dışarıdan erişim sınanmadı.
+
+[!] Список неполный. Чтение прервано или достигнут предел.
+[!] Liste eksik. Okuma kesildi veya sınıra ulaşıldı.
+
+Эталон сети
+Ağ referansı
+
+Сделать эталоном
+Referans olarak ayarla
+
+Сравнить с эталоном
+Referansla karşılaştır
+
+Снять эталон
+Referansı kaldır
+
+У этой сети нет эталона.
+Bu ağ için referans yok.
+
+Отметьте один снимок.
+Tek bir anlık görüntü seçin.
+
+Выберите сеть.
+Bir ağ seçin.
+
+Снимок другой сети.
+Bu görüntü başka bir ağa ait.
+
+Сначала выполните полное сканирование.
+Önce tam tarama yapın.
+
+В снимке нет ключа сети. Привязать его к выбранной сети?
+Ağ kimliği yok. Görüntü seçilen ağa bağlansın mı?
+
+Заменить эталон?
+Referans değiştirilsin mi?
+
+Не удалось прочитать данные сети.
+Ağ verileri okunamadı.
+
+появились службы {0}
+yeni hizmetler {0}
+
+больше не видны службы {0}
+artık görünmeyen hizmetler {0}
+
+Со времени эталона {0|появилось|появились|появилось} {0} {0|устройство|устройства|устройств}.
+Referanstan bu yana yeni cihaz sayısı - {0}.
+
+План IP-адресов
+IP adres planı
+
+Предложить свободный адрес
+Boş adres öner
+
+Занят сейчас
+Şu an kullanımda
+
+Молчит
+Yanıt yok
+
+Встречался раньше
+Daha önce görüldü
+
+Зарезервирован
+Ayrılmış
+
+Служебный адрес
+Ağ veya yayın adresi
+
+Конфликт IP
+IP çakışması
+
+Для чего
+Amaç
+
+Кто отвечал
+Son yanıt veren
+
+Диапазон DHCP неизвестен.
+DHCP aralığı bilinmiyor.
+
+Молчит - не значит свободен. Перед назначением проверьте адрес и DHCP на роутере.
+Yanıt gelmemesi adresin boş olduğunu göstermez. Atamadan önce yönlendiricide adresi ve DHCP ayarlarını kontrol edin.
+
+Сохранить резерв
+Ayırmayı kaydet
+
+Удалить резерв
+Ayırmayı sil
+
+Среди проверенных адресов подходящих нет.
+Kontrol edilen adresler arasında uygun adres yok.
+
+Обмен в моей сети
+Ağımda paylaşım
+
+Обмениваться названиями с моими компьютерами в этой сети
+Bu ağdaki bilgisayarlarımla adları paylaş
+
+Только ваши названия, место и указанная вами модель. Для совпадения нужен MAC. В интернет ничего не уходит.
+Yalnızca verdiğiniz adlar, konum ve belirttiğiniz model paylaşılır. Eşleştirme için MAC adresi kullanılır. İnternete hiçbir şey gönderilmez.
+
+Передавать также комментарии
+Yorumları da paylaş
+
+Переносная версия только подключается сама. Начните соединение с этого ПК.
+Taşınabilir sürüm yalnızca giden bağlantıları destekler. Bağlantıyı bu bilgisayardan başlatın.
+
+Добавить компьютер
+Bilgisayar ekle
+
+IP вручную
+IP'yi elle gir
+
+Подключиться
+Bağlan
+
+Сверьте код на втором компьютере. Совпадает - нажмите Разрешить на обоих
+Diğer bilgisayardaki kodu karşılaştırın. Aynıysa iki bilgisayarda da İzin ver düğmesine basın.
+
+Разрешить
+İzin ver
+
+Отказаться
+Reddet
+
+Сделать своим
+Benimse
+
+Забыть {0} во всей группе? Вернуть этот ключ нельзя.
+{0} tüm grupta unutulsun mu? Bu anahtar tekrar eklenemez.
+
+Второй компьютер не найден. Проверьте, что на нём открыт сканер. Проверьте брандмауэр и изоляцию Wi-Fi.
+Diğer bilgisayar bulunamadı. Tarayıcının orada açık olduğundan emin olun. Güvenlik duvarını ve Wi-Fi istemci yalıtımını kontrol edin.
+
+Сопряжение прервано. Нажмите Добавить компьютер на обоих ПК и повторите.
+Eşleştirme kesildi. Her iki bilgisayarda da Bilgisayar ekle düğmesine basıp tekrar deneyin.
+
+Проверьте доступ к профилю и списку устройств. Закройте вторую копию сканера.
+Profile ve cihaz listesine erişimi kontrol edin. Tarayıcının ikinci kopyasını kapatın.
+
+Проверьте подключение к частной сети и брандмауэр (TCP и UDP 48138).
+Özel ağ bağlantısını ve güvenlik duvarını kontrol edin (TCP ve UDP 48138).
+
+Нажмите Добавить компьютер и на втором ПК. На подключение есть 90 секунд.
+Diğer bilgisayarda da Bilgisayar ekle düğmesine basın. Bağlanmak için 90 saniyeniz var.
+
+Получено названий - {0}. Последний обмен - {1}
+Alınan adlar - {0}. Son paylaşım - {1}
+
+Компьютер {0} хочет связаться, откройте Обмен в моей сети
+{0} bilgisayarı bağlanmak istiyor. Ağımda paylaşım penceresini açın.
+
+получено от {0}
+{0} bilgisayarından alındı
+
+Сравните цифры на двух экранах. Если они совпадают, нажмите Разрешить на обоих ПК. Вы добавите всю группу этого компьютера.
+İki ekrandaki rakamları karşılaştırın. Aynıysa iki bilgisayarda da İzin ver düğmesine basın. Bu bilgisayarın tüm grubunu eklersiniz.
+
+Начать заново
+Yeniden başla
+
+Выйти из группы и начать заново
+Gruptan ayrıl ve yeniden başla
+
+Заменить ключ и забыть всю группу на этом ПК? Для обмена понадобится новое знакомство.
+Anahtar değiştirilsin ve bu bilgisayarda tüm grup unutulsun mu? Tekrar eşleştirmeniz gerekir.
+
+Оставить в группе
+Grupta tut
+
+Забыть незавершённое знакомство с {0}?
+{0} ile tamamlanmamış eşleştirme unutulsun mu?
+
+К этому ПК другие подключиться не могут: сеть отмечена в Windows как общественная. Этот ПК сам подключается к остальным. Чтобы и к нему подключались, сделайте сеть частной: Параметры - Сеть и Интернет - свойства подключения - Частная.
+Windows ağı ortak olarak işaretlediği için diğer bilgisayarlar bu bilgisayara bağlanamaz. Bu bilgisayar diğerlerine bağlanır. Gelen bağlantılar için Ayarlar - Ağ ve İnternet - bağlantı özellikleri - Özel seçeneğini belirleyin.
+
+Не удалось узнать категорию сети Windows.
+Windows ağ kategorisi belirlenemedi.
+
+Добавил - {0}
+Ekleyen - {0}
+
+Подтвердил - {0}
+Onaylayan - {0}
+
+Исключить
+Gruptan çıkar
+
+На другом компьютере исключите этот ПК из группы обмена.
+Başka bir bilgisayardan bu bilgisayarı paylaşım grubundan çıkarın.
+
+Для несуществующего имени получен адрес. Возможны фильтрация или страница входа.
+Var olmayan bir ad için adres döndürüldü. Nedeni filtreleme veya giriş sayfası olabilir.
+
+До роутера связь стабильна. Возможна задержка на стороне провайдера или дальше.
+Yönlendiriciye bağlantı kararlı. Gecikme sağlayıcının ağında veya daha ileride olabilir.
+
+Задержки или потери уже до роутера. Возможна нагрузка на роутер.
+Yönlendiriciye kadar bile gecikme veya kayıp var. Yönlendirici yoğun olabilir.
+
+Запросить напрямую (UDP/53)
+Doğrudan sorgula (UDP/53)
+
+Интернет не работает
+İnternet çalışmıyor
+
+Интернет работает медленно
+İnternet yavaş
+
+Карта поддерживает
+Kartın desteklediği hız
+
+Место замедления установить не удалось.
+Yavaşlamanın nerede olduğu belirlenemedi.
+
+Назад
+Geri
+
+Настройки не подтверждают шифрование ответа. У браузера может быть свой DNS.
+Ayarlar yanıtın şifrelendiğini doğrulamaz. Tarayıcı kendi DNS hizmetini kullanabilir.
+
+Ожидается NXDOMAIN. Система может отклонить имя без запроса.
+NXDOMAIN bekleniyor. Sistem sorgu göndermeden adı reddedebilir.
+
+Ответы DNS различаются. Это возможно и при обычной работе CDN.
+DNS yanıtları farklı. Bu, CDN için normal olabilir.
+
+Подробнее - Проверка DNS
+Ayrıntılar - DNS denetimi
+
+Проверка включает внешние адреса и контрольные запросы DNS.
+Denetim, dış adresleri ve deneme amaçlı DNS sorgularını içerir.
+
+Проверьте ещё раз, когда никто ничего не качает.
+Kimse indirme yapmadığında tekrar deneyin.
+
+Проверьте кабель, порт и автосогласование на обоих концах.
+Kabloyu, bağlantı noktasını ve iki uçta da otomatik anlaşmayı denetleyin.
+
+Прямой запрос к указанным серверам не шифруется и может обойти правила VPN.
+Belirtilen sunuculara doğrudan sorgular şifrelenmez ve VPN kurallarını atlayabilir.
+
+Система долго ищет адреса сайтов.
+Sistemin site adreslerini çözümlemesi uzun sürüyor.
+
+Скорость интернета не измеряем. Ответы на ping могут ограничиваться.
+İnternet hızı ölçülmez. Ping yanıtları sınırlanabilir.
+
+Соединение этого ПК с портом медленнее возможностей карты.
+Bu bilgisayarın bağlantı noktasına olan bağlantısı kartın desteklediğinden yavaş.
+
+Шифрование DNS
+DNS şifrelemesi
+
+полный дуплекс
+tam çift yönlü
+
+разброс {0}, без ответа {1}/{2}
+fark {0}, yanıtsız {1}/{2}
+
+Компактный
+Kompakt
+
+Подробный
+Ayrıntılı
+
+Вернуть исходный вид
+Geçerli görünümü sıfırla
+
+Инструменты
+Araçlar
+
+Диапазон адресов...
+Adres aralığı...
+
+Диапазон ▼
+Aralık ▼
+
+Диапазон: свой ▼
+Özel aralık ▼
+
+Применить
+Uygula
+
+Проверка безопасности...
+Güvenlik denetimi...
+
+Общие сведения
+Genel bakış
+
+Безопасность
+Güvenlik
+
+Наблюдение
+İzleme
+
+Инвентарь
+Envanter
+
+Изменить название...
+Yeniden adlandır...
+
+Проверены
+Kontrol zamanı
+
+Сейчас
+Şimdi
+
+Сегодня
+Bugün
+
+Вчера
+Dün
+
+Подключение к сети не найдено.
+Ağ bağlantısı bulunamadı.
+
+Ещё {0} {0|замечание|замечания|замечаний}
+{0} uyarı daha
+
+{0} исключил {1} и оставляет вас. Оставаться в группе с {0}?
+{0}, {1} adlı bilgisayarı çıkardı ve sizi tutmak istiyor. {0} ile grupta kalmak istiyor musunuz?
+
+Оставить в группе. Все ПК без галочки будут исключены навсегда.
+Grupta tut. İşaretlenmeyen tüm bilgisayarlar kalıcı olarak çıkarılacak.
+
+Инвентарный номер
+Envanter numarası
+
+Дата покупки
+Satın alma tarihi
+
+Гарантия до
+Garanti bitişi
+
+Поставщик
+Tedarikçi
+
+Ответственный
+Sorumlu
+
+Заметка
+Not
+
+Изменить инвентарь...
+Envanteri düzenle...
+
+Введите дату в формате YYYY-MM-DD.
+Tarihi YYYY-MM-DD biçiminde girin.
+
+Гарантия истекла
+Garanti süresi doldu
+
+Гарантия истекает сегодня
+Garanti bugün bitiyor
+
+Гарантия скоро истекает
+Garanti yakında bitiyor
+
+Метка
+Etiket
+
+Не проверено
+Kontrol edilmedi
+
+Своё
+Kendi cihazım
+
+Гостевое
+Misafir
+
+Фильтр по метке
+Etikete göre filtrele
+
+Все метки
+Tüm etiketler
+
+Последний раз открыты
+Son açık görülme
+
+Участвовать в общей базе устройств
+Ortak cihaz veritabanına katıl
+
+Без этой галочки отключены и загрузка базы, и отправка ответов.
+İşaret kaldırıldığında veritabanı indirme ve yanıt gönderme devre dışı kalır.
+
+WoL - отправлено {0}. Проверка через минуту.
+WoL - {0} cihaza gönderildi. Bir dakika sonra kontrol edilecek.
+
+WoL - ответили {0} из {1}
+WoL - {1} cihazdan {0} tanesi yanıt verdi
+
+Нет известного IP - {0}
+IP bilinmiyor - {0}
+
+Не отправлено - {0}
+Gönderilmedi - {0}
+
+WoL - проверить ответ не удалось
+WoL - yanıt kontrol edilemedi
+
+В группе уже есть компьютер с таким именем. Сверьте отпечаток
+Grupta bu ada sahip bir bilgisayar zaten var. Parmak izini karşılaştırın
+
+Имя совпадает
+Aynı ad
+
+Отпечаток этого ПК - {0}
+Bu bilgisayarın parmak izi - {0}
+
+Кто добавил этот ПК, неизвестно. Сверьте отпечаток.
+Bu bilgisayarı kimin eklediği bilinmiyor. Parmak izini karşılaştırın.
+
+Добавлен {0}.
+{0} tarafından eklendi.
+
+Добавлен {0} через {1}.
+{0} tarafından {1} aracılığıyla eklendi.
+
+Отпечаток ключа отправителя - {0}
+Gönderenin anahtar parmak izi - {0}
+
+Будет исключён только {0}. Продолжить?
+Yalnızca {0} gruptan çıkarılacak. Devam edilsin mi?
+
+Кроме {0} будут исключены: {1}. Продолжить?
+{0} dışında şu bilgisayarlar da gruptan çıkarılacak: {1}. Devam edilsin mi?
+
+★ Важное устройство
+★ Önemli cihaz
+
+Следить за важными устройствами
+Önemli cihazları izle
+
+Интервал проверки (секунды)
+Kontrol aralığı (saniye)
+
+Сообщить через (минуты)
+Bildirim gecikmesi (dakika)
+
+Ранее открытые порты
+Daha önce açık olan portlar
+
+Журнал событий за сутки
+Son 24 saatteki olaylar
+
+Проверки идут, пока программа открыта. Отметьте важные устройства звёздочкой в карточке.
+Kontroller program açıkken yapılır. Önemli cihazları cihaz kartında yıldızla işaretleyin.
+
+Вернулось
+Yeniden erişilebilir
+
+Пропало
+Erişilemiyor
+
+Вне текущей сети
+Geçerli ağın dışında
+
+Отчёт PDF
+PDF raporu
+
+Предупреждения безопасности
+Güvenlik uyarıları
+
+Новых
+Yeni
+
+Не в сети
+Çevrimdışı
+
+Статус
+Durum
+
+Не в сети, был сегодня {0}
+Çevrimdışı, son görülme bugün {0}
+
+Не в сети, был вчера {0}
+Çevrimdışı, son görülme dün {0}
+
+Не в сети, был {0}
+Çevrimdışı, son görülme {0}
+
+Имя компьютер выбирает себе сам. Сверьте отпечаток на экране {0}. Не совпадает или сверить нельзя - нажмите "Нет"
+Her bilgisayar kendi adını seçer. Parmak izini {0} ekranındakiyle karşılaştırın. Eşleşmiyorsa veya kontrol edemiyorsanız "Hayır" düğmesine basın.
+
+Сверьте характеристики обоих портов. Переставьте или замените кабель, попробуйте другой порт свича и проверьте снова.
+İki bağlantı noktasının özelliklerini kontrol edin. Kabloyu yeniden takın veya değiştirin, ağ anahtarında başka bir bağlantı noktası deneyip tekrar kontrol edin.
+
+Возможности одной или обеих сторон установить не удалось. Причиной может быть кабель, порт свича или само устройство.
+Bir veya iki ucun kapasitesi belirlenemedi. Sorun kabloda, ağ anahtarının bağlantı noktasında veya cihazın kendisinde olabilir.
+
+Скорость Wi-Fi зависит от сигнала, помех и нагрузки на сеть.
+Wi-Fi hızı sinyale, parazite ve ağ yüküne bağlıdır.
+
+На этом ПК скорость задана вручную.
+Bu bilgisayarda hız elle ayarlanmış.
+
+Предел порта - 100 Мбит/с. Это нормально, кабель менять не нужно.
+Bağlantı noktası en fazla 100 Mbit/sn destekliyor. Bu normaldir, kabloyu değiştirmeniz gerekmez.
+
+Обе стороны поддерживают гигабит. Скорее всего, повреждён кабель или разъём. Для гигабита нужны 4 пары, для 100 Мбит/с хватает двух.
+Her iki uç da gigabit destekliyor. Büyük olasılıkla kablo veya konnektör hasarlı. Gigabit için 4 çift tel gerekir, 100 Mbit/sn için iki çift yeterlidir.
+
+Возможно, устройство поддерживает только 100 Мбит/с. Если это так, кабель менять не нужно.
+Cihaz yalnızca 100 Mbit/sn destekliyor olabilir. Bu durumda kabloyu değiştirmeniz gerekmez.
+
+Сверьте скорость порта с описанием модели.
+Model özelliklerinden bağlantı noktası hızını kontrol edin.
+
+Возможно, на пути есть Wi-Fi.
+Yolun bir kısmı Wi-Fi üzerinden geçiyor olabilir.
+
+По ping можно оценить только весь путь.
+Ping ile yalnızca tüm yolun hızı tahmin edilebilir.
+
+ответ {0}
+yanıt {0}
+
+Ответ на ping
+Ping yanıtı
+
+Это скорость ответа самого устройства (его процессора), а не скорость соединения.
+Bu, cihazın kendisinin (işlemcisinin) yanıt hızıdır, bağlantı hızı değildir.
+
+Чтобы узнать скорость порта, проверьте её по SNMP на управляемом свиче или посмотрите на индикатор порта.
+Port hızını öğrenmek için yönetilebilir anahtarda SNMP kullanın veya port ışığına bakın.
+
+Возможности одной или обеих сторон установить не удалось.
+Bir veya her iki ucun özellikleri belirlenemedi.
+
+Сверьте характеристики обоих портов и настройки автосогласования.
+Her iki portun teknik özelliklerini ve otomatik anlaşma ayarlarını kontrol edin.
+
+Оценить ответ на ping
+Ping yanıt hızını tahmin et
+
+Оценивать ответ на ping после каждого сканирования
+Her taramadan sonra ping yanıt hızını tahmin et
+
+До 20 ping на устройство, из них 10 крупных. Оценка ответа не показывает скорость порта. Нажмите ещё раз, чтобы остановить.
+Cihaz başına 10'u büyük olmak üzere en fazla 20 ping gönderilir. Yanıt hızı port hızını göstermez. Durdurmak için tekrar tıklayın.
+
+Оценка ответа на ping получена для {0} из {1} устройств
+{1} cihazdan {0} tanesi için ping yanıt hızı tahmin edildi
+
+Проверяю ответы на ping - {0} из {1}
+Ping yanıtları kontrol ediliyor - {0}/{1}
+
+Проверяю ответы на ping
+Ping yanıtları kontrol ediliyor
+
+Не удалось оценить ответ на ping
+Ping yanıt hızı tahmin edilemedi
+
+Проверка ping остановлена
+Ping testi durduruldu
+
+Цвет огонька - скорость карты или порта
+Işık rengi - kart veya port hızı
+
+оценка по ping
+ping tahmini
+
+Скорее всего, путь до него работает на 100 Мбит/с: кабель, разъём, переходник или порт свича.
+Kablo, konnektör, adaptör veya ağ anahtarının bağlantı noktası bu cihaza giden yolun hızını muhtemelen 100 Mbit/s ile sınırlıyor.
+
+Это обычно сама сетевая карта устройства, кабель менять не нужно.
+Bu genellikle cihazın ağ kartının hız sınırıdır. Kabloyu değiştirmeniz gerekmez.
+
+Если устройство поддерживает гигабит, проверьте кабель.
+Cihaz Gigabit Ethernet destekliyorsa kabloyu kontrol edin.
+
+Обмен открыт. Закройте сканер, включая переносные копии у всех пользователей, и повторите удаление.
+Paylaşım etkin. Taşınabilir kopyalar dahil tüm kullanıcıların tarayıcılarını kapatıp kaldırmayı yeniden deneyin.
+
+Очистка не завершена. Закройте все копии сканера и повторите удаление. Остались файлы или папки:
+Temizleme tamamlanmadı. Tarayıcının tüm kopyalarını kapatıp kaldırmayı yeniden deneyin. Kalan dosya veya klasörler:
+
+Скачать
+İndir
+
+Проверить обновления
+Güncellemeleri denetle
+
+Проверяю обновления...
+Güncellemeler denetleniyor...
+
+Не удалось проверить обновления:
+Güncellemeler denetlenemedi:
+
+Вышла версия {0}.
+{0} sürümü yayımlandı.
+
+У вас последняя версия: {0}.
+En son sürümü kullanıyorsunuz: {0}.
+
+База выросла:
+Veritabanı büyüdü:
+
+Обновить командой: {0}
+Güncelleme komutu: {0}
+
+производители по MAC
+MAC'e göre üreticiler
+
+правила узнавания устройств
+cihaz tanıma kuralları
+
+USB-устройства
+USB cihazları
+
+Bluetooth-устройства
+Bluetooth cihazları
+
+модели от пользователей
+kullanıcılardan modeller
+
+подпись файла не сошлась
+dosya imzası eşleşmiyor
+
+Установлена более новая версия {0}. Поставить вместо неё старую {1}?
+Daha yeni {0} sürümü kurulu. Eski {1} sürümüyle değiştirilsin mi?
+
+Сканер сейчас открыт. Закрыть его и продолжить? Названия и настройки сохранятся.
+Tarayıcı açık. Kapatılıp devam edilsin mi? Adlar ve ayarlar korunur.
+
+Установить может только администратор этого компьютера. Сканер работает и без установки: просто откройте файл.
+Yalnızca bu bilgisayarın yöneticisi kurulum yapabilir. Tarayıcı kurulumsuz da çalışır: dosyayı açmanız yeterli.

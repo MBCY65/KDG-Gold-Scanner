@@ -1119,7 +1119,7 @@ Dopo: {0}
 {0} (закрыта)
 {0} (chiusa)
 
-нет ping
+нет пинга
 nessun ping
 
 <1 мс
@@ -2055,8 +2055,8 @@ Negli switch gestibili con una propria pagina di impostazioni. Gli switch sempli
 Как включить
 Come attivarlo
 
-1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.\n3. Включите SNMP, версия 2c.\n4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.\n5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.\n6. Сохраните настройки, чтобы они остались после выключения свича.\n7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
-1. Apra la pagina di impostazioni dello switch nel browser.\n2. Cerchi la sezione SNMP e dentro Communities. La sezione può essere a parte o dentro Management, System, Administration o Security.\n3. Attivi SNMP, versione 2c.\n4. Inventi una parola di accesso (community) e la aggiunga solo con diritto di lettura: Read Only. Non usi una password né la parola public: la conoscono tutti, e alcuni switch ce l'hanno di fabbrica.\n5. Se lo switch lo permette, consenta l'accesso solo dall'indirizzo di questo computer.\n6. Salvi le impostazioni, così restano dopo lo spegnimento dello switch.\n7. Inserisca l'indirizzo dello switch e questa parola nello scanner: menu "Scansiona", "Porte dello switch...".
+1. Откройте страницу настроек свича в браузере.\n2. Найдите раздел SNMP, в нём пункт Communities. Раздел бывает отдельным или в группах Management, System, Administration или Security.\n3. Включите SNMP, версия 2c.\n4. Придумайте слово доступа (community) и добавьте его с правом только на чтение: Read Only. Не берите пароль и слово public: его знают все, в некоторых свичах оно стоит с завода.\n5. Если свич позволяет, разрешите доступ только с адреса этого компьютера.\n6. Сохраните настройки, чтобы они остались после выключения свича.\n7. Введите адрес свича и это слово в сканере: меню "Инструменты", "Порты свича...".
+1. Apra la pagina di impostazioni dello switch nel browser.\n2. Cerchi la sezione SNMP e dentro Communities. La sezione può essere a parte o dentro Management, System, Administration o Security.\n3. Attivi SNMP, versione 2c.\n4. Inventi una parola di accesso (community) e la aggiunga solo con diritto di lettura: Read Only. Non usi una password né la parola public: la conoscono tutti, e alcuni switch ce l'hanno di fabbrica.\n5. Se lo switch lo permette, consenta l'accesso solo dall'indirizzo di questo computer.\n6. Salvi le impostazioni, così restano dopo lo spegnimento dello switch.\n7. Inserisca l'indirizzo dello switch e questa parola nello scanner: menu "Strumenti", "Porte dello switch...".
 
 Подробнее о таком способе в Википедии
 Altro su questo metodo in Wikipedia
@@ -3273,8 +3273,8 @@ Anche la versione portatile trova tutti i dispositivi. Ma senza diritti di ammin
 Что изменится в Windows
 Cosa cambierà in Windows
 
-При запуске сканер откроет в брандмауэре Windows только два нужных ему порта, UDP 67 и 68: только для себя и только для местных (частных) адресов. При выходе он сам их закроет. Если сканер завершится со сбоем, порты закроет его служебная задача Windows, её добавит установка. Остальная защита компьютера не меняется. Сейчас Windows один раз спросит подтверждение.
-All'avvio lo scanner apre nel firewall di Windows solo le due porte che gli servono, UDP 67 e 68: solo per sé e solo per gli indirizzi locali (privati). All'uscita le chiude lui stesso. Se lo scanner si blocca, le porte vengono chiuse dalla sua attività pianificata di Windows, aggiunta dall'installazione. Il resto della protezione del computer non cambia. Windows ora chiederà conferma una volta.
+При установке Windows запросит права администратора. Установка добавит четыре выключенных правила брандмауэра только для сканера в частных и доменных сетях. Служебная задача Windows включает их на время работы DHCP (UDP 67 и 68) или местного обмена (TCP и UDP 48138, только местная подсеть).
+Windows richiederà i diritti di amministratore per l'installazione. Verranno aggiunte quattro regole firewall disattivate solo per lo scanner nelle reti private e di dominio. Un'attività di Windows le attiva durante il monitoraggio DHCP (UDP 67 e 68) o lo scambio locale (TCP e UDP 48138, solo sottorete locale).
 
 Как удалить
 Come rimuoverlo
@@ -4041,8 +4041,8 @@ I suoi dati
 Портативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.
 La versione portatile funziona senza diritti di amministratore, e una porta del firewall di Windows si può aprire solo con quelli. Perciò trova tutti i dispositivi, ma non vede chi si sta collegando alla rete in questo momento né chi vi distribuisce gli indirizzi: questi messaggi arrivano su porte chiuse. In compenso non cambia nulla in Windows e tiene le impostazioni nella cartella accanto, quindi si può portare su una chiavetta USB. Se non serve più, elimini la cartella.
 
-Установщик запускается с правами администратора: Windows один раз спросит подтверждение. С этими правами он разрешает сканеру открывать на время работы два порта, UDP 67 и 68. Поэтому установленная показывает то, чего портативная не видит: кто подключается к сети прямо сейчас и нет ли в ней второго роутера, который тоже раздаёт адреса. Из-за такого роутера у части устройств пропадает интернет. Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
-Il programma di installazione viene eseguito con i diritti di amministratore: Windows chiede conferma una sola volta. Con questi diritti permette allo scanner di aprire due porte, UDP 67 e 68, mentre è in funzione. Perciò la versione installata mostra quello che la portatile non vede: chi si sta collegando alla rete in questo momento e se c'è un secondo router che distribuisce anch'esso indirizzi. Per colpa di un router così alcuni dispositivi restano senza Internet. Dopo l'installazione il programma funziona con diritti normali. In più collegamenti e un solo elenco di dispositivi per tutti gli utenti del computer.
+Сама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.
+Dopo l'installazione il programma funziona con diritti normali. In più collegamenti e un solo elenco di dispositivi per tutti gli utenti del computer.
 
 Мы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.
 Neanche a noi piace quando i programmi lasciano tonnellate di spazzatura nel registro e nei file di sistema. Perciò ci abbiamo prestato un'attenzione particolare, prima di tutto per noi stessi: dopo la disinstallazione la versione installata è il più possibile vicina alla portatile per pulizia.
@@ -4242,12 +4242,11 @@ archivio dati
 Wi-Fi, карта "{#0}".
 Wi-Fi, scheda "{0}".
 
-Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Для этого установленный сканер открывает в брандмауэре Windows только два нужных ему порта, UDP 67 и 68. При выходе он сам их закрывает. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
-Mentre è aperto, ascolta chi chiede un indirizzo al router, e all'avvio e durante la scansione chiede chi assegna gli indirizzi nella rete. Per questo lo scanner installato apre nel firewall di Windows solo le due porte che gli servono, UDP 67 e 68. All'uscita le chiude lui stesso. Quando apre l'elenco delle cartelle condivise, Windows si autentica sul dispositivo con il suo account.
+Пока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.
+Mentre è aperto, ascolta chi chiede un indirizzo al router, e all'avvio e durante la scansione chiede chi assegna gli indirizzi nella rete. Quando apre l'elenco delle cartelle condivise, Windows si autentica sul dispositivo con il suo account.
 
 Данные о вашей сети сама никуда не отправляет. В интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
 Non invia da solo dati sulla sua rete. Va in internet solo quando lei aggiorna il database dei produttori (lo scarica dal sito IEEE), ci invia un messaggio o ha attivato i rapporti automatici sugli errori. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
-
 
 Список устройств сейчас не прочитать, сохранить его нельзя:\n{0}
 Ora non è possibile leggere l'elenco dei dispositivi, quindi non si può salvare:\n{0}
@@ -4476,8 +4475,8 @@ Se il cavo è molto corto o il dispositivo dall'altra parte è spento, il risult
 6. Сохраните настройки, чтобы они остались после выключения свича.
 6. Salvi le impostazioni, così restano dopo lo spegnimento dello switch.
 
-7. Введите адрес свича и это слово в сканере: меню "Сканирование", "Порты свича...".
-7. Inserisca l'indirizzo dello switch e questa parola nello scanner: menu "Scansiona", "Porte dello switch...".
+7. Введите адрес свича и это слово в сканере: меню "Инструменты", "Порты свича...".
+7. Inserisca l'indirizzo dello switch e questa parola nello scanner: menu "Strumenti", "Porte dello switch...".
 
 Настройки не сохранены:
 Le impostazioni non sono state salvate:
@@ -4962,8 +4961,6 @@ Lo chiediamo una sola volta. Per cambiare: menu Aiuto.
 Если вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
 Se ha accettato di aiutare il database condiviso dei dispositivi, lo scarica dal nostro sito una volta al giorno e invia subito i suoi "sì" e "no" sui modelli che contiene.
 
-
-
 Получатель: {0}
 Destinatario: {0}
 
@@ -5072,8 +5069,8 @@ Come ogni sito, il server vede il suo indirizzo internet, e l'hosting tiene un r
 Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, "Помогать общей базе устройств".
 Una risposta entra da sola nel database condiviso quando persone di diverse reti rispondono allo stesso modo. Chi aiuta il database lo riceve aggiornato ogni giorno: menu Aiuto, "Aiuta il database condiviso dei dispositivi".
 
-Данные о вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Non invia da solo dati sulla sua rete. Il database condiviso dei dispositivi lo scarica da solo dal nostro sito. A parte questo, va in internet solo quando lei aggiorna il database dei produttori (lo scarica dal sito IEEE), ci invia un messaggio o una risposta per il database condiviso, o ha attivato i rapporti automatici sugli errori. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
+Если вы не согласились помогать общей базе, сведения об устройствах вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Se non ha accettato di aiutare il database condiviso, non invia da solo dati sui dispositivi della sua rete. Il database condiviso dei dispositivi lo scarica da solo dal nostro sito. A parte questo, va in internet solo quando lei aggiorna il database dei produttori (lo scarica dal sito IEEE), ci invia un messaggio o una risposta per il database condiviso, o ha attivato i rapporti automatici sugli errori. La ricerca per MAC apre il browser e trasmette solo l'inizio dell'indirizzo.
 
 Яркость огоньков
 Luminosità delle spie
@@ -5113,3 +5110,990 @@ Come rispondere: clic destro su un dispositivo. Fino ad allora arriva l'edizione
 
 Теперь свежая база приходит каждый день.
 Ora un database aggiornato arriva ogni giorno.
+
+Высота окна по списку
+Altezza della finestra in base all'elenco
+
+Окно само становится ниже или выше, чтобы под таблицей оставалась одна пустая строка. Потянете за край окна - высота останется вашей, а галочка снимется
+La finestra si allunga o si accorcia da sola, lasciando una riga vuota sotto la tabella. Se trascinate il bordo, resta la vostra altezza e il segno di spunta scompare
+
+Проверяю, свежая ли база устройств...
+Controllo se il database dei dispositivi è aggiornato...
+
+Почему нет пинга
+Perché non c'è ping
+
+Устройство в сети, но на ping не отвечает. Возможно, оно спит: так телефоны и планшеты берегут батарею. Или ответы на ping в нём отключены. Это не поломка. Разбудите его и просканируйте ещё раз.
+Il dispositivo è in rete, ma non risponde al ping. Forse è in standby: così telefoni e tablet risparmiano batteria. Oppure le risposte al ping sono disattivate. Non è un guasto. Riattivatelo e ripetete la scansione.
+
+Почему нет скорости
+Perché non c'è la velocità
+
+Измерить скорость не удалось. Возможно, устройство спит: так телефоны и планшеты берегут батарею. Или оно не отвечает на большие запросы. Это не поломка. Разбудите его и измерьте ещё раз.
+Non è stato possibile misurare la velocità. Forse il dispositivo è in standby: così telefoni e tablet risparmiano batteria. Oppure non risponde alle richieste grandi. Non è un guasto. Riattivatelo e ripetete la misura.
+
+Открытые порты - это входы, через которые к устройству можно обратиться по сети. Например, 80 и 443 - его веб-страница, 445 - общие папки, 3389 - удалённый рабочий стол.
+Le porte aperte sono ingressi attraverso cui si può raggiungere il dispositivo in rete. Per esempio, 80 e 443 sono la sua pagina web, 445 le cartelle condivise, 3389 il desktop remoto.
+
+Вернуть раскладку программы
+Ripristina layout predefinito
+
+Значки, рамки (за заголовок) и роутер можно перетаскивать мышью, место запоминается для каждого вида карты. Эта кнопка возвращает раскладку программы.
+Le icone, le cornici (dal titolo) e il router si possono trascinare con il mouse; la posizione viene ricordata per ogni vista della mappa. Questo pulsante ripristina il layout del programma.
+
+План помещения...
+Pianta dei locali...
+
+Выбрать картинку...
+Scegli immagine...
+
+Убрать план
+Rimuovi pianta
+
+План помещения
+Pianta dei locali
+
+Картинки
+Immagini
+
+Картинка не подошла:
+Impossibile usare l'immagine:
+
+Файл не найден.
+File non trovato.
+
+Картинка больше 25 МБ. Уменьшите её или сохраните в JPG.
+L'immagine supera 25 MB. Riducila o salvala in JPG.
+
+Это не картинка или она слишком мала.
+Non è un'immagine oppure è troppo piccola.
+
+Положить под карту план помещения (картинку или скан) и расставить значки по нему мышью. План свой у каждого вида карты.
+Metti sotto la mappa una pianta dei locali (immagine o scansione) e disponi le icone sopra con il mouse. Ogni vista della mappa ha la sua pianta.
+
+Картинка слишком большая: больше 8000 точек по стороне или 30 миллионов точек всего. Уменьшите её.
+L'immagine è troppo grande: più di 8000 pixel su un lato o 30 milioni di pixel in totale. Riducila.
+
+Папка maps - ссылка на другое место, план туда не кладём.
+La cartella maps è un collegamento a un altro posto; la pianta non viene salvata lì.
+
+названо на другом компьютере этой сети
+nominato su un altro computer di questa rete
+
+Новое в общей базе
+Novità nella base comune
+
+При следующем обмене второй компьютер этой же сети сможет предложить названия, которые вы дали здесь, и наоборот, ещё до подтверждения другими людьми. Для этого с ответом и с вопросом сканер передаёт серверу отпечаток MAC-адреса роутера (сам MAC не передаётся), а о неузнанных устройствах спрашивает только первой половиной их MAC. Сервер 90 дней хранит с моделью отметку, составленную из вашего адреса в интернете и отпечатка роутера: ни адреса, ни отпечатка в ней нет. Такие названия может увидеть каждый, кто за тем же роутером, поэтому они только предлагаются вопросом "Да или нет".
+Al prossimo scambio, un secondo computer della stessa rete potrà proporre i nomi che hai dato qui, e viceversa, ancora prima che altre persone li confermino. Per questo, con ogni risposta e ogni domanda lo scanner invia al server un'impronta dell'indirizzo MAC del router (il MAC stesso non viene inviato) e chiede dei dispositivi non riconosciuti solo con la prima metà del loro MAC. Per 90 giorni il server conserva con il modello un segno ricavato dal tuo indirizzo internet e dall'impronta del router: né l'indirizzo né l'impronta vi sono contenuti. Questi nomi può vederli chiunque sia dietro lo stesso router, perciò sono solo proposti con la domanda "Sì o No".
+
+Если не хотите, можно перестать помогать базе: тогда и это не работает.
+Se non lo vuoi, puoi smettere di aiutare la base: allora non funziona nemmeno questo.
+
+Помогать дальше
+Continua ad aiutare
+
+Не помогать
+Smetti di aiutare
+
+Общая база KDG (названо на другом компьютере этой сети): {0}.
+Base comune KDG (nominato su un altro computer di questa rete): {0}.
+
+похоже на платёжный терминал
+sembra un terminale di pagamento (POS)
+
+похоже на кассу или платёжный терминал
+sembra una cassa o un terminale di pagamento
+
+Платёжный терминал
+Terminale di pagamento (POS)
+
+Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
+Verrà inviato ciò che è nella tabella e un'impronta del router per lo scambio nella tua rete. Destinatario: {0}
+
+Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+Grazie, la risposta è stata accettata. Nella tua rete lo scanner potrà proporre questo modello al prossimo scambio, ancora prima che altre persone lo confermino.
+
+Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
+Nello stesso momento, per lo scambio dei nomi nella tua rete, invia un'impronta del router e le prime metà dei MAC dei dispositivi non riconosciuti.
+
+Подсети...
+Sottoreti...
+
+Подсеть
+Sottorete
+
+Источник
+Origine
+
+Шлюз и интерфейс
+Gateway e interfaccia
+
+Добавлено вручную
+Aggiunta a mano
+
+SNMP роутера
+SNMP del router
+
+Добавить
+Aggiungi
+
+Сканировать отмеченные
+Scansiona le sottoreti selezionate
+
+Потоки VPN
+Thread VPN
+
+Ожидание VPN, мс
+Attesa VPN, ms
+
+Для VPN выберите от 1 до 8 потоков и от 500 до 5000 мс.
+Per la VPN scegli da 1 a 8 thread e da 500 a 5000 ms.
+
+Не больше 4096 адресов. Добавьте часть сети, например 10.1.2.0/24.
+Fino a 4096 indirizzi. Aggiungi una parte della rete, ad esempio 10.1.2.0/24.
+
+Введите другую частную подсеть, например 10.1.2.0/24.
+Inserisci un’altra sottorete privata, ad esempio 10.1.2.0/24.
+
+Сушильная машина
+Asciugatrice
+
+Пылесос
+Aspirapolvere
+
+Климатическая техника
+Apparecchio per la climatizzazione
+
+умное устройство
+dispositivo intelligente
+
+Бытовая техника
+Elettrodomestico
+
+техника Xiaomi
+dispositivo Xiaomi
+
+техника Panasonic
+dispositivo Panasonic
+
+техника Philips
+dispositivo Philips
+
+техника Mitsubishi Electric
+dispositivo Mitsubishi Electric
+
+Почему нет интернета?
+Perché non ho Internet?
+
+Подробнее
+Dettagli
+
+Скопировать результат
+Copia risultato
+
+Что случилось
+Cosa è successo
+
+Что сделать
+Cosa fare
+
+Подключитесь к сети заново.
+Riconnettiti alla rete.
+
+Перезагрузите роутер.
+Riavvia il router.
+
+Попробуйте открыть другой сайт.
+Prova ad aprire un altro sito.
+
+Проверьте настройки VPN и прокси.
+Controlla le impostazioni di VPN e proxy.
+
+Не удалось прочитать настройки сети.
+Impossibile leggere le impostazioni di rete.
+
+Нет подключения к сети.
+Nessuna connessione alla rete.
+
+Проверьте кабель или подключитесь к Wi-Fi.
+Controlla il cavo o connettiti al Wi-Fi.
+
+Нет рабочего адреса IPv4.
+Nessun indirizzo IPv4 utilizzabile.
+
+Проверьте настройки IPv4 и DHCP.
+Controlla le impostazioni IPv4 e DHCP.
+
+Не задан шлюз для выхода в интернет.
+Nessun gateway configurato per Internet.
+
+Прямое соединение по IP не удалось.
+Connessione diretta tramite IP non riuscita.
+
+Роутер не отвечает.
+Il router non risponde.
+
+Проверьте правила брандмауэра.
+Controlla le regole del firewall.
+
+Роутер отвечает. Проблема, вероятно, на роутере или у провайдера.
+Il router risponde. Il problema è probabilmente nel router o presso il fornitore di servizi Internet.
+
+Если не помогло, позвоните провайдеру.
+Se il problema persiste, chiama il tuo fornitore di servizi Internet.
+
+Связь по IP есть, но DNS не находит адреса сайтов.
+La connessione IP funziona, ma il DNS non trova gli indirizzi dei siti.
+
+Проверьте настройки DNS.
+Controlla le impostazioni DNS.
+
+DNS нашёл адрес только одного сайта.
+Il DNS ha trovato l'indirizzo di un solo sito.
+
+Связь по IP и DNS работает.
+La connessione IP e il DNS funzionano.
+
+Вручную
+Manuale
+
+Серверы DNS
+Server DNS
+
+Прокси
+Proxy
+
+Внешние проверки пропущены.
+Verifiche esterne saltate.
+
+Только соединение TCP или ping. Данные приложения не отправляются.
+Solo connessioni TCP o ping. Non vengono inviati dati dell'applicazione.
+
+Поиск адресов через систему, возможен ответ из кеша.
+Risoluzione dei nomi tramite il sistema. Le risposte possono provenire dalla cache.
+
+Скрыть подробности
+Nascondi dettagli
+
+Опасные службы и сертификаты
+Servizi e certificati a rischio
+
+Без шифрования можно перехватить пароль и данные.
+Senza cifratura, password e dati possono essere intercettati.
+
+Открыт порт Telnet.
+La porta Telnet è aperta.
+
+Отключите Telnet и используйте SSH.
+Disattiva Telnet e usa SSH.
+
+Открыт порт {0}. Шифрование не проверено.
+La porta {0} è aperta. Cifratura non verificata.
+
+Используйте SFTP или требуйте TLS для FTP.
+Usa SFTP o richiedi TLS per FTP.
+
+Без шифрования посторонние могут видеть экран.
+Senza cifratura, altri possono vedere lo schermo.
+
+Отключите удалённый доступ или разрешите его только через VPN.
+Disattiva l'accesso remoto o consentilo solo tramite VPN.
+
+Вход с паролем по HTTP.
+Accesso con password tramite HTTP.
+
+Страницу входа можно подменить.
+La pagina di accesso potrebbe essere sostituita.
+
+Используйте HTTPS и отключите вход по HTTP.
+Usa HTTPS e disattiva l'accesso tramite HTTP.
+
+Сертификат HTTPS истёк {0}.
+Il certificato HTTPS è scaduto il {0}.
+
+Сертификат HTTPS истекает {0}.
+Il certificato HTTPS scade il {0}.
+
+Браузер может заблокировать вход.
+Il browser potrebbe bloccare l'accesso.
+
+Обновите сертификат.
+Rinnova il certificato.
+
+Вероятно, сертификат самоподписанный.
+Il certificato sembra autofirmato.
+
+Браузер может не доверять устройству.
+Il browser potrebbe non considerare affidabile il dispositivo.
+
+Сверьте отпечаток сертификата на устройстве.
+Confronta l'impronta del certificato con quella sul dispositivo.
+
+SNMP ответил со стандартным словом доступа.
+SNMP ha risposto con una community predefinita.
+
+Посторонние могут читать данные сети.
+Persone non autorizzate potrebbero leggere i dati di rete.
+
+Смените слово доступа и ограничьте доступ по IP.
+Cambia la community e limita l'accesso per IP.
+
+По имеющимся данным замечаний нет.
+Nessun problema rilevato nei dati disponibili.
+
+Сначала выполните сканирование или нажмите F3.
+Esegui prima una scansione o premi F3.
+
+[!] Требует внимания    [i] Для сведения
+[!] Richiede attenzione    [i] Informazioni
+
+Включено
+Attivo
+
+Выключено
+Disattivo
+
+Доступ из интернета (UPnP)
+Accesso da Internet (UPnP)
+
+В выбранной сети нет доступного локального шлюза.
+Nessun gateway locale disponibile nella rete selezionata.
+
+UPnP выключен или роутер не ответил на запрос правил.
+UPnP è disattivato o il router non ha risposto alla richiesta delle regole.
+
+Роутер не сообщил ни одного правила UPnP.
+Il router non ha segnalato regole UPnP.
+
+Внешний порт -> устройство. Доступ извне не проверялся.
+Porta esterna -> dispositivo. Accesso esterno non verificato.
+
+[!] Список неполный. Чтение прервано или достигнут предел.
+[!] Elenco incompleto. Lettura interrotta o limite raggiunto.
+
+Эталон сети
+Riferimento di rete
+
+Сделать эталоном
+Imposta come riferimento
+
+Сравнить с эталоном
+Confronta con il riferimento
+
+Снять эталон
+Rimuovi riferimento
+
+У этой сети нет эталона.
+Questa rete non ha un riferimento.
+
+Отметьте один снимок.
+Seleziona una sola istantanea.
+
+Выберите сеть.
+Seleziona una rete.
+
+Снимок другой сети.
+L'istantanea è di un'altra rete.
+
+Сначала выполните полное сканирование.
+Esegui prima una scansione completa.
+
+В снимке нет ключа сети. Привязать его к выбранной сети?
+Manca l'ID di rete. Associare l'istantanea alla rete selezionata?
+
+Заменить эталон?
+Sostituire il riferimento?
+
+Не удалось прочитать данные сети.
+Impossibile leggere i dati di rete.
+
+появились службы {0}
+nuovi servizi {0}
+
+больше не видны службы {0}
+servizi non più visibili {0}
+
+Со времени эталона {0|появилось|появились|появилось} {0} {0|устройство|устройства|устройств}.
+Nuovi dispositivi dal riferimento - {0}.
+
+План IP-адресов
+Piano degli indirizzi IP
+
+Предложить свободный адрес
+Suggerisci un indirizzo libero
+
+Занят сейчас
+In uso ora
+
+Молчит
+Nessuna risposta
+
+Встречался раньше
+Già rilevato
+
+Зарезервирован
+Riservato
+
+Служебный адрес
+Rete o broadcast
+
+Конфликт IP
+Conflitto IP
+
+Для чего
+Scopo
+
+Кто отвечал
+Ultimo a rispondere
+
+Диапазон DHCP неизвестен.
+Intervallo DHCP sconosciuto.
+
+Молчит - не значит свободен. Перед назначением проверьте адрес и DHCP на роутере.
+Nessuna risposta non garantisce che l'indirizzo sia libero. Verifica indirizzo e DHCP sul router prima di assegnarlo.
+
+Сохранить резерв
+Salva prenotazione
+
+Удалить резерв
+Elimina prenotazione
+
+Среди проверенных адресов подходящих нет.
+Nessun indirizzo verificato è adatto.
+
+Обмен в моей сети
+Condivisione nella mia rete
+
+Обмениваться названиями с моими компьютерами в этой сети
+Condividi i nomi con i miei computer su questa rete
+
+Только ваши названия, место и указанная вами модель. Для совпадения нужен MAC. В интернет ничего не уходит.
+Solo i nomi assegnati da te, il luogo e il modello che hai indicato. Per la corrispondenza si usa il MAC. Nulla viene inviato su Internet.
+
+Передавать также комментарии
+Includi i commenti
+
+Переносная версия только подключается сама. Начните соединение с этого ПК.
+La versione portatile consente solo connessioni in uscita. Avvia la connessione da questo PC.
+
+Добавить компьютер
+Aggiungi computer
+
+IP вручную
+Inserisci IP
+
+Подключиться
+Connetti
+
+Сверьте код на втором компьютере. Совпадает - нажмите Разрешить на обоих
+Confronta il codice sull'altro computer. Se coincide, premi Consenti su entrambi.
+
+Разрешить
+Consenti
+
+Отказаться
+Rifiuta
+
+Сделать своим
+Usa come mio
+
+Забыть {0} во всей группе? Вернуть этот ключ нельзя.
+Dimenticare {0} per tutto il gruppo? Non potrai più aggiungere questa chiave.
+
+Второй компьютер не найден. Проверьте, что на нём открыт сканер. Проверьте брандмауэр и изоляцию Wi-Fi.
+Altro computer non trovato. Controlla che lo scanner sia aperto su quel computer. Verifica il firewall e l'isolamento dei client Wi-Fi.
+
+Сопряжение прервано. Нажмите Добавить компьютер на обоих ПК и повторите.
+Abbinamento interrotto. Premi Aggiungi computer su entrambi i PC e riprova.
+
+Проверьте доступ к профилю и списку устройств. Закройте вторую копию сканера.
+Verifica l'accesso al profilo e all'elenco dei dispositivi. Chiudi la seconda copia dello scanner.
+
+Проверьте подключение к частной сети и брандмауэр (TCP и UDP 48138).
+Controlla la connessione alla rete privata e il firewall (TCP e UDP 48138).
+
+Нажмите Добавить компьютер и на втором ПК. На подключение есть 90 секунд.
+Premi Aggiungi computer anche sull'altro PC. Hai 90 secondi per connetterti.
+
+Получено названий - {0}. Последний обмен - {1}
+Nomi ricevuti - {0}. Ultimo scambio - {1}
+
+Компьютер {0} хочет связаться, откройте Обмен в моей сети
+Il computer {0} vuole connettersi. Apri Condivisione nella mia rete.
+
+получено от {0}
+ricevuto da {0}
+
+Сравните цифры на двух экранах. Если они совпадают, нажмите Разрешить на обоих ПК. Вы добавите всю группу этого компьютера.
+Confronta le cifre sui due schermi. Se coincidono, premi Consenti su entrambi i PC. Aggiungerai tutto il gruppo di questo computer.
+
+Начать заново
+Ricomincia
+
+Выйти из группы и начать заново
+Esci dal gruppo e ricomincia
+
+Заменить ключ и забыть всю группу на этом ПК? Для обмена понадобится новое знакомство.
+Sostituire la chiave e dimenticare tutto il gruppo su questo PC? Dovrai ripetere l'associazione.
+
+Оставить в группе
+Mantieni nel gruppo
+
+Забыть незавершённое знакомство с {0}?
+Dimenticare l'associazione incompleta con {0}?
+
+К этому ПК другие подключиться не могут: сеть отмечена в Windows как общественная. Этот ПК сам подключается к остальным. Чтобы и к нему подключались, сделайте сеть частной: Параметры - Сеть и Интернет - свойства подключения - Частная.
+Gli altri PC non possono collegarsi a questo PC perché Windows considera pubblica la rete. Questo PC si collega agli altri. Per consentire le connessioni in ingresso, scegli Impostazioni - Rete e Internet - proprietà della connessione - Privata.
+
+Не удалось узнать категорию сети Windows.
+Impossibile determinare la categoria della rete Windows.
+
+Добавил - {0}
+Aggiunto da {0}
+
+Подтвердил - {0}
+Confermato da {0}
+
+Исключить
+Escludi
+
+На другом компьютере исключите этот ПК из группы обмена.
+Rimuovi questo PC dal gruppo di condivisione da un altro computer.
+
+Для несуществующего имени получен адрес. Возможны фильтрация или страница входа.
+È stato restituito un indirizzo per un nome inesistente. Potrebbe dipendere da un filtro o da una pagina di accesso.
+
+До роутера связь стабильна. Возможна задержка на стороне провайдера или дальше.
+Il collegamento al router è stabile. Il ritardo potrebbe essere nella rete del provider o più avanti.
+
+Задержки или потери уже до роутера. Возможна нагрузка на роутер.
+Ci sono ritardi o perdite già nel percorso verso il router. Il router potrebbe essere sovraccarico.
+
+Запросить напрямую (UDP/53)
+Interroga direttamente (UDP/53)
+
+Интернет не работает
+Internet non funziona
+
+Интернет работает медленно
+Internet è lento
+
+Карта поддерживает
+La scheda supporta
+
+Место замедления установить не удалось.
+Impossibile localizzare il rallentamento.
+
+Назад
+Indietro
+
+Настройки не подтверждают шифрование ответа. У браузера может быть свой DNS.
+Le impostazioni non confermano la cifratura della risposta. Il browser può usare un proprio DNS.
+
+Ожидается NXDOMAIN. Система может отклонить имя без запроса.
+Si attende NXDOMAIN. Il sistema può rifiutare il nome senza inviare una richiesta.
+
+Ответы DNS различаются. Это возможно и при обычной работе CDN.
+Le risposte DNS differiscono. Può essere normale con una CDN.
+
+Подробнее - Проверка DNS
+Dettagli - Verifica DNS
+
+Проверка включает внешние адреса и контрольные запросы DNS.
+Il controllo include indirizzi esterni e richieste DNS di prova.
+
+Проверьте ещё раз, когда никто ничего не качает.
+Riprova quando nessuno sta scaricando dati.
+
+Проверьте кабель, порт и автосогласование на обоих концах.
+Verifica cavo, porta e negoziazione automatica a entrambe le estremità.
+
+Прямой запрос к указанным серверам не шифруется и может обойти правила VPN.
+Le richieste dirette ai server indicati non sono cifrate e possono aggirare le regole VPN.
+
+Система долго ищет адреса сайтов.
+Il sistema impiega molto tempo a risolvere gli indirizzi dei siti.
+
+Скорость интернета не измеряем. Ответы на ping могут ограничиваться.
+La velocità di Internet non viene misurata. Le risposte al ping possono essere limitate.
+
+Соединение этого ПК с портом медленнее возможностей карты.
+Il collegamento tra questo PC e la porta è più lento di quanto consenta la scheda.
+
+Шифрование DNS
+Cifratura DNS
+
+полный дуплекс
+full duplex
+
+разброс {0}, без ответа {1}/{2}
+variazione {0}, senza risposta {1}/{2}
+
+Компактный
+Compatta
+
+Подробный
+Dettagliata
+
+Вернуть исходный вид
+Ripristina vista corrente
+
+Инструменты
+Strumenti
+
+Диапазон адресов...
+Intervallo di indirizzi...
+
+Диапазон ▼
+Intervallo ▼
+
+Диапазон: свой ▼
+Intervallo manuale ▼
+
+Применить
+Applica
+
+Проверка безопасности...
+Controllo di sicurezza...
+
+Общие сведения
+Panoramica
+
+Безопасность
+Sicurezza
+
+Наблюдение
+Monitoraggio
+
+Инвентарь
+Inventario
+
+Изменить название...
+Rinomina...
+
+Проверены
+Verificati il
+
+Сейчас
+Adesso
+
+Сегодня
+Oggi
+
+Вчера
+Ieri
+
+Подключение к сети не найдено.
+Nessuna connessione di rete trovata.
+
+Ещё {0} {0|замечание|замечания|замечаний}
+{0} {0|altra segnalazione|altre segnalazioni}
+
+{0} исключил {1} и оставляет вас. Оставаться в группе с {0}?
+{0} ha escluso {1} e vuole tenerti nel gruppo. Restare nel gruppo con {0}?
+
+Оставить в группе. Все ПК без галочки будут исключены навсегда.
+Mantieni nel gruppo. Tutti i PC non selezionati saranno esclusi per sempre.
+
+Инвентарный номер
+Numero di inventario
+
+Дата покупки
+Data di acquisto
+
+Гарантия до
+Garanzia fino al
+
+Поставщик
+Fornitore
+
+Ответственный
+Responsabile
+
+Заметка
+Nota
+
+Изменить инвентарь...
+Modifica inventario...
+
+Введите дату в формате YYYY-MM-DD.
+Inserire la data nel formato YYYY-MM-DD.
+
+Гарантия истекла
+Garanzia scaduta
+
+Гарантия истекает сегодня
+La garanzia scade oggi
+
+Гарантия скоро истекает
+La garanzia scade a breve
+
+Метка
+Etichetta
+
+Не проверено
+Non verificato
+
+Своё
+Proprio
+
+Гостевое
+Ospite
+
+Фильтр по метке
+Filtra per etichetta
+
+Все метки
+Tutte le etichette
+
+Последний раз открыты
+Ultima rilevazione di porte aperte
+
+Участвовать в общей базе устройств
+Partecipa al database condiviso dei dispositivi
+
+Без этой галочки отключены и загрузка базы, и отправка ответов.
+Deselezionare per disattivare sia il download del database sia l'invio delle risposte.
+
+WoL - отправлено {0}. Проверка через минуту.
+WoL - inviato a {0}. Verifica tra un minuto.
+
+WoL - ответили {0} из {1}
+WoL - hanno risposto {0} su {1}
+
+Нет известного IP - {0}
+IP sconosciuto - {0}
+
+Не отправлено - {0}
+Non inviati - {0}
+
+WoL - проверить ответ не удалось
+WoL - impossibile verificare la risposta
+
+В группе уже есть компьютер с таким именем. Сверьте отпечаток
+Nel gruppo esiste già un computer con questo nome. Confronta le impronte
+
+Имя совпадает
+Nome duplicato
+
+Отпечаток этого ПК - {0}
+Impronta di questo PC - {0}
+
+Кто добавил этот ПК, неизвестно. Сверьте отпечаток.
+Non è noto chi abbia aggiunto questo PC. Confronta le impronte.
+
+Добавлен {0}.
+Aggiunto da {0}.
+
+Добавлен {0} через {1}.
+Aggiunto da {0} tramite {1}.
+
+Отпечаток ключа отправителя - {0}
+Impronta della chiave del mittente - {0}
+
+Будет исключён только {0}. Продолжить?
+Verrà escluso solo {0}. Continuare?
+
+Кроме {0} будут исключены: {1}. Продолжить?
+Oltre a {0}, verranno esclusi i seguenti computer: {1}. Continuare?
+
+★ Важное устройство
+★ Dispositivo importante
+
+Следить за важными устройствами
+Monitora i dispositivi importanti
+
+Интервал проверки (секунды)
+Intervallo di controllo (secondi)
+
+Сообщить через (минуты)
+Avvisa dopo (minuti)
+
+Ранее открытые порты
+Porte aperte in precedenza
+
+Журнал событий за сутки
+Eventi delle ultime 24 ore
+
+Проверки идут, пока программа открыта. Отметьте важные устройства звёздочкой в карточке.
+I controlli vengono eseguiti finché il programma è aperto. Contrassegna i dispositivi importanti con una stella nella loro scheda.
+
+Вернулось
+Di nuovo disponibile
+
+Пропало
+Non disponibile
+
+Вне текущей сети
+Fuori dalla rete corrente
+
+Отчёт PDF
+Rapporto PDF
+
+Предупреждения безопасности
+Avvisi di sicurezza
+
+Новых
+Nuovi
+
+Не в сети
+Offline
+
+Статус
+Stato
+
+Не в сети, был сегодня {0}
+Offline, visto oggi alle {0}
+
+Не в сети, был вчера {0}
+Offline, visto ieri alle {0}
+
+Не в сети, был {0}
+Offline, visto il {0}
+
+Имя компьютер выбирает себе сам. Сверьте отпечаток на экране {0}. Не совпадает или сверить нельзя - нажмите "Нет"
+Ogni computer sceglie il proprio nome. Confronta l'impronta sullo schermo di {0}. Se non coincide o non puoi verificarla, premi "No".
+
+Сверьте характеристики обоих портов. Переставьте или замените кабель, попробуйте другой порт свича и проверьте снова.
+Controlla le specifiche di entrambe le porte. Ricollega o sostituisci il cavo, prova un'altra porta dello switch e ripeti il test.
+
+Возможности одной или обеих сторон установить не удалось. Причиной может быть кабель, порт свича или само устройство.
+Le capacità di una o di entrambe le estremità sono sconosciute. La causa può essere il cavo, la porta dello switch o il dispositivo stesso.
+
+Скорость Wi-Fi зависит от сигнала, помех и нагрузки на сеть.
+La velocità Wi-Fi dipende dal segnale, dalle interferenze e dal carico di rete.
+
+На этом ПК скорость задана вручную.
+La velocità su questo PC è impostata manualmente.
+
+Предел порта - 100 Мбит/с. Это нормально, кабель менять не нужно.
+La porta è limitata a 100 Mbit/s. È normale, non serve cambiare il cavo.
+
+Обе стороны поддерживают гигабит. Скорее всего, повреждён кабель или разъём. Для гигабита нужны 4 пары, для 100 Мбит/с хватает двух.
+Entrambe le estremità supportano il gigabit. Probabilmente il cavo o il connettore è danneggiato. Il gigabit richiede 4 coppie di fili, per 100 Mbit/s ne bastano due.
+
+Возможно, устройство поддерживает только 100 Мбит/с. Если это так, кабель менять не нужно.
+Il dispositivo potrebbe supportare solo 100 Mbit/s. In tal caso non serve cambiare il cavo.
+
+Сверьте скорость порта с описанием модели.
+Verifica la velocità della porta nelle specifiche del modello.
+
+Возможно, на пути есть Wi-Fi.
+Il percorso potrebbe includere un tratto Wi-Fi.
+
+По ping можно оценить только весь путь.
+Il ping consente solo di stimare la velocità dell'intero percorso.
+
+ответ {0}
+risp. {0}
+
+Ответ на ping
+Risposta al ping
+
+Это скорость ответа самого устройства (его процессора), а не скорость соединения.
+Questa è la velocità di risposta del dispositivo stesso (del suo processore), non la velocità della connessione.
+
+Чтобы узнать скорость порта, проверьте её по SNMP на управляемом свиче или посмотрите на индикатор порта.
+Per conoscere la velocità della porta, usa SNMP su uno switch gestito o controlla il LED della porta.
+
+Возможности одной или обеих сторон установить не удалось.
+Impossibile determinare le capacità di una o di entrambe le estremità.
+
+Сверьте характеристики обоих портов и настройки автосогласования.
+Verifica le specifiche e le impostazioni di negoziazione automatica di entrambe le porte.
+
+Оценить ответ на ping
+Stima la risposta al ping
+
+Оценивать ответ на ping после каждого сканирования
+Stima la risposta al ping dopo ogni scansione
+
+До 20 ping на устройство, из них 10 крупных. Оценка ответа не показывает скорость порта. Нажмите ещё раз, чтобы остановить.
+Fino a 20 ping per dispositivo, di cui 10 di grandi dimensioni. La risposta non indica la velocità della porta. Fai di nuovo clic per interrompere.
+
+Оценка ответа на ping получена для {0} из {1} устройств
+Risposta al ping stimata per {0} dispositivi su {1}
+
+Проверяю ответы на ping - {0} из {1}
+Verifica delle risposte al ping - {0} di {1}
+
+Проверяю ответы на ping
+Verifica delle risposte al ping
+
+Не удалось оценить ответ на ping
+Impossibile stimare la risposta al ping
+
+Проверка ping остановлена
+Test ping interrotto
+
+Цвет огонька - скорость карты или порта
+Colore della spia - velocità della scheda o della porta
+
+оценка по ping
+stima tramite ping
+
+Скорее всего, путь до него работает на 100 Мбит/с: кабель, разъём, переходник или порт свича.
+Il cavo, il connettore, l'adattatore o la porta dello switch probabilmente limita la velocità verso il dispositivo a 100 Mbit/s.
+
+Это обычно сама сетевая карта устройства, кабель менять не нужно.
+Di solito il limite dipende dalla scheda di rete del dispositivo. Non serve sostituire il cavo.
+
+Если устройство поддерживает гигабит, проверьте кабель.
+Se il dispositivo supporta Gigabit Ethernet, controllare il cavo.
+
+Обмен открыт. Закройте сканер, включая переносные копии у всех пользователей, и повторите удаление.
+Lo scambio è attivo. Chiudere lo scanner per tutti gli utenti, incluse le copie portatili, e riprovare la disinstallazione.
+
+Очистка не завершена. Закройте все копии сканера и повторите удаление. Остались файлы или папки:
+Pulizia incompleta. Chiudere tutte le copie dello scanner e riprovare la disinstallazione. File o cartelle rimanenti:
+
+Скачать
+Scarica
+
+Проверить обновления
+Verifica aggiornamenti
+
+Проверяю обновления...
+Verifica aggiornamenti in corso...
+
+Не удалось проверить обновления:
+Impossibile verificare gli aggiornamenti:
+
+Вышла версия {0}.
+È disponibile la versione {0}.
+
+У вас последняя версия: {0}.
+Hai l'ultima versione: {0}.
+
+База выросла:
+Il database è cresciuto:
+
+Обновить командой: {0}
+Aggiorna con: {0}
+
+производители по MAC
+produttori per MAC
+
+правила узнавания устройств
+regole di riconoscimento dei dispositivi
+
+USB-устройства
+dispositivi USB
+
+Bluetooth-устройства
+dispositivi Bluetooth
+
+модели от пользователей
+modelli dagli utenti
+
+подпись файла не сошлась
+la firma del file non corrisponde
+
+Установлена более новая версия {0}. Поставить вместо неё старую {1}?
+È installata la versione più recente {0}. Sostituirla con la precedente {1}?
+
+Сканер сейчас открыт. Закрыть его и продолжить? Названия и настройки сохранятся.
+Lo scanner è aperto. Chiuderlo e continuare? Nomi e impostazioni verranno mantenuti.
+
+Установить может только администратор этого компьютера. Сканер работает и без установки: просто откройте файл.
+Solo un amministratore di questo computer può installare. Lo scanner funziona anche senza installazione: basta aprire il file.
