@@ -128,10 +128,11 @@ def walk(d):
 walk(json.loads((D / 'ha_int.json').read_text(encoding='utf-8'))['integration'])
 brand = lambda d: BRAND.get(d, names.get(d, ''))
 
-HOST_ONLY_NO = {'target', 'connect', 'hub*', 'st*'}      # слишком общие имена, годятся только вместе с началом MAC
+HOST_ONLY_NO = {'target', 'connect', 'hub*', 'st*', 'samsung-*'}      # слишком общие имена, годятся только вместе с началом MAC
 for e in data('ha_dhcp.py')['DHCP']:
     d = e['domain']; h = e.get('hostname', ''); m = e.get('macaddress', '').rstrip('*').upper()
     if d not in kind or not h and not m: continue
+    if d == 'lg_thinq' and not h: continue      # LG Innotek выпускает модули для разных видов устройств
     if h and not m and (h in HOST_ONLY_NO or len(re.sub(r'\[[^]]*\]|[*?]', '', h)) < 4): continue
     put('N' if h else 'M', glob(h) if h else '', m, kind[d], brand(d), '', 'Home Assistant')
 
