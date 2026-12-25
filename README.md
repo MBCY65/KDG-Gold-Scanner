@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.38.0, 14 languages.
+Local network scanner for Windows and Linux. Version 1.39.1, 14 languages.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -14,7 +14,7 @@ Licensed under the Apache License 2.0, see LICENSE and NOTICE.
 
 - Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and everything connected to USB on this computer (it knows 20,437 USB devices by name; the Windows version also recognises 2,191 wireless receivers).
 - For network devices: 54,750 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
-- A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a device reports about itself (HomeKit, Bonjour/mDNS, UPnP; from 1.38 also Cisco Small Business switches, asked directly, NAS that report their model over UPnP, and DABMAN internet radios, whose model is taken from the device name: only "DABMAN" and the model code, the rest of the name is not used as the model). A model the device reports is shown as a fact; guesses from ports and MAC are shown separately. Serial numbers and MAC addresses from such answers are not taken.
+- A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a device reports about itself (HomeKit, Bonjour/mDNS, UPnP; from 1.38 also Cisco Small Business switches, asked directly, NAS that report their model over UPnP, and DABMAN internet radios, whose model is taken from the device name: only "DABMAN" and the model code, the rest of the name is not used as the model; from 1.39 also printers and MFPs that report their model over IPP, eSCL or WSD). A model the device reports is shown as a fact; guesses from ports and MAC are shown separately. Serial numbers and MAC addresses from such answers are not taken.
 - In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer.
 - Wi-Fi tab (from 1.35): a table of all networks in range with the Wi-Fi version (802.11b to Wi-Fi 7), band, channel, channel width, signal, security, channel load and number of connected devices, where the access point reports them. What it does not report stays empty.
 - Device card (from 1.36): click the blue link in a row, and the bottom of the window shows everything the scanner knows about that device, Wi-Fi network, Bluetooth or USB device.
@@ -50,7 +50,7 @@ Several computers with the scanner in one office can share the names you gave yo
 
 Files are on the [Releases](https://github.com/MBCY65/KDG-Gold-Scanner/releases) page. Download the program only from there.
 
-- Windows 10 and 11: `KDG_Gold_Scanner_<version>.zip`. Unpack and run, installation is optional.
+- Windows 7 SP1, 10 and 11: `KDG_Gold_Scanner_<version>.zip`. Unpack and run, installation is optional. Windows 7 needs .NET Framework 4.7.2 or newer and the usual Windows updates (TLS 1.2); the program says so if something is missing.
 - Linux, 64-bit x86-64: `KDG_Gold_Scanner_<version>_Linux.tar.xz`. Unpack and run, no administrator rights. Tested on Ubuntu 26.04 LTS.
 
 How to check a download:
@@ -108,5 +108,5 @@ We plan to address these in the next versions.
 - Two copies running at once: an address deleted in one copy may come back from the other, without its name.
 - A list file edited by hand: some damage is not noticed.
 - Installing over a portable copy: if a snapshot with the same file name already exists, it is kept and the new one is not copied. The portable files stay intact.
-- Windows 7: the installer requires Windows 10 or 11. The portable version starts on Windows 7 SP1 with .NET Framework 4.8, but we do not test or support it.
+- Windows 7: Bluetooth LE devices are not found (classic Bluetooth only), and some network card and USB speed details are not shown: Windows 7 does not provide them.
 - Some network operations finish shortly after you press Stop, not immediately.
