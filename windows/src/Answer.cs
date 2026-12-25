@@ -55,9 +55,17 @@ namespace KdgNetScanner
         /// <summary>Марка по названию производителя; пусто, если это только изготовитель чипа или марка нам не известна.</summary>
         public static string BrandOf(string s)
         {
-            foreach (string b in Brands) { string[] p = b.Split('='); if (Regex.IsMatch(s ?? "", @"(^|[^\p{L}\d])" + Regex.Escape(p[0]) + @"($|[^\p{L}\d])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return p.Last(); }
-            return "";
+            s = s ?? ""; if (s == "") return "";
+            string c; lock (brandSeen) if (brandSeen.TryGetValue(s, out c)) return c;
+            c = "";
+            foreach (KeyValuePair<Regex, string> b in BrandRx.Value) if (b.Key.IsMatch(s)) { c = b.Value; break; }
+            if (c == "") c = Brands.Select(b => b.Split('=').Last()).FirstOrDefault(b => b != "" && string.Equals(b, s.Trim(), StringComparison.OrdinalIgnoreCase)) ?? "";      // уже марка: "LG", "HP" - та же марка
+            lock (brandSeen) { if (brandSeen.Count >= 5000) brandSeen.Clear(); brandSeen[s] = c; }      // полный - начинаем заново, новые значения не идут мимо кеша (Джон 191)
+            return c;
         }
+        // 1.39: выражения строятся один раз, ответы помнятся - марку из ответов устройств спрашивают тысячи раз за скан (Джон 190)
+        static readonly Dictionary<string, string> brandSeen = new Dictionary<string, string>();
+        static readonly Lazy<List<KeyValuePair<Regex, string>>> BrandRx = new Lazy<List<KeyValuePair<Regex, string>>>(() => Brands.Select(b => { string[] p = b.Split('='); return new KeyValuePair<Regex, string>(new Regex(@"(^|[^\p{L}\d])" + Regex.Escape(p[0]) + @"($|[^\p{L}\d])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), p.Last()); }).ToList());
 
         /// <summary>Вариант для меню: вид устройства на языке программы, марка и модель как есть.</summary>
         public static string Shown(string[] r) { string w = Text(r[0], "", ""), m = Text("", r[1], r[2]); return w == "" ? m : Lang.T(w) + " " + m; }
@@ -126,12 +134,75 @@ namespace KdgNetScanner
         static string Signs(Device d) { return string.Join(",", d.Ports.Concat(d.TvPorts).Distinct().OrderBy(x => x).Select(x => x.ToString()).ToArray()); }
         static string Abilities(Device d) { return string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
 
+        /// <summary>1.39 A3: снимок изменился - общую папку надо переписать (SyncBase).</summary>
+        public static volatile bool Stale;
+        static volatile HashSet<string> argued = new HashSet<string>();
+        static string ownSign = null;
+        /// <summary>1.39 A3, одно место: снимок своей базы и споров из списка. Вызывается в конце любого изменения списка (Rebuild, SaveList).
+        /// Спор - свойство MAC: спор на любой строке MAC делает спорными все строки этого MAC. Строка без MAC спорна только сама (Device.SaysAlso).</summary>
         public static void Own(IEnumerable<Device> mine)
         {
-            own = mine.Where(d => d.Answered && d.HasOui).Select(d => new Known { Mac = d.Mac, What = d.What, Brand = d.Brand, Model = d.Model, Says = d.Says, Ports = Signs(d), Can = Abilities(d) }).ToArray();
+            var list = mine.ToList(); Settle(list); Snapshot(list);
         }
+        /// <summary>1.39 A3 (координатор 23.12), шаг до снимка: только вычисляемые отметки, данные строк не меняются.
+        /// Пока на какой-то строке MAC свой спор, остальные строки MAC отмечены его вариантами: их модель не видит ни один вывод.
+        /// Спора нет, а точные модели строк одного MAC разные - все строки показывают самую свежую.</summary>
+        internal static void Settle(List<Device> list)
+        {
+            foreach (Device d in list) { d.MacDispute = ""; d.MacView = null; }
+            foreach (var g in list.Where(d => d.Mac != "").GroupBy(d => d.Mac))
+            {
+                Device src = g.Where(d => d.SaysAlso != "").OrderByDescending(d => d.SaysUtc).ThenBy(d => d.Ip).FirstOrDefault();      // равные даты - меньший IP (Джон 201)
+                if (src != null) { foreach (Device d in g) if (d.SaysAlso == "") d.MacDispute = src.SaysAlso; continue; }
+                Device top = g.Where(d => d.SaysRank == 2).OrderByDescending(d => d.SaysUtc).ThenBy(d => d.Ip).FirstOrDefault(); if (top == null) continue;
+                foreach (Device d in g) if (d != top && d.SaysRank == 2 && !Evidence.Same(d.OwnModel, top.OwnModel)) d.MacView = new[] { top.OwnSays, top.OwnModel, top.OwnFrom };
+            }
+        }
+        static void Snapshot(List<Device> list)
+        {
+            var a = new HashSet<string>(list.Where(d => d.SaysAlso != "" && d.Mac != "").Select(d => d.Mac));
+            var o = list.Where(d => d.Answered && d.HasOui).Select(d => new Known { Mac = d.Mac, What = d.What, Brand = d.Brand, Model = d.Model, Says = a.Contains(d.Mac) ? "" : d.Says, Ports = Signs(d), Can = Abilities(d) }).ToArray();
+            Func<string[], string> one = f => string.Concat(f.Select(x => x.Length + ":" + x).ToArray());      // длина перед каждым полем: разделитель внутри значения не склеивает разные снимки (Джон 198 C35)
+            string sign = string.Join("\n", o.Select(k => one(new[] { k.Mac, k.What, k.Brand, k.Model, k.Says, k.Ports, k.Can })).OrderBy(x => x, StringComparer.Ordinal).Concat(a.OrderBy(x => x, StringComparer.Ordinal)).ToArray());
+            own = o; argued = a;
+            if (sign != ownSign) { if (ownSign != null) Stale = true; ownSign = sign; }
+        }
+        /// <summary>Модель устройства спорна: после Settle спор MAC стоит на каждой его строке.</summary>
+        public static bool Argued(Device d) { return d.SaysAlso != "" || d.MacDispute != ""; }
 
         /// <summary>Что база говорит об устройстве. sure: 2 - это же самое устройство (тот же MAC), 1 - та же модель, 0 - только похоже.</summary>
+        /// <summary>1.39 A3: что подставить в окно ответа - вид, марка, модель. Одна функция для Windows и Linux; окно сверяет её же перед сохранением.
+        /// При споре модели (SaysAlso) модель не даёт ни один автоматический источник: ни ответ устройства, ни своя база по OUI, ни открытые базы.
+        /// Остаются ответ владельца и запись по полному MAC.</summary>
+        /// <summary>Модель названа в строке целиком: DS218 не совпадает с DS218+ (Джон 194 C2).</summary>
+        static bool Whole(Device d, Known x)
+        {
+            // Модель названа целиком: коды сравниваются после удаления разделителей, "+" значим. DS218 не DS218+, USG20 не USG20-VPN,
+            // а USG20 VPN и USG20-VPN - одно (Джон 194 C2, 195 C12, C16). Марка перед кодом не мешает
+            string m = Norm(x.Model); if (m == "") return false;
+            Match p = Regex.Match(d.Says, @"^(\S.*?) \((.+)\)$");
+            string said = Norm(d.SaysModel != "" ? d.SaysModel : p.Success ? p.Groups[1].Value : d.Says);
+            return said == m || said == Norm(x.Brand) + m;
+        }
+        public static string[] Prefill(Device d, IEnumerable<Device> all)
+        {
+            int sure; Known b = Find(d, out sure); bool dispute = all == null ? Argued(d) : d.SaysAlso != "" || d.Mac != "" && all.Any(x => x.Mac == d.Mac && x.SaysAlso != "");      // окно - по живому списку, остальное - по снимку      // спор на любой строке этого MAC (Джон 195 C10)
+            if (dispute && b != null && sure < 2) { b = null; sure = 0; }
+            Match m = Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
+            string maker = BrandOf(m.Success && !dispute ? m.Groups[2].Value : "");
+            if (maker == "") maker = BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple";
+            string what = d.Answered ? d.What : b != null && sure > 0 ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Kind.Guess(d) == "похоже на NAS-хранилище" ? "" : KindOf(Kind.Guess(d));      // одна марка карты - вид не подставляем (Джон 227 Р2)
+            string brand = d.Answered ? d.Brand : b != null && sure > 0 ? b.Brand : maker;
+            string model = d.Answered ? d.Model : b != null && sure > 0 ? b.Model : m.Success && !dispute && d.SaysModel == m.Groups[1].Value && BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : "";
+            // Марку и модель, которые показаны в таблице из открытых баз, тоже подставляем: "Да" значит согласие именно с тем, что видно
+            Hit h = d.Answered || b != null && sure > 0 ? null : Library.Find(d);
+            if (h != null && !h.Weak && h.Brand != "" && Library.Better(d, Kind.Guess(d)) == h.Text && (brand == "" || BrandOf(h.Brand) == BrandOf(brand)))
+            {
+                string hk = KindOf(h.Kind); if (hk != "" && (what == "" || !Kinds.Contains(what))) what = hk;
+                brand = h.Brand; if (model == "" && !h.Caught && !dispute) model = h.Model;
+            }
+            return new[] { what ?? "", brand ?? "", model ?? "" };
+        }
         public static Known Find(Device d, out int sure)
         {
             sure = 0;
@@ -139,11 +210,12 @@ namespace KdgNetScanner
             Known k = shared.FirstOrDefault(x => x.Mac == d.Mac);
             if (k != null) { sure = 2; return k; }
             if (Kind.IsRandom(d.Mac) || d.Mac.Length < 8) return null;
+            if (Argued(d)) return null;      // у самого устройства спор модели: подтверждение только по полному MAC (Джон 196 C20)
             string oui = d.Mac.Substring(0, 8);
-            List<Known> near = own.Concat(shared).Where(x => x.Mac != d.Mac && x.Model != "" && x.Mac.StartsWith(oui) && !Kind.IsRandom(x.Mac)).ToList();
+            List<Known> near = own.Concat(shared).Where(x => x.Mac != d.Mac && x.Model != "" && x.Mac.StartsWith(oui) && !Kind.IsRandom(x.Mac) && !argued.Contains(x.Mac)).ToList();
             if (near.Count == 0) return null;
             // Та же модель: устройство само её называет. Одинаковые порты этого не доказывают: у всех NAS одной марки они одни и те же
-            List<Known> same = near.Where(x => d.Says != "" && x.Says == d.Says && Norm(d.Says).Contains(Norm(x.Model))).ToList();
+            List<Known> same = near.Where(x => d.Says != "" && x.Says == d.Says && Whole(d, x)).ToList();
             if (One(same)) { sure = 1; return same[0]; }
             string ports = Signs(d), can = Abilities(d);
             if (ports + can == "") return null;

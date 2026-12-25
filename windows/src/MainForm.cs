@@ -277,6 +277,7 @@ namespace KdgNetScanner
 
         public MainForm()
         {
+            Kind.VmNameOf = VmHere.Name;      // 1.39: названия ВМ этого ПК
             Text = App.Title;
             Font = Theme.Base;
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -448,7 +449,7 @@ namespace KdgNetScanner
             help.DropDownOpening += delegate { hintItem.Checked = Tips.Full; }; help.DropDownItems.Add(hintItem);
             help.DropDownItems.Add(Item("Определить устройство по MAC...", delegate { LookupMac(""); }));
             help.DropDownItems.Add(Item("Обновить базу производителей (MAC)", delegate { UpdateOui(); }));
-            var participate = Item("Участвовать в общей базе устройств", delegate
+            var participate = Item("Пользоваться общей базой устройств", delegate
             {
                 set.Participate(!BaseOn);
                 SaveSettings(); SyncNear(); Near.Forget();
@@ -458,7 +459,7 @@ namespace KdgNetScanner
             participate.ToolTipText = Lang.T("Без этой галочки отключены и загрузка базы, и отправка ответов.");
             help.DropDownItems.Add(participate);
             var getBase = Item("Обновить общую базу устройств", delegate { AskBase(); }); help.DropDownItems.Add(getBase);
-            var helpBase = new ToolStripMenuItem("Помогать общей базе устройств") { Name = "vote", ToolTipText = Lang.T("Ваши \"да\" и \"нет\" о моделях из общей базы уходят сразу, без окна, а свежая база скачивается раз в день") + ". " + Lang.T("Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.") };
+            var helpBase = new ToolStripMenuItem("Участвовать в общей базе устройств") { Name = "vote", ToolTipText = Lang.T("Ваши \"да\" и \"нет\" о моделях из общей базы уходят сразу, без окна, а обновлённая база скачивается раз в день") + ". " + Lang.T("Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете.") };
             helpBase.Click += delegate { if (Helps) { set.Vote = "no"; SaveSettings(); SyncNear(); Near.Forget(); Rebuild(); Fresh(true); } else AskVote(); }; help.DropDownOpening += delegate { participate.Checked = BaseOn; helpBase.Checked = Helps; helpBase.Enabled = getBase.Enabled = BaseOn; }; help.DropDownItems.Add(helpBase);
             help.DropDownItems.Add(Item("Сайт KDG Gold (kdggold.com)", delegate { Start(App.Site, ""); }));
             if (!Setup.Here) help.DropDownItems.Add(Item("Установить на этот компьютер...", delegate { InstallHere(); }));
@@ -972,6 +973,7 @@ namespace KdgNetScanner
             if (ears != null) ears.Stop();
             if (scanner != null) scanner.Stop();
             if (sweeper != null) sweeper.Stop();
+            VmHere.Stop();
             important.Reset(); watchTimer.Stop(); DropTray();
             Rectangle r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             set.Window = string.Join(",", new[] { r.X, r.Y, r.Width, r.Height, WindowState == FormWindowState.Maximized ? 1 : 0 });
@@ -986,6 +988,8 @@ namespace KdgNetScanner
             try { Store.SaveMain(memory); dirty = false; if (exchange != null) exchange.Publish(); }
             catch (Exception ex) { Warn("Список устройств не сохранён:\n" + Store.FileName + "\n\n" + ex.Message); }
             var known = new HashSet<Device>(memory); if (devices.RemoveAll(d => !known.Contains(d)) > 0) { whole = false; dropped = true; Rebuild(); }      // удалены в другой копии программы: иначе правка такой строки никуда бы не записалась
+            Base.Own(memory);      // снимок своей базы и споры - по списку после слияния с файлом (Джон 196 C21, C24)
+            if (Base.Stale) { Base.Stale = false; SyncBase(); }      // 1.39: слияние с файлом изменило модель или спор отвеченного - снимок своей базы обновить
         }
 
         /// <summary>Сканер работает и без установки. Здесь человек ставит его сам, когда захочет.</summary>
@@ -1104,6 +1108,7 @@ namespace KdgNetScanner
         void ScanRange(uint a, uint b, bool quiet, List<Subnet> chosen = null)
         {
             if (scanner != null) return;
+            quietRange = quiet || autoNext; autoNext = false;      // тихий скан и первый скан наблюдения запускает не человек (Джон 226 Р5)
             var ips = new List<uint>(); List<Adapter> mine = Net.Adapters(); var net = cbNet.SelectedItem as Adapter;
             if (net != null && net.Contains(a) && net.Contains(b)) mine = new List<Adapter> { net }; scanNet = net;      // у другой карты маска может быть иной, и служебные адреса тоже
             for (uint i = 0; i <= b - a; i++) if (!mine.Any(x => x.Service(a + i))) ips.Add(a + i);      // адрес сети и общий адрес: устройств там нет
@@ -1365,13 +1370,21 @@ namespace KdgNetScanner
 
         void Run(List<uint> ips, bool range)
         {
+            Scanner sc = Prepare(ips, range); if (sc == null) return;
+            sc.Start(ips, range);
+            if (range) AskDhcp();
+        }
+        /// <summary>Всё до запуска сканера: тесты проходят подготовку, обработчики и завершение без сети (Джон 229 Р2).</summary>
+        internal Scanner Prepare(List<uint> ips, bool range)
+        {
+            VmHere.Refresh(() => Ui(() => { if (scanner == null) Rebuild(); }));      // 1.39: названия ВМ этого ПК, в фоне, без окон и прав; пришли после скана - перестроить список
             if (range) ScanBlue();
-            if (scanner != null) return;
+            if (scanner != null) return null;
             if (range) whole = dropped = false;
             middle = false; scanEra = ++era; if (!watchRun) Near.Open(); CheckRouter(scanNet, range); if (sweeper != null) sweeper.Stop(); late.Clear();
             paceRun++; Pacing(false); btPace.Enabled = false;      // замер скорости уступает место сканированию
             if (range) { paced = false; foreach (Device d in devices) { d.PathRate = 0; d.PaceFailed = false; } }
-            if (!watchRun) exchange.ClearScan();
+            if (!watchRun) { if (range) exchange.ClearScan(); else exchange.ClearScan(new HashSet<uint>(ips)); }
             rangeScan = range; seen.Clear(); nets = Net.Adapters();
             Kind.Refresh();
             if (range)
@@ -1381,15 +1394,14 @@ namespace KdgNetScanner
                 foreach (Device d in devices) d.IsNew = false;
                 starting = true; try { Rebuild(); } finally { starting = false; }      // высоту окна уменьшит конец сканирования
             }
-            var sc = new Scanner(set) { Plan = plan };
+            var sc = new Scanner(set) { Plan = plan, Deep = deepNext }; deepNext = false;
             sc.Found += r => Ui(() => OnFound(sc, r));
             sc.Detailed += r => Ui(() => OnDetailed(sc, r));
             sc.Finished += stopped => Ui(() => OnFinished(sc, stopped));
             scanner = sc;
             btScan.Text = "Остановить"; btScan.Image = icoStop;
             bar.Value = 0; etaEnd = 0; lbLeft.Text = "0%"; barRow.Visible = true; scanTime.Restart(); timer.Start(); blink.Start(); ShowCount(); if (range) tinted = false; Tint();
-            sc.Start(ips, range);
-            if (range) AskDhcp();
+            return sc;
         }
 
         void Ui(Action a)
@@ -1457,6 +1469,7 @@ namespace KdgNetScanner
             foreach (Device n in late)
             {
                 Device old = devices.Union(memory).FirstOrDefault(x => x != n && x.Mac == n.Mac && !late.Contains(x) && !seen.Contains(x.Ip) && Asked(x.Ip)); if (old == null) continue;
+                if (!memory.Contains(n) || !Inventory.UserData(old).SequenceEqual(Inventory.UserData(n))) continue;      // 1.38.1: введённое человеком в строках разное - не сливаем, прежняя строка остаётся (лишняя строка вместо потери); новую строку удалили во время скана - ничего не сливаем
                 Store.Follow(n, old); devices.Remove(old); memory.Remove(old);
             }
             late.Clear();
@@ -1477,8 +1490,9 @@ namespace KdgNetScanner
             d.PaceFailed = false; d.Probed = DateTime.Now;
             r.Check.Apply(d, r);
             d.ScanServices = r.Browsed ? r.Services : null;
-            d.Ping = r.Ping; d.Lag = r.Lag; d.Ports = r.Ports; PortHistory.Record(d, d.Ports, d.Probed); d.AppleHint = r.AppleHint; d.TvPorts = r.TvPorts;
-            if (r.Says != "") { d.Says = r.Says; d.SaysModel = r.SaysModel; }
+            d.Ping = r.Ping; d.Lag = r.Lag; d.Ports = r.Ports; PortHistory.Record(d, d.Ports, d.Probed); d.AppleHint = r.AppleHint; d.WsdPc = r.WsdPc; d.TvPorts = r.TvPorts;
+            Scanner.Refute(d, r);      // опровергнутая этим опросом прежняя модель не остаётся (Джон 208 E44)
+            bool clashNow = false; { var got = new Device { Says = r.Says, SaysModel = r.SaysModel, SaysFrom = r.SaysFrom, SaysAlso = r.SaysAlso, SaysAt = DateTime.UtcNow }; if (got.SaysRank == 0) { if (d.SaysRank == 0 && r.Says != "") d.SetSays(r.Says, "", "", "", d.SaysAt); else if (d.SaysRank == 2 && r.Detailed) { System.Text.RegularExpressions.Match was = System.Text.RegularExpressions.Regex.Match(d.OwnSays, @"\(([^)]+)\)$"); string also = Evidence.Others(r.Models, d.OwnModel, "", was.Success ? was.Groups[1].Value : "");      /* марка тоже: Sony ABC123 и Samsung ABC123 - спор (Джон 195 E5) */ if (also != "") { d.SetSays("", "", "", also, DateTime.UtcNow); clashNow = true; } } }      /* прежняя модель и новая точная из этого прохода (таблица) - спор (Джон 194 E3) */ else if (d.OlderSays(got)) d.TakeSays(got); }      /* 1.39 A3: спор отменяет и прежнюю модель, одно имя спор не снимает */ if (r.Detailed) { d.SaysTable = r.SaysTable; d.TableFrom = r.TableModels; d.TableExact = r.TableExact; d.ProbeOwn = r.SaysModel != "" || r.SaysAlso != "" || clashNow;      /* и спор, созданный этим опросом со старой моделью (Джон 213) */ d.ProbeCodes = r.Models.All.Select(x => x.Value).Distinct().ToList(); }      // 1.39: ответ с одним именем не стирает прежнюю модель
             if (r.Web != "") d.Web = r.Web;
             if (r.Services.Count > 0) d.Services = r.Services;
             if (r.Ttl > 0) d.Ttl = r.Ttl;
@@ -1511,9 +1525,39 @@ namespace KdgNetScanner
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }      // нет звуковой карты - просто тихо
         }
 
+        // ---------- 1.39 этап C: молчащие устройства ----------
+        string silentSign = ""; List<Device> silentAsked = new List<Device>(); bool deepNext, quietRange, autoNext;
+        /// <summary>again - это конец "Проверить ещё раз" (Scanner.Deep). Окно модальное: после него сеть, проход и строки проверяются заново (Джон 226 Р1).</summary>
+        void AskSilent(bool stopped, bool watched, bool again)
+        {
+            List<Device> asked = silentAsked; silentAsked = new List<Device>();
+            if (stopped || scanEra != era) return;
+            int at = era; Func<bool> fresh = () => at == era && scanner == null && !IsDisposed;
+            if (again)
+            {
+                List<Device> still = asked.Where(d => devices.Contains(d) && Quiet.Is(d)).OrderBy(d => d.Ip).ToList();      // те же записи (IP и MAC), а не адреса: на адресе могло смениться устройство
+                if (still.Count == 0) return;
+                if (still.Count == 1) { if (Theme.Say(this, Quiet.Still(1), App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information, sayYes: "Подсказать", sayNo: "Не сейчас") == DialogResult.Yes) { if (!fresh() || !devices.Contains(still[0]) || !Quiet.Is(still[0])) silentSign = "";      /* согласие не состоялось: устройство ушло или назвалось - предложение можно повторить (Джон 228 Р1) */ else Answer(still[0]); } return; }      // за время вопроса устройство могло назваться или уйти (Джон 227 Р1)
+                var mark = new HashSet<Device>(still); list.SelectedIndices.Clear();
+                for (int i = 0; i < rows.Count; i++) if (mark.Contains(rows[i].D)) list.SelectedIndices.Add(i);
+                Theme.Say(this, Quiet.Still(still.Count) + "\n\n" + string.Join(", ", still.Select(d => d.IpText)), App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information); return;      // строки могут быть скрыты фильтром: адреса - в тексте (Р8)
+            }
+            if (!rangeScan || watched || quietRange) return;      // наблюдение сканирует раз в 5 минут: окно только после скана, запущенного человеком
+            List<Device> l = Quiet.Of(devices); string sign = (scanNet == null ? "" : scanNet.NetKey) + "|" + Quiet.Sign(l);
+            if (l.Count == 0 || sign == silentSign) return;      // тот же набор в той же сети второй раз не показываем
+            silentSign = sign;
+            if (Theme.Say(this, Quiet.Text(l), App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information, sayYes: "Проверить ещё раз", sayNo: "Закрыть") != DialogResult.Yes) return;
+            if (!fresh()) { silentSign = ""; return; }      // пока окно было открыто, началось другое сканирование или сменилась сеть
+            l = l.Where(d => devices.Contains(d) && Quiet.Is(d)).ToList(); if (l.Count == 0) { silentSign = ""; return; }      // все ушли, пока окно было открыто: подпись не держим (Джон 228 Р1)
+            silentAsked = l; deepNext = true;
+            rescanned.Clear(); foreach (Device d in l) rescanned.Add(d.Ip);
+            Run(l.Select(d => d.Ip).Distinct().ToList(), false);
+        }
+
         void OnFinished(Scanner sc, bool stopped)
         {
             if (sc != scanner) return;
+            bool watched = watchRun, again = sc.Deep;
             bool moved = scanEra != era; if (moved) stopped = true;      // сеть сменилась: результат относится к прежней
             if (sc.Plan != null) sc.Plan.ForgetNeighbors();
             scanner = null; timer.Stop(); if (set.Chime && rangeScan && !stopped) Chime(); if (rangeScan) whole = !stopped && !dropped && scanNet != null && scanFrom <= scanNet.First && scanTo >= scanNet.Last && scanNet.Last - scanNet.First < 4096 && Enumerable.Range(0, (int)(scanNet.Last - scanNet.First) + 1).All(i => scanIps.Contains(scanNet.First + (uint)i));
@@ -1527,7 +1571,7 @@ namespace KdgNetScanner
             List<Device> fresh = devices.Where(x => x.Fresh).ToList();
             bool home = devices.Count(x => x.Online && !x.Fresh) >= fresh.Count;
             foreach (Device x in fresh) { x.IsNew = home; x.Fresh = false; }
-            Twins(); SaveList(); CheckSwitches(); Rebuild(); if (Near.Close(stopped)) CheckRouter(scanNet, false); if (whole && rangeScan && !stopped) { set.KeepRows(NetKey(scanNet), devices.Count(d => d.Online)); SaveSettings(); } AfterScan(fresh, home, stopped); if (moved && set.Watch) watchNext = DateTime.Now.AddSeconds(3);
+            Twins(); SaveList(); CheckSwitches(); Rebuild(); if (Base.Stale) { Base.Stale = false; SyncBase(); } if (Near.Close(stopped)) CheckRouter(scanNet, false); if (whole && rangeScan && !stopped) { set.KeepRows(NetKey(scanNet), devices.Count(d => d.Online)); SaveSettings(); } AfterScan(fresh, home, stopped); if (moved && set.Watch) watchNext = DateTime.Now.AddSeconds(3);
             string kept = rangeScan && !stopped ? KeepScan(sc.Ports) : "";
             if (!stopped) RefreshWarnings();
             if (rangeScan && !stopped) { int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); }
@@ -1537,6 +1581,7 @@ namespace KdgNetScanner
                 "Не в сети: " + off + (un > 0 ? ", не проверено: " + un : "") + (nw > 0 ? ", новых: " + nw : "") + kept +
                 (Oui.IsOld ? ". База MAC устарела: Справка, Обновить базу производителей" : "");
             if (pacing) paceBefore = lbStatus.Text; Settled();
+            AskSilent(stopped || moved, watched, again);
         }
 
         /// <summary>Всё, что может назвать человека или его технику: эти слова убираются из описания сбоя. Вызывается из любого потока.</summary>
@@ -1654,7 +1699,7 @@ namespace KdgNetScanner
                     {
                         // Пока проверяли, адрес мог перейти к другому устройству: чужие признаки не приписываем
                         if (at != turn) r = null;      // или компьютер перешёл в другую сеть
-                        if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d, false); dirty = true; Rebuild(); }      // глубокая проверка - не проход: принадлежность сети не меняет
+                        if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d, false); dirty = true; Rebuild(); if (Base.Stale) { Base.Stale = false; SyncBase(); } }      // глубокая проверка - не проход: принадлежность сети не меняет
                         if (w.IsDisposed) return;
                         again.Enabled = true; show();
                         if (r == null) head.Text += ". На глубокую проверку не ответило.";
@@ -1730,7 +1775,7 @@ namespace KdgNetScanner
             {
                 if (!Visible || WindowState == FormWindowState.Minimized || sending > 0) return;      // в фоне окно не показываем: спросим, когда человек смотрит
                 bool keep; nearAsking = true;      // пока окно открыто, второе такое же не открываем
-                try { keep = Theme.Say(this, "Новое в общей базе\n\n" + Lang.T(NearText) + "\n\n" + Lang.T("Если не хотите, можно перестать помогать базе: тогда и это не работает."), App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information, null, null, false, true, "Помогать дальше", "Не помогать") == DialogResult.Yes; }
+                try { keep = Theme.Say(this, "Новое в общей базе\n\n" + Lang.T(NearText) + "\n\n" + Lang.T("Если не хотите, можно перестать участвовать: тогда и это не работает."), App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information, null, null, false, true, "Участвовать дальше", "Не участвовать") == DialogResult.Yes; }
                 finally { nearAsking = false; }
                 set.NearTold = true; if (!keep) set.Vote = "no"; SaveSettings();      // записываем после ответа: закрыли программу на вопросе - спросим снова
                 if (!keep) { SyncNear(); Near.Forget(); Lamp(); Rebuild(); return; }
@@ -1802,14 +1847,14 @@ namespace KdgNetScanner
             if (lamp == null) return; lamp.Visible = BaseOn; if (!BaseOn) return;
             bool helper = Gets; int s = People.State(helper), hue = loaded && Proving ? 1 : s, art = Theme.Glow == 2 ? hue + 3 : hue; if (loaded && Proving) { if (!lampBlink.Enabled) { lampTicks = 0; lampBlink.Start(); } if (lampTicks % 2 == 1 && Theme.Glow != 3) art += 6; }
             if (art != lampNow) { lampNow = art; lamp.Image = lampArt[art] ?? (lampArt[art] = Led(new[] { Color.FromArgb(0, 225, 60), Color.FromArgb(255, 200, 0), Color.FromArgb(245, 30, 30) }[hue], (int)(18 * k), art < 6)); }
-            string day = s == 2 ? "" : Dates.Day(People.Date), t = s == 0 && helper ? Lang.F("База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.", Dates.Day(People.Seen)) : s == 0 ? Lang.F("База устройств от {0}, свежая. Нажмите, чтобы узнать больше.", day) : s == 1 && Helps && !helper ? Lang.F("База устройств от {0}. Ответьте \"Да\" или \"Нет\" о модели или назовите устройство, и свежая будет приходить каждый день.", day) : s == 1 ? Lang.F("База устройств от {0}. Тем, кто помогает, свежая приходит каждый день. Нажмите, чтобы узнать больше.", day) : Lang.T("Свежей базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.");
-            if (Proving) t = Lang.T("Проверяю, свежая ли база устройств...");
+            string day = s == 2 ? "" : Dates.Day(People.Date), t = s == 0 && helper ? Lang.F("База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.", Dates.Day(People.Seen)) : s == 0 ? Lang.F("База устройств от {0}, обновлённая. Нажмите, чтобы узнать больше.", day) : s == 1 && Helps && !helper ? Lang.F("База устройств от {0}. Ответьте \"Да\" или \"Нет\" о модели или назовите устройство, и обновлённая будет приходить каждый день.", day) : s == 1 ? Lang.F("База устройств от {0}. Участники сообщества получают обновлённую каждый день. Нажмите, чтобы узнать больше.", day) : Lang.T("Обновлённой базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.");
+            if (Proving) t = Lang.T("Проверяю, есть ли обновлённая база устройств...");
             t = Theme.Fold(t); if (lamp.ToolTipText != t) lamp.ToolTipText = lamp.AccessibleDescription = t;
         }
         /// <summary>Щелчок по огоньку и строка меню: помощнику - проверить сейчас, остальным - объяснить и предложить помогать.</summary>
         void AskBase()
         {
-            if (!BaseOn) return; if (Helps && !People.HasPass) Theme.Say(this, Lang.T("Вы согласились помогать, спасибо.") + "\n\n" + Lang.T("Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.") + "\n\n" + Lang.T("Как ответить: правая кнопка мыши на устройстве. Пока ответа нет, приходит обычный выпуск."), App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!BaseOn) return; if (Helps && !People.HasPass) Theme.Say(this, Lang.T("Вы участвуете в сообществе, спасибо.") + "\n\n" + Lang.T("Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете.") + "\n\n" + Lang.T("Как ответить: правая кнопка мыши на устройстве. Пока ответа нет, приходит обычный выпуск."), App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
             if (Helps || AskVote(false)) { UpdatePeople(); return; }
             Fresh(true);      // не согласился: подошёл срок - обычный выпуск придёт и так
         }
@@ -1898,8 +1943,8 @@ namespace KdgNetScanner
         static void Forget(Device d, bool same)
         {
             d.Check = null;
-            if (!same) { d.Opened.Clear(); d.Probed = DateTime.MinValue; d.HostName = d.Says = d.SaysModel = d.SwitchDescription = d.Web = d.Dhcp = d.BlueName = d.BlueGuess = ""; d.Services = new HashSet<string>(); d.Ports = new List<int>(); d.TvPorts = new List<int>(); d.Odd = new List<int>(); d.Ttl = 0; }
-            d.PaceFailed = false; d.DropShares(); d.Lag = new double[0]; d.Expanded = d.AppleHint = false; d.Ping = -1;
+            if (!same) { d.Opened.Clear(); d.Probed = DateTime.MinValue; d.SetSays("", "", "", "", DateTime.MinValue); d.TableExact = d.ProbeOwn = false; d.ProbeCodes = new List<string>(); d.TableFrom = new List<string[]>(); d.HostName = d.SaysTable = d.SwitchDescription = d.Web = d.Dhcp = d.BlueName = d.BlueGuess = ""; d.Services = new HashSet<string>(); d.Ports = new List<int>(); d.TvPorts = new List<int>(); d.Odd = new List<int>(); d.Ttl = 0; }
+            d.PaceFailed = false; d.DropShares(); d.Lag = new double[0]; d.Expanded = d.AppleHint = d.WsdPc = false; d.Ping = -1;
         }
 
         // Нужны, чтобы разбудить выключенный ПК или поправить имя: состояние у них "ещё не проверено" (серые)
@@ -1937,7 +1982,7 @@ namespace KdgNetScanner
             switch (c)
             {
                 case 0: return d.IpText;
-                case 1: return LocalUI.Value(d, Local.Field.CustomName, d.CustomName);
+                case 1: { string own = LocalUI.Value(d, Local.Field.CustomName, d.CustomName); return own != "" || !Kind.IsVirtual(d.Mac) ? own : VmHere.Name(d.Mac) ?? ""; }      // 1.39: название ВМ этого ПК, пока человек не дал своё
                 case 2: return d.HostName;
                 case 3: return Macs.Show(d.Mac);
                 case 4: return d.Vendor;
@@ -2037,6 +2082,7 @@ namespace KdgNetScanner
 
         void Rebuild()
         {
+            Base.Own(memory); if (Base.Stale) { Base.Stale = false; SyncBase(); return; }      // 1.39 A3: снимок своей базы и споров - после любого изменения списка (SyncBase сам вызовет Rebuild)
             Kind.Era++; SubnetColumn();
             if (scanner == null) { Pulse.Order(devices.Where(d => d.Online).Select(d => d.Ip)); Tint(); if (!pacing) lights.Look(false); }      // удалили, выключили, узнали порт свича - огоньки всегда о тех же устройствах, что и таблица
             var sel = new HashSet<Tuple<Device, string>>();
@@ -2323,7 +2369,7 @@ namespace KdgNetScanner
                     string pick = PickApple(d, models);
                     if (pick == null) return;
                     if (!same()) { lbStatus.Text = "Модель по Bluetooth не записана: пока шёл опрос, устройство или ответ о нём изменились"; return; }
-                    foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { x.What = pick.StartsWith("iPad") ? "Планшет" : "Смартфон"; x.Brand = "Apple"; x.Model = pick; }
+                    string[] had = Inventory.Had(d); foreach (Device x in memory.Union(new[] { d }).Where(x => (x == d || d.Mac != "" && x.Mac == d.Mac)).ToList()) if (Inventory.Takes(x, d, had)) { x.What = pick.StartsWith("iPad") ? "Планшет" : "Смартфон"; x.Brand = "Apple"; x.Model = pick; }
                     d.IsNew = false; SaveList(); Rebuild(); SyncBase(); OfferShare(d);
                 });
             }) { IsBackground = true, Name = "apple model" }.Start();
@@ -2613,7 +2659,7 @@ namespace KdgNetScanner
         {
             string what, brand, model;
             if (!QuickAnswer(d, out what, out brand, out model)) { Answer(d); return; }
-            foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { x.What = what; x.Brand = brand; x.Model = model; }
+            string[] had = Inventory.Had(d); foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac).ToList()) if (Inventory.Takes(x, d, had)) { x.What = what; x.Brand = brand; x.Model = model; }
             d.IsNew = false;
             SaveList(); Rebuild(); SyncBase(); OfferShare(d);
         }
@@ -2642,13 +2688,15 @@ namespace KdgNetScanner
         bool Answer(Device d, string[] was = null)
         {
             string tag = Near.TagFor(d);      // сеть, где начали исправлять: пока человек печатает, компьютер может перейти в другую
+            string[] had = Inventory.Had(d); string nameWas = d.CustomName;
             using (var f = new AnswerForm(d, memory, Font, k))
             {
                 if (f.ShowDialog(this) != DialogResult.OK) return false;
                 foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac))
                 {
-                    if (f.Cleared) { x.What = x.Brand = x.Model = ""; continue; }
-                    x.What = f.What; x.Brand = f.Brand; x.Model = f.Model; x.CustomName = f.Mine;
+                    bool takes = Inventory.Takes(x, d, had);      // ответ другой строки этого MAC не заменяем (Джон 1389 C17)
+                    if (f.Cleared) { if (takes) x.What = x.Brand = x.Model = ""; continue; }
+                    if (takes) { x.What = f.What; x.Brand = f.Brand; x.Model = f.Model; } if (f.MineChanged && (x == d || Inventory.Follows(x.CustomName, nameWas))) x.CustomName = f.Mine;      /* название - только если человек его изменил, и у выбранной строки тоже (Джон 195 C13, 1387, 1388 C14) */
                 }
             }
             d.IsNew = false;
@@ -2659,7 +2707,7 @@ namespace KdgNetScanner
         readonly object baseGate = new object();
         void SyncBase()
         {
-            Base.Own(memory); Rebuild();
+            Base.Own(memory); Base.Stale = false; Rebuild();
             string dir = set.BaseDir;
             new Thread(() =>
             {
@@ -2675,11 +2723,17 @@ namespace KdgNetScanner
         }
         void EditName(Form over, Device d)
         {
-            string[] v = Ask(over, "Устройство " + (d.Ip == 0 ? Macs.Show(d.Mac) : d.IpText), new[] { "Моё название:", PlaceLabel, "Комментарий:" }, new[] { d.CustomName, d.Place, d.Comment }, null);
+            string[] was = { d.CustomName, d.Place, d.Comment };
+            string[] v = Ask(over, "Устройство " + (d.Ip == 0 ? Macs.Show(d.Mac) : d.IpText), new[] { "Моё название:", PlaceLabel, "Комментарий:" }, was, null);
             if (v == null) return;
             if (d.Mac != "" && !memory.Contains(d) && !memory.Any(x => x.Mac == d.Mac)) memory.Add(d);      // с карты портов: свич его видит, а сканеру оно не ответило
             foreach (Device x in memory)
-                if (x == d || (d.Mac != "" && x.Mac == d.Mac)) { x.CustomName = v[0].Trim(); x.Place = v[1].Trim(); x.Comment = v[2].Trim(); }
+                if (x == d || (d.Mac != "" && x.Mac == d.Mac))
+                {
+                    // каждое поле - только если человек его изменил: правка комментария не стирает название другой строки того же MAC (Джон 1388 C15)
+                    bool me = x == d;      // другой строке MAC - только если её значение было таким же (Джон 1390 C21)
+                    if (v[0].Trim() != was[0].Trim() && (me || Inventory.Follows(x.CustomName, was[0]))) x.CustomName = v[0].Trim(); if (v[1].Trim() != was[1].Trim() && (me || Inventory.Follows(x.Place, was[1]))) x.Place = v[1].Trim(); if (v[2].Trim() != was[2].Trim() && (me || Inventory.Follows(x.Comment, was[2]))) x.Comment = v[2].Trim();
+                }
             d.IsNew = false;
             SaveList(); Rebuild();
         }
@@ -2693,12 +2747,15 @@ namespace KdgNetScanner
             SaveList(); Rebuild();
         }
 
-        void SetPlace()
+        void SetPlace() { SetPlace(Selected()); }
+        internal void SetPlace(List<Device> t)      // список - для теста
         {
-            List<Device> t = Selected(); if (t.Count == 0) return;
-            string[] v = Ask("Место для выбранных: " + t.Count, new[] { PlaceLabel }, new[] { t.All(d => d.Place == t[0].Place) ? t[0].Place : "" }, null);
-            if (v == null) return;
-            foreach (Device d in t) foreach (Device x in memory) if (x == d || d.Mac != "" && x.Mac == d.Mac) x.Place = v[0].Trim();
+            if (t.Count == 0) return;
+            bool same = t.All(d => d.Place == t[0].Place);
+            string[] v = Ask("Место для выбранных: " + t.Count, new[] { PlaceLabel }, new[] { same ? t[0].Place : "" }, null);
+            if (v == null || !same && v[0].Trim() == "") return;      // места были разные и поле оставлено пустым - ничего не меняем (Джон 1391)
+            var old = t.ToDictionary(d => d, d => d.Place);      // невыбранная строка того же MAC - только если её место было таким же (Джон 1390 C19)
+            foreach (Device d in t) foreach (Device x in memory) if (x == d || d.Mac != "" && x.Mac == d.Mac && !old.ContainsKey(x) && Inventory.Follows(x.Place, old[d])) x.Place = v[0].Trim();
             SaveList(); Rebuild();
         }
 
@@ -2871,7 +2928,7 @@ namespace KdgNetScanner
 
         void About()
         {
-            Theme.Say(this, App.Title + " " + App.Version + "\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\n# Портативная или установленная\n\nПортативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.\n\n" + Setup.Firewall + "\n\nСама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.\n\n# Если решите удалить\n\nМы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.\n\nУдалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Останутся только записи в журнале событий Windows и её список фоновой активности, который она чистит сама. Если другой пользователь компьютера не вошёл в систему, в его части реестра останутся заметки Windows о сканере. Список устройств с вашими названиями перед удалением можно сохранить.\n\n# Подпись\n\nНастоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > " + App.Signer + ". Если подписи нет или имя другое, это подделка.\n\n# Что программа делает в сети\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nПока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.\n\n# Ваши данные\n\nЕсли вы не согласились помогать общей базе, сведения об устройствах вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.\n" + Lang.T(Why.Title) + " - " + Lang.T(Why.Notice) + "\nЕсли вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши \"да\" и \"нет\" о моделях из неё.\n" + (Near.Enabled ? Lang.T("Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.") + " " : "") + Lang.T("Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.") + " " + Lang.T("Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.") + "\n\nСписок устройств и имён:\n" + Store.FileName +
+            Theme.Say(this, App.Title + " " + App.Version + "\n\nПрограмма кипрской компании KDG Gold, " + App.Site + "\nОрганизатор: Дмитрий Калиниченко\n\nБесплатна и для дома, и для бизнеса: на любом числе компьютеров, без регистрации.\nЛицензия Apache 2.0, без гарантий.\n\n# Портативная или установленная\n\nПортативная работает без прав администратора, а открыть порт в брандмауэре Windows можно только с ними. Поэтому она находит все устройства, но не видит, кто подключается к сети прямо сейчас и кто раздаёт в ней адреса: эти сообщения приходят на закрытые порты. Зато она ничего не меняет в Windows и хранит настройки в папке рядом с собой, её можно носить на флешке. Не понадобилась - удалите папку.\n\n" + Setup.Firewall + "\n\nСама программа после установки работает с обычными правами. Плюс ярлыки и один список устройств для всех пользователей компьютера.\n\n# Если решите удалить\n\nМы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.\n\nУдалите сканер как любую программу, в параметрах Windows (в Windows 7 - в панели управления). Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Останутся только записи в журнале событий Windows и её список фоновой активности, который она чистит сама. Если другой пользователь компьютера не вошёл в систему, в его части реестра останутся заметки Windows о сканере. Список устройств с вашими названиями перед удалением можно сохранить.\n\n# Подпись\n\nНастоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > " + App.Signer + ". Если подписи нет или имя другое, это подделка.\n\n# Что программа делает в сети\n\nЧтобы узнать устройство, читает в вашей сети то, что оно показывает любому: имя, заглавную страницу, сертификат. Имена спрашивает и у DNS-сервера, который настроен на этом компьютере. Пароли не подбирает.\n\nПока открыта, слушает, кто просит адрес у роутера, а при запуске и сканировании спрашивает, кто в сети раздаёт адреса. Когда вы открываете список общих папок, Windows предъявляет устройству вашу учётную запись.\n\n# Ваши данные\n\nЕсли вы не участвуете в общей базе, сведения об устройствах вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.\n" + Lang.T(Why.Title) + " - " + Lang.T(Why.Notice) + "\nЕсли вы участвуете в общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши \"да\" и \"нет\" о моделях из неё.\n" + (Near.Enabled ? Lang.T("Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.") + " " : "") + Lang.T("Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете.") + " " + Lang.T("Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.") + "\n\nСписок устройств и имён:\n" + Store.FileName +
                 (Setup.Here ? "" : "\n\nЗапущена без установки. Настройки и названия устройств лежат здесь: " + Place.Dir) + "\n\nБаза производителей (IEEE): от " + Dates.Day(Oui.Date) + ", записей " + Oui.Count + ".\nОткрытые базы признаков от " + Dates.Day(Library.Date) + ": Home Assistant, Recog (Rapid7), Nordic Semiconductor, AppleDB, usb.ids, mac-tracker (runZero).", App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information, Flag.Cyprus((int)(48 * DeviceDpi / 96f)), null, false, true);
         }
 
@@ -2930,13 +2987,15 @@ namespace KdgNetScanner
             if (key == "/check" && args.Length == 2) return Setup.Check(args[1]);      // установка проверяет, что новый файл запускается
             if (key == "/uninstall-run") return Setup.Remove(quiet, args.Any(x => x.ToLowerInvariant() == "/keep"));
             // Без окна: KDG_Gold_Scanner.exe /scan файл.csv|файл.html [от до]
-            if (args.Length >= 2 && args[0].ToLowerInvariant() == "/scan") return ScanToFile(args);
+            if (args.Length >= 2 && args[0].ToLowerInvariant() == "/scan") { string old = ""; try { old = Setup.OldNet(); } catch (Exception) { } return old != "" ? 1 : ScanToFile(args); }      // без окна: при старом .NET только код ошибки
             if (args.Length == 1 && args[0].ToLowerInvariant() == "/access") return Access.Guard();      // запускает только задача Windows
             Feedback.Early();
             try { Lang.Use(Settings.Load().Lang); } catch (Exception) { Lang.Use(""); }      // до первого окна и до русских надписей в полях классов
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if (key == "/uninstall") return Setup.Uninstall();
+            if (key == "/uninstall") return Setup.Uninstall();      // удалить можно и при старом .NET (Джон 237)
+            string net = ""; try { net = Setup.OldNet(); } catch (Exception) { }
+            if (net != "") { MessageBox.Show(Lang.T(net), App.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); return 1; }
             // Вторая копия не нужна: она спорила бы с первой за список. Показываем уже открытую, она может быть свёрнута к часам
             bool first = true; EventWaitHandle show = null;
             try { show = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\KDG_NetScanner_window_" + Place.Dir.ToLowerInvariant().GetHashCode().ToString("X8"), out first); } catch (UnauthorizedAccessException) { }
@@ -2963,7 +3022,7 @@ namespace KdgNetScanner
             for (uint i = 0; i <= b - a; i++) ips.Add(a + i);
             var found = new Dictionary<uint, HostResult>();
             var done = new ManualResetEvent(false);
-            Kind.Refresh();
+            Kind.Refresh(); Kind.VmNameOf = VmHere.Name; VmHere.Refresh(null);      // 1.39: и без окна "виртуальная машина, на этом ПК"
             var st = Settings.Load(); People.Off = !st.BaseOn; var local = Net.Adapters(); var home = local.FirstOrDefault();
             var sc = new Scanner(st) { Plan = ScanPlan.ForRange(ips, home, local, null, st) };
             sc.Found += r => { lock (found) found[r.Ip] = r; };
@@ -2973,18 +3032,20 @@ namespace KdgNetScanner
             List<Device> known;
             string note;
             try { known = Store.LoadMain(out note); } catch (Exception) { known = new List<Device>(); }
-            Export.Write(args[1], found.Values.OrderBy(r => r.Ip).Select(r =>
+            var rows = found.Values.OrderBy(r => r.Ip).Select(r =>
             {
                 Device k = known.FirstOrDefault(x => r.Mac != "" ? x.Mac == r.Mac : x.Mac == "" && x.Ip == r.Ip && !string.IsNullOrEmpty(r.HostName) && string.Equals(x.HostName, r.HostName ?? "", StringComparison.OrdinalIgnoreCase));      // за роутером MAC не виден: если устройство теперь зовётся иначе или не назвалось, это может быть уже другое
                 var result = new Device
                 {
-                    Ip = r.Ip, Mac = r.Mac, Ping = r.Ping, Lag = r.Lag, HostName = r.HostName ?? "", Ports = r.Ports ?? new List<int>(), AppleHint = r.AppleHint, TvPorts = r.TvPorts, Says = r.Says, Services = r.Services, Web = r.Web, Ttl = r.Ttl, Odd = r.Odd ?? new List<int>(),
+                    Ip = r.Ip, Mac = r.Mac, Ping = r.Ping, Lag = r.Lag, HostName = r.HostName ?? "", Ports = r.Ports ?? new List<int>(), AppleHint = r.AppleHint, WsdPc = r.WsdPc, TvPorts = r.TvPorts, Says = r.Says, SaysModel = r.SaysModel, SaysFrom = r.SaysFrom, SaysAlso = r.SaysAlso, Services = r.Services, Web = r.Web, Ttl = r.Ttl, Odd = r.Odd ?? new List<int>(),
                     Online = true, LastSeen = DateTime.Now, CustomName = k == null ? "" : k.CustomName, Comment = k == null ? "" : k.Comment, Place = k == null ? "" : k.Place, FirstSeen = k == null ? DateTime.MinValue : k.FirstSeen
                 };
                 if (k != null) Inventory.Copy(result, k);
                 sc.Plan.Mark(result, home);
                 return result;
-            }));
+            }).ToList();
+            Base.Own(rows);      // спор по MAC - по всем результатам прохода до записи CSV/HTML (Джон 198 C31)
+            Export.Write(args[1], rows);
             return 0;
         }
     }

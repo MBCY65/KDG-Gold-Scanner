@@ -177,7 +177,7 @@ namespace KdgNetScanner
             if (!set.Watch || !restart) return;
             // Сравнивать можно только с уже известной сетью, поэтому сначала обычное сканирование
             if (scannedOnce) watchNext = DateTime.Now;
-            else if (scanner == null) { watchNext = DateTime.Now.AddMinutes(1); if (tabs.Current >= TabBlue) tabs.Current = 0; StartScan(); }      // сканирование не началось (нет карты, пустой диапазон) - наблюдение само попробует снова
+            else if (scanner == null) { watchNext = DateTime.Now.AddMinutes(1); if (tabs.Current >= TabBlue) tabs.Current = 0; autoNext = true; StartScan(); autoNext = false; }      // сканирование не началось (нет карты, пустой диапазон) - наблюдение само попробует снова
         }
 
         void DropTray() { if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; } }
@@ -387,7 +387,7 @@ namespace KdgNetScanner
         {
             string[] two = clash.See(ip, mac, DateTime.Now);
             if (two == null) return;
-            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Guess), v = Oui.Find(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
+            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Guess), v = Kind.VendorOf(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
             Alarm(Clash.Say(ip, who(two[0]), who(two[1])));
         }
 

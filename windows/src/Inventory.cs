@@ -31,6 +31,11 @@ namespace KdgNetScanner
         internal static bool Matches(Device d, DeviceMark? filter) { return !filter.HasValue || filter.Value == d.Mark; }
 
         // Если MAC пропал или появился, одного IP мало для переноса учётной записи.
+        /// <summary>1.38.1: всё, что ввёл человек в строке. Строки сливаются при переезде, только если это совпадает целиком.</summary>
+        internal static string[] UserData(Device d)
+        {
+            return (new[] { d.CustomName, d.Comment, d.Place, d.What, d.Brand, d.Model, d.Not, d.Mark.ToString(), d.Important.ToString() }).Concat(Values(d)).ToArray();
+        }
         internal static bool HasRecord(Device d)
         {
             return d.Important || d.Mark != DeviceMark.Unchecked || Values(d).Any(v => v != "");
@@ -95,12 +100,22 @@ namespace KdgNetScanner
         }
         internal static void Apply(IEnumerable<Device> memory, Device d, string[] values)
         {
-            foreach (Device x in Related(memory, new[] { d }))
+            // Другим строкам того же MAC - только поля, которые человек изменил: правка заметки не стирает их инвентарный номер (Джон 1389 C16)
+            string[] before = Values(d).Concat(new[] { d.Place }).Select(v => (v ?? "").Trim()).ToArray();
+            foreach (Device x in Related(memory, new[] { d }).ToList())
             {
-                Set(x, values);
-                x.Place = values[Labels.Length];
+                if (x == d) { Set(x, values); x.Place = values[Labels.Length]; continue; }
+                string[] mine = Values(x);
+                for (int i = 0; i < Labels.Length; i++) if (values[i] != before[i] && Follows(mine[i], before[i])) mine[i] = values[i];
+                Set(x, mine); if (values[Labels.Length] != before[Labels.Length] && Follows(x.Place, before[Labels.Length])) x.Place = values[Labels.Length];
             }
         }
+        /// <summary>Поле другой строки того же MAC меняется вместе с выбранной, только если было таким же, как у выбранной до правки: своё значение другой строки не трогаем (Джон 1390).</summary>
+        internal static bool Follows(string other, string old) { string o = (other ?? "").Trim(); return o == "" || o == (old ?? "").Trim(); }      // пустое поле заполняется, своё значение не трогаем
+        /// <summary>Ответ "что это" у строки d до правки.</summary>
+        internal static string[] Had(Device d) { return new[] { d.What, d.Brand, d.Model }; }
+        /// <summary>Другая строка того же MAC получает ответ строки d, только если своего ответа у неё нет или он совпадал с прежним ответом d (Джон 1389 C17, C18).</summary>
+        internal static bool Takes(Device x, Device d, string[] had) { return x == d || !x.Answered || x.What == had[0] && x.Brand == had[1] && x.Model == had[2]; }
         internal static string Reminder(Device d, DateTime today)
         {
             DateTime day;

@@ -32,7 +32,7 @@ namespace KdgNetScanner
             try
             {
                 using (RegistryKey r = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
-                    if (r != null) { int b; int.TryParse("" + r.GetValue("CurrentBuildNumber"), out b); os = (b >= 22000 ? "Windows 11 " : "Windows 10 ") + r.GetValue("DisplayVersion") + ", сборка " + b + "." + r.GetValue("UBR"); }
+                    if (r != null) { int b; int.TryParse("" + r.GetValue("CurrentBuildNumber"), out b); if (b > 0 && b < 10240) { string cv = "" + r.GetValue("CurrentVersion"); os = "Windows " + (cv == "6.1" ? "7" : cv == "6.2" ? "8" : cv == "6.3" ? "8.1" : cv) + " " + r.GetValue("CSDVersion") + ", сборка " + b; } else os = (b >= 22000 ? "Windows 11 " : "Windows 10 ") + r.GetValue("DisplayVersion") + ", сборка " + b + "." + r.GetValue("UBR"); }
             }
             catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { }
             return App.Title + " " + App.Version + (Setup.Here ? ", установлена" : ", без установки") + "\r\n" + os + (Environment.Is64BitOperatingSystem ? ", 64 бита" : ", 32 бита") + ", язык " + System.Globalization.CultureInfo.InstalledUICulture.Name +

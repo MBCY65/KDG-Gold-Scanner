@@ -54,7 +54,12 @@ namespace KdgNetScanner
         /// <summary>Что мешает поставить программу на этот компьютер; пусто - ничего.</summary>
         public static string Unfit()
         {
-            if (Environment.OSVersion.Version.Major < 10) return "Сканеру нужна Windows 10 или новее.";
+            if (Environment.OSVersion.Version < new Version(6, 1, 7601)) return "Сканеру нужна Windows 7 SP1 или новее.";      // Тим 25.12: установка и на Windows 7 SP1 (6.1.7601)
+            return OldNet();
+        }
+        /// <summary>На Windows 7 .NET 4.7.2 может не стоять; тогда и переносная говорит, чего не хватает, а не падает.</summary>
+        public static string OldNet()
+        {
             using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"))
                 if (k == null || !(k.GetValue("Release") is int) || (int)k.GetValue("Release") < 461808) return "Сканеру нужен .NET Framework 4.7.2 или новее. Он приходит с обычными обновлениями Windows.";
             return "";
@@ -620,7 +625,7 @@ namespace KdgNetScanner
                 {
                     string own = Path.Combine(home, @"AppData\Roaming\KDG\NetScanner");
                     RemoveNetworkData(own, keep);
-                    if (!keep) Sweep(own, "adopt.pending", "adopt.done", "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt", "people.dat", "people.dat.*.tmp", "people.chk", "people.chk.tmp", "people.lock", "near.xml", "near_*.xml", "near_*.tmp", "map_layout.xml", "map_layout.xml.*");
+                    if (!keep) Sweep(own, "adopt.pending", "adopt.done", "settings.xml", "settings.xml.bak", "settings.xml.save", "oui.txt", "oui.txt.bak", "devices.xml", "devices.xml.bak", "devices.xml.save", "devices.xml.bak.save", "devices-повреждён-*.xml", "crash.txt", "people.dat", "people.dat.*.tmp", "people.chk", "people.chk.tmp", "people.lock", "people.max", "people.max.*.tmp", "near.xml", "near_*.xml", "near_*.tmp", "map_layout.xml", "map_layout.xml.*");
                     if (!keep) { string maps = Path.Combine(own, "maps"); Sweep(maps, "plan_*.*"); DropEmpty(maps); }      // картинки планов помещений
                     string scans = Path.Combine(own, "Scans"); if (!keep) Sweep(scans, Shot.Mask); DropEmpty(scans); DropEmpty(own); DropEmpty(Path.GetDirectoryName(own));
                     string logs = Path.Combine(home, @"AppData\Local\Microsoft\CLR_v4.0\UsageLogs");      // журнал .NET о запуске программы
@@ -742,7 +747,7 @@ namespace KdgNetScanner
             t.Controls.Add(Words("Что изменится в Windows", wide, FontStyle.Bold, px(12)), 1, 3);
             t.Controls.Add(Words(Setup.Firewall, wide, FontStyle.Regular, px(6)), 1, 4);
             t.Controls.Add(Words("Как удалить", wide, FontStyle.Bold, px(12)), 1, 5);
-            t.Controls.Add(Words("Как любую программу, в параметрах Windows. Сканер уберёт за собой файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.", wide, FontStyle.Regular, px(6)), 1, 6);
+            t.Controls.Add(Words("Как любую программу, в параметрах Windows (в Windows 7 - в панели управления). Сканер уберёт за собой файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.", wide, FontStyle.Regular, px(6)), 1, 6);
             note.MaximumSize = new Size(wide, 0); note.Margin = new Padding(0, px(10), 0, 0); t.Controls.Add(note, 1, 7);
             yes.Text = was == null ? "Установить" : was < mine ? "Обновить" : "Установить заново";
             run.Visible = was != null;

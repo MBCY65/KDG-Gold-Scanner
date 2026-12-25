@@ -57,7 +57,7 @@ namespace KdgNetScanner
         internal static string Name(Device d)
         {
             string name = LocalUI.Value(d, Local.Field.CustomName, d.CustomName);
-            return name == "" ? d.HostName : name;
+            return name != "" ? name : (KdgNetScanner.Kind.IsVirtual(d.Mac) ? KdgNetScanner.Kind.VmNameOf(d.Mac) : null) ?? d.HostName;      // 1.39: название ВМ этого ПК
         }
 
         // Разделы используют уже собранные сведения. При открытии не опрашиваем сеть.

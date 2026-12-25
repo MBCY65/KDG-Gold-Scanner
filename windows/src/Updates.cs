@@ -24,7 +24,9 @@ namespace KdgNetScanner
 
         public class Info
         {
-            public string Version = "", Page = "", News = ""; public bool Choco, Winget;      // каталог уже раздаёт эту версию: только тогда подсказываем его команду
+            public string Version = "", Page = ""; public bool Choco, Winget;
+            public Dictionary<string, string> NewsBy = new Dictionary<string, string>();      // 1.39 (Джон 152): все языки - при смене языка новость тоже меняется
+            public string News { get { string s; return NewsBy.TryGetValue(Lang.Code, out s) || NewsBy.TryGetValue("en", out s) || NewsBy.TryGetValue("ru", out s) ? s : ""; } }      // каталог уже раздаёт эту версию: только тогда подсказываем его команду
             public List<KeyValuePair<string, int>> Grow = new List<KeyValuePair<string, int>>();
         }
 
@@ -44,7 +46,15 @@ namespace KdgNetScanner
 
         /// <summary>Из базы устройств, уже проверенной по подписи.</summary>
         internal static void Take(XElement root) { XElement a = root.Element("app"); if (a != null) Offer(Parse(a)); }
-        static void Offer(Info i) { if (i == null) return; lock (gate) if (latest == null || V(i.Version) > V(latest.Version)) latest = i; }
+        static void Offer(Info i)
+        {
+            if (i == null) return;
+            lock (gate)
+            {
+                if (latest != null && V(i.Version) == V(latest.Version)) { i.Choco |= latest.Choco; i.Winget |= latest.Winget; }      // 1.39 (Джон 152): то же извещение с появившимся флагом каталога не теряется, флаг не снимается
+                if (latest == null || V(i.Version) >= V(latest.Version)) latest = i;
+            }
+        }
 
         static string Get(XElement e, string n)
         {
@@ -58,11 +68,9 @@ namespace KdgNetScanner
             if (!System.Version.TryParse(ver, out v) || v.Major > 99 || v.Minor > 999 || ver.Length > 16) return null;
             var i = new Info { Version = ver, Page = App.Site };
             Uri u;      // ссылку берём только на свой сайт или GitHub: подпись подпиской, но лишняя осторожность ничего не стоит
-            if (Uri.TryCreate(Get(a, "page"), UriKind.Absolute, out u) && u.Scheme == "https" && (u.Host == "kdggold.com" || u.Host.EndsWith(".kdggold.com", StringComparison.Ordinal) || u.Host == "github.com")) i.Page = u.AbsoluteUri;
+            if (Uri.TryCreate(Get(a, "page"), UriKind.Absolute, out u) && OurPage(u)) i.Page = u.AbsoluteUri;
             i.Choco = Get(a, "choco") == "1"; i.Winget = Get(a, "winget") == "1";
-            var news = a.Elements("news").ToList();
-            XElement n = news.FirstOrDefault(x => Get(x, "lang") == Lang.Code) ?? news.FirstOrDefault(x => Get(x, "lang") == "en") ?? news.FirstOrDefault(x => Get(x, "lang") == "ru");
-            if (n != null) i.News = One(n.Value);
+            foreach (XElement n in a.Elements("news").Take(40)) { string l = Get(n, "lang"); if (l.Length > 0 && l.Length <= 5 && !i.NewsBy.ContainsKey(l)) i.NewsBy[l] = One(n.Value); }
             foreach (string[] k in Kinds)
             {
                 XElement g = a.Elements("grow").FirstOrDefault(x => Get(x, "what") == k[0]); int c;
@@ -70,6 +78,15 @@ namespace KdgNetScanner
             }
             return i;
         }
+
+        /// <summary>1.39 (Джон 152): страница программы - только сам сайт (kdggold.com, www.kdggold.com) или её репозиторий на GitHub, https, обычный порт, без входа.</summary>
+        public static bool OurPage(Uri u)
+        {
+            if (u == null || u.Scheme != "https" || !u.IsDefaultPort || u.UserInfo != "") return false;
+            if (u.Host == "kdggold.com" || u.Host == "www.kdggold.com") return true;
+            return u.Host == "github.com" && (u.AbsolutePath.Equals(Repo, StringComparison.OrdinalIgnoreCase) || u.AbsolutePath.StartsWith(Repo + "/", StringComparison.OrdinalIgnoreCase));
+        }
+        const string Repo = "/MBCY65/KDG-Gold-Scanner";
 
         /// <summary>Строка для человека: версия, коротко что нового, на сколько выросли базы (только то, что выросло).</summary>
         public static string Text(Info i)
@@ -87,8 +104,21 @@ namespace KdgNetScanner
         {
             string me = "";
             try { me = (System.Reflection.Assembly.GetEntryAssembly() ?? typeof(Updates).Assembly).Location.Replace('/', '\\'); } catch (Exception) { }
-            if (me.IndexOf(@"\chocolatey\lib\kdg-gold-scanner\", StringComparison.OrdinalIgnoreCase) >= 0) return i != null && i.Choco ? "choco upgrade kdg-gold-scanner" : "";
-            if (me.IndexOf(@"\WinGet\Packages\KDGGold.KDGGoldScanner", StringComparison.OrdinalIgnoreCase) >= 0) return i != null && i.Winget ? "winget upgrade KDGGold.KDGGoldScanner" : "";
+            string from = Package(me, Environment.GetEnvironmentVariable("ChocolateyInstall"));
+            if (from == "choco") return i != null && i.Choco ? "choco upgrade kdg-gold-scanner" : "";
+            if (from == "winget") return i != null && i.Winget ? "winget upgrade KDGGold.KDGGoldScanner" : "";
+            return "";
+        }
+        /// <summary>1.39 (Джон 152): чей пакет - по целым частям пути, а не по подстроке. choco - папка lib\kdg-gold-scanner прямо в корне Chocolatey
+        /// (ChocolateyInstall или папка chocolatey); winget - папка пакета KDGGold.KDGGoldScanner_... прямо в WinGet\Packages. Иначе пусто.</summary>
+        internal static string Package(string exe, string chocoRoot)
+        {
+            string[] p = (exe ?? "").Replace('/', '\\').Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries); StringComparer c = StringComparer.OrdinalIgnoreCase;
+            string root = (chocoRoot ?? "").Replace('/', '\\').TrimEnd('\\');
+            for (int k = 1; k + 2 < p.Length; k++)
+                if (c.Equals(p[k], "lib") && c.Equals(p[k + 1], "kdg-gold-scanner") && (c.Equals(p[k - 1], "chocolatey") || root != "" && c.Equals(string.Join("\\", p, 0, k), root))) return "choco";
+            for (int k = 1; k + 2 < p.Length; k++)
+                if (c.Equals(p[k - 1], "WinGet") && c.Equals(p[k], "Packages") && p[k + 1].StartsWith("KDGGold.KDGGoldScanner_", StringComparison.OrdinalIgnoreCase)) return "winget";
             return "";
         }
 
@@ -104,9 +134,23 @@ namespace KdgNetScanner
             using (var m = new MemoryStream(body))
             using (XmlReader r = XmlReader.Create(m, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
                 x = XDocument.Load(r);
-            if (x.Root.Name != "app") throw new InvalidDataException(Lang.T("не тот файл"));
-            Offer(Parse(x.Root));
+            Info got = x.Root.Name == "app" ? Parse(x.Root) : null;
+            if (got == null) throw new InvalidDataException(Lang.T("не тот файл"));      // 1.39 (Джон 152): испорченная версия - ошибка, а не "у вас последняя версия"
+            Offer(got);
             return Latest;
+        }
+
+        /// <summary>1.39: ошибка сети своими словами на языке программы (текст .NET без языкового пакета - английский).</summary>
+        public static string Why(WebException ex)
+        {
+            var a = ex == null ? null : ex.Response as HttpWebResponse;
+            if (a != null) return Lang.F("сервер ответил {0}", (int)a.StatusCode);
+#if !LINUX
+            // Windows 7 без обновлений: нет TLS 1.2 (SecureChannelFailure) или свежих корневых сертификатов, либо неверные дата и время (TrustFailure)
+            if (ex != null && ex.Status == WebExceptionStatus.SecureChannelFailure) return Lang.T("нет защищённого соединения (TLS 1.2): установите обновления Windows");
+            if (ex != null && ex.Status == WebExceptionStatus.TrustFailure) return Lang.T("сертификат сервера не прошёл проверку: проверьте дату и время и установите обновления Windows");
+#endif
+            return Lang.T(ex != null && ex.Status == WebExceptionStatus.Timeout ? "сервер не ответил вовремя" : "нет связи с сервером");
         }
 
         static byte[] Fetch(string url)

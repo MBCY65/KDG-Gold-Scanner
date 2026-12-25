@@ -22,7 +22,7 @@ namespace KdgNetScanner
             Func<int, int> z = v => (int)(v * k);
             Font = font; Text = "Поделиться с другими?"; FormBorderStyle = FormBorderStyle.FixedDialog; StartPosition = FormStartPosition.CenterParent; MinimizeBox = MaximizeBox = ShowInTaskbar = false; ClientSize = new Size(z(540), z(464));
             Controls.Add(new Label { Left = z(12), Top = z(12), Width = z(516), Height = z(20), UseMnemonic = false, Text = "Ваш ответ поможет сканеру узнавать такие же устройства у других людей." });
-            Controls.Add(new Label { Name = "when", Left = z(12), Top = z(36), Width = z(516), Height = z(54), UseMnemonic = false, Text = "Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, \"Помогать общей базе устройств\"." });
+            Controls.Add(new Label { Name = "when", Left = z(12), Top = z(36), Width = z(516), Height = z(54), UseMnemonic = false, Text = "Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества получают её обновлённой каждый день: меню Справка, \"Участвовать в общей базе устройств\"." });
             Controls.Add(new Label { Left = z(12), Top = z(94), Width = z(516), Height = z(near ? 34 : 18), UseMnemonic = false, Text = near ? Lang.F("Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}", to) : Lang.F("Уйдёт только то, что в таблице. Получатель: {0}", to) });
             var t = new ListView { Name = "table", Left = z(12), Top = z(near ? 130 : 114), Width = z(516), Height = z(near ? 168 : 184), View = View.Details, FullRowSelect = true, GridLines = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, AccessibleName = "Что будет отправлено" };
             t.Columns.Add("Что", z(220)); t.Columns.Add("Значение", z(270));
@@ -82,11 +82,11 @@ namespace KdgNetScanner
         /// before - хвост исправления: что уже отправлено ("" - ничего); запишется вместо долга, когда "нет" дойдёт или слать его нельзя.</summary>
         void Told(Device d, string[] was, string[] now, string before = null, string tag = null)      // tag - метка, зафиксированная в начале исправления
         {
-            bool no = was != null && !ReferenceEquals(was, now); var send = new List<string>();
+            bool no = was != null && !ReferenceEquals(was, now); var send = new List<string>(); string[] had = Inventory.Had(d);
             foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac))
             {
                 if (no) x.Not = People.Deny(x.Not, was[1], was[2]);
-                if (now != null) { x.What = now[0]; x.Brand = now[1]; x.Model = now[2]; }
+                if (now != null && Inventory.Takes(x, d, had)) { x.What = now[0]; x.Brand = now[1]; x.Model = now[2]; }      // ответ другой строки MAC не заменяем (Джон 1389)
             }
             if (now != null) send.Add(Share.Vote(now, true)); if (no) send.Add(Share.Vote(was, false));      // сначала верная модель: если дойдёт только половина, она не навредит
             d.IsNew = false; SaveList(); Rebuild(); SyncBase();
@@ -107,14 +107,14 @@ namespace KdgNetScanner
 
         /// <summary>Ежедневную базу сервер отдаёт по талону, а талон даёт за ответ.</summary>
         bool Gets { get { return People.HasPass && Helps; } }
-        void Thanks() { if (!Gets) return; lbStatus.Text = Lang.T(lbStatus.Text) + " " + Lang.T("Теперь свежая база приходит каждый день."); Fresh(true); }
+        void Thanks() { if (!Gets) return; lbStatus.Text = Lang.T(lbStatus.Text) + " " + Lang.T("Теперь обновлённая база приходит каждый день."); Fresh(true); }
 
         /// <summary>Единственный путь к согласию: сначала объяснение, по умолчанию "Не сейчас".</summary>
         bool AskVote(bool fetch = true)
         {
             string have = People.Date == DateTime.MinValue ? "" : Lang.F("У вас база от {0}.", Dates.Day(People.Date)) + " ";
-            bool yes = Theme.Say(this, "Помогать сообществу узнавать устройства?\n\nЭтот сканер бесплатный и без рекламы. Мы не просим денег. Просим одного: делиться с другими тем, что вы знаете о своих устройствах.\n\nВы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше людей помогает, тем больше устройств определяется у вас.\n\n" + have + Lang.T("Кто помогает, получает свежую базу каждый день. Остальные получают обычный выпуск, он выходит реже.") + " " + Lang.T("Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.")
-                + "\n\nВаши \"да\" и \"нет\" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.\n" + Lang.T(NearText) + "\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.\nПолучатель: " + VoteTo + "\n\nПередумать можно в любой момент: меню Справка.", App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, null, null, true, true, "Помогать", "Не сейчас") == DialogResult.Yes;
+            bool yes = Theme.Say(this, "Участвовать в общей базе устройств?\n\nЭтот сканер бесплатный и без рекламы.\n\nЭту базу устройств сообщество собирает вместе. Участники получают обновлённую базу каждый день. Чтобы участвовать, анонимно поделитесь информацией о марках и моделях устройств своей сети. Вместе с ней передаются технические признаки, по которым сканер узнаёт такие же устройства. Ваше имя и ваши названия устройств никуда не передаются.\n\nВы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше участников, тем больше устройств определяется у вас.\n\n" + have + Lang.T("Остальные получают обычный выпуск базы, он выходит реже.") + " " + Lang.T("Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете.")
+                + "\n\nВаши \"да\" и \"нет\" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.\n" + Lang.T(NearText) + "\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.\nПолучатель: " + VoteTo + "\n\nПередумать можно в любой момент: меню Справка.", App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, null, null, true, true, "Участвовать", "Не сейчас") == DialogResult.Yes;
             set.Vote = yes ? "yes " + VoteTo : "no"; set.NearTold = true; SaveSettings(); SyncNear(); if (!yes) Near.Forget(); Lamp(); if (fetch) Fresh(true); Settled(); return yes;
         }
 
@@ -131,7 +131,7 @@ namespace KdgNetScanner
             new System.Threading.Thread(() =>
             {
                 string err = Share.Send(url, Share.AllKnown());
-                Ui(() => { settling = false; if (err == "" && Gets) { lbStatus.Text = "Теперь свежая база приходит каждый день."; Fresh(true); } });      // не вышло - молча, повторим через час
+                Ui(() => { settling = false; if (err == "" && Gets) { lbStatus.Text = "Теперь обновлённая база приходит каждый день."; Fresh(true); } });      // не вышло - молча, повторим через час
             }) { IsBackground = true, Name = "settled" }.Start();
         }
     }

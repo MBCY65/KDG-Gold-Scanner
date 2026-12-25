@@ -25,16 +25,20 @@ namespace KdgNetScanner
         readonly Label note = new Label { Name = "note", UseMnemonic = false };
         readonly Button take = new Button { Name = "take", Visible = false, AutoSize = true }, ok = new Button { Name = "ok", Text = "Сохранить" };
         readonly Device d; readonly List<string[]> known = Base.Models();
-        string agreed = null, like = "";
+        string agreed = null, like = ""; string[] auto = { "", "", "" }, shown = { "", "", "" };      // auto - что подставлено автоматически (вид, марка, модель)
+        readonly IEnumerable<Device> all;
         public bool Cleared;
         public string What { get { return what.SelectedItem as string ?? ""; } }      // сам пункт, а не надпись: на другом языке надпись переведена
         public string Brand { get { return brand.Text.Trim(); } }
         public string Model { get { return unknown.Checked ? "" : model.Text.Trim(); } }
         public string Mine { get { return mine.Text.Trim(); } }
+        string mineStart = "";
+        /// <summary>Человек изменил название в окне: сравнение с тем, что окно показало при открытии, а не с исходной строкой (обрезка и пробелы не в счёт, Джон 1387).</summary>
+        public bool MineChanged { get { return Mine != mineStart; } }
 
         public AnswerForm(Device dev, IEnumerable<Device> all, Font font, float k)
         {
-            d = dev; Font = font; Text = "Что это за устройство: " + d.IpText;
+            d = dev; this.all = all; Font = font; Text = "Что это за устройство: " + d.IpText;
             FormBorderStyle = FormBorderStyle.FixedDialog; StartPosition = FormStartPosition.CenterParent; MinimizeBox = MaximizeBox = ShowInTaskbar = false;
             Func<int, int> z = v => (int)(v * k); ClientSize = new Size(z(530), z(322));
             int y = z(14);
@@ -50,19 +54,8 @@ namespace KdgNetScanner
             ok.SetBounds(z(320), z(284), z(100), z(27)); Controls.AddRange(new Control[] { drop, ok, cancel }); AcceptButton = ok; CancelButton = cancel;
 
             what.Items.AddRange(Base.Kinds); brand.Items.AddRange(Base.BrandList(all).ToArray());
-            int sure; Known b = Base.Find(d, out sure); Match m = Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
-            string maker = Base.BrandOf(m.Success ? m.Groups[2].Value : ""); if (maker == "") maker = Base.BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple";
-            what.SelectedItem = d.Answered ? d.What : b != null && sure > 0 ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Base.KindOf(Kind.Guess(d));
-            brand.Text = d.Answered ? d.Brand : b != null && sure > 0 ? b.Brand : maker;
-            model.Text = d.Answered ? d.Model : b != null && sure > 0 ? b.Model : m.Success && d.SaysModel == m.Groups[1].Value && Base.BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : "";      // имя устройства - не модель
-            // Марку и модель, которые показаны в таблице из открытых баз, тоже подставляем: "Да" значит согласие именно с тем, что видно
-            Hit h = d.Answered || b != null && sure > 0 ? null : Library.Find(d);
-            if (h != null && !h.Weak && h.Brand != "" && Library.Better(d, Kind.Guess(d)) == h.Text && (brand.Text == "" || Base.BrandOf(h.Brand) == Base.BrandOf(brand.Text)))
-            {
-                string hk = Base.KindOf(h.Kind); if (hk != "" && what.SelectedIndex < 0) what.SelectedItem = hk;
-                brand.Text = h.Brand; if (model.Text == "" && !h.Caught) model.Text = h.Model;
-            }
-            unknown.Checked = d.Answered && d.Model == ""; mine.Text = d.CustomName;
+            Fill(Base.Prefill(d, all));
+            unknown.Checked = d.Answered && d.Model == ""; mine.Text = d.CustomName; mineStart = Mine;
 
             EventHandler look = delegate { Look(); };
             model.TextChanged += look; brand.TextChanged += look; unknown.CheckedChanged += look;
@@ -73,6 +66,9 @@ namespace KdgNetScanner
             Shown += delegate { if (what.SelectedIndex < 0) what.Focus(); else if (brand.Text == "") brand.Focus(); else model.Focus(); };
         }
 
+        void Set(int i, string v) { if (i == 0) { what.SelectedItem = v; if (what.SelectedItem as string != v) what.SelectedIndex = -1; } else if (i == 1) brand.Text = v; else model.Text = v; }
+        void Fill(string[] f) { what.SelectedItem = f[0]; if (what.SelectedItem as string != f[0]) what.SelectedIndex = -1; brand.Text = f[1]; model.Text = f[2]; auto = Now; shown = (string[])f.Clone(); }
+        string[] Now { get { return new[] { what.SelectedItem as string ?? "", brand.Text.Trim(), model.Text.Trim() }; } }
         void Say(string s, bool bad) { note.Text = s; note.ForeColor = bad ? Theme.Bad : Theme.Text; }
 
         void Look()
@@ -85,6 +81,15 @@ namespace KdgNetScanner
 
         void Done()
         {
+            // 1.39 (Джон 192-194): окно открыто раньше, чем пришёл спор, другая модель или переезд на другой адрес. Живая строка - по MAC в текущем списке.
+            // Каждое поле отдельно: если человек его не трогал, а подстановка теперь другая - заменяем и просим нажать ещё раз
+            if (!d.Answered)
+            {
+                Device live = d.Mac == "" || all.Contains(d) ? d : all.Where(x => x.Mac == d.Mac).OrderByDescending(x => x.LastSeen).FirstOrDefault() ?? d;
+                string[] f = Base.Prefill(live, all), now = Now; bool changed = false;
+                for (int i = 0; i < 3; i++) if (now[i] == auto[i] && f[i] != shown[i]) { Set(i, f[i]); auto[i] = Now[i]; shown[i] = f[i]; changed = true; }      /* только подставленные поля: введённое вручную остаётся ручным (Джон 195 C9) */
+                if (changed) { Say("Сведения об устройстве изменились, поля обновлены. Проверьте и нажмите \"Сохранить\" ещё раз.", true); return; }
+            }
             if (what.SelectedIndex < 0) { Say("Выберите из списка, что это.", true); what.Focus(); return; }
             string s = unknown.Checked ? "" : Base.Check(model.Text, Brand, d);
             if (s.StartsWith("!")) { Say(s.Substring(1), true); model.Focus(); return; }

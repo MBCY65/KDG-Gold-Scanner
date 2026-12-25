@@ -251,7 +251,7 @@ namespace KdgNetScanner
         {
             Guess = Kind.Guess(d);
             string v = d.Vendor;
-            if (Guess == "этот компьютер" || Guess == "роутер")
+            if (Guess == "этот компьютер" || Guess == "роутер" && Kind.IsGateway(d))      // роутер не на адресе шлюза (Synology по модели) - по своим признакам (Джон 227 Р4)
             {
                 Level = "точно";
                 Clues.Add(new Clue { From = "Место в сети", Text = Guess == "роутер" ? "через него этот компьютер выходит в интернет" : "адрес этого компьютера", Means = Guess });
@@ -261,6 +261,9 @@ namespace KdgNetScanner
             Add("Имя в сети", d.HostName, new Device { HostName = d.HostName });
             Add("Само называет себя", d.SwitchDescription, new Device { SwitchDescription = d.SwitchDescription });
             Add("Само называет себя", d.Says, new Device { Says = d.Says });
+            if (d.SaysModel != "") Add("Откуда модель", Evidence.Origin(d.SaysFrom), null);      // 1.39 A3
+            if (d.SaysAlso != "" || d.MacDispute != "") Add("Устройство называет разные модели", d.SaysAlso != "" ? d.SaysAlso : d.MacDispute, null);
+            if (d.SaysTable != "") Add("По таблице сообщества", d.SaysTable, null);      // 1.39 A4: только показ
             if (Kind.IsRandom(d.Mac)) Clues.Add(new Clue { From = "MAC-адрес", Text = "случайный: так прячутся от слежки телефоны, планшеты, иногда ноутбуки", Means = "похоже на смартфон/планшет" });
             else Add("Производитель по MAC", v, new Device { Mac = d.Mac });
             var mine = new HashSet<int>(d.Services.Where(SamePort.ContainsKey).Select(x => SamePort[x]));

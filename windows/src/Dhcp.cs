@@ -126,8 +126,8 @@ namespace KdgNetScanner
             {
                 try
                 {
-                    HashSet<int> pub = Wall.Publics() ?? new HashSet<int>();
-                    foreach (Adapter a in Net.Adapters().Where(x => !x.Vpn && x.HasGateway && x.Mask < 0xFFFFFFFE)) { if (stop) return; List<string> l = pub.Contains(a.Index) ? null : Ask(a); if (!stop) found(a.Ip, l); }
+                    // карту с неизвестным профилем не спрашиваем; профиль читается перед каждой картой: опрос прежней идёт до 4 с (Джон 238-240)
+                    foreach (Adapter a in Net.Adapters().Where(x => !x.Vpn && x.HasGateway && x.Mask < 0xFFFFFFFE)) { if (stop) return; List<string> l = Wall.MayAsk()(a.Index) ? Ask(a) : null; if (!stop) found(a.Ip, l); }
                 }
                 finally { Interlocked.Exchange(ref asking, 0); Again(); }
             }) { IsBackground = true, Name = "dhcp servers" }.Start();
@@ -208,24 +208,58 @@ namespace KdgNetScanner
     {
         public const string NoSetup = "сканер запущен без установки", Public = "Windows считает эту сеть общественной", Silent = "никто не ответил";
 
-        /// <summary>Подключения, которые Windows считает общественными: наши правила в них не действуют. null - узнать не удалось.</summary>
-        public static HashSet<int> Publics()
+        /// <summary>Подключения, которые Windows считает общественными, и те, про которые не узнали: наши правила там могут не действовать. null - не узнали ни про одно.</summary>
+        public static HashSet<int> Publics(List<Adapter> ads)
         {
+            bool off; Dictionary<int, bool> d = Profiles(out off);
+            if (off) return new HashSet<int>();      // брандмауэр Windows выключен, охранять некому
+            if (d == null || d.Count == 0) return null;
+            var l = new HashSet<int>(d.Where(x => x.Value).Select(x => x.Key));
+            foreach (Adapter a in ads) if (!d.ContainsKey(a.Index)) l.Add(a.Index);      // профиль неизвестен - как общественная (Джон 238)
+            return l;
+        }
+        /// <summary>Можно ли спрашивать раздатчик через эту карту: только если Windows прямо назвала её сеть частной (или брандмауэр выключен). Решается по номеру карты в момент опроса (Джон 239).</summary>
+        public static Func<int, bool> MayAsk()
+        {
+            bool off; Dictionary<int, bool> d = Profiles(out off);
+            if (off) return i => true;
+            if (d == null) return i => false;
+            return i => { bool pub; return d.TryGetValue(i, out pub) && !pub; };
+        }
+        /// <summary>Номер карты -> общественная ли сеть, только про те, что Windows назвала. off - брандмауэр для общественных сетей выключен. null - узнать не удалось.</summary>
+        static Dictionary<int, bool> Profiles(out bool off)
+        {
+            off = false;
             try
             {
-                var l = new HashSet<int>();
                 dynamic fw = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2"));
-                if (!(bool)fw.FirewallEnabled(4)) return l;      // брандмауэр Windows выключен, охранять некому
-                using (var s = new System.Management.ManagementObjectSearcher(@"root\StandardCimv2", "SELECT InterfaceIndex, NetworkCategory FROM MSFT_NetConnectionProfile"))
-                    foreach (System.Management.ManagementBaseObject o in s.Get()) if (Convert.ToInt32(o["NetworkCategory"]) == 0) l.Add(Convert.ToInt32(o["InterfaceIndex"]));
-                return l;
+                if (!(bool)fw.FirewallEnabled(4)) { off = true; return null; }
+                var d = new Dictionary<int, bool>();
+                try
+                {
+                    using (var s = new System.Management.ManagementObjectSearcher(@"root\StandardCimv2", "SELECT InterfaceIndex, NetworkCategory FROM MSFT_NetConnectionProfile"))
+                        foreach (System.Management.ManagementBaseObject o in s.Get())
+                        {
+                            int i = Convert.ToInt32(o["InterfaceIndex"]); bool pub = Convert.ToInt32(o["NetworkCategory"]) == 0;
+                            bool was; d[i] = d.TryGetValue(i, out was) ? was || pub : pub;
+                        }
+                }
+                catch (System.Management.ManagementException)      // Windows 7: MSFT_NetConnectionProfile появился только в Windows 8 (Джон 237); список сетей Windows есть с Vista
+                {
+                    foreach (Adapter a in Net.Adapters())
+                    {
+                        if (a.Index == 0) continue;
+                        bool? p = LocalProfile.IsPublic(a.Id); if (p != null) d[a.Index] = p.Value;
+                    }
+                }
+                return d;
             }
             catch (Exception) { return null; }
         }
         /// <summary>Почему в этой сети слушать не стоит; пусто - можно.</summary>
         public static string Shut()
         {
-            HashSet<int> pub = Publics(); List<Adapter> ad = Net.Adapters().Where(a => a.HasGateway).ToList();
+            List<Adapter> ad = Net.Adapters().Where(a => a.HasGateway).ToList(); HashSet<int> pub = Publics(ad);      // один список карт на оба шага (Джон 240)
             if (pub == null) return "не удалось узнать у Windows, частная ли это сеть";
             return ad.Count > 0 && ad.All(a => pub.Contains(a.Index)) ? Public : "";
         }

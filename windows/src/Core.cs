@@ -26,7 +26,7 @@ namespace KdgNetScanner
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
         public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
-        public const string Version = "1.38.0";
+        public const string Version = "1.39.1";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -87,7 +87,21 @@ namespace KdgNetScanner
         public string What = "", Brand = "", Model = "";   // ответ человека "Да, это оно"
         public bool Answered { get { return What != ""; } }
         /// <summary>Модель, как её объявило само устройство в этом запуске. Имя устройства (в нём бывает имя хозяина) сюда не попадает. Не сохраняется</summary>
-        public string SaysModel = "";
+        string saysModel = "", says = "";
+        /// <summary>Модель для всех выводов. 1.39 A3: при споре MAC пусто; при разных точных моделях строк одного MAC - самая свежая (Base.Settle).
+        /// Своё наблюдение строки - OwnModel/OwnSays: на нём ранг, свежесть, слияние, сохранение.</summary>
+        public string SaysModel { get { return MacDispute != "" ? "" : MacView != null ? MacView[1] : saysModel; } set { saysModel = value ?? ""; } }
+        internal string OwnModel { get { return saysModel; } }
+        internal string OwnSays { get { return says; } }
+        internal string OwnFrom { get { return saysFrom; } }
+        /// <summary>1.39 A3: вычисляется в Base.Settle, не сохраняется. MacDispute - варианты спора с другой строки того же MAC; MacView - says и модель самой свежей строки MAC.</summary>
+        internal string MacDispute = ""; internal string[] MacView;
+        public string SaysAlso = "";      // 1.39 A3: устройство называет разные модели (все через " / ", "..." - есть ещё). Не пусто - Says, SaysModel и SaysFrom пусты: спорное не подставляем и не отправляем
+        public List<string[]> TableFrom = new List<string[]>();      // 1.39 (Джон 232 Р1): {id, модель} строк таблицы последнего опроса - только для кода способа в отправке, не сохраняется
+        public string SaysTable = "";      // 1.39 A4: что устройство сказало по строкам таблицы сообщества ("... [id]; ..."), только показ
+        string saysFrom = "";
+        /// <summary>1.39: id способа, давшего SaysModel; едет вместе с моделью, "" - неизвестно (старые записи). Для показа - вместе с SaysModel (MacView, Джон 201 C45).</summary>
+        public string SaysFrom { get { return MacDispute != "" ? "" : MacView != null ? MacView[2] : saysFrom; } set { saysFrom = value ?? ""; } }
         internal string SwitchDescription = "";
         /// <summary>Ответ что-то называет. "Другое" без марки и модели - нет: остаётся догадка</summary>
         public bool Told { get { return Answered && Base.Text(What, Brand, Model) != ""; } }
@@ -109,6 +123,46 @@ namespace KdgNetScanner
         internal bool Important;
         internal string LastNetwork = "";
         public DateTime LastSeen = DateTime.MinValue, FirstSeen = DateTime.MinValue;
+        public DateTime SaysAt = DateTime.MinValue;
+        /// <summary>1.39 A3: единственное место, где меняются Says, SaysModel, SaysFrom, SaysAlso и SaysAt (Джон 191). Спор очищает три основных поля;
+        /// у устройства с ответом изменение спора делает снимок своей базы устаревшим (Base.Stale).</summary>
+        internal void SetSays(string says, string model, string from, string also, DateTime at)
+        {
+            also = also ?? ""; if (also != "") says = model = from = "";
+            Says = says ?? ""; SaysModel = model ?? ""; SaysFrom = from ?? ""; SaysAlso = also; SaysAt = at;
+        }
+        internal void TakeSays(Device n) { SetSays(n.says, n.saysModel, n.saysFrom, n.SaysAlso, n.SaysAt); }
+        /// <summary>Ранг сведений о модели: 3 - спор, 2 - точная модель, 1 - общая ("MediaRenderer"), 0 - ничего.</summary>
+        internal int SaysRank { get { return SaysAlso != "" ? 3 : saysModel != "" ? (Evidence.Exact(saysModel) ? 2 : 1) : 0; } }
+        /// <summary>Дата ответа о модели в UTC; у записи без модели и спора дата не считается (старый XML после сброса).</summary>
+        internal DateTime SaysUtc { get { return SaysRank == 0 || SaysAt == DateTime.MinValue ? DateTime.MinValue : SaysAt.Kind == DateTimeKind.Utc ? SaysAt : SaysAt.ToUniversalTime(); } }
+        /// <summary>1.39 A3, единое правило для всех путей (Apply, Renew, Join, Follow): сведения n лучше этих?
+        /// Общая модель спор не снимает никогда. Обе даты есть и разные - свежее по UTC. Иначе - выше ранг (спор > точная > общая > пусто);
+        /// запись без даты старше любой с датой; при равном ранге без дат решает tie (кто позже опрашивал), с равными датами - остаётся своё.</summary>
+        /// A4 (координатор 23.12, Джон 211): если свежий опрос этой строки дал точную модель по таблице, её сведения целиком остаются, чужие не берутся.
+        /// Признак только в памяти, в файл не пишется и при переезде не переносится.</summary>
+        internal bool TakesSays(Device n, bool tie = false)
+        {
+            if (!OlderSays(n, tie)) return false;
+            if (!TableExact) return true;
+            if (ProbeOwn || ProbeCodes.Count == 0) return false;      // свой опрос дал модель или спор - он и остаётся (запомнено при Apply, а не текущая строка - Джон 212)
+            // свой опрос назвал точные коды только по таблице: чужие сведения берутся, лишь когда называют ровно те же коды (не семейство, не один из спорящих)
+            Func<string, string> bare = x => { var m = System.Text.RegularExpressions.Regex.Match(x.Trim(), @"^(.*\S)\s*\(([^()]*)\)$"); return m.Success && m.Groups[2].Value.Trim() != "" && string.Equals(Base.BrandOf(m.Groups[2].Value), m.Groups[2].Value.Trim(), StringComparison.OrdinalIgnoreCase) ? m.Groups[1].Value : x.Trim(); };      // только вся скобка - марка (Джон 212: "Sony V2" - код)
+            var theirs = new[] { n.OwnModel }.Concat(n.SaysAlso.Split(new[] { " / " }, StringSplitOptions.None).Select(bare)).Where(x => x != "").ToList();
+            return theirs.Count > 0 && theirs.All(m => ProbeCodes.Any(c => Evidence.Same(c, m))) && ProbeCodes.All(c => theirs.Any(m => Evidence.Same(c, m)));
+        }
+        public bool TableExact, ProbeOwn;      // только в памяти (Store.Xml их не пишет); ProbeOwn - свой опрос дал модель или спор
+        public List<string> ProbeCodes = new List<string>();      // A4: все точные коды своего опроса (и за пределом показа), только в памяти
+        internal bool OlderSays(Device n, bool tie = false)
+        {
+            int a = SaysRank, b = n.SaysRank; if (b == 0) return false;
+            if (a == 3 && b == 1) return false; if (a == 1 && b == 3) return true;      // общая модель и спор: спор всегда важнее, в обе стороны
+            DateTime x = SaysUtc, y = n.SaysUtc;
+            if (x != y && (x == DateTime.MinValue || y == DateTime.MinValue)) return y != DateTime.MinValue;      // запись без даты старше любой с датой
+            if (x != y) return y > x;
+            if (a != b) return b > a;
+            return x == DateTime.MinValue && y == DateTime.MinValue && tie && !(n.SaysAlso == SaysAlso && n.saysModel == saysModel && n.says == says);
+        }
         public DateTime Probed = DateTime.MinValue;      // когда узнавали порты и имя: тихий обход видит только, что устройство в сети
         public string Shared = "";      // что уже отправлено в общую базу
         public string Not = "";         // модели из общей базы, про которые человек сказал "нет": МАРКА|МОДЕЛЬ через запятую
@@ -121,18 +175,20 @@ namespace KdgNetScanner
         public List<int> TvPorts = new List<int>();   // открытые служебные порты телевизоров, в столбце портов не показываются
         internal HashSet<string> ScanServices;
         public HashSet<string> Services = new HashSet<string>();   // что устройство умеет (Bonjour): _airplay, _googlecast...
-        public string Says = "";        // марка и модель, которые устройство само сообщает в сети (UPnP)
+        /// <summary>Марка и модель, которые устройство само сообщает в сети (UPnP); для выводов - как SaysModel.</summary>
+        public string Says { get { return MacDispute != "" ? "" : MacView != null ? MacView[0] : says; } set { says = value ?? ""; } }
         public string Web = "";         // заголовок страницы, веб-сервер, сертификат, SSH
         public List<int> Odd = new List<int>();      // особые порты (Tuya, MikroTik, камеры...), проверяются у неопознанных и при расследовании
         public string Dhcp = "";        // как представилось, когда просило адрес: имя, система, список настроек
         public int Ttl;                 // 64 - Linux, Android, Apple; 128 - Windows; 255 - простая техника; 0 - не знаем
         public DateTime BlueAt;      // когда его так было слышно
         public string BlueName = "", BlueGuess = "";  // похоже, то же устройство слышно по Bluetooth
+        public bool WsdPc;              // 1.39: WS-Discovery назвал тип pub:Computer (на время скана)
         public bool AppleHint;          // случайный MAC и открыт порт 49152: так бывает у iPhone и iPad
         public bool Expanded;
 
         public string IpText { get { return Net.ToText(Ip); } }
-        public string Vendor { get { return Oui.Find(Mac); } }
+        public string Vendor { get { return Kind.VendorOf(Mac); } }      // 1.39: у виртуальной - программа, а не владелец блока MAC
         public string Guess { get { return Kind.Full(this); } }
         int levelEra = -1; string levelText = "";
         /// <summary>Насколько уверен вывод "что это" (как в окне "Расследовать"); считается один раз на перестройку таблицы</summary>
@@ -446,6 +502,30 @@ namespace KdgNetScanner
     }
 
     /// <summary>Подсказка человеку, что это может быть. Догадка по MAC, портам, производителю и имени, а не установленный факт.</summary>
+    /// <summary>1.39 этап C: устройства, которые не назвали себя (план, раздел 3). Одно определение для Windows, Linux и тестов.</summary>
+    public static class Quiet
+    {
+        /// <summary>Угадывание ничего не назвало: пусто, "похоже на ..." или "есть веб-страница ...".</summary>
+        public static bool Unnamed(string g) { return g == "" || g.StartsWith("похоже") || g.StartsWith("есть "); }
+        /// <summary>В сети, человек не отвечал, точной модели нет (и прежней тоже), вывод - только догадка.</summary>
+        public static bool Is(Device d) { return d.Online && !d.Remote && !d.Answered && d.SaysModel == "" && (Unnamed(Kind.What(d)) || Phone(d)); }      // за роутером подробный повтор невозможен (Джон 226 Р6)      // телефон без модели тоже: спящий iPhone - пример Тима 22.12
+        public static List<Device> Of(IEnumerable<Device> all) { return all.Where(Is).OrderBy(d => d.Ip).ToList(); }
+        /// <summary>Подпись набора: то же окно для тех же устройств второй раз не показываем.</summary>
+        public static string Sign(IEnumerable<Device> l) { return string.Join(",", l.Select(d => d.Mac != "" ? d.Mac : d.IpText).OrderBy(x => x, StringComparer.Ordinal)); }
+        /// <summary>Мобильное - по выводу (смартфон, iPhone, iPad, "телефон или планшет"); случайный MAC и признак Apple - только если вывода нет (Джон 226 Р4).</summary>
+        internal static bool Phone(Device d) { string g = Kind.What(d); return g.StartsWith("смартфон") || g.Contains("телефон или планшет") || g.StartsWith("iPhone") || g.StartsWith("iPad") || Unnamed(g) && (Kind.IsRandom(d.Mac) || d.AppleHint); }
+        /// <summary>Текст окна после скана: что сделать по виду устройства. Строка про телефон одобрена Тимом 22.12; остальные - черновик до его "да".</summary>
+        public static string Text(List<Device> l)
+        {
+            var t = new List<string> { Lang.F("{0} {0|устройство не назвало|устройства не назвали|устройств не назвали} себя: возможно, в режиме сна.", l.Count), "" };
+            if (l.Any(Phone)) t.Add(Lang.T("Телефон, планшет: разблокируйте и не давайте экрану погаснуть, пока идёт проверка."));
+            int rest = l.Count(d => !Phone(d)); if (rest > 0) t.Add(rest < l.Count ? Lang.T("Остальные устройства: включите и выведите из сна или режима ожидания.") : rest == 1 ? Lang.T("Включите это устройство и выведите его из сна или режима ожидания.") : Lang.T("Включите эти устройства и выведите их из сна или режима ожидания."));      // Тим 24.12
+            t.Add(""); t.Add(Lang.T("Затем нажмите \"Проверить ещё раз\": программа ещё раз подробно опросит эти устройства."));
+            return string.Join("\n", t);
+        }
+        public static string Still(int n) { return n == 1 ? Lang.T("Это устройство не сообщает о себе. Подскажите, что это.") : Lang.F("{0} {0|устройство не сообщает|устройства не сообщают|устройств не сообщают} о себе. Подскажите, что это: щёлкните строку правой кнопкой.", n); }
+    }
+
     public static class Kind
     {
         static List<Adapter> local = new List<Adapter>();
@@ -453,6 +533,17 @@ namespace KdgNetScanner
 
         static readonly string[] Virtual = { "02-11-32", "00-15-5D", "52-54-00", "00-0C-29", "00-50-56", "00-05-69", "08-00-27", "02-42-", "00-16-3E", "BC-24-11" };
         public static bool IsVirtual(string mac) { return Virtual.Any(v => mac.StartsWith(v)); }
+        /// <summary>1.39: в какой программе работает виртуальная машина - по началу MAC (если его не меняли вручную).</summary>
+        public static string VmSystem(string mac)
+        {
+            string[][] t = { new[] { "08-00-27", "VirtualBox" }, new[] { "00-15-5D", "Hyper-V" }, new[] { "00-0C-29", "VMware" }, new[] { "00-50-56", "VMware" }, new[] { "00-05-69", "VMware" },
+                new[] { "52-54-00", "QEMU/KVM" }, new[] { "BC-24-11", "Proxmox" }, new[] { "00-16-3E", "Xen" }, new[] { "02-42-", "Docker" }, new[] { "02-11-32", "Synology VMM" } };
+            string[] f = t.FirstOrDefault(x => (mac ?? "").StartsWith(x[0], StringComparison.OrdinalIgnoreCase)); return f == null ? "" : f[1];
+        }
+        /// <summary>1.39: название машины у программы виртуализации этого ПК (Windows: VmHere), null - не наша или не узнали.</summary>
+        public static Func<string, string> VmNameOf = m => null;
+        /// <summary>Производитель для показа: у виртуальной машины - программа, а не владелец блока MAC.</summary>
+        public static string VendorOf(string mac) { string vm = IsVirtual(mac ?? "") ? VmSystem(mac) : ""; return vm != "" ? vm : Oui.Find(mac); }
         /// <summary>MAC придуман самим устройством: так прячутся от слежки телефоны, планшеты, иногда ноутбуки.</summary>
         public static bool IsRandom(string mac)
         {
@@ -649,6 +740,7 @@ namespace KdgNetScanner
         {
             string g = Guess(d), l = g == "точка Wi-Fi" ? "" : Link(d);
             string known = FromBase(d, g); if (known != "") g = known;
+            if (l == "" && IsVirtual(d.Mac) && VmNameOf(d.Mac) != null) l = "на этом ПК";      // 1.39: ВМ, которую знает программа виртуализации этого ПК (не способ подключения, поэтому не в Link)
             return g == "" || l == "" ? g + l : g + ", " + l;
         }
 
@@ -772,10 +864,11 @@ namespace KdgNetScanner
             return (name != "" && ApplianceName(name) == guess) || (d.HostName != "" && ApplianceName(d.HostName) == guess);
         }
 
+        public static bool IsGateway(Device d) { return local.Any(a => a.HasGateway && a.Gateway == d.Ip); }
         public static string Guess(Device d)
         {
             if (local.Any(a => a.Ip == d.Ip)) return "этот компьютер";
-            if (local.Any(a => a.HasGateway && a.Gateway == d.Ip)) return "роутер";
+            if (IsGateway(d)) return "роутер";
             string declared = Declared(d);
             if (declared != "") return declared;
             string n = d.HostName, v = d.Vendor, say = n + " " + d.Says; List<int> p = d.Ports;
@@ -793,13 +886,18 @@ namespace KdgNetScanner
             string tv = Tv(d, v, n);
             if (tv == "телевизор") return tv;
             if (IsVirtual(d.Mac)) return "виртуальная машина";
-            if (Has(v, "synology", "qnap", "terramaster", "asustor") || p.Contains(5000) && p.Contains(5001) && p.Contains(445)) return "NAS-хранилище";
+            if (SynoRouter(d)) return "роутер";      // роутер Synology (RT/MR/WRX, страница "Synology Router") - раньше марки NAS (Джон 225 Р1)
+            if (Has(v, "synology", "qnap", "terramaster", "asustor") && (p.Contains(445) || p.Contains(139) || p.Contains(5000) || p.Contains(5001)) || p.Contains(5000) && p.Contains(5001) && p.Contains(445)) return "NAS-хранилище";
+            bool nasMaker = Has(v, "synology", "qnap", "terramaster", "asustor");      // одна марка карты без портов NAS: у Synology бывают и роутеры (Джон 226 Р3) - вывод осторожный, ниже
+            if (d.SaysModel != "" && (d.SaysFrom == "upnp-nas" || d.SaysFrom.StartsWith("upnp") && Upnp.NasModel.IsMatch(d.SaysModel) && !Upnp.IdLike(d.SaysModel)
+                && System.Text.RegularExpressions.Regex.Split(d.Says, @"[\s()]+").Any(w => Upnp.NasBrand(w) != ""))) return "NAS-хранилище";      // принятая модель NAS (марка и код из UPnP) - раньше правил 445 и WSD (Джон 223 Р2, 224 Р2)
             if (p.Contains(9100) || p.Contains(515)) return "принтер";
             if (Has(n, "kvm-") || d.Mac.StartsWith("48-DA-35-6")) return "KVM-консоль";
             if (HasWhole(n, "volumio") || HasWhole(n, "moode") || HasWhole(n, "minidsp-shd")) return Music(d, say, v);      // у них бывает открыт и порт папок
             string web = ByWeb(d.Web);
             if (web == "NAS-хранилище" || web == "KVM-консоль" || web == "принтер") return web;
-            if (p.Contains(3389) || p.Contains(445)) return "компьютер";
+            if (nasMaker) return "похоже на NAS-хранилище";      // только марка карты: можно переспросить (этап C), окно ответа не подставляет NAS как факт
+            if (p.Contains(3389) || p.Contains(445) || d.WsdPc) return "компьютер";      // WSD pub:Computer - после правил NAS, принтера и ТВ (координатор 23.12)
             string mus = Music(d, say, v);
             if (mus != "") return mus;
             if (Has(v, "ruckus", "ubiquiti", "aruba", "cambium")) return "точка Wi-Fi";
@@ -926,6 +1024,8 @@ namespace KdgNetScanner
             new[] { "интернет-радио", "iradio" },
             new[] { "компьютер с Windows", "openssh_for_windows", "microsoft-iis", "microsoft-httpapi" }
         };
+        internal static readonly System.Text.RegularExpressions.Regex SynoRouterModel = new System.Text.RegularExpressions.Regex(@"^(RT\d{4}(ac|ax)|MR\d{4}ac|WRX\d{3})$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static bool SynoRouter(Device d) { return SynoRouterModel.IsMatch(d.SaysModel ?? "") || HasWhole(d.Web ?? "", "synology router") || HasWhole(d.Web ?? "", "synology srm"); }
         static string ByWeb(string web) { foreach (string[] b in WebNames) if (b.Skip(1).Any(x => HasWhole(web, x))) return b[0]; return ""; }
 
         // Имя в Bluetooth точнее класса: телевизор объявляет себя там колонкой
@@ -951,7 +1051,7 @@ namespace KdgNetScanner
             const string find = "\nКак проверить: вспомните, какую технику подключали к Wi-Fi, выключите её и просканируйте ещё раз. Строка станет \"не в сети\" - значит, это она. Затем F2, чтобы вписать имя.\nЕсли ничего подходящего нет, смените пароль Wi-Fi.";
             if (g == "") return d.CustomName != "" || d.Lag.Length == 0 && d.Ports.Count == 0 ? "" : "Что это, определить не удалось.\nЧаще всего так выглядят: умная розетка или лампа, бытовая техника, камера, телефон, ноутбук с закрытым файрволом." + find;
             if (g.StartsWith("есть ")) return "Что это, неясно: у устройства есть веб-страница, её можно открыть двойным щелчком.\nЧаще всего это роутер или точка Wi-Fi, камера, принтер, аудиоплеер или радио, умная техника.";
-            if (g == "роутер") return "Через этот роутер компьютер выходит в интернет.\n" + (IsProvider(d) ? "Вероятно, его выдал провайдер: такие обычно выдают с договором. " : "Роутер бывает свой и от провайдера, по сети это не видно. ")
+            if (g == "роутер" && IsGateway(d)) return "Через этот роутер компьютер выходит в интернет.\n" + (IsProvider(d) ? "Вероятно, его выдал провайдер: такие обычно выдают с договором. " : "Роутер бывает свой и от провайдера, по сети это не видно. ")
                 + "Чтобы пометить точно: правый щелчок, \"Да, это оно...\", и выбрать \"Роутер\" (свой) или \"Роутер провайдера\".";
             string s = (g.StartsWith("похоже") ? "По косвенным признакам " : "Вероятно, это ") + g + ".";
             if (g == "техника Samsung" || g == "техника LG") s += "\nУ этой марки это может быть телевизор, телефон, холодильник, стиральная машина, саундбар или кондиционер.";
@@ -1755,6 +1855,10 @@ namespace KdgNetScanner
         // а не устройство с устройством: у одной карты бывает два адреса, и удалить могли только один
         static void Join(List<Device> memory, List<Device> file)
         {
+            JoinRows(memory, file);
+        }
+        static void JoinRows(List<Device> memory, List<Device> file)
+        {
             string[] none = Said(new Device()); var used = new HashSet<Device>(); var at = new Dictionary<string, Device>(); foreach (Device y in file) at[Spot(y)] = y;
             ILookup<string, Device> byMac = file.Where(y => y.Mac != "").ToLookup(y => y.Mac); ILookup<uint, Device> byIp = file.ToLookup(y => y.Ip);
             var ours = new HashSet<string>(memory.Select(Spot)); var keys = new HashSet<string>(memory.Select(Key)); var gone = new HashSet<Device>();
@@ -1787,7 +1891,7 @@ namespace KdgNetScanner
                 if (my[5] == old[5]) x.Not = kin.Not; else x.Not = string.Join(",", x.Not.Split(',').Concat(kin.Not.Split(',')).Where(z => z != "").Distinct().ToArray());      // отказы двух копий программы складываются
                 if (my[4] == old[4]) { x.What = kin.What; x.Brand = kin.Brand; x.Model = kin.Model; }
                 if (kin.FirstSeen != DateTime.MinValue && (x.FirstSeen == DateTime.MinValue || kin.FirstSeen < x.FirstSeen)) x.FirstSeen = kin.FirstSeen;
-                if (n == null) continue;
+                if (n == null) { foreach (Device k in x.Mac == "" ? new[] { kin } : byMac[x.Mac]) if (x.TakesSays(k)) x.TakeSays(k); continue; }      // все строки файла с этим MAC, не одна      // 1.39 (Джон 192): строка переехала на другой адрес (Follow) - сведения о модели той же техники всё равно сверяем
                 used.Add(n); if (x.Mac == "") { x.Mac = n.Mac; Near.Unsee(x); } Renew(x, n);      // строка стала другой: подтверждение сети снимаем
             }
             if (gone.Count > 0) memory.RemoveAll(gone.Contains);
@@ -1799,9 +1903,10 @@ namespace KdgNetScanner
         {
             PortHistory.Merge(x, n);
             bool later = n.LastSeen > x.LastSeen;
+            if (n.Probed > x.Probed ? x.OlderSays(n, true) : x.TakesSays(n, n.Probed == x.Probed && n.Probed == DateTime.MinValue && later)) x.TakeSays(n);      /* A4: другая копия опросила позже - её сведения; иначе свой свежий опрос по таблице не перекрывается */      // 1.39: одно правило свежести; одно имя модель не обновляет
             if (n.Probed > x.Probed || n.Probed == x.Probed && n.Probed == DateTime.MinValue && later)
             {
-                x.Probed = n.Probed; x.HostName = n.HostName; x.Says = n.Says; x.SaysModel = ""; x.Web = n.Web; x.Dhcp = n.Dhcp; x.BlueName = n.BlueName; x.BlueGuess = n.BlueGuess; x.BlueAt = n.BlueAt;
+                x.Probed = n.Probed; x.HostName = n.HostName; x.SaysTable = n.SaysTable; x.TableFrom = n.TableFrom; x.TableExact = x.ProbeOwn = false; x.ProbeCodes = new List<string>();      /* другая копия опросила позже: наш показ таблицы устарел */      /* 1.39: одно имя не вытесняет модель и при слиянии */ x.Web = n.Web; x.Dhcp = n.Dhcp; x.BlueName = n.BlueName; x.BlueGuess = n.BlueGuess; x.BlueAt = n.BlueAt;
                 x.Services = n.Services; x.Ports = n.Ports; x.TvPorts = n.TvPorts; x.Odd = n.Odd; x.Ttl = n.Ttl; if (!x.Ports.Contains(445)) x.DropShares();
             }
             x.Visits = Visits.Both(x.Visits, n.Visits);
@@ -1813,8 +1918,9 @@ namespace KdgNetScanner
         public static void Follow(Device to, Device old)
         {
             PortHistory.Merge(to, old);
+            Row ro; if (!origin.ContainsKey(to) && origin.TryGetValue(old, out ro)) origin[to] = ro;      // новая строка помнит исходную: правка другой копии на старом адресе не теряется при записи (Джон 211)
             if (to.Not == "") to.Not = old.Not; to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
-            if (to.HostName == "") to.HostName = old.HostName; if (to.Says == "") { to.Says = old.Says; to.SaysModel = old.SaysModel; } if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
+            if (to.HostName == "") to.HostName = old.HostName; if (to.TakesSays(old)) to.TakeSays(old);      /* A4 (координатор 23.12): спор - только при опросе; чужая модель поверх свежего опроса с другой моделью таблицы не берётся - пусто */ else if (to.SaysRank == 0 && to.OwnSays == "" && old.SaysRank == 0 && old.OwnSays != "") to.SetSays(old.OwnSays, "", "", "", old.SaysAt);      /* имя без модели переезжает на пустой адрес, как в 1.38.0 (Джон 201 C43b) */ if (to.SaysTable == "" && to.Probed == DateTime.MinValue) to.SaysTable = old.SaysTable;      /* 1.39: одно имя не вытесняет прежнюю модель */ if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
         }
 
         // Имена приходят из сети: символы, запрещённые в XML, убираем, иначе файл не сохранится
@@ -1855,10 +1961,10 @@ namespace KdgNetScanner
                     new XAttribute("remote", d.RemoteNet), new XAttribute("subnet", Clean(d.Subnet)), new XAttribute("via", Clean(d.Via)),
                     new XAttribute("name", Clean(d.CustomName)), new XAttribute("comment", Clean(d.Comment)), new XAttribute("place", Clean(d.Place)), new XAttribute("what", d.What), new XAttribute("brand", Clean(d.Brand)), new XAttribute("model", Clean(d.Model)),
                     new XAttribute("host", Clean(d.HostName)), new XAttribute("ports", d.PortsText),
-                    new XAttribute("says", Clean(d.Says)), new XAttribute("web", Clean(d.Web)), new XAttribute("can", Clean(string.Join(",", d.Services.OrderBy(x => x).ToArray()))),
+                    new XAttribute("says", Clean(d.OwnSays)), new XAttribute("saysmodel", Clean(d.OwnModel)), new XAttribute("saysfrom", Clean(d.OwnFrom)), new XAttribute("saysalso", d.SaysAlso != "" && Clean(d.SaysAlso).Trim() == "" ? "..." : Clean(d.SaysAlso)),      /* спор не теряется и при очистке знаков */ /* A4: строки таблицы не храним (координатор 23.12) */ new XAttribute("web", Clean(d.Web)), new XAttribute("can", Clean(string.Join(",", d.Services.OrderBy(x => x).ToArray()))),
                     new XAttribute("tv", Join(d.TvPorts)), new XAttribute("odd", Join(d.Odd)), new XAttribute("ttl", d.Ttl), new XAttribute("dhcp", Clean(d.Dhcp)), new XAttribute("blue", Clean(d.BlueName)), new XAttribute("blueis", Clean(d.BlueGuess)), new XAttribute("blueat", d.BlueName == "" || d.BlueAt == DateTime.MinValue ? "" : d.BlueAt.ToString("s", CultureInfo.InvariantCulture)),
                     new XAttribute("first", d.FirstSeen == DateTime.MinValue ? "" : d.FirstSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("visits", d.Visits), new XAttribute("shared", Clean(d.Shared)), new XAttribute("not", Clean(d.Not)),
-                    new XAttribute("network", d.LastNetwork), new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("probed", d.Probed == DateTime.MinValue ? "" : d.Probed.ToString("s", CultureInfo.InvariantCulture)), PortHistory.Save(d)));
+                    new XAttribute("network", d.LastNetwork), new XAttribute("seen", d.LastSeen == DateTime.MinValue ? "" : d.LastSeen.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("probed", d.Probed == DateTime.MinValue ? "" : d.Probed.ToString("s", CultureInfo.InvariantCulture)), new XAttribute("saysat", d.SaysAt == DateTime.MinValue ? "" : d.SaysAt.ToString("o", CultureInfo.InvariantCulture)), PortHistory.Save(d)));
             return new XDocument(root);
         }
 
@@ -1869,6 +1975,12 @@ namespace KdgNetScanner
             foreach (Device n in l)
             {
                 List<Device> same = memory.Where(x => n.Mac != "" ? x.Mac == n.Mac : x.Mac == "" && x.Ip == n.Ip).ToList();
+                if (n.Mac != "" && same.Count > 0)
+                {
+                    // У одного MAC в файле несколько адресов: каждая строка идёт на свой адрес, ответы разных адресов не смешиваются (Джон 214)
+                    List<Device> exact = same.Where(x => x.Ip == n.Ip).ToList();
+                    if (exact.Count > 0) same = exact; else if (l.Count(y => y.Mac == n.Mac) > 1) same.Clear();
+                }
                 if (same.Count == 0) { memory.Add(n); added++; continue; }
                 var incoming = Inventory.Values(n);
                 if (n.CustomName == "" && n.Comment == "" && n.Place == "" && !n.Answered && !n.Important && n.Mark == DeviceMark.Unchecked && incoming.All(v => v == "")) continue;
@@ -1878,7 +1990,7 @@ namespace KdgNetScanner
                     if (n.Mark != DeviceMark.Unchecked) x.Mark = n.Mark;
                     Inventory.Set(x, Inventory.Values(x).Select((v, i) => incoming[i] == "" ? v : incoming[i]).ToArray());
                 }
-                if (n.Answered) foreach (Device x in same) { x.What = n.What; x.Brand = n.Brand; x.Model = n.Model; }
+                if (n.Answered) foreach (Device x in same) { x.What = n.What; x.Brand = n.Brand; x.Model = n.Model; if (x.TakesSays(n)) x.TakeSays(n); }      // 1.39: с ответом - и сведения о модели тем же правилом
                 foreach (Device x in same) { if (n.CustomName != "") x.CustomName = n.CustomName; if (n.Comment != "") x.Comment = n.Comment; if (n.Place != "") x.Place = n.Place; }
                 named++;
             }
@@ -1906,9 +2018,11 @@ namespace KdgNetScanner
                     LastNetwork = Attr(e, "network"), RemoteNet = Attr(e, "remote"), Subnet = Attr(e, "subnet"), Via = Attr(e, "via"),
                     CustomName = Attr(e, "name"),
                     Comment = Attr(e, "comment"), Place = Attr(e, "place"), What = Attr(e, "what"), Brand = Attr(e, "brand"), Model = Attr(e, "model"),
-                    HostName = Attr(e, "host"), Says = Attr(e, "says"), Web = Attr(e, "web"), Dhcp = Attr(e, "dhcp"), BlueName = Attr(e, "blue"), BlueGuess = Attr(e, "blueis"),
+                    HostName = Attr(e, "host"), Says = Attr(e, "says"), SaysModel = Attr(e, "saysmodel"), SaysFrom = Attr(e, "saysmodel") == "" ? "" : Attr(e, "saysfrom"), SaysAlso = Attr(e, "saysalso"), Web = Attr(e, "web"), Dhcp = Attr(e, "dhcp"), BlueName = Attr(e, "blue"), BlueGuess = Attr(e, "blueis"),
                     Services = new HashSet<string>(Attr(e, "can").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
                 };
+                if (d.SaysAlso != "" && d.SaysModel != "") { d.SaysAlso = Evidence.Same(d.SaysAlso.Split(new[] { " / " }, StringSplitOptions.None)[0], d.SaysModel) ? d.SaysAlso : d.SaysModel + " / " + d.SaysAlso; }      // формат 188: выбранная модель рядом со спором - переносим в варианты
+                if (d.SaysAlso != "") d.Says = d.SaysModel = d.SaysFrom = "";      // спорное не подставляем (Джон 189)
                 List<int> ports;
                 if (Settings.TryPorts(Attr(e, "ports"), out ports)) d.Ports = ports; else bad = true;
                 if (Settings.TryPorts(Attr(e, "tv"), out ports)) d.TvPorts = ports; else bad = true;
@@ -1917,6 +2031,7 @@ namespace KdgNetScanner
                 DateTime t;
                 if (DateTime.TryParse(Attr(e, "seen"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.LastSeen = t; else if (Attr(e, "seen") != "") bad = true;
                 if (DateTime.TryParse(Attr(e, "first"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.FirstSeen = t; else if (Attr(e, "first") != "") bad = true;
+                if (DateTime.TryParse(Attr(e, "saysat"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out t)) d.SaysAt = t;
                 if (DateTime.TryParse(Attr(e, "probed"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t)) d.Probed = t; else if (Attr(e, "probed") != "") bad = true;
                 d.BlueAt = DateTime.TryParse(Attr(e, "blueat"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : d.BlueName == "" ? DateTime.MinValue : d.LastSeen;      // до 1.32.2 время не записывалось
                 if (!Inventory.Read(d, e)) bad = true;
@@ -1924,7 +2039,7 @@ namespace KdgNetScanner
                 d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared"); d.Not = Attr(e, "not");
                 list.Add(d); if (bad) lost++;
             }
-            return list;
+            Base.Settle(list); return list;      // отметки спора MAC - сразу после загрузки, до первого вывода
         }
     }
 

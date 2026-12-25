@@ -281,7 +281,7 @@ namespace KdgNetScanner
                 {
                     seen.Add(mac); List<Device> d = all.Where(x => x.Mac == mac).ToList(); if (d.Count > 0) { l.AddRange(d); continue; }
                     Device o = old.FirstOrDefault(x => x.Mac == mac); if (o == null && strange++ >= most) continue;
-                    l.Add(new Device { Mac = mac, Online = true, CustomName = o == null ? "" : o.CustomName, Place = o == null ? "" : o.Place, Comment = o == null ? "" : o.Comment, What = o == null ? "" : o.What, HostName = o == null ? "" : o.HostName });      // в сети, но сканеру не ответило
+                    l.Add(new Device { Mac = mac, Online = true, CustomName = o == null ? "" : o.CustomName, Place = o == null ? "" : o.Place, Comment = o == null ? "" : o.Comment, What = o == null ? "" : o.What, HostName = o == null ? "" : o.HostName, MacDispute = o == null || !Base.Argued(o) ? "" : o.SaysAlso != "" ? o.SaysAlso : o.MacDispute });      /* отметка спора MAC и на временной строке (Джон 201 C48) */      // в сети, но сканеру не ответило
                 }
                 if (l.Count == 0) continue;
                 List<MapItem> items = Same(l.OrderBy(d => d.Ip == 0 ? uint.MaxValue : d.Ip).ToList()).Select(Item).OrderBy(x => x.Kind == "роутер" || Base.IsRouter(x.D.What) ? 0 : x.Kind == "точка Wi-Fi" || x.D.What == "Точка Wi-Fi" ? 1 : 2).ToList();      // первым тот, через кого подключены остальные

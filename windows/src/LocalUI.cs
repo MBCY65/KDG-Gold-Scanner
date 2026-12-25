@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+﻿// SPDX-License-Identifier: Apache-2.0
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -356,6 +356,11 @@ namespace KdgNetScanner
         {
             foreach (var d in found) d.Received = null;
             found.Clear();
+        }
+        /// <summary>Частичный проход (повтор выбранных): сбрасываются только эти адреса, полученное от соседей у остальных остаётся (Джон 229 Р1).</summary>
+        internal void ClearScan(ICollection<uint> ips)
+        {
+            foreach (var d in found.Where(x => ips.Contains(x.Ip)).ToList()) { d.Received = null; found.Remove(d); }
         }
 
         internal void Seen(Device d) { found.Add(d); }

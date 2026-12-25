@@ -21,9 +21,10 @@ namespace KdgNetScanner
         public static List<string[]> Record(Device d)
         {
             if (!d.Answered || d.Model == "" || d.Brand == "" || Base.Check(d.Model, d.Brand, d).StartsWith("!")) return null;
+            if (NameInside(d)) return null;      // "Ваши названия устройств никуда не передаются" (координатор 23.12): лучше потерять одну отправку
             byte[] mac = Net.ParseMac(d.Mac);
             string start = mac == null || Kind.IsRandom(d.Mac) || Kind.IsVirtual(d.Mac) ? "" : BitConverter.ToString(mac, 0, 3).Replace("-", "");
-            return new List<string[]>
+            var l = new List<string[]>
             {
                 new[] { "what", "Что это", d.What },
                 new[] { "brand", "Марка", d.Brand },
@@ -33,6 +34,51 @@ namespace KdgNetScanner
                 new[] { "can", "Службы (что умеет)", string.Join(",", d.Services.Where(Known).OrderBy(x => x, StringComparer.Ordinal).ToArray()) },
                 new[] { "app", "Версия программы", App.Version }
             };
+            string m = Method(d); if (m != "") l.Insert(6, new[] { "method", "Как устройство назвало модель", m });      // 1.39 этап E: только код способа из известного списка, без ответа устройства
+            return l;
+        }
+
+        /// <summary>1.39 этап E: код способа, которым устройство само назвало ту же модель, что подтвердил человек. Только известные коды (встроенные - Evidence.Origin, или строки таблицы принятой базы), иначе пусто.</summary>
+        public static string Method(Device d)
+        {
+            string id = d.SaysFrom ?? "";
+            if (d.SaysAlso != "" || d.MacDispute != "") return "";      // Джон 233: при любом споре (свой или по MAC) код не уходит
+            if (d.SaysModel == "" && id == "")      // Джон 232 Р1: основного способа нет - строка таблицы, если она одна назвала эту модель
+            {
+                var ids = (d.TableFrom ?? new List<string[]>()).Where(x => x.Length == 2 && Base.Norm(x[1]) == Base.Norm(d.Model)).Select(x => x[0]).Distinct().ToList();
+                if (ids.Count != 1 || !System.Text.RegularExpressions.Regex.IsMatch(ids[0], "^[a-z0-9][a-z0-9-]{1,31}$")) return "";
+                IList<Method> tb; try { tb = Methods.TableOfScan(); } catch (Exception) { tb = null; }
+                return tb != null && tb.Any(m => m.Id == ids[0]) ? ids[0] : "";
+            }
+            if (d.SaysModel == "" || !System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9][a-z0-9-]{1,31}$")) return "";
+            if (Evidence.Origin(id) == "") { IList<Method> t; try { t = Methods.TableOfScan(); } catch (Exception) { t = null; } if (t == null || !t.Any(m => m.Id == id)) return ""; }      // строка таблицы из принятой базы - тоже известный код
+            return Base.Norm(d.SaysModel) == Base.Norm(d.Model) ? id : "";      // Джон 231 Р1: как ключ общей базы, знак "+" значим (DS218+ не DS218)
+        }
+
+        /// <summary>В строке модели есть имя этого устройства (имя в сети, "моё название", место, имя, которое устройство назвало вместо модели), не похожее
+        /// на заводское: оно не совпадает с моделью, которую назвало само устройство. Сравнение без регистра и знаков, имена короче 4 знаков не считаются.</summary>
+        internal static bool NameInside(Device d)
+        {
+            Func<string, string> n = x => System.Text.RegularExpressions.Regex.Replace(x ?? "", @"[^\p{L}\d]", "").ToUpperInvariant();      // и "+" - разделитель (Джон 1393)
+            string own = n(d.OwnModel), model = n(d.Model);
+            string said = d.OwnSays ?? "";
+            var names = new List<string> { d.HostName, d.CustomName, d.Place, d.Comment };
+            if (!string.IsNullOrEmpty(d.HostName)) names.Add(d.HostName.Split('.')[0]);
+            if ((d.OwnModel ?? "") == "" && said != "") { names.Add(said); names.Add(said.Split(',')[0]); }      // модели нет - устройство назвало имя
+            return names.Select(n).Any(x => x.Length >= 4 && x != own && Outside(model, x, own));
+        }
+        /// <summary>Есть вхождение имени x в модель, которое не лежит целиком внутри одного вхождения заводской модели own (от 4 знаков) (Джон 1393, 1394).</summary>
+        static bool Outside(string model, string x, string own)
+        {
+            for (int i = model.IndexOf(x, StringComparison.Ordinal); i >= 0; i = model.IndexOf(x, i + 1, StringComparison.Ordinal))
+            {
+                bool inside = false;
+                if (own.Length >= 4)
+                    for (int j = model.IndexOf(own, StringComparison.Ordinal); j >= 0 && !inside; j = model.IndexOf(own, j + 1, StringComparison.Ordinal))
+                        inside = j <= i && i + x.Length <= j + own.Length;
+                if (!inside) return true;
+            }
+            return false;
         }
 
         /// <summary>Голос о записи общей базы: сама запись, как она пришла из базы, и "нет", если человек её отверг. Ничего с этого компьютера, кроме версии программы.</summary>
@@ -77,6 +123,33 @@ namespace KdgNetScanner
             tagged = false;
             if (!Allowed(url)) return "Адрес общей базы в настройках неверный.";
             if (People.Off || !Settings.MayFetch()) return "Ответ записан на этом компьютере.";
+            int code; string r = Once(url, body, tag, out tagged, out code);
+            // 1.39 (Джон 231 Р5): прежний приёмник не знает поля method и отвечает 400 до записи. Один повтор того же ответа без кода -
+            // только штатному адресу, только после явного 400 и только для обычного ответа с кодом (не голос, не known)
+            string plain = code == 400 && url == Standard ? WithoutMethod(body) : null;
+            if (plain != null && Settings.MayFetch() && !People.Off) r = Once(url, plain, tag, out tagged, out code);
+            return r;
+        }
+#if KDG_TESTS
+        internal static string TestStandard;      // только в сборке тестов: "штатный" адрес испытательного сервера
+        static string Standard { get { return TestStandard ?? App.ShareTo; } }
+#else
+        static string Standard { get { return App.ShareTo; } }
+#endif
+        /// <summary>Тот же ответ без поля method; null - кода в ответе нет, это голос или known.</summary>
+        internal static string WithoutMethod(string body)
+        {
+            try
+            {
+                XElement e = XElement.Parse(body);
+                if (e.Name != "answer" || e.Attribute("method") == null || e.Attribute("vote") != null || e.Attribute("known") != null) return null;
+                e.SetAttributeValue("method", null); return e.ToString(SaveOptions.DisableFormatting);
+            }
+            catch (System.Xml.XmlException) { return null; }
+        }
+        static string Once(string url, string body, string tag, out bool tagged, out int code)
+        {
+            tagged = false; code = 0;
             try
             {
                 ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
@@ -84,12 +157,13 @@ namespace KdgNetScanner
                 q.Method = "POST"; q.ContentType = "application/xml; charset=utf-8"; q.UserAgent = "KDG"; q.Timeout = q.ReadWriteTimeout = 15000; q.AllowAutoRedirect = false;
                 string sent = Tagged(body, tag, url); byte[] b = Encoding.UTF8.GetBytes(sent); q.ContentLength = b.Length;
                 using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length);
-                using (var a = (HttpWebResponse)q.GetResponse()) if (a.StatusCode == HttpStatusCode.OK && a.Headers["X-KDG"] == "saved") { People.GotPass(a.Headers["X-KDG-Pass"]); tagged = sent != body; return ""; } else return "Сервер ответил: " + (int)a.StatusCode;      // 200 без отметки - не наш приёмник
+                using (var a = (HttpWebResponse)q.GetResponse()) if ((code = (int)a.StatusCode) > 0 && a.StatusCode == HttpStatusCode.OK && a.Headers["X-KDG"] == "saved") { People.GotPass(a.Headers["X-KDG-Pass"]); tagged = sent != body; return ""; } else return "Сервер ответил: " + (int)a.StatusCode;      // 200 без отметки - не наш приёмник
             }
             catch (WebException ex)
             {
                 var a = ex.Response as HttpWebResponse;
                 if (a == null) return "Нет связи с общей базой.";
+                code = (int)a.StatusCode;
                 using (a) return (int)a.StatusCode == 429 ? "Сегодня уже принято много ответов из этой сети. Попробуйте завтра." : (int)a.StatusCode == 400 ? "База не приняла запись: проверьте марку и модель." : "Сервер ответил: " + (int)a.StatusCode;
             }
             catch (IOException) { return "Связь с общей базой прервалась."; }

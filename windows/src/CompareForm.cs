@@ -175,7 +175,7 @@ namespace KdgNetScanner
             foreach (Diff d in l.Where(x => all.Checked || x.Kind != Change.Same))
             {
                 Seen s = d.Any; string name = s.Mac == "" ? "" : myName(s.Mac); if (name == "") name = s.Name != "" ? s.Name : d.Was != null ? d.Was.Name : "";
-                lv.Items.Add(new ListViewItem(new[] { Lang.T(Words[(int)d.Kind]), s.IpText, name, Lang.T(KdgNetScanner.Kind.Up(s.Kind)), d.Description, s.Host, Macs.Show(s.Mac), Oui.Find(s.Mac) }) { BackColor = Tint(d.Kind), ForeColor = Theme.Text, ToolTipText = Theme.Fold(d.Description) });
+                lv.Items.Add(new ListViewItem(new[] { Lang.T(Words[(int)d.Kind]), s.IpText, name, Lang.T(KdgNetScanner.Kind.Up(s.Kind)), d.Description, s.Host, Macs.Show(s.Mac), KdgNetScanner.Kind.VendorOf(s.Mac) }) { BackColor = Tint(d.Kind), ForeColor = Theme.Text, ToolTipText = Theme.Fold(d.Description) });
             }
             lv.EndUpdate();
         }

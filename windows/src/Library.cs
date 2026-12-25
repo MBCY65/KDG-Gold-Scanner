@@ -21,6 +21,8 @@ namespace KdgNetScanner
         /// <summary>Модель вырезана из текста, который прислало устройство: там может оказаться имя хозяина или серийный номер. Показываем, но в ответ сами не подставляем</summary>
         public bool Caught;
         internal char RuleCode;
+        /// <summary>Та же находка как подсказка: вид и марка видны, но устройство не опознано (спорная модель MAC, Джон 198 C32).</summary>
+        internal Hit Hint() { var h = (Hit)MemberwiseClone(); h.Weak = true; return h; }
         internal bool Identifies
         {
             get
@@ -120,6 +122,12 @@ namespace KdgNetScanner
 
         /// <summary>Что говорят об устройстве открытые базы: самый надёжный признак или null.</summary>
         public static Hit Find(Device d)
+        {
+            // 1.39 A3 (Джон 193): устройство называет разные модели - модель из открытых баз (по имени, странице, порту) не показываем и "точно" не даём
+            if (Base.Argued(d) || d.MacView != null) { Hit x = Found(d);      /* спор по всему MAC (Джон 197 C29): модели нет, "точно" нет (198 C32); у строки с моделью другой строки MAC (MacView) открытая база модели не даёт (201 C47) */ return x == null || x.Model != "" ? null : x.Hint(); }
+            return Found(d);
+        }
+        static Hit Found(Device d)
         {
             string key = string.Join("\n", new[] { d.Ip.ToString(), d.NearEpoch.ToString(), Near.Fresh ? "1" : "0", d.RemoteNet, d.Not, d.Mac, d.HostName, d.Says, d.Web, d.Dhcp, string.Join(",", d.Services.OrderBy(x => x, StringComparer.Ordinal).ToArray()), string.Join(",", d.Ports.Concat(d.TvPorts).Select(x => x.ToString()).ToArray()) });
             Hit h; int was;
