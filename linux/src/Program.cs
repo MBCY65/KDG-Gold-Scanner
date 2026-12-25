@@ -47,11 +47,16 @@ namespace KdgNetScanner
             var done = new ManualResetEvent(false); var l = new List<HostResult>(); var settings = Settings.Load(); var sc = new Scanner(settings) { Plan = ScanPlan.ForRange(ips, a, Net.Adapters(), null, settings) }; Kind.Refresh(); var w = System.Diagnostics.Stopwatch.StartNew();
             sc.Detailed += r => { lock (l) l.Add(r); }; sc.Finished += s => done.Set(); sc.Start(ips); done.WaitOne();
             bool air; long mine = Pace.Mine(a.Ip, out air);
-            foreach (HostResult r in l.OrderBy(x => x.Ip))
+            var rows = l.OrderBy(x => x.Ip).Select(r =>
             {
-                var d = new Device { Ip = r.Ip, Mac = r.Mac, HostName = r.HostName ?? "", Says = r.Says, Services = r.Services, Ports = r.Ports ?? new List<int>(), TvPorts = r.TvPorts, Lag = r.Lag, Web = r.Web, Ttl = r.Ttl, AppleHint = r.AppleHint, Online = true };
-                sc.Plan.Mark(d, a);
-                Out(string.Join(" | ", d.IpText, d.Mac, d.HostName, Kind.Guess(d), Oui.Find(d.Mac), (d.Says ?? "").Replace("|", "/"), r.Ping + " ms", d.Remote || !a.Contains(r.Ip) ? "" : r.Ip == a.Ip ? mine > 0 ? Advice.Rate(mine) : "" : SpeedWhy.PingCell(Pace.Limited(Pace.Measure(r.Ip, () => false), mine)), string.Join(",", d.Ports)));
+                var d = new Device { Ip = r.Ip, Mac = r.Mac, HostName = r.HostName ?? "", Says = r.Says, SaysModel = r.SaysModel, SaysFrom = r.SaysFrom, SaysAlso = r.SaysAlso, Services = r.Services, Ports = r.Ports ?? new List<int>(), TvPorts = r.TvPorts, Lag = r.Lag, Web = r.Web, Ttl = r.Ttl, AppleHint = r.AppleHint, WsdPc = r.WsdPc, Online = true };
+                sc.Plan.Mark(d, a); return new { r, d };
+            }).ToList();
+            Base.Own(rows.Select(x => x.d));      // спор MAC и самая свежая модель - по всем строкам прохода до вывода (Джон 200 C39)
+            foreach (var x in rows)
+            {
+                HostResult r = x.r; Device d = x.d;
+                Out(string.Join(" | ", d.IpText, d.Mac, d.HostName, Kind.Guess(d), Kind.VendorOf(d.Mac), (d.Says ?? "").Replace("|", "/"), r.Ping + " ms", d.Remote || !a.Contains(r.Ip) ? "" : r.Ip == a.Ip ? mine > 0 ? Advice.Rate(mine) : "" : SpeedWhy.PingCell(Pace.Limited(Pace.Measure(r.Ip, () => false), mine)), string.Join(",", d.Ports)));
             }
             Out("devices " + l.Count + ", seconds " + (int)w.Elapsed.TotalSeconds); return 0;
         }

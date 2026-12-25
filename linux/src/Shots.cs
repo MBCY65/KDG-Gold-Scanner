@@ -38,7 +38,7 @@ namespace KdgNetScanner
         public Func<Diff, string> Name = d => "";
         public DiffSheet() { Widths = new double[] { 115, 115, 130, 160, 310, 130, 140, 150 }; CanSort = false; Widen(); }
         protected override string[] Heads { get { return H; } }
-        public string Cell(Diff d, int c) { Seen s = d.Any; return c == 0 ? Lang.T(Marks[(int)d.Kind]) : c == 1 ? s.IpText : c == 2 ? Name(d) : c == 3 ? Lang.T(Kind.Up(s.Kind)) : c == 4 ? d.Description : c == 5 ? s.Host : c == 6 ? Macs.Show(s.Mac) : Lang.T(Oui.Find(s.Mac)); }
+        public string Cell(Diff d, int c) { Seen s = d.Any; return c == 0 ? Lang.T(Marks[(int)d.Kind]) : c == 1 ? s.IpText : c == 2 ? Name(d) : c == 3 ? Lang.T(Kind.Up(s.Kind)) : c == 4 ? d.Description : c == 5 ? s.Host : c == 6 ? Macs.Show(s.Mac) : Lang.T(Kind.VendorOf(s.Mac)); }
         protected override string Text(Diff d, int c) { return Cell(d, c); }
         protected override Color? Fill(Diff d) { return d.Kind == Change.Same ? (Color?)null : Look.Mix(Look.Back, d.Kind == Change.New ? Color.FromRgb(40, 170, 70) : d.Kind == Change.Gone ? Color.FromRgb(220, 60, 60) : Color.FromRgb(240, 180, 0), Look.Dark ? 0.35 : 0.25); }
         protected override Color Ink(Diff d) { return Look.Text; }

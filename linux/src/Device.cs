@@ -63,21 +63,19 @@ namespace KdgNetScanner
     {
         readonly ComboBox what = new ComboBox { MinWidth = 280 }; readonly AutoCompleteBox brand = new AutoCompleteBox { MinWidth = 280, FilterMode = AutoCompleteFilterMode.StartsWith, MinimumPrefixLength = 1 }; readonly TextBox model = new TextBox { MaxLength = 60, MinWidth = 280 }, mine = new TextBox { MaxLength = 100, MinWidth = 280 };
         readonly CheckBox unknown = new CheckBox { Content = "Не знаю модель" }; readonly TextBlock note = new TextBlock { TextWrapping = TextWrapping.Wrap, MinHeight = 36 }; readonly Button take; readonly Device d; readonly List<string[]> known = Base.Models(); string agreed, like = "";
-        public bool Saved, Cleared; public string What { get { return what.SelectedItem as string ?? ""; } } public string Brand { get { return Cut(brand.Text, 40); } } public string Model { get { return unknown.IsChecked == true ? "" : Cut(model.Text, 60); } } public string Mine { get { return Cut(mine.Text, 100); } }
+        public bool Saved, Cleared; public string What { get { return what.SelectedItem as string ?? ""; } } public string Brand { get { return Cut(brand.Text, 40); } } public string Model { get { return unknown.IsChecked == true ? "" : Cut(model.Text, 60); } } public string Mine { get { return Cut(mine.Text, 100); } } string mineStart = ""; public bool MineChanged { get { return Mine != mineStart; } }      /* с тем, что окно показало при открытии (Джон 1387) */
         static string Cut(string s, int n) { s = (s ?? "").Trim(); return s.Length > n ? s.Substring(0, n) : s; }
 
         public AnswerWindow(Window on, Device dev, IEnumerable<Device> all) : base(on, "Что это за устройство: " + dev.IpText, 560, 100)
         {
-            d = dev; Height = double.NaN; SizeToContent = SizeToContent.Height; CanResize = false; take = Act("", () => { model.Text = like; model.Focus(); });
+            d = dev; this.all = all; Height = double.NaN; SizeToContent = SizeToContent.Height; CanResize = false; take = Act("", () => { model.Text = like; model.Focus(); });
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("125,*"), Margin = new Thickness(16, 12) }; int n = 0;
             Action<string, Control> row = (t, c) => { g.RowDefinitions.Add(new RowDefinition(GridLength.Auto)); var l = new TextBlock { Text = t, VerticalAlignment = VerticalAlignment.Center }; Grid.SetRow(l, n); Grid.SetRow(c, n++); Grid.SetColumn(c, 1); c.Margin = new Thickness(0, 4); c.HorizontalAlignment = HorizontalAlignment.Left; g.Children.Add(l); g.Children.Add(c); };
             row("Что это:", what); row("Марка:", brand); row("", new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Модель перепишите с наклейки снизу или сзади: строка Model или M/N, не S/N. Например: SG108E, а не \"чёрный свитч\"." });
             row("Модель:", model); row("", unknown); row("", note); row("", take); row("Моё название:", mine); row("", new TextBlock { Text = "Любое, как вам удобно: \"Телевизор в спальне\". В интернет не уходит.", TextWrapping = TextWrapping.Wrap });
             var ok = Act("Сохранить", Done); ok.IsDefault = true; var keys = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { ok, Act("Отмена", Close) } }; if (d.Answered) keys.Children.Add(Act("Убрать ответ", () => { Saved = Cleared = true; Close(); })); row("", keys); Content = g;
-            what.ItemsSource = Base.Kinds; brand.ItemsSource = Base.BrandList(all); int sure; Known b = Base.Find(d, out sure); Match m = Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
-            string maker = Base.BrandOf(m.Success ? m.Groups[2].Value : ""); if (maker == "") maker = Base.BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple"; bool sureIt = b != null && sure > 0;
-            what.SelectedItem = d.Answered ? d.What : sureIt ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Base.KindOf(Kind.Guess(d)); brand.Text = d.Answered ? d.Brand : sureIt ? b.Brand : maker;
-            model.Text = d.Answered ? d.Model : sureIt ? b.Model : m.Success && d.SaysModel == m.Groups[1].Value && Base.BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : ""; unknown.IsChecked = d.Answered && d.Model == ""; mine.Text = d.CustomName;
+            what.ItemsSource = Base.Kinds; brand.ItemsSource = Base.BrandList(all); Fill(Base.Prefill(d, all));
+            unknown.IsChecked = d.Answered && d.Model == ""; mine.Text = d.CustomName; mineStart = Mine;
             model.TextChanged += delegate { Check(); }; brand.TextChanged += delegate { Check(); }; unknown.IsCheckedChanged += delegate { Check(); }; Check();
             Opened += delegate { Dispatcher.UIThread.Post(() => { if (what.SelectedIndex < 0) what.Focus(); else if (Brand == "") brand.Focus(); else model.Focus(); }, DispatcherPriority.Background); };
         }
@@ -87,8 +85,21 @@ namespace KdgNetScanner
             bool no = unknown.IsChecked == true; string t = model.Text ?? ""; model.IsEnabled = !no; agreed = null; like = ""; string s = no || t.Trim() == "" ? "" : Base.Check(t, Brand, d); if (s == "" && !no) like = Base.Near(t, Brand, known); take.IsVisible = like != ""; take.Content = "Да, это " + like;
             Say(no ? "Хорошо. В базу моделей ничего не попадёт." : like != "" ? "Может быть, это " + like + "? Такая модель уже записана. Если нет, просто сохраните." : s.TrimStart('!'), s != "");
         }
+        string[] auto = { "", "", "" }, shown = { "", "", "" }; IEnumerable<Device> all;      // что подставлено автоматически (вид, марка, модель)
+        void Set(int i, string v) { if (i == 0) { what.SelectedItem = v; if (what.SelectedItem as string != v) what.SelectedIndex = -1; } else if (i == 1) brand.Text = v; else model.Text = v; }
+        void Fill(string[] f) { what.SelectedItem = f[0]; if (what.SelectedItem as string != f[0]) what.SelectedIndex = -1; brand.Text = f[1]; model.Text = f[2]; auto = Now; shown = (string[])f.Clone(); }
+        string[] Now { get { return new[] { What, Brand, Cut(model.Text, 60) }; } }
         void Done()
         {
+            // 1.39 (Джон 192-194): окно открыто раньше, чем пришёл спор, другая модель или переезд на другой адрес. Живая строка - по MAC в текущем списке.
+            // Каждое поле отдельно: если человек его не трогал, а подстановка теперь другая - заменяем и просим нажать ещё раз
+            if (!d.Answered)
+            {
+                Device live = d.Mac == "" || all.Contains(d) ? d : all.Where(x => x.Mac == d.Mac).OrderByDescending(x => x.LastSeen).FirstOrDefault() ?? d;
+                string[] f = Base.Prefill(live, all), now = Now; bool changed = false;
+                for (int i = 0; i < 3; i++) if (now[i] == auto[i] && f[i] != shown[i]) { Set(i, f[i]); auto[i] = Now[i]; shown[i] = f[i]; changed = true; }      /* только подставленные поля: введённое вручную остаётся ручным (Джон 195 C9) */
+                if (changed) { Say("Сведения об устройстве изменились, поля обновлены. Проверьте и нажмите \"Сохранить\" ещё раз.", true); return; }
+            }
             if (what.SelectedIndex < 0) { Say("Выберите из списка, что это.", true); what.Focus(); return; } string s = unknown.IsChecked == true ? "" : Base.Check(model.Text ?? "", Brand, d); if (s.StartsWith("!")) { Say(s.Substring(1), true); model.Focus(); return; }
             // Сомнение показываем один раз: второе нажатие означает "да, именно так"
             if (s != "" && agreed != model.Text) { agreed = model.Text; Say(s + " Если верно, нажмите \"Сохранить\" ещё раз.", true); return; } Saved = true; Close();
@@ -108,6 +119,8 @@ namespace KdgNetScanner
         {
             try { Store.SaveMain(memory); exchange?.Publish(); } catch (Exception ex) { Say("Список устройств не сохранён:\n" + Store.FileName + "\n\n" + ex.Message); }
             var known = new HashSet<Device>(memory); if (devices.RemoveAll(d => !known.Contains(d)) > 0) { dropped = true; whole = false; Rebuild(); }      // удалены в другой копии программы: иначе правка такой строки никуда бы не записалась
+            Base.Own(memory);      // снимок своей базы и споры - по списку после слияния с файлом (Джон 196 C21, C24)
+            if (Base.Stale) { Base.Stale = false; SyncBase(); }      // 1.39: слияние с файлом изменило модель или спор отвеченного - снимок своей базы обновить
         }
 
         /// <summary>Всё, что может назвать человека или его технику: эти слова убираются из описания сбоя.</summary>
@@ -130,15 +143,15 @@ namespace KdgNetScanner
             {
                 HostResult r = null; try { r = sc.Investigate(ip); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                 // Пока проверяли, адрес мог перейти к другому устройству: чужие признаки не приписываем
-                Ui(() => { if (at != turn) r = null; if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d, false); SaveList(); Rebuild(); } then(r); });      // глубокая проверка - не проход: принадлежность сети не меняет
+                Ui(() => { if (at != turn) r = null; if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d, false); SaveList(); Rebuild(); if (Base.Stale) { Base.Stale = false; SyncBase(); } } then(r); });      // глубокая проверка - не проход: принадлежность сети не меняет
             }) { IsBackground = true, Name = "case" }.Start(); return sc;
         }
         Task Answer(Window on, Device d) => Answer(on, d, null);
         async Task Answer(Window on, Device d, string[] was)
         {
             string tag = KdgNetScanner.Near.TagFor(d);      // сеть, где начали исправлять: пока человек печатает, компьютер может перейти в другую
-            var f = new AnswerWindow(on, d, memory); await f.ShowDialog(on); if (!f.Saved) return;
-            foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { if (f.Cleared) { x.What = x.Brand = x.Model = ""; continue; } x.What = f.What; x.Brand = f.Brand; x.Model = f.Model; x.CustomName = f.Mine; }
+            string[] had = Inventory.Had(d); string nameWas = d.CustomName; var f = new AnswerWindow(on, d, memory); await f.ShowDialog(on); if (!f.Saved) return;
+            foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { bool takes = Inventory.Takes(x, d, had); if (f.Cleared) { if (takes) x.What = x.Brand = x.Model = ""; continue; } if (takes) { x.What = f.What; x.Brand = f.Brand; x.Model = f.Model; } if (f.MineChanged && (x == d || Inventory.Follows(x.CustomName, nameWas))) x.CustomName = f.Mine; }
             d.IsNew = false; SaveList(); SyncBase(); await OfferShare(on, d, was, tag);
         }
 
@@ -165,9 +178,11 @@ namespace KdgNetScanner
         }
         async void Place()
         {
-            List<Device> t = Chosen(); if (t.Count == 0) return; var b = new TextBox { Text = t.All(d => d.Place == t[0].Place) ? t[0].Place : "" };
+            List<Device> t = Chosen(); if (t.Count == 0) return; bool same = t.All(d => d.Place == t[0].Place); var b = new TextBox { Text = same ? t[0].Place : "" };
             if (!await Box(this, "Место для выбранных: " + t.Count, new StackPanel { Width = 340, Children = { Word("Место"), b } }, true, b)) return;
-            foreach (Device d in t) foreach (Device x in memory) if (x == d || d.Mac != "" && x.Mac == d.Mac) x.Place = (b.Text ?? "").Trim(); SaveList(); Rebuild();
+            if (!same && (b.Text ?? "").Trim() == "") return;      /* места были разные и поле оставлено пустым - ничего не меняем (Джон 1391) */
+            var old = t.ToDictionary(d => d, d => d.Place);      // невыбранная строка того же MAC - только если её место было таким же (Джон 1390 C19)
+            foreach (Device d in t) foreach (Device x in memory) if (x == d || d.Mac != "" && x.Mac == d.Mac && !old.ContainsKey(x) && Inventory.Follows(x.Place, old[d])) x.Place = (b.Text ?? "").Trim(); SaveList(); Rebuild();
         }
         async void Delete()
         {

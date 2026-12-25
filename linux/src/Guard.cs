@@ -288,7 +288,7 @@ namespace KdgNetScanner
             if (!set.Watch) watchNext = DateTime.MaxValue;
             if (!set.Watch || !restart) return;
             // Сравнивать можно только с уже известной сетью, поэтому сначала обычное сканирование
-            if (scannedOnce) watchNext = DateTime.Now; else if (scanner == null) { watchNext = DateTime.Now.AddMinutes(1); StartScan(); }      // сканирование не началось (нет карты, пустой диапазон) - наблюдение само попробует снова
+            if (scannedOnce) watchNext = DateTime.Now; else if (scanner == null) { watchNext = DateTime.Now.AddMinutes(1); autoNext = true; StartScan(); autoNext = false; }      // сканирование не началось (нет карты, пустой диапазон) - наблюдение само попробует снова
         }
 
         // Тихий проход: только кто отвечает, без портов и имён. Полная проверка достаётся лишь новым
@@ -333,6 +333,7 @@ namespace KdgNetScanner
 
         void AfterScan(List<Device> fresh, bool home, bool stopped)
         {
+            if (Base.Stale) { Base.Stale = false; SyncBase(); }      // 1.39 A3: спор у устройства с ответом
             if (part == null && !stopped && scanEra == era && scanNet != null) scannedOnce = true;      // без карты сеть не просмотрена: наблюдение повторит полное сканирование
             if (set.Watch) watchNext = DateTime.Now.AddMinutes(5);
             if (!watchRun) return; watchRun = false; List<Device> l = fresh.Where(d => d.Online).ToList(); if (!home || l.Count == 0) return;
@@ -441,7 +442,7 @@ namespace KdgNetScanner
         void CheckClash(uint ip, string mac)
         {
             string[] two = clash.See(ip, mac, DateTime.Now); if (two == null) return;
-            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Guess), v = Oui.Find(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
+            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Guess), v = Kind.VendorOf(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
             Alarm(Clash.Say(ip, who(two[0]), who(two[1])));
         }
 
