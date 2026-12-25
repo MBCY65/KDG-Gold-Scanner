@@ -1,4 +1,4 @@
-# KDG Gold Scanner: Deutsch. Pairs: Russian / translation, blank line between.
+﻿# KDG Gold Scanner: Deutsch. Pairs: Russian / translation, blank line between.
 
 Ошибка
 Fehler
@@ -3192,8 +3192,8 @@ Empfänger, Zweck unbekannt
 (ошибка {0})
 (Fehler {0})
 
-Сканеру нужна Windows 10 или новее.
-Der Scanner braucht Windows 10 oder neuer.
+Сканеру нужна Windows 7 SP1 или новее.
+Der Scanner braucht Windows 7 SP1 oder neuer.
 
 Сканеру нужен .NET Framework 4.7.2 или новее. Он приходит с обычными обновлениями Windows.
 Der Scanner braucht .NET Framework 4.7.2 oder neuer. Es kommt mit den normalen Windows-Updates.
@@ -3279,8 +3279,8 @@ Windows fordert zur Installation Administratorrechte an. Das Setup erstellt vier
 Как удалить
 So entfernen Sie ihn
 
-Как любую программу, в параметрах Windows. Сканер уберёт за собой файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
-Wie jedes Programm, in den Windows-Einstellungen. Der Scanner entfernt seine Dateien, Einstellungen, Verknüpfungen, Registry-Einträge und Firewall-Freigaben.
+Как любую программу, в параметрах Windows (в Windows 7 - в панели управления). Сканер уберёт за собой файлы, настройки, ярлыки, записи в реестре и разрешения в брандмауэре.
+Wie jedes Programm, in den Windows-Einstellungen (unter Windows 7 in der Systemsteuerung). Der Scanner entfernt seine Dateien, Einstellungen, Verknüpfungen, Registry-Einträge und Firewall-Freigaben.
 
 Установить
 Installieren
@@ -4047,8 +4047,8 @@ Das Programm selbst arbeitet nach der Installation mit normalen Rechten. Dazu Ve
 Мы сами не любим, когда программы оставляют тонны мусора в реестре и в служебных файлах. Поэтому уделили этому особое внимание, прежде всего для самих себя: по чистоте после удаления установленная версия максимально приближена к портативной.
 Wir mögen es selbst nicht, wenn Programme Tonnen von Müll in der Registrierung und in Systemdateien hinterlassen. Deshalb haben wir darauf besonders geachtet, vor allem für uns selbst: Nach dem Entfernen ist die installierte Version so sauber wie möglich, nahezu wie die portable.
 
-Удалите сканер как любую программу, в параметрах Windows. Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Останутся только записи в журнале событий Windows и её список фоновой активности, который она чистит сама. Если другой пользователь компьютера не вошёл в систему, в его части реестра останутся заметки Windows о сканере. Список устройств с вашими названиями перед удалением можно сохранить.
-Entfernen Sie den Scanner wie jedes andere Programm in den Windows-Einstellungen. Er räumt alles hinter sich auf: Dateien, Einstellungen, Verknüpfungen, seine Einträge in der Registrierung, Firewallregeln und die geplante Aufgabe. Sogar das, was Windows selbst über ihn notiert hat: Startzähler, Prefetch-Dateien und Absturzberichte. Es bleiben nur Einträge im Windows-Ereignisprotokoll und die Windows-Liste der Hintergrundaktivität, die Windows selbst bereinigt. Ist ein anderer Benutzer des Computers nicht angemeldet, bleiben in seinem Teil der Registrierung Notizen von Windows über den Scanner. Die Geräteliste mit Ihren Namen können Sie vorher speichern.
+Удалите сканер как любую программу, в параметрах Windows (в Windows 7 - в панели управления). Он уберёт за собой всё: файлы, настройки, ярлыки, свои записи в реестре, правила брандмауэра и служебную задачу. И даже то, что записала о нём сама Windows: счётчики запусков, файлы Prefetch и отчёты о сбоях. Останутся только записи в журнале событий Windows и её список фоновой активности, который она чистит сама. Если другой пользователь компьютера не вошёл в систему, в его части реестра останутся заметки Windows о сканере. Список устройств с вашими названиями перед удалением можно сохранить.
+Entfernen Sie den Scanner wie jedes andere Programm in den Windows-Einstellungen (unter Windows 7 in der Systemsteuerung). Er räumt alles hinter sich auf: Dateien, Einstellungen, Verknüpfungen, seine Einträge in der Registrierung, Firewallregeln und die geplante Aufgabe. Sogar das, was Windows selbst über ihn notiert hat: Startzähler, Prefetch-Dateien und Absturzberichte. Es bleiben nur Einträge im Windows-Ereignisprotokoll und die Windows-Liste der Hintergrundaktivität, die Windows selbst bereinigt. Ist ein anderer Benutzer des Computers nicht angemeldet, bleiben in seinem Teil der Registrierung Notizen von Windows über den Scanner. Die Geräteliste mit Ihren Namen können Sie vorher speichern.
 
 Настоящая программа подписана: правая кнопка по файлу > Свойства > Цифровые подписи > {#0}. Если подписи нет или имя другое, это подделка.
 Das echte Programm ist signiert: Rechtsklick auf die Datei > Eigenschaften > Digitale Signaturen > {0}. Fehlt die Signatur oder ist der Name anders, ist es eine Fälschung.
@@ -4934,11 +4934,11 @@ Ich gebe es selbst ein...
 Точно не это, а что это, не знаю
 Sicher nicht das, aber ich weiß nicht, was es ist
 
-Помогать общей базе устройств
-Der gemeinsamen Gerätedatenbank helfen
+Участвовать в общей базе устройств
+An der gemeinsamen Gerätedatenbank mitwirken
 
-Ваши "да" и "нет" о моделях из общей базы уходят сразу, без окна, а свежая база скачивается раз в день
-Ihr "Ja" und "Nein" zu Modellen aus der gemeinsamen Datenbank geht sofort ohne Fenster hinaus, und einmal am Tag wird die aktuelle Datenbank geladen
+Ваши "да" и "нет" о моделях из общей базы уходят сразу, без окна, а обновлённая база скачивается раз в день
+Ihre Antworten "Ja" und "Nein" zu Modellen aus der gemeinsamen Datenbank werden sofort gesendet, ohne dass sich ein Fenster öffnet, und die aktualisierte Datenbank wird einmal täglich heruntergeladen
 
 Спасибо! Ваш ответ учтён в общей базе.
 Danke! Ihre Antwort zählt in der gemeinsamen Datenbank.
@@ -4961,8 +4961,8 @@ Gesendet werden der Datenbankeintrag, Ihre Antwort und die Programmversion. Adre
 Спрашиваем один раз. Изменить: меню Справка.
 Wir fragen nur einmal. Ändern: Menü Hilfe.
 
-Если вы согласились помогать общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
-Wenn Sie zugestimmt haben, der gemeinsamen Gerätedatenbank zu helfen, lädt es sie einmal am Tag von unserer Website und sendet Ihr "Ja" und "Nein" zu ihren Modellen sofort.
+Если вы участвуете в общей базе устройств, раз в день скачивает её с нашего сайта и сразу отправляет ваши "да" и "нет" о моделях из неё.
+Wenn Sie an der gemeinsamen Gerätedatenbank mitwirken, lädt das Programm sie einmal am Tag von unserer Website herunter und sendet sofort Ihre Antworten "Ja" und "Nein" zu den darin enthaltenen Modellen.
 
 Получатель: {0}
 Empfänger: {0}
@@ -4973,38 +4973,38 @@ Die Antwort ist auf diesem Computer gespeichert, wurde aber nur teilweise gesend
 База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.
 Gerätedatenbank geprüft am {0}, keine neuere vorhanden. Klicken, um jetzt zu prüfen.
 
-База устройств от {0}, свежая. Нажмите, чтобы узнать больше.
-Gerätedatenbank vom {0}, aktuell. Klicken, um mehr zu erfahren.
+База устройств от {0}, обновлённая. Нажмите, чтобы узнать больше.
+Aktualisierte Gerätedatenbank vom {0}. Klicken, um mehr zu erfahren.
 
-База устройств от {0}. Тем, кто помогает, свежая приходит каждый день. Нажмите, чтобы узнать больше.
-Gerätedatenbank vom {0}. Wer mithilft, bekommt jeden Tag eine aktuelle. Klicken, um mehr zu erfahren.
+База устройств от {0}. Участники сообщества получают обновлённую каждый день. Нажмите, чтобы узнать больше.
+Gerätedatenbank vom {0}. Mitglieder der Community erhalten jeden Tag eine aktualisierte Datenbank. Klicken, um mehr zu erfahren.
 
-Свежей базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.
-Noch keine aktuelle Gerätedatenbank, der Scanner versucht es erneut. Klicken, um mehr zu erfahren.
+Обновлённой базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.
+Eine aktualisierte Gerätedatenbank ist noch nicht verfügbar. Der Scanner versucht erneut, sie herunterzuladen. Klicken, um mehr zu erfahren.
 
 У вас база от {0}.
 Ihre Datenbank ist vom {0}.
 
-Кто помогает, получает свежую базу каждый день. Остальные получают обычный выпуск, он выходит реже.
-Wer mithilft, bekommt jeden Tag eine aktuelle Datenbank. Alle anderen bekommen die reguläre Ausgabe, sie erscheint seltener.
+Остальные получают обычный выпуск базы, он выходит реже.
+Alle anderen erhalten die reguläre Ausgabe der Datenbank, die seltener erscheint.
 
 Не сейчас
 Nicht jetzt
 
-Помогать
-Mithelfen
+Участвовать
+Teilnehmen
 
 База
 Datenbank
 
-Помогать сообществу узнавать устройства?
-Der Gemeinschaft helfen, Geräte zu erkennen?
+Участвовать в общей базе устройств?
+An der gemeinsamen Gerätedatenbank mitwirken?
 
-Этот сканер бесплатный и без рекламы. Мы не просим денег. Просим одного: делиться с другими тем, что вы знаете о своих устройствах.
-Dieser Scanner ist kostenlos und ohne Werbung. Wir bitten nicht um Geld. Wir bitten nur um eines: Teilen Sie mit anderen, was Sie über Ihre Geräte wissen.
+Эту базу устройств сообщество собирает вместе. Участники получают обновлённую базу каждый день. Чтобы участвовать, анонимно поделитесь информацией о марках и моделях устройств своей сети. Вместе с ней передаются технические признаки, по которым сканер узнаёт такие же устройства. Ваше имя и ваши названия устройств никуда не передаются.
+Die Community baut diese Gerätedatenbank gemeinsam auf. Die Teilnehmer erhalten jeden Tag eine aktualisierte Datenbank. Um teilzunehmen, teilen Sie anonym Informationen über die Marken und Modelle der Geräte in Ihrem Netzwerk. Zusammen mit diesen Informationen werden technische Merkmale übertragen, anhand derer der Scanner gleichartige Geräte erkennt. Weder Ihr Name noch die Namen, die Sie Ihren Geräten gegeben haben, werden irgendwohin übertragen.
 
-Вы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше людей помогает, тем больше устройств определяется у вас.
-Sie nennen ein Modell, das in der Datenbank fehlt, und die Scanner anderer Menschen erkennen es. Andere nennen ihres, und Ihr Scanner erkennt es. Je mehr Menschen mithelfen, desto mehr Geräte werden bei Ihnen erkannt.
+Вы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше участников, тем больше устройств определяется у вас.
+Sie nennen ein Modell, das nicht in der Datenbank steht, und die Scanner anderer Menschen erkennen es. Andere nennen ihr Modell, und Ihr Scanner erkennt es. Je mehr Menschen teilnehmen, desto mehr Geräte werden bei Ihnen erkannt.
 
 Ваши "да" и "нет" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.
 Ihr "Ja" und "Nein" wird sofort gesendet, zusammen mit: Art, Hersteller und Modell des Geräts, die erste Hälfte seiner MAC-Adresse, Ports und Dienste, die Programmversion. Bei einem neuen Modell zeigen wir zuerst, was gesendet wird. Adressen, Namen und die Liste Ihres Netzes werden nicht gesendet. Hat der Scanner in Ihrem Netzwerk alles erkannt, meldet er der Datenbank nur das und die Programmversion.
@@ -5069,11 +5069,11 @@ Aktivität des Scanners
 Сервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.
 Wie jede Website sieht der Server Ihre Internetadresse, und der Hoster führt ein technisches Protokoll der Anfragen. Mit der Antwort wird nicht die Adresse gespeichert, sondern nur ein Vermerk, dass aus diesem Netz zu dem Modell schon geantwortet wurde.
 
-Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Кто помогает базе, получает её свежей каждый день: меню Справка, "Помогать общей базе устройств".
-Eine Antwort kommt von selbst in die gemeinsame Datenbank, wenn Menschen aus mehreren verschiedenen Netzen gleich antworten. Wer der Datenbank hilft, bekommt sie jeden Tag aktuell: Menü Hilfe, "Der gemeinsamen Gerätedatenbank helfen".
+Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества получают её обновлённой каждый день: меню Справка, "Участвовать в общей базе устройств".
+Eine Antwort wird automatisch in die gemeinsame Datenbank aufgenommen, wenn Personen aus mehreren verschiedenen Netzwerken dieselbe Antwort geben. Mitglieder der Community erhalten jeden Tag eine aktualisierte Datenbank: Menü Hilfe, "An der gemeinsamen Gerätedatenbank mitwirken".
 
-Если вы не согласились помогать общей базе, сведения об устройствах вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
-Wenn Sie nicht zugestimmt haben, der gemeinsamen Datenbank zu helfen, sendet es Angaben über die Geräte in Ihrem Netz von selbst nirgendwohin. Die gemeinsame Gerätedatenbank lädt es selbst von unserer Website. Darüber hinaus geht es nur ins Internet, wenn Sie die Herstellerdatenbank (es lädt sie von der IEEE-Website) aktualisieren, uns eine Nachricht oder eine Antwort für die gemeinsame Datenbank senden oder automatische Absturzberichte eingeschaltet haben. Die MAC-Suche öffnet den Browser und übergibt nur den Anfang der Adresse.
+Если вы не участвуете в общей базе, сведения об устройствах вашей сети сама никуда не отправляет. Общую базу устройств скачивает с нашего сайта сама. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Wenn Sie nicht an der gemeinsamen Datenbank mitwirken, sendet das Programm von sich aus keine Informationen über die Geräte in Ihrem Netzwerk irgendwohin. Die gemeinsame Gerätedatenbank lädt es automatisch von unserer Website herunter. Darüber hinaus greift es nur auf das Internet zu, wenn Sie die Herstellerdatenbank aktualisieren (das Programm lädt sie von der IEEE-Website herunter), uns eine Nachricht senden, eine Antwort an die gemeinsame Datenbank übermitteln oder automatische Absturzberichte aktiviert haben. Die MAC-Suche öffnet den Browser und übermittelt nur den Anfang der Adresse.
 
 Яркость огоньков
 Helligkeit der Lämpchen
@@ -5096,23 +5096,23 @@ Ton, wenn der Scan fertig ist
 Настройки сейчас заняты другой программой. Повторите через минуту.
 Die Einstellungen werden gerade von einem anderen Programm verwendet. Versuchen Sie es in einer Minute noch einmal.
 
-Достаточно одного ответа, дальше свежая база приходит каждый день сама, пока вы помогаете.
-Eine Antwort genügt: Danach kommt die aktuelle Datenbank jeden Tag von selbst, solange Sie mithelfen.
+Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете.
+Eine Antwort genügt. Danach erhalten Sie jeden Tag automatisch eine aktualisierte Datenbank, solange Sie teilnehmen.
 
 Для этого сервер выдаёт талон: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.
 Dafür stellt der Server einen Gutschein aus: Er enthält nur das Ablaufdatum und die Signatur des Servers und ist für alle gleich, die am selben Tag geantwortet haben.
 
-База устройств от {0}. Ответьте "Да" или "Нет" о модели или назовите устройство, и свежая будет приходить каждый день.
-Gerätedatenbank vom {0}. Antworten Sie "Ja" oder "Nein" zu einem Modell oder benennen Sie ein Gerät, dann kommt jeden Tag eine aktuelle.
+База устройств от {0}. Ответьте "Да" или "Нет" о модели или назовите устройство, и обновлённая будет приходить каждый день.
+Gerätedatenbank vom {0}. Antworten Sie bei einem Modell mit "Ja" oder "Nein" oder benennen Sie ein Gerät. Dann erhalten Sie jeden Tag eine aktualisierte Datenbank.
 
-Вы согласились помогать, спасибо.
-Sie haben zugestimmt zu helfen, danke.
+Вы участвуете в сообществе, спасибо.
+Sie wirken in der Community mit. Vielen Dank.
 
 Как ответить: правая кнопка мыши на устройстве. Пока ответа нет, приходит обычный выпуск.
 So antworten Sie: Rechtsklick auf ein Gerät. Bis dahin kommt die reguläre Ausgabe.
 
-Теперь свежая база приходит каждый день.
-Ab jetzt kommt jeden Tag eine aktuelle Datenbank.
+Теперь обновлённая база приходит каждый день.
+Sie erhalten jetzt jeden Tag eine aktualisierte Datenbank.
 
 Высота окна по списку
 Fensterhöhe nach der Liste
@@ -5120,8 +5120,8 @@ Fensterhöhe nach der Liste
 Окно само становится ниже или выше, чтобы под таблицей оставалась одна пустая строка. Потянете за край окна - высота останется вашей, а галочка снимется
 Das Fenster wird von selbst niedriger oder höher, sodass unter der Tabelle eine leere Zeile bleibt. Ziehen Sie am Fensterrand, bleibt Ihre Höhe und das Häkchen verschwindet
 
-Проверяю, свежая ли база устройств...
-Ich prüfe, ob die Gerätedatenbank aktuell ist...
+Проверяю, есть ли обновлённая база устройств...
+Suche nach einer aktualisierten Gerätedatenbank...
 
 Почему нет пинга
 Warum kein Ping
@@ -5189,14 +5189,14 @@ Neu in der gemeinsamen Datenbank
 При следующем обмене второй компьютер этой же сети сможет предложить названия, которые вы дали здесь, и наоборот, ещё до подтверждения другими людьми. Для этого с ответом и с вопросом сканер передаёт серверу отпечаток MAC-адреса роутера (сам MAC не передаётся), а о неузнанных устройствах спрашивает только первой половиной их MAC. Сервер 90 дней хранит с моделью отметку, составленную из вашего адреса в интернете и отпечатка роутера: ни адреса, ни отпечатка в ней нет. Такие названия может увидеть каждый, кто за тем же роутером, поэтому они только предлагаются вопросом "Да или нет".
 Beim nächsten Austausch kann ein zweiter Computer im selben Netzwerk die Namen, die Sie hier vergeben haben, vorschlagen, und umgekehrt, noch bevor andere Personen sie bestätigen. Dafür sendet der Scanner mit jeder Antwort und jeder Frage einen Fingerabdruck der MAC-Adresse des Routers an den Server (die MAC selbst wird nicht gesendet) und fragt nach unerkannten Geräten nur mit der ersten Hälfte ihrer MAC. Der Server speichert zur Modellangabe 90 Tage lang eine Markierung, die aus Ihrer Internetadresse und dem Router-Fingerabdruck gebildet wird: Weder die Adresse noch der Fingerabdruck sind darin enthalten. Solche Namen kann jeder sehen, der hinter demselben Router ist, deshalb werden sie nur als Frage "Ja oder Nein" vorgeschlagen.
 
-Если не хотите, можно перестать помогать базе: тогда и это не работает.
-Wenn Sie das nicht möchten, können Sie aufhören, der Datenbank zu helfen: dann funktioniert auch das nicht.
+Если не хотите, можно перестать участвовать: тогда и это не работает.
+Wenn Sie das nicht möchten, können Sie die Teilnahme beenden. Dann funktioniert auch diese Funktion nicht mehr.
 
-Помогать дальше
-Weiter helfen
+Участвовать дальше
+Weiter teilnehmen
 
-Не помогать
-Nicht mehr helfen
+Не участвовать
+Nicht teilnehmen
 
 Общая база KDG (названо на другом компьютере этой сети): {0}.
 Gemeinsame KDG-Datenbank (auf einem anderen Computer dieses Netzwerks benannt): {0}.
@@ -5852,8 +5852,8 @@ Alle Kennzeichnungen
 Последний раз открыты
 Zuletzt offen
 
-Участвовать в общей базе устройств
-An der gemeinsamen Gerätedatenbank teilnehmen
+Пользоваться общей базой устройств
+Gemeinsame Gerätedatenbank verwenden
 
 Без этой галочки отключены и загрузка базы, и отправка ответов.
 Ohne Häkchen werden weder die Datenbank heruntergeladen noch Antworten gesendet.
@@ -6100,3 +6100,84 @@ Der Scanner ist geöffnet. Schließen und fortfahren? Namen und Einstellungen bl
 
 Установить может только администратор этого компьютера. Сканер работает и без установки: просто откройте файл.
 Nur ein Administrator dieses Computers kann installieren. Der Scanner funktioniert auch ohne Installation: einfach die Datei öffnen.
+
+Этот сканер бесплатный и без рекламы.
+Dieser Scanner ist kostenlos und ohne Werbung.
+
+на этом ПК
+auf diesem PC
+
+Откуда модель
+Modellquelle
+
+Устройство называет разные модели
+Das Gerät nennt verschiedene Modelle
+
+служба печати (IPP)
+Druckdienst (IPP)
+
+сведения Apple (device-info)
+Apple-Angaben (device-info)
+
+ответ Cisco (Bonjour)
+Cisco-Antwort (Bonjour)
+
+описание UPnP
+UPnP-Beschreibung
+
+код в имени устройства (UPnP)
+Code im Gerätenamen (UPnP)
+
+описание NAS (UPnP)
+NAS-Beschreibung (UPnP)
+
+По таблице сообщества
+Laut Community-Tabelle
+
+Сведения об устройстве изменились, поля обновлены. Проверьте и нажмите "Сохранить" ещё раз.
+Die Geräteangaben haben sich geändert, die Felder wurden aktualisiert. Prüfen Sie sie und klicken Sie erneut auf "Speichern".
+
+{0} {0|устройство не назвало|устройства не назвали|устройств не назвали} себя: возможно, в режиме сна.
+{0} {0|Gerät hat sich nicht zu erkennen gegeben|Geräte haben sich nicht zu erkennen gegeben}: möglicherweise im Ruhemodus.
+
+Телефон, планшет: разблокируйте и не давайте экрану погаснуть, пока идёт проверка.
+Telefon, Tablet: entsperren und den Bildschirm während der Prüfung nicht ausgehen lassen.
+
+Включите эти устройства и выведите их из сна или режима ожидания.
+Schalten Sie diese Geräte ein und wecken Sie sie aus dem Ruhe- oder Standby-Modus.
+
+Включите это устройство и выведите его из сна или режима ожидания.
+Schalten Sie dieses Gerät ein und wecken Sie es aus dem Ruhe- oder Standby-Modus.
+
+Остальные устройства: включите и выведите из сна или режима ожидания.
+Übrige Geräte: einschalten und aus dem Ruhe- oder Standby-Modus wecken.
+
+Затем нажмите "Проверить ещё раз": программа ещё раз подробно опросит эти устройства.
+Dann auf "Erneut prüfen" klicken: das Programm fragt diese Geräte erneut ausführlich ab.
+
+Это устройство не сообщает о себе. Подскажите, что это.
+Dieses Gerät gibt keine Auskunft über sich. Sagen Sie uns bitte, was es ist.
+
+{0} {0|устройство не сообщает|устройства не сообщают|устройств не сообщают} о себе. Подскажите, что это: щёлкните строку правой кнопкой.
+{0} {0|Gerät gibt keine Auskunft über sich|Geräte geben keine Auskunft über sich}. Sagen Sie uns, was es ist: Rechtsklick auf die Zeile.
+
+Подсказать
+Angeben
+
+похоже на NAS-хранилище
+sieht aus wie ein NAS-Speicher
+
+Как устройство назвало модель
+Wie das Gerät sein Modell genannt hat
+
+сервер не ответил вовремя
+der Server hat nicht rechtzeitig geantwortet
+
+нет связи с сервером
+keine Verbindung zum Server
+
+нет защищённого соединения (TLS 1.2): установите обновления Windows
+keine sichere Verbindung (TLS 1.2): Installieren Sie die Windows-Updates
+
+сертификат сервера не прошёл проверку: проверьте дату и время и установите обновления Windows
+das Serverzertifikat wurde nicht bestätigt: Prüfen Sie Datum und Uhrzeit und installieren Sie die Windows-Updates
