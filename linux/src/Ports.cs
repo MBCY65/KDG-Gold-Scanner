@@ -41,6 +41,9 @@ namespace KdgNetScanner
         void Help() { uint ip; Device d = Net.TryParse(at.Text, out ip) ? ask.FirstOrDefault(x => x.Ip == ip) : null; new LearnWindow(this, Learn.NameOf(d), "ports").ShowDialog(this); }
         void Ui(Action a) { Dispatcher.UIThread.Post(() => { if (!gone) a(); }); }
 
+        /// <summary>Сменилось ли подключение: слово доступа чужому свичу не отправляем и прочитанное в прежней сети не берём.</summary>
+        public Func<bool> Elsewhere = () => false;
+
         void Survey()
         {
             List<Device> l = ask.Where(d => SwitchKey.Near(d.Ip)).Take(32).ToList();
@@ -78,7 +81,9 @@ namespace KdgNetScanner
                 {
                     string mac = SwitchPorts.MacOf(ip);      // сохранённое слово - только тому же свичу
                     if (!typed && (mac == "" || mac != old.Mac)) throw new SnmpException("По этому адресу сейчас не тот свич, для которого сохранено слово, или он не отвечает. Если свич заменён, введите слово ещё раз.");
-                    SwitchPorts.Wake(Wake); r = Snmp.Read(ip, w, () => gone); r.Mac = mac;
+                    SwitchPorts.Wake(Wake); string again = SwitchPorts.MacOf(ip);      // пока ждали, сеть могла смениться
+                    if (Elsewhere() || (typed ? mac != "" && again != "" && again != mac : again != old.Mac)) throw new SnmpException(Why.Lost);
+                    r = Snmp.Read(ip, w, () => gone || Elsewhere()); r.Mac = mac; if (Elsewhere()) { r = null; throw new SnmpException(Why.Lost); }
                 }
                 catch (OperationCanceledException) { } catch (SnmpException ex) { err = ex.Message; } catch (Exception ex) { Debug.WriteLine(ex); err = "Не получилось: " + ex.Message; }
                 Ui(() => { lockAll(true); state.Text = r == null && typed && SwitchPorts.Odd(w) != "" ? err + " " + SwitchPorts.Odd(w) : err; if (r == null) return; Result = r; Word = w; Keep = keep.IsChecked == true; Close(true); });
@@ -96,9 +101,9 @@ namespace KdgNetScanner
         {
             List<SwitchKey> keys = SwitchKey.Parse(set.Switches); Adapter a = Here1; List<Device> gear = devices.Where(d => !d.Remote && d.Online && d.Ip != 0 && NetMap.Class(d) == "Сетевое оборудование").OrderBy(d => d.Ip).ToList();
             List<Device> near = gear.Where(d => a == null || d.Ip != a.Gateway).OrderBy(d => Kind.Guess(d).Contains("точка") || d.What == "Точка Wi-Fi" ? 1 : 0).ThenBy(d => d.Ip).ToList();
-            var f = new SwitchWindow(over, near, keys, gear) { Wake = devices.Where(d => !d.Remote && d.Online && d.Ip != 0).Select(d => d.Ip).ToArray() }; await f.ShowDialog<bool?>(over);
+            var f = new SwitchWindow(over, near, keys, gear) { Wake = devices.Where(d => !d.Remote && d.Online && d.Ip != 0).Select(d => d.Ip).ToArray(), Elsewhere = NetGuard() }; await f.ShowDialog<bool?>(over);
             if (f.Forget != 0) { keys.RemoveAll(x => x.Ip == f.Forget); switches.RemoveAll(x => x.Ip == f.Forget); KeepKeys(keys); FillPorts(); return false; }
-            if (f.Result == null) return false;
+            if (f.Result == null || f.Elsewhere()) return false;
             // Прежнее слово убираем, только когда новое уже зашифровано
             try { SwitchKey now = f.Keep && f.Result.Mac != "" ? new SwitchKey { Ip = f.Result.Ip, Mac = f.Result.Mac, Secret = SwitchKey.Hide(f.Word) } : null; if (now != null || !f.Keep) keys.RemoveAll(x => x.Ip == f.Result.Ip); if (now != null) keys.Insert(0, now); } catch (Exception ex) { await Ask.Say(over, "Порты прочитаны, но запомнить слово не удалось:\n" + ex.Message); }
             KeepKeys(keys); Took(f.Result);

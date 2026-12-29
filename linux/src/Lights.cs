@@ -73,10 +73,11 @@ namespace KdgNetScanner
             if (lane < 0) return false;
             bool lit = lane < 8 ? on[lane] : !Busy || !Pulse.Later(d.Ip) &&
                 (!Pulse.Waits(d.Ip) || ((Environment.TickCount / (Tinted ? 100 : 350) + d.Ip) & 1) == 0);
-            Lamp(g, x, y, lane < 8 ? 5 : 3, lane < 8 ? 5 : 10, Tinted ? Step(d) + 1 : 3, lit);
+            Lamp(g, x, y, lane < 8 ? 5 : BarWide, lane < 8 ? 5 : BarHigh, Tinted ? Step(d) + 1 : 3, lit);
             return true;
         }
 
+        const double BarWide = 3, BarHigh = 10;      // полоска одна и та же в строке и на значке коммутатора (Тим 29.12.2026)
         static SolidColorBrush Paint(Color c) => new SolidColorBrush(c);
         Color Shine(Color c) => Look.Mix(c, Color.FromRgb(16, 24, 18), Glow == 2 ? .4 : Glow == 0 && Look.Dark ? .12 : 0);
         void Lamp(DrawingContext g, double x, double y, double w, double h, int color, bool lit)
@@ -106,18 +107,18 @@ namespace KdgNetScanner
                 g.FillRectangle(Brushes.Black, new Rect(x - 2, 16, 4, 3));
                 Lamp(g, x, 6, 4, 4, Tinted ? colors[i] : 3, on[i]);
             }
-            if (bars == null) Lamp(g, w - 10, 11, 3, 15, 3, on[8]);
+            if (bars == null) Lamp(g, w - 10, 11, BarWide, BarHigh, 3, on[8]);
             else for (int i = 0; i < 2; i++)
             {
                 double x = w - 13 + 6 * i;
-                Lamp(g, x, 11, 3, 15, 0, on[8]);
+                Lamp(g, x, 11, BarWide, BarHigh, 0, on[8]);
                 if (!on[8]) continue;
                 int[] speeds = bars[i];
                 for (int j = 0; j < speeds.Length;)
                 {
                     int start = j, s = speeds[j++];
                     while (j < speeds.Length && speeds[j] == s) j++;
-                    g.FillRectangle(Paint(Shine(Hues[s + 1])), new Rect(x - 1.5, 3.5 + 15.0 * start / speeds.Length, 3, 15.0 * (j - start) / speeds.Length));
+                    g.FillRectangle(Paint(Shine(Hues[s + 1])), new Rect(x - BarWide / 2, 11 - BarHigh / 2 + BarHigh * start / speeds.Length, BarWide, BarHigh * (j - start) / speeds.Length));
                 }
             }
         }

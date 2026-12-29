@@ -53,12 +53,19 @@ namespace KdgNetScanner
             chime.ToggleType = MenuItemToggleType.CheckBox;
             go.SubmenuOpened += delegate { after.IsChecked = set.PaceAfter; chime.IsChecked = set.Chime; };
             go.Items.Add(chime); go.Items.Add(after);
-            BuildUpdate(); BuildWatch(go); go.Items.Add(new Separator()); go.Items.Add(Item("Настройки...", EditSettings));
+            BuildUpdate(); BuildOffer(); BuildWatch(go); go.Items.Add(new Separator()); go.Items.Add(Item("Настройки...", EditSettings));
         }
         void FillFile(MenuItem file) { file.Items.Add(Item("Загрузить имена из файла...", ImportNames)); file.Items.Add(Item("Сохранить список с именами в файл...", SaveCopy)); file.Items.Add(new Separator()); }
         void ChangeReports(bool allow) { set.CrashAuto = allow; SaveSettings(); }
 
-        void ShowWhy() { new WhyWindow(this) { Recent = Recent }.ShowDialog(this); }
+        void ShowQuality(Device d)
+        {
+            var card = nets.SelectedItem as Adapter; if (!NetworkData.Here(d, card)) { Say("Сначала выполните сканирование или нажмите F3."); return; }      // строка из прежней сети может указывать на чужой адрес
+            new QualityWindow(this, Story.Name(d), d.Ip, Quality.Gate(d, nets.SelectedItem as Adapter), () => scanner != null, NetGuard(), () => Quality.Road(d, card)).ShowDialog(this);
+        }
+        /// <summary>Сменилось ли подключение с этой минуты. Можно спрашивать из любого потока.</summary>
+        Func<bool> NetGuard() { var a = nets.SelectedItem as Adapter; uint mine = a == null ? 0 : a.Ip; LinkWatch.Look(); int was = turn, since = LinkWatch.Turn; return () => turn != was || LinkWatch.Lost(mine, since); }
+        void ShowWhy() { new WhyWindow(this) { Near = () => Around.From(devices, Recent(), nets.SelectedItem as Adapter) }.ShowDialog(this); }
 
         void CheckSecurity() { new SecurityWindow(this, new SecurityView(devices, () => Recent())).ShowDialog(this); }
 
@@ -77,6 +84,7 @@ namespace KdgNetScanner
             tools.Items.Add(Item("Порты свича...", async () => { if (await AskSwitch(this)) { ShowMap(); if (map != null) map.Ports(); } }));
             tools.Items.Add(Item("Сравнить снимки сети", CompareScans, new KeyGesture(Key.D, KeyModifiers.Control)));
             tools.Items.Add(Item(Baseline.Title, CompareBaseline));
+            tools.Items.Add(Item(RegisterDesk.Title, ShowRegister));
             tools.Items.Add(new Separator());
             paceItem = Item(Pace.Go, PaceClick); paceItem.IsEnabled = false; ToolTip.SetTip(paceItem, Pace.About); tools.Items.Add(paceItem);      // меню строится раньше кнопки, дальше их сводят PaceLook и смена доступности
             var folders = Item("Показать папки", Folders);
@@ -103,21 +111,26 @@ namespace KdgNetScanner
 
         void LookupMac(Window on, string mac) { new MacWindow(on, mac, memory).ShowDialog(on); }
 
+        static TextBlock Faint(string s) { return new TextBlock { Text = Lang.T(s), TextWrapping = TextWrapping.Wrap, Opacity = 0.7 }; }
+        /// <summary>О каких устройствах спрашивает окно (Тим 29.12); полный список - в подсказке.</summary>
+        static TextBlock About(IList<Device> l) { var t = new TextBlock { Text = Inventory.Who(l, 5), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) }; if (l.Count > 5) ToolTip.SetTip(t, Inventory.Who(l, 40)); return t; }
+
         /// <summary>Окно с полями. check возвращает текст ошибки или null; с ошибкой окно открывается снова, введённое остаётся. null - отмена.</summary>
-        async Task<string[]> Fields(string title, string[] labels, string[] values, Func<string[], string> check, CheckBox extra = null)
+        async Task<string[]> Fields(string title, string[] labels, string[] values, Func<string[], string> check, CheckBox extra = null, Window over = null, string hint = "", IList<Device> about = null)
         {
             for (string err = null; ; )
             {
                 var p = new StackPanel { Spacing = 4, Width = 400 }; TextBox[] t = values.Select(v => new TextBox { Text = v }).ToArray(); for (int i = 0; i < t.Length; i++) { p.Children.Add(Word(labels[i])); p.Children.Add(t[i]); }
+                if (hint != "") p.Children.Add(Faint(hint)); if (about != null) p.Children.Add(About(about));
                 if (extra != null) { if (extra.Parent is Panel old) old.Children.Remove(extra); extra.Margin = new Thickness(0, 8, 0, 0); p.Children.Add(extra); } if (err != null) p.Children.Add(new TextBlock { Text = err, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Look.Stop), Margin = new Thickness(0, 8, 0, 0) });
                 Control content = t.Length < 8 ? p : new ScrollViewer { Content = p, MaxHeight = Math.Min(500, Math.Max(220, Bounds.Height - 150)) };
-                if (!await Ask.Box(this, title, content, "OK", "Отмена", t[0])) return null; values = t.Select(x => (x.Text ?? "").Trim()).ToArray(); err = check(values); if (err == null) return values;
+                if (!await Ask.Box(over ?? this, title, content, "OK", "Отмена", t[0])) return null; values = t.Select(x => (x.Text ?? "").Trim()).ToArray(); err = check(values); if (err == null) return values;
             }
         }
 
         async void WakeByMac()
         {
-            string[] v = await Fields("Разбудить по MAC", new[] { "MAC устройства:" }, new[] { "" }, x => Net.ParseMac(x[0]) == null ? "MAC: 12 знаков, например 3C-7C-3F-00-11-22" : null); if (v == null) return;
+            string[] v = await Fields("Разбудить по MAC", new[] { "MAC устройства:" }, new[] { "" }, x => Net.ParseMac(x[0]) == null ? "MAC: 12 знаков, например 3C-7C-3F-00-11-22" : null, hint: "MAC: 12 знаков, например 3C-7C-3F-00-11-22"); if (v == null) return;
             StartWake(WakeCheck.ByMac(memory, Net.ParseMac(v[0])));
         }
 

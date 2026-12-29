@@ -21,7 +21,8 @@ namespace KdgNetScanner
         bool peopleBusy, peopleLater, peopleAsked, proved, closing;
         int lampTicks;
         bool BaseOn => set.BaseOn && !closing;
-        bool Proving => !proved || peopleBusy;
+        bool Proving => !proved || peopleBusy && !thanked;
+        bool thanked;      // базу качаем в благодарность за ответ: огонёк в это время говорит об ответе
 
         void BaseButton()
         {
@@ -30,7 +31,7 @@ namespace KdgNetScanner
             menuEnd.Children.Add(lamp);
             lampBlink.Tick += delegate
             {
-                if (++lampTicks >= 6 && !proved) { proved = true; Fresh(); }
+                Out.Light.Tick(); if (++lampTicks == 6 && !proved) Fresh(); if (lampTicks >= SendLight.Wake) proved = true;
                 Lamp();
             };
             lamp.IsVisible = set.BaseOn;
@@ -41,21 +42,27 @@ namespace KdgNetScanner
             ShowUpdate();      // извещение о версии приходит с базой
             if (People.Off == BaseOn) { People.Off = !BaseOn; if (!closing) Rebuild(); }
             lamp.IsVisible = BaseOn;
-            if (!BaseOn || !Proving) lampBlink.Stop();
+            SendLight light = Out.Light; bool blinks = Proving || light.Blinks;
+            if (!BaseOn || !blinks) lampBlink.Stop();
             if (!BaseOn) return;
-            if (Proving && !lampBlink.IsEnabled) { lampTicks = 0; lampBlink.Start(); }
+            if (light.Failed && !light.Blinks && Out.Count == 0) light.Failed = false;      // неотправленного не осталось
+            if (blinks && !lampBlink.IsEnabled) { lampTicks = 0; lampBlink.Start(); }
             bool helper = Gets;
-            int s = People.State(helper), hue = Proving ? 1 : s;
+            int s = People.State(helper), hue = light.Blinks || !Proving ? light.Hue(s) : 1;
             Color color = hue == 0 ? Color.FromRgb(0, 225, 60) : hue == 1 ? Color.FromRgb(255, 200, 0) : Color.FromRgb(245, 30, 30);
             if (set.Glow == 2) color = Look.Mix(color, Colors.Black, .4);
-            if (Proving && lampTicks % 2 == 1 && set.Glow != 3) color = Look.Mix(color, Colors.Black, .85);
+            if (blinks && (light.Blinks ? light.Dark : lampTicks % 2 == 1) && set.Glow != 3) color = Look.Mix(color, Colors.Black, .85);
             bulb.Fill = new RadialGradientBrush
             {
                 GradientOrigin = new RelativePoint(.32, .25, RelativeUnit.Relative),
                 GradientStops = { new GradientStop(Look.Mix(color, Colors.White, .6), 0), new GradientStop(color, .5), new GradientStop(Look.Mix(color, Colors.Black, .45), 1) }
             };
             string day = s == 2 ? "" : Dates.Day(People.Date), t = s == 0 && helper ? Lang.F("База устройств проверена {0}, новее нет. Нажмите, чтобы проверить сейчас.", Dates.Day(People.Seen)) : s == 0 ? Lang.F("База устройств от {0}, обновлённая. Нажмите, чтобы узнать больше.", day) : s == 1 && Helps && !helper ? Lang.F("База устройств от {0}. Ответьте \"Да\" или \"Нет\" о модели или назовите устройство, и обновлённая будет приходить каждый день.", day) : s == 1 ? Lang.F("База устройств от {0}. Участники сообщества получают обновлённую каждый день. Нажмите, чтобы узнать больше.", day) : Lang.T("Обновлённой базы устройств пока нет, сканер попробует получить её ещё раз. Нажмите, чтобы узнать больше.");
-            if (Proving) t = Lang.T("Проверяю, есть ли обновлённая база устройств...");
+            string holds = Library.Holds(); if (holds != "") t += "\n\n" + holds;
+            if (light.Sending) t = Lang.T("Отправляю ответ в общую базу...");
+            else if (light.Failed && Out.Count > 0) t = Lang.T(Outbox.Saved);
+            else if (light.Accepted && s != 0 && !Proving) t = Lang.T("Спасибо! Ваш ответ учтён в общей базе.");
+            else if (Proving) t = Lang.T("Проверяю, есть ли обновлённая база устройств...");
             ToolTip.SetTip(lamp, t);
         }
 
@@ -79,13 +86,13 @@ namespace KdgNetScanner
                 if (manual) state.Text = "Настройки сейчас заняты другой программой. Повторите через минуту.";
                 return;
             }
-            peopleBusy = true; Lamp();
+            peopleBusy = true; if (!thanked) Out.Light.Accepted = false; Lamp();
             if (manual) state.Text = "Скачиваю общую базу устройств...";
             string err = null;
             try { await Task.Run(() => People.Update(helper)); }
             catch (System.Net.WebException ex) { err = ex.Message; ex.Response?.Close(); }
             catch (Exception ex) { err = ex.Message; }
-            peopleBusy = false;
+            peopleBusy = thanked = false;
             if (!BaseOn) return;
             Kind.Refresh(); Rebuild(); Lamp();
             if (manual)
@@ -105,7 +112,7 @@ namespace KdgNetScanner
             var participate = Item("Пользоваться общей базой устройств", () =>
             {
                 set.Participate(!BaseOn);
-                SaveSettings(); SyncNear(); KdgNetScanner.Near.Forget();
+                SaveSettings(); SyncNear(); KdgNetScanner.Near.Forget(); DropUnsent();
                 peopleLater = peopleAsked = false;
                 Fresh(true);
             });
@@ -115,13 +122,14 @@ namespace KdgNetScanner
             var get = Item("Обновить общую базу устройств", AskBase);
             var give = Item("Участвовать в общей базе устройств", async () =>
             {
-                if (Helps) { set.Vote = "no"; SaveSettings(); SyncNear(); KdgNetScanner.Near.Forget(); Rebuild(); Fresh(true); }
+                if (Helps) { set.Refuse(); SaveSettings(); SyncNear(); KdgNetScanner.Near.Forget(); DropUnsent(); Rebuild(); Fresh(true); }
                 else await AskVote(this);
             });
             give.ToggleType = MenuItemToggleType.CheckBox;
             ToolTip.SetTip(give, Lang.T("Ваши \"да\" и \"нет\" о моделях из общей базы уходят сразу, без окна, а обновлённая база скачивается раз в день") + ". " + Lang.T("Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете."));
-            help.SubmenuOpened += delegate { participate.IsChecked = BaseOn; get.IsEnabled = give.IsEnabled = BaseOn; give.IsChecked = Helps; };
-            help.Items.Add(get); help.Items.Add(give);
+            var again = Item(Outbox.Menu, () => Out.Again());
+            help.SubmenuOpened += delegate { again.IsVisible = Out.Count > 0; again.IsEnabled = !Sending; participate.IsChecked = BaseOn; get.IsEnabled = give.IsEnabled = BaseOn; give.IsChecked = Helps; };
+            help.Items.Add(get); help.Items.Add(give); help.Items.Add(again);
         }
 
         static TextBlock Paragraph(string text) => new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
@@ -131,12 +139,10 @@ namespace KdgNetScanner
             return Ask.Box(owner, title, scroll, yes, no, null, true);
         }
 
-        static Task<bool> ShareQuestion(Window owner, List<string[]> r, string to, bool near)
+        const string NeverSent = "Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.";
+        /// <summary>Таблица всего, что уйдёт.</summary>
+        static Grid Sends(List<string[]> r)
         {
-            var p = new StackPanel { Spacing = 9, Margin = new Thickness(0, 0, 15, 0) };
-            p.Children.Add(Paragraph("Ваш ответ поможет сканеру узнавать такие же устройства у других людей."));
-            p.Children.Add(Paragraph("Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества получают её обновлённой каждый день: меню Справка, \"Участвовать в общей базе устройств\"."));
-            p.Children.Add(Paragraph(near ? Lang.F("Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}", to) : Lang.F("Уйдёт только то, что в таблице. Получатель: {0}", to)));
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("2*,3*") };
             void Add(string name, string value, bool header)
             {
@@ -151,8 +157,17 @@ namespace KdgNetScanner
             }
             Add(Lang.T("Что"), Lang.T("Значение"), true);
             foreach (string[] x in r) Add(Lang.T(x[1]), x[2] == "" ? Lang.T("(ничего)") : x[0] == "what" ? Lang.T(x[2]) : x[2], false);
-            p.Children.Add(grid);
-            p.Children.Add(Paragraph("Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали."));
+            return grid;
+        }
+
+        static Task<bool> ShareQuestion(Window owner, List<string[]> r, string to, bool near)
+        {
+            var p = new StackPanel { Spacing = 9, Margin = new Thickness(0, 0, 15, 0) };
+            p.Children.Add(Paragraph("Ваш ответ поможет сканеру узнавать такие же устройства у других людей."));
+            p.Children.Add(Paragraph("Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества получают её обновлённой каждый день: меню Справка, \"Участвовать в общей базе устройств\"."));
+            p.Children.Add(Paragraph(near ? Lang.F("Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}", to) : Lang.F("Уйдёт только то, что в таблице. Получатель: {0}", to)));
+            p.Children.Add(Sends(r));
+            p.Children.Add(Paragraph(NeverSent));
             return Question(owner, "Поделиться с другими?", p, "Отправить", "Не отправлять");
         }
 
@@ -161,39 +176,20 @@ namespace KdgNetScanner
 
         /// <summary>Ежедневную базу сервер отдаёт по талону, а талон даёт за ответ.</summary>
         bool Gets { get { return People.HasPass && Helps; } }
-        void Thanks() { if (!Gets) return; state.Text = Lang.T(state.Text) + " " + Lang.T("Теперь обновлённая база приходит каждый день."); Fresh(true); }
+        void Thanks() { if (!Gets) return; state.Text = Lang.T(state.Text) + " " + Lang.T("Теперь обновлённая база приходит каждый день."); thanked = true; Fresh(true); if (!peopleBusy) thanked = false; }
 
         async Task<bool> AskVote(Window owner, bool fetch = true)
         {
             if (!BaseOn || !owner.IsVisible) return false;
-            string recipient = VoteTo;
+            string recipient = VoteTo; set.Renew();
             string have = People.Date == DateTime.MinValue ? "" : Lang.F("У вас база от {0}.", Dates.Day(People.Date)) + " ";
             string message = "Участвовать в общей базе устройств?\n\nЭтот сканер бесплатный и без рекламы.\n\nЭту базу устройств сообщество собирает вместе. Участники получают обновлённую базу каждый день. Чтобы участвовать, анонимно поделитесь информацией о марках и моделях устройств своей сети. Вместе с ней передаются технические признаки, по которым сканер узнаёт такие же устройства. Ваше имя и ваши названия устройств никуда не передаются.\n\nВы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше участников, тем больше устройств определяется у вас.\n\n" + have + Lang.T("Остальные получают обычный выпуск базы, он выходит реже.") + " " + Lang.T("Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете.")
                 + "\n\nВаши \"да\" и \"нет\" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.\n" + Lang.T(NearText) + "\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.\nПолучатель: " + VoteTo + "\n\nПередумать можно в любой момент: меню Справка.";
             bool yes = await Question(owner, App.Title, Paragraph(message), "Участвовать", "Не сейчас");
             if (!BaseOn || recipient != VoteTo) return false;
-            set.Vote = yes ? "yes " + recipient : "no"; set.NearTold = true;
-            SaveSettings(); SyncNear(); if (!yes) KdgNetScanner.Near.Forget(); Lamp(); if (fetch) Fresh(true); Settled();
-            return yes && Helps;
-        }
-
-        /// <summary>Ответ о модели с меткой сети; tagged - метка действительно ушла.</summary>
-        static async Task<(string, bool)> SendNear(string url, string body, string tag)
-        {
-            try { return await Task.Run(() => { if (!Settings.MayFetch()) return ("Ответ записан на этом компьютере.", false); bool t; string e = KdgNetScanner.Share.Send(url, body, tag, out t); return (e, t); }); }
-            catch (Exception ex) { return (ex.Message, false); }
-        }
-        static async Task<string> SendRecord(string url, string body, bool vote, string tag = "")
-        {
-            try
-            {
-                return await Task.Run(() =>
-                {
-                    if (!Settings.MayFetch() || vote && !Settings.Helps(new Uri(url).AbsoluteUri)) return "Ответ записан на этом компьютере.";
-                    return KdgNetScanner.Share.Send(url, body, tag);
-                });
-            }
-            catch (Exception ex) { return ex.Message; }
+            if (yes) set.Vote = "yes " + recipient; else set.Refuse(); set.NearTold = true;
+            SaveSettings(); SyncNear(); if (!yes) { KdgNetScanner.Near.Forget(); DropUnsent(); } Lamp(); if (fetch) Fresh(true); Settled();
+            return yes && set.Vote != "no";
         }
 
         // ---------- обмен названиями в одной сети (как в версии для Windows) ----------
@@ -208,14 +204,14 @@ namespace KdgNetScanner
             if (scanner != null || KdgNetScanner.Near.Checking) return;      // ждём и конца сканирования, и проверки роутера
             if (!set.NearTold)      // кто согласился помогать до этой версии, об обмене ещё не знает: один раз спросить
             {
-                if (!IsVisible || WindowState == WindowState.Minimized || sending > 0) return;
+                if (!IsVisible || WindowState == WindowState.Minimized || Sending) return;
                 nearAsking = true; bool keep;
                 try { keep = await Question(this, App.Title, Paragraph(Lang.T("Новое в общей базе") + "\n\n" + Lang.T(NearText) + "\n\n" + Lang.T("Если не хотите, можно перестать участвовать: тогда и это не работает.")), "Участвовать дальше", "Не участвовать"); }
                 catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return; }
                 finally { nearAsking = false; }
                 if (closing || !Helps) return;      // пока человек читал, окно закрыли или помощь выключили
-                set.NearTold = true; if (!keep) set.Vote = "no"; SaveSettings();      // после ответа: закрыли программу на вопросе - спросим снова
-                if (!keep) { SyncNear(); KdgNetScanner.Near.Forget(); Lamp(); Rebuild(); return; }
+                set.NearTold = true; if (!keep) set.Refuse(); SaveSettings();      // после ответа: закрыли программу на вопросе - спросим снова
+                if (!keep) { SyncNear(); KdgNetScanner.Near.Forget(); DropUnsent(); Lamp(); Rebuild(); return; }
             }
             SyncNear(); if (scanner != null || KdgNetScanner.Near.Checking || KdgNetScanner.Near.Tag == "" || !KdgNetScanner.Near.Due) return;      // ждём и конца сканирования, и проверки роутера
             int gen = KdgNetScanner.Near.Turn; string body = KdgNetScanner.Near.Question(Routes.NearCandidates(scanNet, devices)), pass = People.Pass, url = KdgNetScanner.Near.Url(set.ShareUrl != "" ? set.ShareUrl : App.ShareTo); if (body == null) return;
@@ -246,57 +242,52 @@ namespace KdgNetScanner
             if (done && scanner == null) AskNear();      // спрашиваем только после итоговой проверки законченного прохода
         }
 
-        int sending;
+        int asking; bool Sending => asking > 0 || Out.Busy;
         bool whole, dropped, settling;
         DateTime settled;
 
         async void Settled()
         {
-            if (!whole || settling || sending > 0 || scanner != null || !BaseOn || People.HasPass) return;
+            ShowOffer();
+            if (!whole || settling || Sending || scanner != null || !BaseOn || People.HasPass) return;
             TimeSpan ago = DateTime.UtcNow - settled; if (ago >= TimeSpan.Zero && ago < TimeSpan.FromHours(1)) return;
             List<Device> here = devices.Where(d => d.Online).ToList(); if (here.Count == 0 || here.Any(d => d.Doubt || Kind.What(d) == "") || !Helps) return;
             settling = true; settled = DateTime.UtcNow; string url = set.ShareUrl != "" ? set.ShareUrl : App.ShareTo;
-            string err = await SendRecord(url, KdgNetScanner.Share.AllKnown(), true);
+            string to = VoteTo; int refused = set.Refused;
+            Reply r; try { r = await Task.Run(() => KdgNetScanner.Share.Send(url, KdgNetScanner.Share.AllKnown(), "", () => Settings.Consent(to, true, refused))); } catch (Exception ex) { r = new Reply { Error = ex.Message }; }
             settling = false;
-            if (!closing && err == "" && Gets) { state.Text = "Теперь обновлённая база приходит каждый день."; Fresh(true); }
+            if (!closing && r.Error == "" && !r.Denied && Gets) { state.Text = "Теперь обновлённая база приходит каждый день."; Fresh(true); }
         }
 
-        // Отказ от прежней модели сохраняем до успешного исправления.
+        Outbox outbox;
+        /// <summary>Отправка ответов: порядок, согласие и повтор - в Outbox, здесь только окно.</summary>
+        Outbox Out => outbox ??= new Outbox
+        {
+            Ui = a => Ui(() => { if (!closing) a(); }), Rows = () => memory.Concat(devices), Url = () => set.ShareUrl != "" ? set.ShareUrl : App.ShareTo, On = () => BaseOn, Joined = () => set.Vote == "yes " + VoteTo,
+            Shine = Lamp, Say = s => state.Text = s, Save = () => SaveList(), Thanks = Thanks, Ended = Settled, Denied = () => { SaveSettings(); SyncNear(); },
+            Ask = async next => { if (set.Vote == "") { asking++; try { await AskVote(this); } finally { asking--; } } if (!closing) next(); }
+        };
+
+        // was - запись общей базы, вместо которой человек назвал свою модель: "нет" о ней уходит только после новой модели, а не рядом с ней.
         async Task OfferShare(Window owner, Device d, string[] was = null, string start = null)      // start - метка на момент, когда человек начал исправлять
         {
-            if (!d.CanShare) return;
-            if (!BaseOn) return;
-            bool owe = d.Shared.StartsWith("no|"), later = was == null && owe; if (later) { was = d.Shared.Split('|').Skip(1).ToArray(); if (was.Length != 6) was = null; }
+            if (!d.CanShare || !BaseOn) return;
             if (was != null && (!d.Answered || People.Same(was, d.Brand, d.Model))) was = null;
-            if (was != null) { d.Shared = "no|" + string.Join("|", was); SaveList(); } else if (owe) { d.Shared = ""; SaveList(); }
-            string sent = "";
-            List<string[]> r = KdgNetScanner.Share.Record(d);
-            string body = r == null ? "" : KdgNetScanner.Share.Body(r);
-            if (body == d.Shared && was == null) { Settled(); return; }
-            string url = VoteTo;
-            if (!KdgNetScanner.Share.Allowed(url)) return;
             string tag = start ?? KdgNetScanner.Near.TagFor(d);      // метку фиксируем до окна: что показали, то и уйдёт, и "нет" о прежней модели - с той же
-            sending++;
-            try
+            var parts = new List<Part>(); List<string[]> r = KdgNetScanner.Share.Record(d); string body = r == null ? "" : KdgNetScanner.Share.Body(r), url = Out.Url();
+            if (r != null && body != d.Shared && KdgNetScanner.Share.Allowed(url))
             {
-                bool near = KdgNetScanner.Share.WithTag(r, tag);
-                if (r != null && await ShareQuestion(owner, r, new Uri(url).Host, near))
-                {
-                    if (url != VoteTo || !BaseOn) return;
-                    state.Text = "Отправляю ответ в общую базу...";
-                    var (err, tagged) = await SendNear(url, body, near ? tag : "");
-                    if (closing) return;
-                    if (err != "") { state.Text = "Ответ не отправлен. " + err; return; }
-                    sent = body;
-                    state.Text = tagged ? "Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми." : "Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.";
-                    if (set.Vote == "" && owner.IsVisible) await AskVote(owner);
-                    Thanks();
-                }
-                if (was != null) await Told(owner, d, was, null, sent, later ? "" : tag);      // отложенное "нет": сеть неизвестна - без метки
-                else if (sent != "") { d.Shared = sent; SaveList(); }
+                string[] row = Inventory.Had(d); bool near = KdgNetScanner.Share.WithTag(r, tag), agreed; asking++;
+                try { agreed = await ShareQuestion(owner, r, new Uri(url).Host, near); } finally { asking--; }
+                if (closing) return;
+                if (agreed) parts.Add(new Part { D = d, Row = row, Url = url, Body = body, Tag = near ? tag : "", Refused = Settings.Stamp(set.Refused) });
+                else { set.OfferSkip = Offer.Skip(set.OfferSkip, r); Out.Drop(new[] { Offer.Sent(body) }); SaveSettings(); }
             }
-            finally { sending--; Settled(); }
+            if (was != null) await Told(owner, d, was, null, tag, parts); else if (parts.Count > 0) Out.Send(parts); else Settled();
         }
+
+        /// <summary>Перестал участвовать: всё, что не ушло, стираем. Вызывать после сохранения настроек.</summary>
+        void DropUnsent() { Out.Clear(); }
 
         /// <summary>Запись общей базы, из которой взято показанное название; null - название не оттуда.</summary>
         static string[] FromPeople(Device d, string shown)
@@ -305,38 +296,28 @@ namespace KdgNetScanner
             Hit h = Library.Find(d); return h != null && h.Row != null && h.Text == shown ? h.Row : null;
         }
 
-        async Task Told(Window owner, Device d, string[] was, string[] now, string before = null, string tag = null)      // tag - метка, зафиксированная в начале исправления
+        // first - что уйдёт раньше: новая модель, которую человек вписал сам
+        async Task Told(Window owner, Device d, string[] was, string[] now, string tag = null, List<Part> first = null)      // tag - метка, зафиксированная в начале исправления
         {
-            bool no = was != null && !ReferenceEquals(was, now); var send = new List<string>(); string[] had = Inventory.Had(d);
+            int refused = Settings.Stamp(set.Refused);      // до записи списка: ответ дан сейчас
+            bool no = was != null && !ReferenceEquals(was, now); string[] had = Inventory.Had(d); List<Part> parts = first ?? new List<Part>();
             foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac))
             {
                 if (no) x.Not = People.Deny(x.Not, was[1], was[2]);
                 if (now != null && Inventory.Takes(x, d, had)) { x.What = now[0]; x.Brand = now[1]; x.Model = now[2]; }      // ответ другой строки MAC не заменяем (Джон 1389)
             }
-            if (now != null) send.Add(KdgNetScanner.Share.Vote(now, true)); if (no) send.Add(KdgNetScanner.Share.Vote(was, false));      // сначала верная модель: если дойдёт только половина, она не навредит
             d.IsNew = false; SaveList(); SyncBase();
-            void Paid() { if (before != null) { d.Shared = before; SaveList(); } }
-            if (!BaseOn || !d.CanShare) { Paid(); return; }
-            sending++;
-            try
+            string url = Out.Url(); if (!BaseOn || !d.CanShare || !KdgNetScanner.Share.Allowed(url)) return;
+            if (parts.Count == 0 && (set.Vote == "" || set.Vote.StartsWith("yes") && !Out.Joined()))      // перед новой моделью не спрашиваем: спросим, когда она дойдёт
             {
-                if (set.Vote == "" || set.Vote.StartsWith("yes") && set.Vote != "yes " + VoteTo) await AskVote(owner);
-                if (!Helps || !BaseOn) { Paid(); state.Text = "Ответ записан на этом компьютере."; return; }
-                string url = VoteTo, err = ""; tag ??= KdgNetScanner.Near.TagFor(d);
-                int sent = string.IsNullOrEmpty(before) ? 0 : 1;
-                foreach (string b in send)
-                {
-                    err = await SendRecord(url, b, true, tag);
-                    if (err != "" && sent > 0) err = await SendRecord(url, b, true, tag);
-                    if (err != "" || closing) break;
-                    sent++;
-                }
-                if (closing) return;
-                if (err == "") Paid();
-                state.Text = err == "" ? "Спасибо! Ваш ответ учтён в общей базе." : sent > 0 ? "Ответ записан на этом компьютере, но отправлен не полностью. " + err : "Ответ записан на этом компьютере, но не отправлен. " + err;
-                if (sent > 0) Thanks();
+                asking++; try { await AskVote(owner.IsVisible ? owner : this); } finally { asking--; }
+                if (closing) return; refused = Settings.Stamp(set.Refused);
             }
-            finally { sending--; Settled(); }
+            if (parts.Count == 0 && !Out.Joined()) { state.Text = "Ответ записан на этом компьютере."; return; }
+            tag ??= KdgNetScanner.Near.TagFor(d);
+            if (now != null) parts.Add(new Part { D = d, Vote = true, Row = now, Url = url, Body = KdgNetScanner.Share.Vote(now, true), Tag = tag, Refused = refused });      // сначала верная модель: если дойдёт только половина, она не навредит
+            if (no) parts.Add(new Part { D = d, Vote = true, No = true, Row = was, Url = url, Body = KdgNetScanner.Share.Vote(was, false), Tag = tag, Refused = refused });
+            Out.Send(parts);
         }
 
         void AddYesNo(ItemsControl m, Device d)

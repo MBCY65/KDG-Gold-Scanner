@@ -74,6 +74,7 @@ namespace KdgNetScanner
             row("Что это:", what); row("Марка:", brand); row("", new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Модель перепишите с наклейки снизу или сзади: строка Model или M/N, не S/N. Например: SG108E, а не \"чёрный свитч\"." });
             row("Модель:", model); row("", unknown); row("", note); row("", take); row("Моё название:", mine); row("", new TextBlock { Text = "Любое, как вам удобно: \"Телевизор в спальне\". В интернет не уходит.", TextWrapping = TextWrapping.Wrap });
             var ok = Act("Сохранить", Done); ok.IsDefault = true; var keys = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { ok, Act("Отмена", Close) } }; if (d.Answered) keys.Children.Add(Act("Убрать ответ", () => { Saved = Cleared = true; Close(); })); row("", keys); Content = g;
+            if (Lang.Code == "ru") what.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((s, _) => new TextBlock { Text = Lang.Short(s) });
             what.ItemsSource = Base.Kinds; brand.ItemsSource = Base.BrandList(all); Fill(Base.Prefill(d, all));
             unknown.IsChecked = d.Answered && d.Model == ""; mine.Text = d.CustomName; mineStart = Mine;
             model.TextChanged += delegate { Check(); }; brand.TextChanged += delegate { Check(); }; unknown.IsCheckedChanged += delegate { Check(); }; Check();
@@ -126,7 +127,7 @@ namespace KdgNetScanner
         /// <summary>Всё, что может назвать человека или его технику: эти слова убираются из описания сбоя.</summary>
         List<string> Names()
         {
-            var l = new List<string> { set.SshUser, set.BaseDir, airChosen }; foreach (Device d in devices.Concat(memory)) { l.AddRange(new[] { d.HostName, d.HostName.Split('.')[0], d.CustomName, d.Comment, d.Place, d.Subnet, d.Via, d.BlueName, d.Says, d.Web, d.Dhcp, d.Dhcp.Split(',')[0] }); l.AddRange(Inventory.Values(d)); l.AddRange(d.Shares); }
+            var l = new List<string> { set.SshUser, set.BaseDir, airChosen }; foreach (Device d in devices.Concat(memory)) { l.AddRange(new[] { d.HostName, d.HostName.Split('.')[0], d.CustomName, d.Comment, d.Place, d.Subnet, d.Via, d.BlueName, d.Says, d.Web, d.Dhcp, d.Dhcp.Split(',')[0] }); l.AddRange(Inventory.Values(d)); l.Add(d.Purpose); l.AddRange(d.Shares); }
             if (air != null) l.AddRange(air.Select(b => b.Ssid)); l.AddRange(lastBlue.Select(b => b.Name)); foreach (Switch s in switches) { l.Add(s.Name); l.AddRange(s.Ports.SelectMany(p => new[] { p.Label, p.Neighbor })); } return l;
         }
 
@@ -143,7 +144,7 @@ namespace KdgNetScanner
             {
                 HostResult r = null; try { r = sc.Investigate(ip); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
                 // Пока проверяли, адрес мог перейти к другому устройству: чужие признаки не приписываем
-                Ui(() => { if (at != turn) r = null; if (r != null && d.Ip == ip && (r.Mac == mac || r.Mac == "" || mac == "")) { Apply(d, r); See(d, false); SaveList(); Rebuild(); if (Base.Stale) { Base.Stale = false; SyncBase(); } } then(r); });      // глубокая проверка - не проход: принадлежность сети не меняет
+                Ui(() => { if (at != turn) r = null; if (d.Mac == mac && NetworkData.Answers(d, ip, r, nets.SelectedItem as Adapter)) { Apply(d, r); See(d, false); SaveList(); Rebuild(); if (Base.Stale) { Base.Stale = false; SyncBase(); } } then(r); });      // глубокая проверка - не проход: принадлежность сети не меняет
             }) { IsBackground = true, Name = "case" }.Start(); return sc;
         }
         Task Answer(Window on, Device d) => Answer(on, d, null);
@@ -173,13 +174,13 @@ namespace KdgNetScanner
         async void Ssh(Device d)
         {
             var name = new TextBox { Text = set.SshUser };
-            if (!await Ask.Box(this, "Вход по SSH: " + d.IpText, new StackPanel { Spacing = 4, Width = 340, Children = { Word("Имя пользователя:"), name } }, "Войти", "Отмена", name)) return; string u = (name.Text ?? "").Trim();
+            if (!await Ask.Box(this, "Вход по SSH: " + d.IpText, new StackPanel { Spacing = 4, Width = 340, Children = { Word("Имя пользователя:"), name, Faint("Учётная запись на этом устройстве. Пароль спросит следующее окно."), About(new[] { d }) } }, "Войти", "Отмена", name)) return; string u = (name.Text ?? "").Trim();
             if (!Login.IsMatch(u)) { Say("Имя пользователя: латинские буквы, цифры, точка, дефис и подчёркивание"); return; } set.SshUser = u; try { set.Save(); } catch (Exception) { } Terminal("ssh", u + "@" + d.IpText);      // пароль спросит сам ssh в своём окне
         }
         async void Place()
         {
             List<Device> t = Chosen(); if (t.Count == 0) return; bool same = t.All(d => d.Place == t[0].Place); var b = new TextBox { Text = same ? t[0].Place : "" };
-            if (!await Box(this, "Место для выбранных: " + t.Count, new StackPanel { Width = 340, Children = { Word("Место"), b } }, true, b)) return;
+            if (!await Box(this, "Место для выбранных: " + t.Count, new StackPanel { Width = 340, Children = { Word("Место (этаж, комната):"), b, Faint(Inventory.PlaceHint), About(t) } }, true, b)) return;
             if (!same && (b.Text ?? "").Trim() == "") return;      /* места были разные и поле оставлено пустым - ничего не меняем (Джон 1391) */
             var old = t.ToDictionary(d => d, d => d.Place);      // невыбранная строка того же MAC - только если её место было таким же (Джон 1390 C19)
             foreach (Device d in t) foreach (Device x in memory) if (x == d || d.Mac != "" && x.Mac == d.Mac && !old.ContainsKey(x) && Inventory.Follows(x.Place, old[d])) x.Place = (b.Text ?? "").Trim(); SaveList(); Rebuild();
@@ -234,6 +235,7 @@ namespace KdgNetScanner
             MenuItem inv = Item("Расследовать: что это?", () => Investigate(d), new KeyGesture(Key.F3)); inv.IsEnabled = free; m.Items.Add(inv); m.Items.Add(Item(YesText(d), async () => await Answer(this, d), new KeyGesture(Key.F4))); m.Items.Add(new Separator());
             OpenMenu(m, row, l); if (d.Ports.Contains(22)) m.Items.Add(Item("Вход по SSH...", () => Ssh(d)));
             m.Items.Add(Item("Удалённый рабочий стол (RDP)", () => Remote(d)));
+            if (l.Count == 1 && row is not Folder) { MenuItem quality = Item(Quality.Menu, () => ShowQuality(d)); quality.IsEnabled = free && !Kind.IsSelf(d); m.Items.Add(quality); }
             m.Items.Add(Item("Ping без остановки", () => Terminal("ping", d.IpText))); m.Items.Add(Item("Трассировка", () => Terminal("tracepath", "-n", d.IpText))); m.Items.Add(new Separator());
             if (d.Mac != "") m.Items.Add(Item("Определить по MAC...", () => LookupMac(this, Macs.Show(d.Mac)))); if (l.Any(x => !x.Remote && x.Mac != "")) m.Items.Add(Item(l.Count > 1 ? "Разбудить выбранные (WoL)" : "Разбудить (WoL)", Wake)); MenuItem re = Item("Проверить ещё раз", Again); re.IsEnabled = free; m.Items.Add(re);
             m.Items.Add(Item("Когда появлялось в сети...", () => Say(Visits.Text(d))));

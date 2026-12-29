@@ -72,15 +72,18 @@ namespace KdgNetScanner
         }
 
         /// <summary>Вывод системной команды; пусто, если её нет или она не успела.</summary>
-        public static string Run(string name, string args, int ms)
+        public static string Run(string name, string args, int ms) { bool late; return Run(name, args, ms, out late); }
+        /// <summary>late - команда есть, но за отведённое время не ответила.</summary>
+        public static string Run(string name, string args, int ms, out bool late)
         {
+            late = false;
             try
             {
                 var i = new ProcessStartInfo(Find(name), args) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false }; i.Environment["LC_ALL"] = "C";
                 using (Process p = Process.Start(i))
                 {
                     var o = p.StandardOutput.ReadToEndAsync(); p.ErrorDataReceived += delegate { }; p.BeginErrorReadLine();
-                    if (!p.WaitForExit(ms)) { try { p.Kill(true); } catch (InvalidOperationException) { } return ""; }
+                    if (!p.WaitForExit(ms)) { late = true; try { p.Kill(true); } catch (InvalidOperationException) { } return ""; }
                     return o.Wait(1000) ? o.Result : "";
                 }
             }
@@ -102,35 +105,37 @@ namespace KdgNetScanner
             return null;
         }
 
-        static bool LinuxProxy()
+        static bool? LinuxProxy()
         {
             foreach (string key in new[] { "http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY" })
                 if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(key))) return true;
-            string mode = Tool.Run("gsettings", "get org.gnome.system.proxy mode", 900).Trim();
+            bool late; string mode = Tool.Run("gsettings", "get org.gnome.system.proxy mode", 900, out late).Trim();
             if (mode == "'manual'" || mode == "'auto'") return true;
             string dir = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
             if (string.IsNullOrEmpty(dir) || !Path.IsPathRooted(dir)) dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
             string kde = Path.Combine(dir, "kioslaverc");
-            return File.Exists(kde) && File.ReadLines(kde).Any(s => System.Text.RegularExpressions.Regex.IsMatch(s, @"^ProxyType\s*=\s*[1-4]\s*$"));
+            if (File.Exists(kde) && File.ReadLines(kde).Any(s => System.Text.RegularExpressions.Regex.IsMatch(s, @"^ProxyType\s*=\s*[1-4]\s*$"))) return true;
+            return late ? (bool?)null : false;      // настройка есть, но прочитать её не успели: "прокси нет" сказать нельзя
         }
     }
 
     public partial class Scanner
     {
-        internal static string Arp(uint ip, Adapter by)
+        internal static string Arp(uint ip, Adapter by, Func<bool> stop = null)
         {
-            uint local = by.Ip; if (ip == local) return Own(local, by.Name);
+            ArpFailed = false; uint local = by.Ip; if (ip == local) return Own(local, by.Name);
             try { using (var u = new UdpClient(new IPEndPoint(Net.ToAddress(local), 0))) u.Send(new byte[1], 1, new IPEndPoint(Net.ToAddress(ip), 9)); }
-            catch (SocketException) { return null; }      // нет пути до этого адреса
+            catch (SocketException) { ArpFailed = true; return null; }      // запрос не ушёл: нет пути до этого адреса или его не пустил этот компьютер
             bool asked = false; string card = by.Name;
             for (var w = Stopwatch.StartNew(); w.ElapsedMilliseconds < 9000; Thread.Sleep(100))
             {
+                if (stop != null && stop()) return null;
                 Neighbors.Entry e = Neighbors.Of(ip, card); if (e == null) { if (w.ElapsedMilliseconds > 3500) return null; continue; }
                 if (e.State == "FAILED" && w.ElapsedMilliseconds > 400) return null;
                 if (e.Mac == "") continue;
                 if (e.State == "REACHABLE" || e.State == "PERMANENT" || e.State == "NOARP") return e.Mac;
                 // Запись старая: ядро перепроверяет её несколько секунд. Ответ на ping решает сразу
-                if (!asked) { asked = true; if (PingOnce(ip, 700) >= 0) { Neighbors.Entry f = Neighbors.Of(ip, card, true); return f != null && f.Mac != "" ? f.Mac : null; } }      // после ответа читаем запись заново: она могла смениться
+                if (!asked) { if (stop != null && stop()) return null; asked = true; if (PingOnce(ip, 700) >= 0) { Neighbors.Entry f = Neighbors.Of(ip, card, true); return f != null && f.Mac != "" ? f.Mac : null; } }      // после ответа читаем запись заново: она могла смениться
             }
             return null;
         }
