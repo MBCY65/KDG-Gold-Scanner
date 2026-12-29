@@ -137,7 +137,7 @@ namespace KdgNetScanner
             for (int i = 0; i < 10; i++)
             {
                 if (i > 0) Pause(stop);
-                r.Near.Add(Within(stop, 900, () => (long?)Echo(gateway)));
+                if (!r.Outsider) r.Near.Add(Within(stop, 900, () => (long?)Echo(gateway)));
                 r.Far.Add(Within(stop, 900, () => (long?)Echo(outside)));
             }
             r.Ping = r.Near.Heard;

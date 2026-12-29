@@ -309,8 +309,7 @@ namespace KdgNetScanner
                 }
                 Action replace = delegate
                 {
-                    if (File.Exists(path)) File.Replace(temp, path, null);
-                    else File.Move(temp, path);
+                    Place.Swap(temp, path);
                 };
                 if (commit == null) replace();
                 else commit(replace);

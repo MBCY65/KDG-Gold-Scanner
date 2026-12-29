@@ -102,7 +102,9 @@ namespace KdgNetScanner
                     string mac = SwitchPorts.MacOf(ip);      // сохранённое слово - только тому же свичу
                     if (!typed && (mac == "" || mac != old.Mac)) throw new SnmpException("По этому адресу сейчас не тот свич, для которого сохранено слово, или он не отвечает. Если свич заменён, введите слово ещё раз.");
                     SwitchPorts.Wake(Wake);
-                    r = Snmp.Read(ip, w, () => gone); r.Mac = mac;
+                    string again = SwitchPorts.MacOf(ip);      // пока ждали, сеть могла смениться
+                    if (Elsewhere() || (typed ? mac != "" && again != "" && again != mac : again != old.Mac)) throw new SnmpException(Why.Lost);
+                    r = Snmp.Read(ip, w, () => gone || Elsewhere()); r.Mac = mac; if (Elsewhere()) { r = null; throw new SnmpException(Why.Lost); }
                 }
                 catch (OperationCanceledException) { } catch (SnmpException ex) { err = ex.Message; } catch (Exception ex) { Debug.WriteLine(ex); err = "Не получилось: " + ex.Message; }
                 try
@@ -118,6 +120,8 @@ namespace KdgNetScanner
         }
         /// <summary>Кто в сети: спросить их перед чтением, чтобы свич вспомнил порты тех, кто давно молчал.</summary>
         public uint[] Wake = new uint[0];
+        /// <summary>Сменилось ли подключение: слово доступа чужому свичу не отправляем и прочитанное в прежней сети не берём.</summary>
+        public Func<bool> Elsewhere = () => false;
         protected override void Dispose(bool all) { gone = true; base.Dispose(all); }
     }
 
@@ -131,7 +135,7 @@ namespace KdgNetScanner
             var t = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(z(14)) }; var bold = new Font(font, FontStyle.Bold); Disposed += delegate { bold.Dispose(); };
             Action<string, string> part = (h, s) => { t.Controls.Add(new Label { Text = h, Font = bold, AutoSize = true, Margin = new Padding(3, 0, 3, z(3)) }); t.Controls.Add(new Label { Text = s, AutoSize = true, MaximumSize = new Size(z(520), 0), Margin = new Padding(3, 0, 3, z(12)) }); };
             foreach (string[] p in Learn.Parts(topic)) part(p[0], p[1]);
-            var tip = new ToolTip(); Disposed += delegate { tip.Dispose(); };
+            var tip = new ToolTip { AutoPopDelay = Hold.Long }; Disposed += delegate { tip.Dispose(); };
             Action<string, string> link = (s, url) => { var a = new LinkLabel { Text = s, AutoSize = true, MaximumSize = new Size(z(520), 0), Margin = new Padding(3, 0, 3, z(6)) }; a.LinkClicked += delegate { Open(url); }; tip.SetToolTip(a, Theme.Fold(Lang.T(url))); t.Controls.Add(a); };
             foreach (string[] a in Learn.Links(name, topic)) link(a[0], a[1]);
             var ok = new Button { Text = "Закрыть", AutoSize = true, DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Right }; t.Controls.Add(ok); Controls.Add(t); AcceptButton = CancelButton = ok;
@@ -154,11 +158,11 @@ namespace KdgNetScanner
         {
             List<SwitchKey> keys = SwitchKey.Parse(set.Switches);
             List<Device> near = devices.Where(d => !d.Remote && d.Online && NetMap.Class(d) == "Сетевое оборудование" && (cbNet.SelectedItem as Adapter == null || d.Ip != ((Adapter)cbNet.SelectedItem).Gateway)).OrderBy(d => Kind.Guess(d).Contains("точка") || d.What == "Точка Wi-Fi" ? 1 : 0).ThenBy(d => d.Ip).ToList();
-            using (var f = new SwitchForm(Font, Icon, k, near, keys, devices.Where(d => !d.Remote && d.Online && d.Ip != 0 && NetMap.Class(d) == "Сетевое оборудование").OrderBy(d => d.Ip).ToList()) { Wake = devices.Where(d => !d.Remote && d.Online && d.Ip != 0).Select(d => d.Ip).ToArray() })
+            using (var f = new SwitchForm(Font, Icon, k, near, keys, devices.Where(d => !d.Remote && d.Online && d.Ip != 0 && NetMap.Class(d) == "Сетевое оборудование").OrderBy(d => d.Ip).ToList()) { Wake = devices.Where(d => !d.Remote && d.Online && d.Ip != 0).Select(d => d.Ip).ToArray(), Elsewhere = NetGuard() })
             {
                 DialogResult r = f.ShowDialog(over);
                 if (r == DialogResult.Abort) { keys.RemoveAll(x => x.Ip == f.Forget); switches.RemoveAll(x => x.Ip == f.Forget); set.Switches = SwitchKey.ToText(keys); SaveSettings(); FillPorts(); return false; }
-                if (r != DialogResult.OK) return false;
+                if (r != DialogResult.OK || f.Elsewhere()) return false;
                 // Прежнее слово убираем, только когда новое уже зашифровано или человек снял галочку
                 SwitchKey now = f.Keep && f.Result.Mac != "" ? new SwitchKey { Ip = f.Result.Ip, Mac = f.Result.Mac, Secret = SwitchKey.Hide(f.Word) } : null;
                 if (now != null || !f.Keep) keys.RemoveAll(x => x.Ip == f.Result.Ip); if (now != null) keys.Insert(0, now);

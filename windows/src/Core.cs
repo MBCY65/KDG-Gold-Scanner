@@ -26,7 +26,7 @@ namespace KdgNetScanner
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
         public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
-        public const string Version = "1.39.1";
+        public const string Version = "1.40.0";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -50,8 +50,13 @@ namespace KdgNetScanner
     /// <summary>Одно устройство = одна строка таблицы. Меняется только в потоке окна.</summary>
     public class Device
     {
+#if !LINUX
+        internal DateTime PingAt;      // LastSeen обновляется и при тихом обходе без замера
+#endif
+        internal Device McpCopy() { return (Device)MemberwiseClone(); }
         internal DeviceMark Mark;
         internal string Asset = "", Serial = "", Purchased = "", Warranty = "", Supplier = "", Responsible = "", InventoryNote = "";
+        internal string Purpose = ""; internal Permission Allowed;      // для описи сети. Наружу не уходят: ни в общую базу, ни соседям
         internal readonly Dictionary<int, DateTime> Opened = new Dictionary<int, DateTime>();
         public string Subnet = "", RemoteNet = "", Via = "";
         // Обмен названиями в одной сети: в каком проходе устройство видели и при каком роутере (эпоха Near). Только в памяти
@@ -377,6 +382,7 @@ namespace KdgNetScanner
         class Base { public DateTime Date; public Dictionary<string, string> Map = new Dictionary<string, string>(); }
         static readonly object gate = new object();
         static volatile Base current;
+        internal static bool Loaded { get { return current != null; } }
 
         static string FileName { get { return Path.Combine(Place.Dir, "oui.txt"); } }
         static Base Current { get { if (current == null) lock (gate) if (current == null) current = Load(); return current; } }
@@ -453,7 +459,7 @@ namespace KdgNetScanner
                 w.WriteLine("#" + b.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
                 foreach (KeyValuePair<string, string> x in b.Map.OrderBy(x => x.Key, StringComparer.Ordinal)) w.WriteLine(x.Key + "\t" + x.Value);
             }
-            if (File.Exists(FileName)) File.Replace(tmp, FileName, null); else File.Move(tmp, FileName);
+            Place.Swap(tmp, FileName);
             current = b;
         }
 
@@ -542,6 +548,8 @@ namespace KdgNetScanner
         }
         /// <summary>1.39: название машины у программы виртуализации этого ПК (Windows: VmHere), null - не наша или не узнали.</summary>
         public static Func<string, string> VmNameOf = m => null;
+        /// <summary>MAC принадлежит микросхеме USB-адаптера (Realtek, ASIX), а не самому устройству: телевизор LG через адаптер виден как Realtek.</summary>
+        public static bool IsAdapter(string mac) { string v = Oui.Find(mac ?? "").ToUpperInvariant(); return v.StartsWith("REALTEK") || v.StartsWith("ASIX "); }
         /// <summary>Производитель для показа: у виртуальной машины - программа, а не владелец блока MAC.</summary>
         public static string VendorOf(string mac) { string vm = IsVirtual(mac ?? "") ? VmSystem(mac) : ""; return vm != "" ? vm : Oui.Find(mac); }
         /// <summary>MAC придуман самим устройством: так прячутся от слежки телефоны, планшеты, иногда ноутбуки.</summary>
@@ -733,6 +741,7 @@ namespace KdgNetScanner
         /// <summary>Для показа: с большой буквы. Марки вроде iPhone и iPad пишутся по-своему, их не трогаем.</summary>
         public static string Up(string s)
         {
+            if (Lang.Code == "ru") s = Lang.Short(s);
             return string.IsNullOrEmpty(s) || s.Length > 1 && char.IsUpper(s[1]) ? s ?? "" : Lang.Big(s[0]) + s.Substring(1);
         }
 
@@ -864,11 +873,39 @@ namespace KdgNetScanner
             return (name != "" && ApplianceName(name) == guess) || (d.HostName != "" && ApplianceName(d.HostName) == guess);
         }
 
+        /// <summary>1.40: порты и службы печати есть, но это не принтер, а то, к чему он подключён: ПК с общим принтером, NAS, роутер, телевизор LG (у webOS открыт порт 515).
+        /// Только по признакам, которых у принтера не бывает. Пусто - печатает само устройство или признаков мало.</summary>
+        static string Sharer(Device d)
+        {
+            List<int> p = d.Ports, t = d.TvPorts; string v = d.Vendor, n = d.HostName;
+            bool raw = p.Contains(9100) || p.Contains(515);
+            if (!raw && !PrintsBy.Any(d.Services.Contains) && !FromPrinter(d)) return "";
+            string web = ByWeb(d.Web);
+            if (d.SwitchDescription != "" || web == "принтер" || PrinterName(n) || PrinterName(Library.Part(d.Dhcp, "имя: ")) || Has(d.Dhcp, "jetdirect", "laserjet")) return "";
+            if (t.Contains(36669) || t.Contains(8001) && t.Contains(8002) || t.Contains(3000) && t.Contains(3001)) return p.Contains(22) ? "" : "телевизор";
+            if (p.Contains(3389) || d.WsdPc || p.Contains(445) && (d.Odd.Contains(135) || p.Contains(135))) return "компьютер";
+            if (PrintMakers.Any(x => HasWord(v, x)) || WebNames.First(b => b[0] == "принтер").Skip(1).Any(x => HasWhole(d.Web, x))) return "";      // карта изготовителя принтеров: страница и сертификат могут упоминать NAS или роутер (Джон 278)
+            if (SynoRouter(d)) return "роутер";
+            if (Has(v, "synology", "qnap", "terramaster", "asustor") && (p.Contains(445) || p.Contains(139) || p.Contains(5000) || p.Contains(5001)) || p.Contains(5000) && p.Contains(5001) && p.Contains(445) || web == "NAS-хранилище" && (p.Contains(139) || p.Contains(5000) || p.Contains(5001))) return "NAS-хранилище";
+            if (web == "роутер или точка Wi-Fi" || web == "точка Wi-Fi") return web;
+            if (Has(d.Says, "macbook", "imac", "macmini", "macpro", "mac1") || Has(v, "apple") && Has(n, "macbook", "imac", "mac-mini", "macmini", "mac-studio", "mac-pro")) return "компьютер Mac";
+            // Linux с CUPS объявляет принтер, но сырых портов печати не открывает; у сетевых принтеров с SSH они открыты
+            if (p.Contains(22) && !raw) return "похоже на компьютер";
+            return "";
+        }
+        static readonly string[] PrintsBy = { "_ipp", "_ipps", "_printer", "_pdl-datastream", "_uscan" };
+        static bool FromPrinter(Device d) { return d.SaysModel != "" && d.SaysFrom == "" && PrintsBy.Any(d.Services.Contains) /* список, записанный старой версией */ || System.Text.RegularExpressions.Regex.IsMatch(d.SaysFrom, "^(ipps?|escl|wsd)-"); }
+        static readonly string[] PrintMakers = { "hp inc", "hewlett", "canon", "epson", "seiko", "brother", "kyocera", "lexmark", "xerox", "ricoh", "konica", "oki ", "zebra", "pantum", "sharp", "toshiba tec" };
+        /// <summary>1.40: модель взята из службы печати, а устройство - не принтер: это модель чужого принтера, к устройству она не относится.</summary>
+        public static bool PrinterElse(Device d) { return FromPrinter(d) && Sharer(d) != ""; }
+
+        public static bool IsSelf(Device d) { return local.Any(a => a.Ip == d.Ip); }
         public static bool IsGateway(Device d) { return local.Any(a => a.HasGateway && a.Gateway == d.Ip); }
         public static string Guess(Device d)
         {
             if (local.Any(a => a.Ip == d.Ip)) return "этот компьютер";
             if (IsGateway(d)) return "роутер";
+            string sharer = Sharer(d); if (sharer != "") return sharer;      // печать есть, но это не принтер (1.40)
             string declared = Declared(d);
             if (declared != "") return declared;
             string n = d.HostName, v = d.Vendor, say = n + " " + d.Says; List<int> p = d.Ports;
@@ -1311,9 +1348,13 @@ namespace KdgNetScanner
         public int Glow;                // огоньки в верхней строке: 0 - по оформлению (в тёмном тусклее), 1 ярко, 2 тускло, 3 огоньков нет
         public bool FitRows = true;     // высота окна по числу устройств; потянули за край - снимается (Тим 20.12.2026)
         public bool Chime;              // звук, когда сканирование закончено
+#if !LINUX
+        public bool McpRead;
+#endif
         public bool CrashAuto;          // отчёты о сбоях отправлять сами, без окна: человек согласился в окне сбоя или в меню Справка
         public bool AdminShares;        // запуск с правами администратора: про чтение папок больше не спрашивать
         public string UpdateSkip = "";
+        public string OfferSkip = "";      // отпечатки моделей, которыми человек решил не делиться (Offer.cs)
         public string UpdateUrl = "";       // только для испытаний: свой адрес app.xml      // версия, о которой человек закрыл извещение
         public string Muted = "";       // отключённые по одной, через |
         public string Learned = "";     // о каких возможностях человеку уже рассказали
@@ -1342,7 +1383,7 @@ namespace KdgNetScanner
         }
 
         // Чей это файл: папку программы можно передать другому человеку, но не вместе с согласиями прежнего хозяина
-        static string Me
+        internal static string Me
         {
             get
             {
@@ -1430,8 +1471,37 @@ namespace KdgNetScanner
                 SavedShareUrl = ShareUrl;
                 ShareUrl = "off";
             }
-            Vote = "no";
+            Refuse();
         }
+
+        /// <summary>Перестал участвовать. Отказ человека сильнее согласия, которое тем временем записала другая копия программы.</summary>
+        internal void Refuse() { Vote = "no"; Refused++; refused = true; }
+        /// <summary>Сколько раз отказывались, во всех копиях программы. По нему видно отказ, после которого снова согласились.</summary>
+        public int Refused;
+        /// <summary>Перед вопросом об участии: прежние отказы уже не в счёт, важен только тот, что придёт, пока человек решает.</summary>
+        internal void Renew()
+        {
+            Settings s; try { s = From(Store.Parse(Store.Bytes(PathName), "settings")); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; }
+            if (s == null || seen == null) return;
+            Refused = s.Refused; Vote = s.Vote; seen["Refused"] = Refused.ToString(CultureInfo.InvariantCulture); seen["Vote"] = Vote;
+        }
+        internal static int Stamp(int known)
+        {
+            try { Settings s = From(Store.Parse(Store.Bytes(PathName), "settings")); return s == null ? known : s.Refused; }
+            catch (IOException) { return known; } catch (UnauthorizedAccessException) { return known; }
+        }
+        /// <summary>Можно ли отправить ответ - по файлу, прямо перед отправкой. null - настройки сейчас не прочитать, это не отказ.</summary>
+        internal static bool? Consent(string to, bool vote, int stamp)
+        {
+            try
+            {
+                Settings s = From(Store.Parse(Store.Bytes(PathName), "settings"));
+                if (s == null) { if (!Missing(PathName) || !Missing(PathName + ".bak")) return null; s = new Settings(); }      // файл испорчен: согласия в запасном нет нарочно, но это не отказ
+                return s.blind || s.bad.Contains("Refused") || s.bad.Contains("Vote") || s.bad.Contains("ShareUrl") ? (bool?)null : s.BaseOn && s.Refused == stamp && (!vote || s.Vote == "yes " + to);
+            }
+            catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; }
+        }
+        bool refused;
 
         /// <summary>Общая база включена. Настройки не прочитаны - считаем, что нет: в них могло быть "off".</summary>
         public bool BaseOn { get { return !blind && (ShareUrl == "" || Share.Allowed(ShareUrl)); } }
@@ -1504,7 +1574,10 @@ namespace KdgNetScanner
             string who = (string)r.Attribute("For") ?? "";
             if (who != Me)
             {
-                s.CrashAuto = s.AdminShares = false; s.Vote = s.SavedShareUrl = "";
+#if !LINUX
+                s.McpRead = false;
+#endif
+                s.CrashAuto = s.AdminShares = false; s.Vote = s.SavedShareUrl = s.OfferSkip = "";
                 if (Place.Beside) { if (s.ShareUrl != "off") s.ShareUrl = ""; if (s.BaseDir.StartsWith("\\\\") || s.BaseDir.StartsWith("//")) s.BaseDir = ""; }      // к чужому серверу сами не обращаемся
             }
             return s;
@@ -1514,22 +1587,24 @@ namespace KdgNetScanner
         {
             Store.Change(PathName, "settings", doc =>
             {
-                Settings his = From(doc); seen = seen ?? new Settings().All(); var now = new Dictionary<string, string>(); var r = new XElement("settings", new XAttribute("For", Me));
+                Settings his = From(doc); bool denied = !refused && his != null && seen != null && !his.bad.Contains("Refused") && his.Refused.ToString(CultureInfo.InvariantCulture) != seen["Refused"]; seen = seen ?? new Settings().All(); var now = new Dictionary<string, string>(); var r = new XElement("settings", new XAttribute("For", Me));
                 foreach (FieldInfo f in Fields)
                 {
                     string was = seen[f.Name], my = Text(f), other = his == null || his.bad.Contains(f.Name) ? was : his.Text(f), put = my;
-                    if (other != was)      // это поменяла другая копия программы
+                    if (denied && f.Name == "Vote") { my = put = other; Vote = his.Vote; }      // пока человек соглашался здесь, в другой копии отказались: отказ сильнее
+                    else if (refused && f.Name == "Refused") { Refused = Math.Max(Refused, (his == null ? 0 : his.Refused) + 1); my = put = Text(f); }
+                    else if (other != was)      // это поменяла другая копия программы
                     {
-                        char by = f.Name == "Switches" ? ';' : f.Name == "Muted" ? '|' : f.Name == "Learned" ? ',' : '\0';
+                        char by = f.Name == "Switches" ? ';' : f.Name == "Muted" ? '|' : f.Name == "Learned" || f.Name == "OfferSkip" ? ',' : '\0';
                         if (by != '\0') { my = put = Mix(was, my, other, by); f.SetValue(this, my); }
-                        else if (my == was && (f.Name == "CrashAuto" || f.Name == "AdminShares" || f.Name == "Vote" || f.Name == "Shots" || f.Name == "ShareUrl" || f.Name == "SavedShareUrl") || blind && Auto.Contains(f.Name)) { my = put = other; f.SetValue(this, f.GetValue(his)); }      // согласие отозвано, снимков хранить больше: действует сразу
-                        else if (my == was) put = other;      // у себя оставляем как есть: окно уже нарисовано с прежним значением
+                        else if (my == was && (f.Name == "CrashAuto" || f.Name == "AdminShares" || f.Name == "Vote" && !refused || f.Name == "Refused" || f.Name == "Shots" || f.Name == "ShareUrl" || f.Name == "SavedShareUrl") || blind && Auto.Contains(f.Name)) { my = put = other; f.SetValue(this, f.GetValue(his)); }      // согласие отозвано, снимков хранить больше: действует сразу
+                        else if (my == was && !(refused && f.Name == "Vote")) put = other;      // у себя оставляем как есть: окно уже нарисовано с прежним значением
                     }
                     now[f.Name] = my; r.SetAttributeValue(f.Name, put);
                 }
                 kept = now; return new XDocument(r);
             });
-            seen = kept; blind = Shot.Hold = false; Shot.Keep = Shots;
+            seen = kept; refused = blind = Shot.Hold = false; Shot.Keep = Shots;
         }
         Dictionary<string, string> kept;
 
@@ -1568,6 +1643,14 @@ namespace KdgNetScanner
             }
         }
         static readonly object placeLock = new object();
+        /// <summary>Поставить готовый файл на место прежнего. Прежний на миг может держать антивирус или резервное копирование: пробуем ещё,
+        /// всего около 0,6 с. После неудачной подмены прежнего файла может уже не быть, поэтому наличие проверяем каждый раз.</summary>
+        internal static void Swap(string ready, string path)
+        {
+            for (int wait = 20; ; wait *= 2)
+                try { if (File.Exists(path)) File.Replace(ready, path, null); else File.Move(ready, path); return; }
+                catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException) || wait > 320 || !File.Exists(ready)) throw; System.Threading.Thread.Sleep(wait); }
+        }
         /// <summary>До 1.38 копия из Chocolatey или winget хранила данные рядом с собой. Переносим их в профиль один раз,
         /// пока каталог их не стёр: только если в профиле ещё нет своих настроек и списка, ничего не перезаписывая.</summary>
         internal static void Adopt(string near, string own)
@@ -1725,7 +1808,7 @@ namespace KdgNetScanner
         internal static XDocument Spare(string path, string root)
         {
             XDocument d = Parse(Bytes(path + ".bak"), root); if (d == null || root != "settings") return d;
-            foreach (string n in new[] { "CrashAuto", "AdminShares" }) if (d.Root.Attribute(n) != null) d.Root.SetAttributeValue(n, "False");
+            foreach (string n in new[] { "CrashAuto", "AdminShares", "McpRead" }) if (d.Root.Attribute(n) != null) d.Root.SetAttributeValue(n, "False");
             d.Root.SetAttributeValue("Vote", null);
             return d;
         }
@@ -1795,7 +1878,7 @@ namespace KdgNetScanner
 
         static string Key(Device d) { return d.Mac != "" ? d.Mac : d.IpText; }
         static string Spot(Device d) { return Key(d) + "|" + d.IpText; }      // у одного устройства бывает два адреса
-        static string[] Said(Device d) { return new[] { Clean(d.CustomName), Clean(d.Comment), Clean(d.Place), Clean(d.Shared), d.What + "\n" + Clean(d.Brand) + "\n" + Clean(d.Model), Clean(d.Not), d.Mark.ToString(), d.Important.ToString() }.Concat(Inventory.Values(d).Select(Clean)).ToArray(); }
+        static string[] Said(Device d) { return new[] { Clean(d.CustomName), Clean(d.Comment), Clean(d.Place), Clean(d.Shared), d.What + "\n" + Clean(d.Brand) + "\n" + Clean(d.Model), Clean(d.Not), d.Mark.ToString(), d.Important.ToString() }.Concat(Inventory.Values(d).Select(Clean)).Concat(new[] { Clean(d.Purpose), d.Allowed.ToString() }).ToArray(); }
         static void Keep(byte[] data, IEnumerable<Device> l)
         {
             print = data ?? new byte[0]; before.Clear(); origin.Clear();
@@ -1886,7 +1969,9 @@ namespace KdgNetScanner
                 var other = Inventory.Values(kin);
                 for (int i = 0; i < values.Length; i++)
                     if (my[i + 8] == old[i + 8]) values[i] = other[i];
-                Inventory.Set(x, values);
+                Inventory.Set(x, values); int last = 8 + values.Length;
+                if (my[last] == old[last]) x.Purpose = kin.Purpose;
+                if (my[last + 1] == old[last + 1]) x.Allowed = kin.Allowed;
                 if (my[3] == old[3]) x.Shared = kin.Shared;
                 if (my[5] == old[5]) x.Not = kin.Not; else x.Not = string.Join(",", x.Not.Split(',').Concat(kin.Not.Split(',')).Where(z => z != "").Distinct().ToArray());      // отказы двух копий программы складываются
                 if (my[4] == old[4]) { x.What = kin.What; x.Brand = kin.Brand; x.Model = kin.Model; }
@@ -1919,8 +2004,8 @@ namespace KdgNetScanner
         {
             PortHistory.Merge(to, old);
             Row ro; if (!origin.ContainsKey(to) && origin.TryGetValue(old, out ro)) origin[to] = ro;      // новая строка помнит исходную: правка другой копии на старом адресе не теряется при записи (Джон 211)
-            if (to.Not == "") to.Not = old.Not; to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
-            if (to.HostName == "") to.HostName = old.HostName; if (to.TakesSays(old)) to.TakeSays(old);      /* A4 (координатор 23.12): спор - только при опросе; чужая модель поверх свежего опроса с другой моделью таблицы не берётся - пусто */ else if (to.SaysRank == 0 && to.OwnSays == "" && old.SaysRank == 0 && old.OwnSays != "") to.SetSays(old.OwnSays, "", "", "", old.SaysAt);      /* имя без модели переезжает на пустой адрес, как в 1.38.0 (Джон 201 C43b) */ if (to.SaysTable == "" && to.Probed == DateTime.MinValue) to.SaysTable = old.SaysTable;      /* 1.39: одно имя не вытесняет прежнюю модель */ if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
+            if (to.Not == "") to.Not = old.Not; if (to.Shared == "") to.Shared = old.Shared; to.Visits = Visits.Add(old.Visits, to.LastSeen); to.IsNew = old.IsNew; if (old.FirstSeen != DateTime.MinValue) to.FirstSeen = old.FirstSeen;
+            if (to.HostName == "") to.HostName = Names.Own(old); if (to.TakesSays(old)) to.TakeSays(old);      /* A4 (координатор 23.12): спор - только при опросе; чужая модель поверх свежего опроса с другой моделью таблицы не берётся - пусто */ else if (to.SaysRank == 0 && to.OwnSays == "" && old.SaysRank == 0 && old.OwnSays != "") to.SetSays(old.OwnSays, "", "", "", old.SaysAt);      /* имя без модели переезжает на пустой адрес, как в 1.38.0 (Джон 201 C43b) */ if (to.SaysTable == "" && to.Probed == DateTime.MinValue) to.SaysTable = old.SaysTable;      /* 1.39: одно имя не вытесняет прежнюю модель */ if (to.Web == "") to.Web = old.Web; if (to.Dhcp == "") to.Dhcp = old.Dhcp; if (to.Services.Count == 0) to.Services = old.Services;
         }
 
         // Имена приходят из сети: символы, запрещённые в XML, убираем, иначе файл не сохранится
@@ -1944,7 +2029,7 @@ namespace KdgNetScanner
             {
                 using (var f = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { f.Write(data, 0, data.Length); f.Flush(true); }
                 if (!File.Exists(path)) { File.Move(part, path); return; }
-                try { File.Replace(part, path, null); return; } catch (IOException) { }
+                try { Place.Swap(part, path); return; } catch (IOException) { }
                 // Не на каждом диске можно подменить файл. Тогда только переименования: содержимое не трогаем, и один из двух файлов всегда цел
                 if (File.Exists(path)) File.Move(path, old);
                 try { File.Move(part, path); } catch (Exception) { if (File.Exists(old) && !File.Exists(path)) File.Move(old, path); throw; }
@@ -1954,7 +2039,7 @@ namespace KdgNetScanner
         }
         static XDocument Xml(IEnumerable<Device> devices)
         {
-            var root = new XElement("devices", new XAttribute("version", 1));
+            var root = new XElement("devices", new XAttribute("version", devices.Any(d => d.Purpose != "" || d.Allowed != Permission.Undecided) ? 2 : 1));      // 2 - есть решения для описи: программа до 1.40 их не знает и стёрла бы, а такой файл она не трогает
             foreach (Device d in devices.OrderBy(x => x.Ip))
                 root.Add(new XElement("device",
                     Inventory.Attributes(d), new XAttribute("ip", d.IpText), new XAttribute("mac", d.Mac),
@@ -1983,11 +2068,13 @@ namespace KdgNetScanner
                 }
                 if (same.Count == 0) { memory.Add(n); added++; continue; }
                 var incoming = Inventory.Values(n);
-                if (n.CustomName == "" && n.Comment == "" && n.Place == "" && !n.Answered && !n.Important && n.Mark == DeviceMark.Unchecked && incoming.All(v => v == "")) continue;
+                if (n.CustomName == "" && n.Comment == "" && n.Place == "" && !n.Answered && !n.Important && n.Mark == DeviceMark.Unchecked && n.Purpose == "" && n.Allowed == Permission.Undecided && incoming.All(v => v == "")) continue;
                 foreach (Device x in same)
                 {
                     if (n.Important) x.Important = true;
                     if (n.Mark != DeviceMark.Unchecked) x.Mark = n.Mark;
+                    bool sure = same.Count == 1;      // адресов несколько, и какой из них в файле, неизвестно: своё решение каждого не трогаем
+                    if (n.Purpose != "" && (sure || x.Purpose == "")) x.Purpose = n.Purpose; if (n.Allowed != Permission.Undecided && (sure || x.Allowed == Permission.Undecided)) x.Allowed = n.Allowed;
                     Inventory.Set(x, Inventory.Values(x).Select((v, i) => incoming[i] == "" ? v : incoming[i]).ToArray());
                 }
                 if (n.Answered) foreach (Device x in same) { x.What = n.What; x.Brand = n.Brand; x.Model = n.Model; if (x.TakesSays(n)) x.TakeSays(n); }      // 1.39: с ответом - и сведения о модели тем же правилом
@@ -2002,7 +2089,7 @@ namespace KdgNetScanner
         static List<Device> From(XDocument doc, out int lost)
         {
             lost = 0; if (doc == null || doc.Root == null || doc.Root.Name != "devices") return null;
-            int v; if (int.TryParse(Attr(doc.Root, "version"), NumberStyles.None, CultureInfo.InvariantCulture, out v)) { if (v > 1) throw new InvalidDataException("devices.xml: version " + v); }      // список новой программы: не читаем и, главное, не переписываем
+            int v; if (int.TryParse(Attr(doc.Root, "version"), NumberStyles.None, CultureInfo.InvariantCulture, out v)) { if (v > 2) throw new InvalidDataException("devices.xml: version " + v); }      // список новой программы: не читаем и, главное, не переписываем
             // При удалении всех устройств Xml оставляет version="1". Пустой корень без версии подозрителен.
             else if (Attr(doc.Root, "version") != "" || !doc.Root.HasElements) lost++;
             var list = new List<Device>();
@@ -2036,7 +2123,7 @@ namespace KdgNetScanner
                 d.BlueAt = DateTime.TryParse(Attr(e, "blueat"), CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : d.BlueName == "" ? DateTime.MinValue : d.LastSeen;      // до 1.32.2 время не записывалось
                 if (!Inventory.Read(d, e)) bad = true;
                 if (!PortHistory.Read(d, e)) bad = true;
-                d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared"); d.Not = Attr(e, "not");
+                d.Visits = Attr(e, "visits"); d.Shared = Attr(e, "shared"); if (d.Shared.StartsWith("no|")) d.Shared = ""; d.Not = Attr(e, "not");
                 list.Add(d); if (bad) lost++;
             }
             Base.Settle(list); return list;      // отметки спора MAC - сразу после загрузки, до первого вывода

@@ -151,6 +151,11 @@ namespace KdgNetScanner
 
         string Read(Uri url, CancellationToken stop, string type, int index)
         {
+            return Read(url, stop, type, Action, "<NewPortMappingIndex>" + index.ToString(CultureInfo.InvariantCulture) + "</NewPortMappingIndex>");
+        }
+
+        string Read(Uri url, CancellationToken stop, string type, string action, string arguments)
+        {
             stop.ThrowIfCancellationRequested();
             int ms = (int)Math.Min(2200, Budget - clock.ElapsedMilliseconds);
             if (ms <= 0) return "";
@@ -169,11 +174,10 @@ namespace KdgNetScanner
                     {
                         q.Method = "POST";
                         q.ContentType = "text/xml; charset=\"utf-8\"";
-                        q.Headers["SOAPAction"] = "\"" + type + "#" + Action + "\"";
+                        q.Headers["SOAPAction"] = "\"" + type + "#" + action + "\"";
                         byte[] body = Encoding.UTF8.GetBytes("<s:Envelope xmlns:s=\"" + Soap +
-                            "\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:" + Action +
-                            " xmlns:u=\"" + type + "\"><NewPortMappingIndex>" + index.ToString(CultureInfo.InvariantCulture) +
-                            "</NewPortMappingIndex></u:" + Action + "></s:Body></s:Envelope>");
+                            "\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:" + action +
+                            " xmlns:u=\"" + type + "\">" + arguments + "</u:" + action + "></s:Body></s:Envelope>");
                         q.ContentLength = body.Length;
                         using (Stream s = q.GetRequestStream()) s.Write(body, 0, body.Length);
                     }
@@ -211,11 +215,16 @@ namespace KdgNetScanner
             incomplete = true;
         }
 
+        static bool Fits(Adapter card)
+        {
+            return !(card == null || card.Vpn || !card.HasGateway || card.Ip == 0 || card.Mask == 0 ||
+                card.Gateway == 0 || card.Gateway >> 24 == 127 || card.Gateway >> 24 >= 224 ||
+                !card.Contains(card.Gateway) || card.Service(card.Gateway) || card.Gateway == card.Ip);
+        }
+
         public void Run(Adapter card, CancellationToken stop)
         {
-            if (card == null || card.Vpn || !card.HasGateway || card.Ip == 0 || card.Mask == 0 ||
-                card.Gateway == 0 || card.Gateway >> 24 == 127 || card.Gateway >> 24 >= 224 ||
-                !card.Contains(card.Gateway) || card.Service(card.Gateway) || card.Gateway == card.Ip) return;
+            if (!Fits(card)) return;
             stop.ThrowIfCancellationRequested();
             clock.Start();
             var paths = Upnp.Discover(card.Gateway, card.Ip, Search, () => stop.IsCancellationRequested);
@@ -237,6 +246,64 @@ namespace KdgNetScanner
                     Entries(endpoint.Type, i => read(endpoint.Url, endpoint.Type, i));
                 break;
             }
+        }
+
+        /// <summary>Есть ли у роутера связь с провайдером, по его словам: true, false или null - не сказал. Только чтение.</summary>
+        internal static bool? Line(Adapter card, CancellationToken stop, out bool joining)
+        {
+            joining = false; if (!Fits(card)) return null;
+            var igd = new Igd(); igd.clock.Start();
+            var paths = Upnp.Discover(card.Gateway, card.Ip, Search, () => stop.IsCancellationRequested, 5);      // пятый - знак, что список неполный
+            bool? up = igd.Line(Net.ToText(card.Gateway), paths, (url, type) => igd.Read(url, stop, type, State, "")); joining = igd.Joining;
+            return up;
+        }
+
+        /// <summary>У роутера бывает несколько подключений, часть не настроена: хватит одного рабочего. Нет связи - только если все ответили и ни одно не работает.</summary>
+        internal bool Joining;      // одно из подключений прямо сейчас устанавливается
+        internal bool? Line(string host, IEnumerable<string> paths, Func<Uri, string, string> read)
+        {
+            bool down = false, whole = true; int left = 8; var asked = new HashSet<string>(StringComparer.Ordinal);      // в пути большие и малые буквы - разное
+            var all = paths.ToList(); if (all.Count > 4) whole = false;
+            foreach (string path in all.Take(4))
+            {
+                if (clock.ElapsedMilliseconds >= Budget) { whole = false; break; }
+                Uri location = Local(host, path);
+                if (location == null) continue;      // адрес не роутера: чужие подключения не в счёт
+                string about = read(location, null); var known = Services(about, location).ToList(); if (known.Count != Declared(about)) whole = false;
+                foreach (Endpoint e in known)
+                {
+                    if (!asked.Add(e.Url + " " + e.Type)) continue;
+                    if (left-- <= 0 || clock.ElapsedMilliseconds >= Budget) { whole = false; break; }
+                    Link said = Connected(read(e.Url, e.Type), e.Type);
+                    if (said == Link.Up) { Joining = false; return true; }
+                    if (said == Link.Joining) Joining = true;
+                    if (said == Link.Down) down = true; else if (said != Link.Idle) whole = false;
+                }
+            }
+            return down && whole ? false : (bool?)null;
+        }
+
+        /// <summary>Сколько подключений к провайдеру роутер назвал. -1 - описание не прочитано.</summary>
+        static int Declared(string text)
+        {
+            XElement root = Document(text); if (root == null || root.Name.LocalName != "root") return -1;
+            return root.Descendants().Where(x => x.Name.LocalName == "service").Select(x => Value(x, "serviceType"))
+                .Count(t => t.StartsWith(Service + "WANIPConnection:", StringComparison.Ordinal) || t.StartsWith(Service + "WANPPPConnection:", StringComparison.Ordinal));
+        }
+
+        const string State = "GetStatusInfo";
+        /// <summary>Idle - подключение не настроено и не используется. Joining - соединяется прямо сейчас.</summary>
+        internal enum Link { Unknown, Up, Down, Idle, Joining }
+        internal static Link Connected(string text, string type)
+        {
+            XElement envelope = Document(text);
+            if (envelope == null || envelope.Name != XName.Get("Envelope", Soap)) return Link.Unknown;
+            XElement body = Child(envelope, "Body");
+            if (body == null || body.Name.NamespaceName != Soap || body.Elements().Count() != 1) return Link.Unknown;
+            XElement e = body.Elements().First();
+            if (e.Name != XName.Get(State + "Response", type)) return Link.Unknown;
+            string s = Value(e, "NewConnectionStatus").ToLowerInvariant();
+            return s == "connected" ? Link.Up : s == "disconnected" ? Link.Down : s == "unconfigured" ? Link.Idle : s == "connecting" || s == "authenticating" ? Link.Joining : Link.Unknown;
         }
 
         internal List<Mapping> ActiveRules()

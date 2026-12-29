@@ -53,6 +53,7 @@ namespace KdgNetScanner
             var cancel = new Button { Text = "Отмена", Left = z(428), Top = z(284), Width = z(90), Height = z(27), DialogResult = DialogResult.Cancel };
             ok.SetBounds(z(320), z(284), z(100), z(27)); Controls.AddRange(new Control[] { drop, ok, cancel }); AcceptButton = ok; CancelButton = cancel;
 
+            what.FormattingEnabled = true; what.Format += (s, e) => { if (Lang.Code == "ru") e.Value = Lang.Short(e.Value as string); };
             what.Items.AddRange(Base.Kinds); brand.Items.AddRange(Base.BrandList(all).ToArray());
             Fill(Base.Prefill(d, all));
             unknown.Checked = d.Answered && d.Model == ""; mine.Text = d.CustomName; mineStart = Mine;

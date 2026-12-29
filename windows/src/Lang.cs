@@ -219,11 +219,14 @@ namespace KdgNetScanner
         /// <summary>Для проверок: файл, куда записываются фразы, для которых не нашлось перевода. Обычно пусто.</summary>
         public static string MissFile;
         static void Miss(string s) { lock (seen) try { File.AppendAllText(MissFile, s.Replace("\n", "\\n") + "\n", Encoding.UTF8); } catch (Exception) { } }
+        /// <summary>На экране просто "NAS": "хранилище" в этом слове уже есть (Тим 28.12.2026). В записях и в общей базе вид прежний: его ждут старые версии и приёмник.</summary>
+        internal static string Short(string s) { return s != null && s.IndexOf("NAS", StringComparison.Ordinal) >= 0 ? s.Replace("NAS-хранилище", "NAS").Replace("Хранилища (NAS)", "NAS") : s; }
         static string Tr(string ru, int depth)
         {
             Book b = book;
-            if (string.IsNullOrEmpty(ru) || b.Count == 0) return ru;
+            if (string.IsNullOrEmpty(ru) || b.Count == 0) return Short(ru);
             string t; if (b.Exact.TryGetValue(ru, out t)) return t;
+            string brief = Short(ru); if (brief != ru) { if (Known(ru, b, out t)) return t; ru = brief; }
             if (!Cyrillic(ru)) return ru;
             lock (seen) if (seen.TryGetValue(ru, out t)) return t;
             t = Find(ru, depth, b);

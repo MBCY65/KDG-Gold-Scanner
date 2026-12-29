@@ -51,6 +51,9 @@ namespace KdgNetScanner
             }
         }
 
+        /// <summary>Windows 7: окна "Параметры" ещё нет.</summary>
+        public static bool Seven { get { Version v = Environment.OSVersion.Version; return v.Major == 6 && v.Minor < 2; } }
+
         /// <summary>Что мешает поставить программу на этот компьютер; пусто - ничего.</summary>
         public static string Unfit()
         {
@@ -330,19 +333,25 @@ namespace KdgNetScanner
         internal static void RemoveNetworkData(string own, bool keep)
         {
             if (keep) return;
-            foreach (string folder in new[] { "Baselines", "Plans" })
+            // NetworkData.FileFor использует 64 цифры SHA-256. Чужие XML оставляем.
+            foreach (string folder in new[] { "Baselines", "Plans" }) RemoveOurs(Path.Combine(own, folder), @"\A[0-9A-F]{64}\.xml(?:\.bak)?\z");
+            string papers = Path.Combine(own, "Registers");
+            using (SafeFileHandle h = Hold(papers))
             {
-                string dir = Path.Combine(own, folder);
-                using (SafeFileHandle h = Hold(dir))
-                {
-                    if (!Real(h, dir)) continue;
-                    // NetworkData.FileFor использует 64 цифры SHA-256. Чужие XML оставляем.
-                    foreach (string file in Directory.GetFiles(dir))
-                        if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(file), @"\A[0-9A-F]{64}\.xml(?:\.bak)?\z"))
-                            File.Delete(file);
-                }
-                DropEmpty(dir);
+                if (!Real(h, papers)) return;
+                foreach (string dir in Directory.GetDirectories(papers).Where(d => System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(d), @"\A[0-9A-F]{64}\z")))
+                    RemoveOurs(dir, @"\A\d{4}-\d\d-\d\d [0-9A-F]{4}-[0-9A-F]{4}\.xml(?:\.bak)?\z");
             }
+            DropEmpty(papers);
+        }
+        static void RemoveOurs(string dir, string ours)
+        {
+            using (SafeFileHandle h = Hold(dir))
+            {
+                if (!Real(h, dir)) return;
+                foreach (string file in Directory.GetFiles(dir)) if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(file), ours)) File.Delete(file);
+            }
+            DropEmpty(dir);
         }
         // Удаляем именно ту папку, чей настоящий путь сверили: по дескриптору, а не по имени, которое могли перенаправить.
         // Непустую Windows так не удалит, отсутствующую не откроет

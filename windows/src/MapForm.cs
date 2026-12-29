@@ -163,7 +163,7 @@ namespace KdgNetScanner
         public NetMap Map; public Device Picked; public event Action Edit; public event Action Zoomed; public event Action Placed;
         MapGrip held; Point heldAt; bool moving;      // взятое мышью на карте; moving - уже тянут, а не просто щёлкнули
         public bool Holding { get { return held != null; } }
-        float zoom; readonly float k; Point grab, start; bool drag, laying; readonly ToolTip tip = new ToolTip(); Device over; MapLook look = new MapLook();
+        float zoom; readonly float k; Point grab, start; bool drag, laying; readonly ToolTip tip = new ToolTip { AutoPopDelay = Hold.Long }; Device over; MapLook look = new MapLook();
         public MapBoard(float scale)
         {
             k = scale; AutoScroll = true; TabStop = true; AccessibleName = "Карта сети";
@@ -238,7 +238,7 @@ namespace KdgNetScanner
         readonly ComboBox which = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Name = "which", AccessibleName = "Свич", Visible = false }; int was;
         readonly CheckBox off = new CheckBox { Text = "И те, что не в сети", AutoSize = true, Name = "off" };
         readonly Button plan = new Button { Text = "План помещения...", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "plan" };
-        readonly Button reset = new Button { Text = "Вернуть раскладку программы", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "reset" }; readonly ToolTip tip = new ToolTip();      // кнопка всегда доступна: на выключенной подсказка не видна, а из неё человек узнаёт, что значки можно тащить
+        readonly Button reset = new Button { Text = "Вернуть раскладку программы", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "reset" }; readonly ToolTip tip = new ToolTip { AutoPopDelay = Hold.Long };      // кнопка всегда доступна: на выключенной подсказка не видна, а из неё человек узнаёт, что значки можно тащить
         readonly Label zoomed = new Label { AutoSize = true }; readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1500 }; string last = "";
 
         public MapForm(Font font, Icon icon, float k, Func<List<Device>> all, Func<Adapter> adapter, Func<string> scanning, Action<Form, Device> change, Func<List<Switch>> read = null, Func<List<Device>> memory = null, Func<Form, bool> connect = null)

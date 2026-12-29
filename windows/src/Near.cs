@@ -224,7 +224,7 @@ namespace KdgNetScanner
             try
             {
                 Directory.CreateDirectory(Place.Dir); string tmp = FileName + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                File.WriteAllBytes(tmp, data); if (File.Exists(FileName)) File.Replace(tmp, FileName, null); else File.Move(tmp, FileName);
+                File.WriteAllBytes(tmp, data); Place.Swap(tmp, FileName);
             }
             catch (IOException) { } catch (UnauthorizedAccessException) { }
         }

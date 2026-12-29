@@ -12,6 +12,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using System.Windows.Forms.VisualStyles;
 
 namespace KdgNetScanner
 {
@@ -135,7 +136,7 @@ namespace KdgNetScanner
             }
             if (c is Form) Frame.Attach((Form)c);
             if (Dark) Remember(c);      // сначала запомнить всё окно: цвет вложенных элементов берётся от внешних
-            Paint(c);
+            Paint(c); Hold.Keep(c);
         }
 
         /// <summary>Перевод надписей окна по русскому тексту. Поля ввода не трогаем: там данные человека.</summary>
@@ -378,12 +379,20 @@ namespace KdgNetScanner
         int act = -1; Func<bool> busy, done, can; Action press; string actHint;
         public static void Button(ListView v, int col, Func<bool> running, Func<bool> ready, Func<bool> allowed, Action click, string about) { Attach(v); DarkList x; all.TryGetValue(v, out x); x.act = col; x.busy = running; x.done = ready; x.can = allowed; x.press = click; x.actHint = about; x.Tip(); }
         // Во время замера кнопка мигает синим, и вместе с ней красная точка в правом верхнем углу, как лампочка тревоги (идеи Тима)
-        Timer blink; bool lit;
+        Timer blink; bool lit; int ticks;
         void Blink(bool on)
         {
             if (!on) { if (blink != null && blink.Enabled) blink.Stop(); lit = false; return; }
-            if (blink == null) { blink = new Timer { Interval = 500 }; blink.Tick += delegate { if (lv.IsDisposed || !busy()) { blink.Stop(); lit = false; } else lit = !lit; if (Handle != IntPtr.Zero) InvalidateRect(Handle, IntPtr.Zero, false); }; lv.Disposed += delegate { blink.Dispose(); }; }
-            if (!blink.Enabled) { lit = true; blink.Start(); }
+            if (blink == null)
+            {
+                blink = new Timer { Interval = 100 }; lv.Disposed += delegate { blink.Dispose(); };
+                blink.Tick += delegate
+                {
+                    bool stop = lv.IsDisposed || !busy(), was = lit; if (stop) { blink.Stop(); lit = false; } else lit = ++ticks / 5 % 2 == 0;
+                    if (Handle == IntPtr.Zero) return; if (stop || Own && lit != was) InvalidateRect(Handle, IntPtr.Zero, false); else Swing();
+                };
+            }
+            if (!blink.Enabled) { ticks = 0; lit = true; blink.Start(); }
         }
         void Tip() { if (tip != null) return; tip = new ToolTip(); lv.Disposed += delegate { tip.Dispose(); }; }
         /// <summary>Название и кнопка - одна группа по центру столбца: название, промежуток, кнопка. Пустое место, если столбец слишком узкий.</summary>
@@ -397,17 +406,26 @@ namespace KdgNetScanner
         }
         /// <summary>Ширина, которую столбцу с кнопкой нужно под название и кнопку.</summary>
         public static int ButtonRoom(Font f) { using (var b = new Font(f, FontStyle.Bold)) return b.Height + 7 + ActGap + 16; }
-        /// <summary>Выпуклая кнопка со спидометром. Цвета контрастные в любой схеме: светлая кнопка с тёмным значком; во время замера мигает синим, когда скорость измерена, горит синим ровно, как остальные огоньки (Тим 20.12.2026).</summary>
+        Rectangle gauge;      // где кнопка нарисована: стрелку двигаем только здесь, шапку целиком не перерисовываем
+        // Стрелка во время замера ходит там, где её не закрывает светодиод
+        float Needle { get { return busy() ? 0.27f + 0.24f * (float)Math.Sin(Environment.TickCount % 1200 / 1200.0 * 2 * Math.PI) : 0.72f; } }
+        void Swing()
+        {
+            if (Own || gauge.IsEmpty || Handle == IntPtr.Zero) return;
+            using (var b = new Bitmap(gauge.Width + 2, gauge.Height + 2)) using (Graphics g = Graphics.FromHwnd(Handle))
+            {
+                using (Graphics q = Graphics.FromImage(b)) { q.Clear(HeadBack); Speedo.Draw(q, new Rectangle(1, 1, gauge.Width, gauge.Height), can(), true, lit, done(), Needle, HeadBack); }
+                g.DrawImageUnscaled(b, gauge.X - 1, gauge.Y - 1);
+            }
+        }
+        /// <summary>Кнопка-спидометр: до замера светлая, во время замера мигает синим и красным светодиодом, стрелка ходит, когда скорость измерена, горит синим ровно (Тим 20 и 29.12.2026). При высокой контрастности Windows - прежний простой рисунок её цветами.</summary>
         void Gauge(Graphics g, Rectangle r)
         {
-            Rectangle p = Act(r); bool run = busy(), off = !run && !can(); Blink(run); bool on = run ? lit : done(); if (p.IsEmpty) return;
-            Color face = Own ? (on ? SystemColors.Highlight : SystemColors.Control) : on ? Color.FromArgb(0, 102, 204) : Theme.Dark ? Color.FromArgb(232, 236, 242) : Color.White;
-            Color ink = Own ? (on ? SystemColors.HighlightText : off ? SystemColors.GrayText : SystemColors.ControlText) : on ? Color.White : Color.FromArgb(20, 45, 80);
-            if (off && !Own) ink = Theme.Mix(face, ink, 0.4);
-            Color edge = Own ? SystemColors.ControlText : on ? Color.FromArgb(0, 60, 130) : Color.FromArgb(70, 95, 130);
+            Rectangle p = Act(r); bool run = busy(), off = !run && !can(); Blink(run); bool on = run ? lit : done(); gauge = p; if (p.IsEmpty) return;
+            if (!Own) { Speedo.Draw(g, p, !off, run, lit, on, Needle, HeadBack); return; }
+            Color face = on ? SystemColors.Highlight : SystemColors.Control, ink = on ? SystemColors.HighlightText : off ? SystemColors.GrayText : SystemColors.ControlText, edge = SystemColors.ControlText;
             using (var f = new SolidBrush(face)) g.FillRectangle(f, p);
-            // Выпуклая: светлый край сверху и слева, тень снизу и справа; нажатая (идёт замер) - наоборот. Снаружи тонкая рамка
-            Color light = Own ? SystemColors.ControlLightLight : on ? Color.FromArgb(90, 160, 230) : Color.White, deep = Own ? SystemColors.ControlDark : on ? Color.FromArgb(0, 60, 130) : Color.FromArgb(150, 165, 185), hi = run && !Own ? deep : light, lo = run && !Own ? light : deep;
+            Color hi = SystemColors.ControlLightLight, lo = SystemColors.ControlDark;
             Rectangle q = Rectangle.Inflate(p, -1, -1);
             using (var a = new Pen(hi)) { g.DrawLine(a, q.Left, q.Top, q.Right - 1, q.Top); g.DrawLine(a, q.Left, q.Top, q.Left, q.Bottom - 1); }
             using (var a = new Pen(lo)) { g.DrawLine(a, q.Left, q.Bottom - 1, q.Right - 1, q.Bottom - 1); g.DrawLine(a, q.Right - 1, q.Top, q.Right - 1, q.Bottom - 1); }
@@ -420,7 +438,7 @@ namespace KdgNetScanner
                 foreach (double d in new[] { 225.0, 270, 315 }) { double k = d * Math.PI / 180; g.DrawLine(a, cx + (float)Math.Cos(k) * (rad - s - 3), cy + (float)Math.Sin(k) * (rad - s - 3), cx + (float)Math.Cos(k) * (rad - s), cy + (float)Math.Sin(k) * (rad - s)); }
             using (var a = new Pen(ink, s) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Triangle }) { double k = 305 * Math.PI / 180; g.DrawLine(a, cx, cy, cx + (float)Math.Cos(k) * (rad - s - 1), cy + (float)Math.Sin(k) * (rad - s - 1)); }
             using (var f = new SolidBrush(ink)) g.FillEllipse(f, cx - s, cy - s, 2 * s, 2 * s);
-            if (run && lit) { float d = Math.Max(5f, p.Width / 4.5f), x = p.Right - 2 - d, y = p.Top + 2; using (var f = new SolidBrush(face)) g.FillEllipse(f, x - 1.5f, y - 1.5f, d + 3, d + 3); using (var f = new SolidBrush(Own ? SystemColors.HighlightText : Color.FromArgb(255, 40, 40))) g.FillEllipse(f, x, y, d, d); using (var a = new Pen(Own ? SystemColors.Highlight : Color.FromArgb(150, 0, 0))) g.DrawEllipse(a, x, y, d, d); }
+            if (run && lit) { float d = Math.Max(5f, p.Width / 4.5f), x = p.Right - 2 - d, y = p.Top + 2; using (var f = new SolidBrush(face)) g.FillEllipse(f, x - 1.5f, y - 1.5f, d + 3, d + 3); using (var f = new SolidBrush(SystemColors.HighlightText)) g.FillEllipse(f, x, y, d, d); using (var a = new Pen(SystemColors.Highlight)) g.DrawEllipse(a, x, y, d, d); }
             g.SmoothingMode = sm;
         }
         public static void Redraw(ListView v) { DarkList x; if (all.TryGetValue(v, out x) && x.Handle != IntPtr.Zero) InvalidateRect(x.Handle, IntPtr.Zero, false); }
@@ -461,7 +479,7 @@ namespace KdgNetScanner
             lv.HandleDestroyed += delegate { ReleaseHandle(); };
             if (lv.IsHandleCreated) Catch();
         }
-        void Catch() { ReleaseHandle(); IntPtr h = SendMessage(lv.Handle, 0x101F, IntPtr.Zero, IntPtr.Zero); if (h != IntPtr.Zero) { AssignHandle(h); Place(); } }
+        void Catch() { Hold.Keep(lv.Handle); ReleaseHandle(); IntPtr h = SendMessage(lv.Handle, 0x101F, IntPtr.Zero, IntPtr.Zero); if (h != IntPtr.Zero) { AssignHandle(h); Place(); } }
 
         [StructLayout(LayoutKind.Sequential)] struct WindowPos { public IntPtr Hwnd, After; public int X, Y, Cx, Cy, Flags; }
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, int flags);
@@ -557,7 +575,7 @@ namespace KdgNetScanner
                 if (m.Msg == 0x200)
                 {
                     int h = Hit(m.LParam); bool now = h >= 0;
-                    if (now && (!over || h != shown)) { var r = new Box(); SendBox(Handle, GetBox, (IntPtr)(h == 2 ? act : column), ref r); tip.Show(Theme.Fold(Lang.T(h == 2 ? actHint : hint)), lv, r.L - GetScrollPos(lv.Handle, 0), r.B + 4, 6000); } else if (!now && over) tip.Hide(lv);
+                    if (now && (!over || h != shown)) { var r = new Box(); SendBox(Handle, GetBox, (IntPtr)(h == 2 ? act : column), ref r); tip.Show(Theme.Fold(Lang.T(h == 2 ? actHint : hint)), lv, r.L - GetScrollPos(lv.Handle, 0), r.B + 4); } else if (!now && over) tip.Hide(lv);
                     over = now; shown = h;
                 }
                 if (m.Msg == 0x2A3 && over) { over = false; tip.Hide(lv); }
@@ -609,6 +627,11 @@ namespace KdgNetScanner
             using (var b = new SolidBrush(sel ? Theme.Select : own ? it.BackColor : Theme.Back)) e.Graphics.FillRectangle(b, r);
             using (var p = new Pen(Theme.Line)) { e.Graphics.DrawLine(p, r.Right - 1, r.Top, r.Right - 1, r.Bottom); e.Graphics.DrawLine(p, r.Left, r.Bottom - 1, r.Right, r.Bottom - 1); }
             int x = r.Left + 3;
+            if (e.ColumnIndex == 0 && v.CheckBoxes)
+            {
+                CheckBoxState st = it.Checked ? CheckBoxState.CheckedNormal : CheckBoxState.UncheckedNormal; Size cz = CheckBoxRenderer.GetGlyphSize(e.Graphics, st);
+                CheckBoxRenderer.DrawCheckBox(e.Graphics, new Point(r.Left + 4, r.Top + (r.Height - cz.Height) / 2), st); x = Math.Max(it.GetBounds(ItemBoundsPortion.Label).Left, r.Left + cz.Width + 6);
+            }
             if (e.ColumnIndex == 0 && v.SmallImageList != null && it.ImageIndex >= 0)
             {
                 Rectangle ic = it.GetBounds(ItemBoundsPortion.Icon);
@@ -787,7 +810,7 @@ namespace KdgNetScanner
             };
             Field.Picked += delegate { Bright.H = Field.H; Bright.S = Field.S; put(ColorField.From(Field.H, Field.S, Field.V), false); show(Chosen); };
             Bright.Picked += delegate { Field.V = Bright.V; put(ColorField.From(Field.H, Field.S, Field.V), false); show(Chosen); };
-            var tip = new ToolTip();
+            var tip = new ToolTip { AutoPopDelay = Hold.Long };
             for (int i = 0; i < ready.GetLength(0); i++)
             {
                 Color c = Theme.Parse(ready[i, 1]);

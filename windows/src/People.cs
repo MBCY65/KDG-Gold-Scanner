@@ -162,7 +162,7 @@ namespace KdgNetScanner
                 if (d.Serial < max || d.Serial == max && Hash(d.Sig) == hash) return true;      // уже запомнено
                 Directory.CreateDirectory(Place.Dir);
                 File.WriteAllText(tmp, d.Serial.ToString(CultureInfo.InvariantCulture) + " " + Hash(d.Sig));
-                if (File.Exists(MaxName)) File.Replace(tmp, MaxName, null); else File.Move(tmp, MaxName);
+                Place.Swap(tmp, MaxName);
                 return true;
             }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
@@ -190,7 +190,7 @@ namespace KdgNetScanner
                 {
                     Directory.CreateDirectory(Place.Dir);
                     using (var f = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write)) { byte[] h = Encoding.ASCII.GetBytes(take.Sig + "\n"); f.Write(h, 0, h.Length); f.Write(body, 0, body.Length); }
-                    if (File.Exists(FileName)) File.Replace(tmp, FileName, null); else File.Move(tmp, FileName);
+                    Place.Swap(tmp, FileName);
                 }
                 catch (IOException) { return Got.Busy; } catch (UnauthorizedAccessException) { return Got.Busy; }
                 finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
@@ -296,7 +296,7 @@ namespace KdgNetScanner
                 try
                 {
                     File.WriteAllText(tmp, string.Join(" ", new[] { n.New, n.Old, n.Tried, n.Next }.Select(x => x.Ticks.ToString(CultureInfo.InvariantCulture)).ToArray()) + " " + (n.Pass == "" ? "-" : n.Pass));
-                    if (File.Exists(to)) File.Replace(tmp, to, null); else File.Move(tmp, to); stuck = false; mine = "";
+                    Place.Swap(tmp, to); stuck = false; mine = "";
                 }
                 catch (IOException) { stuck = true; } catch (UnauthorizedAccessException) { stuck = true; }      // не записалась: помним до закрытия программы
             }
@@ -365,6 +365,16 @@ namespace KdgNetScanner
             Entry x = fit[0];
             string kind = x.What.Length > 1 && char.IsLower(x.What[1]) ? char.ToLowerInvariant(x.What[0]) + x.What.Substring(1) : x.What;
             return new Hit { Kind = kind, Brand = x.Brand, Model = x.Model, From = "общая база", Source = Source, Weak = top < 2 || x.Ask, Row = x.Row };
+        }
+
+        /// <summary>База загружена, и в ней что-то есть.</summary>
+        internal static bool Ready { get { return !Off && All.Serial > 0; } }
+        /// <summary>Что база знает о модели с этим началом MAC: 2 - уверенно, 1 - вопросом или вариантом, 0 - ничего.</summary>
+        internal static int Stand(string oui, string brand, string model)
+        {
+            Data b = All; List<Entry> x, y; string n = Name(brand, model); b.ByOui.TryGetValue(oui, out x); b.Alts.TryGetValue(oui, out y);
+            List<Entry> l = (x ?? new List<Entry>()).Where(e => !e.Mute && Name(e.Brand, e.Model) == n).ToList();
+            return l.Any(e => !e.Ask) ? 2 : l.Count > 0 || (y ?? new List<Entry>()).Any(e => Name(e.Brand, e.Model) == n) ? 1 : 0;
         }
 
         static string Name(string brand, string model) { return Base.Norm(brand) + "|" + Base.Norm(model); }

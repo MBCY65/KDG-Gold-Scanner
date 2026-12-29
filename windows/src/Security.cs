@@ -21,6 +21,9 @@ namespace KdgNetScanner
         public uint Ip;
         public DateTime When;
         public int[] Ports;
+        public int[] Asked;      // какие порты опрашивали в этом проходе, null - полного опроса служб не было
+        public bool Paged;       // страницы входа и сертификаты прочитаны
+        public DateTime Added;   // когда проверку дополнили для описи
         public readonly HashSet<int> Logins = new HashSet<int>();
         public readonly Dictionary<int, Certificate> Certificates = new Dictionary<int, Certificate>();
 
@@ -123,7 +126,7 @@ namespace KdgNetScanner
                 Problem = what, Risk = Lang.T(risk), Advice = Lang.T(action) };
         }
 
-        static bool Current(Device d)
+        internal static bool Current(Device d)
         {
             return d.Check != null && d.Check.Ip == d.Ip && d.Check.When == d.Probed;
         }

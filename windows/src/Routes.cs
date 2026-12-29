@@ -23,6 +23,77 @@ namespace KdgNetScanner
         internal Dictionary<uint, string> Macs;
     }
 
+    /// <summary>Не прерывалось ли подключение. Система сообщает об этом сразу, а окно программы ждёт две-три секунды, пока адреса успокоятся: замеру столько ждать нельзя.</summary>
+    static class LinkWatch
+    {
+        static readonly object gate = new object(); static HashSet<string> up; static int turn;
+        static readonly Dictionary<string, int> lost = new Dictionary<string, int>();
+        internal static Func<HashSet<string>> Read = Present;      // меняют только тесты
+        internal static int Turn { get { lock (gate) return turn; } }
+
+        static HashSet<string> Present()
+        {
+            var r = new HashSet<string>();
+            foreach (var n in NetworkInterface.GetAllNetworkInterfaces().Where(x => x.OperationalStatus == OperationalStatus.Up && x.NetworkInterfaceType != NetworkInterfaceType.Loopback))
+            {
+                var p = n.GetIPProperties(); string gates = string.Join(",", p.GatewayAddresses.Select(g => g.Address.ToString()).Where(g => !g.Contains(":")).OrderBy(g => g, StringComparer.Ordinal).ToArray());
+                foreach (var a in p.UnicastAddresses.Where(x => x.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)) r.Add(a.Address + "|" + n.Id + "|" + gates);
+            }
+            return r;
+        }
+
+        /// <summary>Сверить подключения с прошлым разом. Из любого потока.</summary>
+        internal static void Look()
+        {
+            lock (gate)
+            {
+                HashSet<string> now;
+                try { now = Read(); } catch (NetworkInformationException) { return; }      // карта исчезла посреди чтения: придёт следующее уведомление
+                if (up != null) foreach (string x in up) if (!now.Contains(x)) lost[x] = ++turn;
+                up = now;
+            }
+        }
+
+        /// <summary>Пропадало ли подключение с этим адресом после отметки Turn. Вернулось оно потом или нет, неважно.</summary>
+        internal static bool Lost(uint ip, int since)
+        {
+            string key = Net.ToText(ip) + "|"; lock (gate) return turn != since && lost.Any(x => x.Value > since && x.Key.StartsWith(key, StringComparison.Ordinal));
+        }
+
+        /// <summary>Пойдёт ли запрос через эту карту: у компьютера бывает второе подключение с более точным маршрутом. Пакеты не отправляются.</summary>
+        internal static Func<uint, Adapter, bool> Through = Best;
+#if LINUX
+        static bool Best(uint ip, Adapter a)
+        {
+            string dev = null; uint most = 0, cost = 0;
+            try
+            {
+                foreach (string line in File.ReadLines("/proc/net/route").Skip(1))
+                {
+                    string[] f = line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries); uint to, mask, metric; int flags;
+                    if (f.Length < 8 || !Hex(f[1], out to) || !Hex(f[7], out mask) || !int.TryParse(f[3], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out flags) || (flags & 1) == 0 || !uint.TryParse(f[6], out metric)) continue;
+                    if ((ip & mask) != to || dev != null && (mask < most || mask == most && metric >= cost)) continue;
+                    dev = f[0]; most = mask; cost = metric;
+                }
+            }
+            catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+            return dev == a.Name;
+        }
+        // Ядро пишет адреса байтами наоборот
+        static bool Hex(string s, out uint v)
+        {
+            uint x; bool ok = uint.TryParse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out x); v = x << 24 | (x & 0xFF00) << 8 | x >> 8 & 0xFF00 | x >> 24; return ok;
+        }
+#else
+        [DllImport("iphlpapi.dll")]
+        static extern int GetBestInterface(uint address, out int index);
+        static bool Best(uint ip, Adapter a)
+        {
+            int index; return a.Index == 0 || GetBestInterface(BitConverter.ToUInt32(Net.ToAddress(ip).GetAddressBytes(), 0), out index) == 0 && index == a.Index;
+        }
+#endif
+    }
+
     // Сохраняем порядок подсетей. Пересечение принадлежит более узкому префиксу.
     internal sealed class ScanPlan
     {
@@ -89,8 +160,8 @@ namespace KdgNetScanner
         }
         internal void Mark(Device d, Adapter home)
         {
-            var r = Route(d.Ip);
-            d.RemoteNet = r == null ? "" : r.Cidr;
+            var r = Route(d.Ip); string was = d.RemoteNet;
+            d.RemoteNet = r == null ? "" : r.Cidr; if (was != d.RemoteNet) d.Check = null;      // за роутером службы проверяются не так: прежняя проверка к новому месту не относится
             d.Via = r == null ? "" : r.Via;
             d.Subnet = r != null ? r.Label : home == null ? "" : Net.ToText(home.From) + "/" + Net.Bits(home.Mask);
         }

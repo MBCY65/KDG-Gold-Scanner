@@ -188,7 +188,7 @@ namespace KdgNetScanner
         {
             int sure; Known b = Find(d, out sure); bool dispute = all == null ? Argued(d) : d.SaysAlso != "" || d.Mac != "" && all.Any(x => x.Mac == d.Mac && x.SaysAlso != "");      // окно - по живому списку, остальное - по снимку      // спор на любой строке этого MAC (Джон 195 C10)
             if (dispute && b != null && sure < 2) { b = null; sure = 0; }
-            Match m = Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
+            Match m = Kind.PrinterElse(d) ? Match.Empty : Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
             string maker = BrandOf(m.Success && !dispute ? m.Groups[2].Value : "");
             if (maker == "") maker = BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple";
             string what = d.Answered ? d.What : b != null && sure > 0 ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Kind.Guess(d) == "похоже на NAS-хранилище" ? "" : KindOf(Kind.Guess(d));      // одна марка карты - вид не подставляем (Джон 227 Р2)
@@ -210,6 +210,7 @@ namespace KdgNetScanner
             Known k = shared.FirstOrDefault(x => x.Mac == d.Mac);
             if (k != null) { sure = 2; return k; }
             if (Kind.IsRandom(d.Mac) || d.Mac.Length < 8) return null;
+            if (Kind.PrinterElse(d)) return null;      // назвался моделью подключённого принтера: такой же принтер в базе - не это устройство (Джон 278)
             if (Argued(d)) return null;      // у самого устройства спор модели: подтверждение только по полному MAC (Джон 196 C20)
             string oui = d.Mac.Substring(0, 8);
             List<Known> near = own.Concat(shared).Where(x => x.Mac != d.Mac && x.Model != "" && x.Mac.StartsWith(oui) && !Kind.IsRandom(x.Mac) && !argued.Contains(x.Mac)).ToList();

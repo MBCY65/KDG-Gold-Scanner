@@ -69,7 +69,7 @@ namespace KdgNetScanner
 
     // PDF 1.4. Type 3 с масками системных глифов. Один знак записываем один раз,
     // текст в потоке состоит только из шестнадцатеричных кодов. ToUnicode нужен для поиска.
-    internal sealed class ReportPdf
+    internal sealed partial class ReportPdf
     {
         const int Em = 64, Side = 96, Group = 100;
         sealed class Glyph
@@ -183,12 +183,12 @@ namespace KdgNetScanner
             }
         }
 
-        List<List<Glyph>> Wrap(string text, int space, int size)
+        List<List<Glyph>> Wrap(string text, int space, int size, Action<List<Glyph>> order = null)
         {
             var lines = new List<List<Glyph>>();
             var line = new List<Glyph>();
             int used = 0;
-            var items = StringInfo.GetTextElementEnumerator(Regex.Replace(text ?? "", @"[\p{Cc}\p{Cf}]", " "));
+            var items = StringInfo.GetTextElementEnumerator(Regex.Replace(Regex.Replace(text ?? "", @"[\u200E\u200F\u202A-\u202E\u2066-\u2069]", ""), @"[\p{Cc}\p{Cf}]", " "));
             while (items.MoveNext())
             {
                 var g = Get(items.GetTextElement());
@@ -202,7 +202,7 @@ namespace KdgNetScanner
                 line.Add(g); used += g.Width;
             }
             lines.Add(line);
-            foreach (var row in lines) Visual(row);
+            foreach (var row in lines) (order ?? Visual)(row);
             return lines;
         }
 
@@ -334,8 +334,7 @@ namespace KdgNetScanner
             try
             {
                 using (file) { write(file); file.Flush(true); }
-                if (File.Exists(path)) File.Replace(part, path, null);
-                else File.Move(part, path);
+                Place.Swap(part, path);
             }
             catch
             {

@@ -259,6 +259,7 @@ namespace KdgNetScanner
             }
             bool exact = Level != "";
             Add("Имя в сети", d.HostName, new Device { HostName = d.HostName });
+            Add("В файле hosts этого компьютера", Names.InHosts(d.Ip), null);
             Add("Само называет себя", d.SwitchDescription, new Device { SwitchDescription = d.SwitchDescription });
             Add("Само называет себя", d.Says, new Device { Says = d.Says });
             if (d.SaysModel != "") Add("Откуда модель", Evidence.Origin(d.SaysFrom), null);      // 1.39 A3
