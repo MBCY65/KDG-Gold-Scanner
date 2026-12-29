@@ -127,7 +127,7 @@ No es un error, pero el cable es más rápido y fiable. Si siempre está conecta
 el cable tiene la dirección {0}, el Wi-Fi {1}.
 
 Хранилища (NAS)
-Almacenamiento (NAS)
+NAS
 
 Хранилище (NAS), похоже, подключено по Wi-Fi
 El almacenamiento (NAS) parece conectado por Wi-Fi
@@ -568,7 +568,7 @@ Router del proveedor
 Switch
 
 NAS-хранилище
-Almacenamiento NAS
+NAS
 
 Сервер
 Servidor
@@ -6162,7 +6162,7 @@ Este dispositivo no informa de sí mismo. Indíquenos qué es.
 Indicar
 
 похоже на NAS-хранилище
-parece un almacenamiento NAS
+parece un NAS
 
 Как устройство назвало модель
 Cómo indicó el dispositivo su modelo
@@ -6178,3 +6178,486 @@ no hay conexión segura (TLS 1.2): instale las actualizaciones de Windows
 
 сертификат сервера не прошёл проверку: проверьте дату и время и установите обновления Windows
 el certificado del servidor no superó la verificación: compruebe la fecha y la hora e instale las actualizaciones de Windows
+
+Качество связи
+Calidad de la conexión
+
+Качество связи...
+Calidad de la conexión...
+
+Это ответы на ping, а не скорость. Пять запросов в секунду. Пределы для звонков и видео - по советам Microsoft для Teams: задержка меньше 100 мс, потери меньше 1 %, джиттер меньше 30 мс.
+Son respuestas a ping, no la velocidad. Cinco solicitudes por segundo. Los límites para llamadas y vídeo siguen las recomendaciones de Microsoft para Teams: demora inferior a 100 ms, pérdida inferior al 1 %, jitter inferior a 30 ms.
+
+Данных мало. Для вывода нужно не меньше 20 секунд.
+Faltan datos. Para sacar una conclusión hacen falta al menos 20 segundos.
+
+Устройство не отвечает на ping. Связь оценить нельзя: ответы на ping могут быть выключены.
+El dispositivo no responde a ping. No se puede valorar la conexión: las respuestas a ping pueden estar desactivadas.
+
+Для звонков и видео эта связь подходит.
+Esta conexión sirve para llamadas y vídeo.
+
+Звонкам и видео эта связь может мешать. До роутера тоже есть задержки или потери: проверьте кабель или Wi-Fi этого компьютера.
+Esta conexión puede perjudicar las llamadas y el vídeo. Hasta el router también hay demoras o pérdidas: revise el cable o el Wi-Fi de este ordenador.
+
+Звонкам и видео эта связь может мешать.
+Esta conexión puede perjudicar las llamadas y el vídeo.
+
+Телефоны и другие устройства на Wi-Fi засыпают и пропускают ping. Разбудите устройство и проверьте снова.
+Los teléfonos y otros dispositivos con Wi-Fi entran en reposo y pierden algunos pings. Active el dispositivo y compruebe de nuevo.
+
+Во время замера шло сканирование сети, числа могут быть хуже обычных.
+Durante la medición se estaba escaneando la red, los valores pueden ser peores de lo habitual.
+
+Столбик - задержка одного ответа. Красный во всю высоту - ответа нет.
+Cada barra es la demora de una respuesta. Una barra roja a toda altura significa que no hubo respuesta.
+
+30 секунд
+30 segundos
+
+60 секунд
+60 segundos
+
+До устройства
+Hasta el dispositivo
+
+До роутера
+Hasta el router
+
+{0} мс
+{0} ms
+
+{0} % (без ответа {1} из {2})
+{0} % (sin respuesta: {1} de {2})
+
+Потери
+Pérdida
+
+нет ответов на ping
+sin respuestas a ping
+
+Задержка
+Demora
+
+Худшая задержка
+Demora máxima
+
+Джиттер
+Jitter
+
+Проверяю: {0} из {1} с
+Comprobando: {0} de {1} s
+
+Возможно, в настройках указан неверный адрес роутера: в этой сети отвечает другой роутер.
+Es posible que la dirección del router en la configuración sea incorrecta: en esta red responde otro router.
+
+Роутер сообщает, что у него нет связи с провайдером.
+El router indica que no tiene conexión con el proveedor de internet.
+
+Проверьте кабель провайдера и индикаторы на роутере.
+Revise el cable del proveedor y las luces del router.
+
+Подождите несколько минут и проверьте снова.
+Espere unos minutos y compruebe de nuevo.
+
+Место обрыва
+Punto de corte
+
+Путь до интернета
+Camino hasta internet
+
+Проверьте, включён ли роутер и подключён ли к нему кабель.
+Compruebe que el router esté encendido y tenga el cable conectado.
+
+Адрес роутера в настройках не из сети этого компьютера.
+La dirección del router en la configuración no pertenece a la red de este ordenador.
+
+Не отвечает свич, к которому подключён этот компьютер.
+El switch al que está conectado este ordenador no responde.
+
+Проверьте питание свича и кабель до него.
+Revise la alimentación del switch y el cable que llega hasta él.
+
+Роутер не отвечает, а другие устройства сети отвечают.
+El router no responde, pero otros dispositivos de la red sí.
+
+Не отвечает ни роутер, ни другие устройства сети.
+No responden ni el router ni otros dispositivos de la red.
+
+Проверьте кабель этого компьютера. Если он идёт в свич, проверьте питание свича.
+Revise el cable de este ordenador. Si va a un switch, revise la alimentación del switch.
+
+Кабель или свич
+Cable o switch
+
+Доступ для ИИ на этом компьютере (только чтение)
+Acceso para IA en este ordenador (solo lectura)
+
+Клиент ИИ может отправить сведения о сети, названия, места и ответственных в облако.
+Un cliente de IA puede enviar a la nube datos de la red, nombres, ubicaciones y responsables.
+
+Доступ для ИИ включён (только чтение)
+Acceso para IA activado (solo lectura)
+
+Доступ для ИИ выключен. Не удалось открыть локальный канал. Проверьте, не занято ли имя другой программой.
+Acceso para IA desactivado. No se pudo abrir el canal local. Compruebe si otro programa está usando su nombre.
+
+Сеть за роутером
+Red tras el router
+
+За роутером связь есть, но интернет не отвечает.
+Hay conexión más allá del router, pero Internet no responde.
+
+Роутер сообщает, что связь с провайдером есть, но интернет не отвечает.
+El router indica que hay conexión con el proveedor, pero Internet no responde.
+
+Звонкам и видео эта связь может мешать. До роутера таких задержек и потерь не обнаружено.
+Esta conexión puede perjudicar las llamadas y el vídeo. Hasta el router no se han detectado retrasos ni pérdidas así.
+
+Компьютер не успел отправить часть запросов, данных для вывода мало. Проверьте снова.
+El ordenador no llegó a enviar parte de las solicitudes y no hay datos suficientes para una conclusión. Compruebe de nuevo.
+
+Часть запросов этот компьютер не смог отправить, в счёт они не идут.
+Este ordenador no pudo enviar parte de las solicitudes; no se tienen en cuenta.
+
+Компьютер засыпал или зависал во время замера, результат недействителен. Проверьте снова.
+El ordenador entró en suspensión o se bloqueó durante la medición, el resultado no es válido. Compruebe de nuevo.
+
+Подключение к сети прервалось или сменилось, результат недействителен. Закройте окно и выберите устройство снова.
+La conexión de red se interrumpió o cambió, el resultado no es válido. Cierre la ventana y seleccione de nuevo el dispositivo.
+
+Отправить неотправленные ответы
+Enviar las respuestas no enviadas
+
+Ответ сохранён до закрытия программы. Попробуйте позже: меню Справка, "Отправить неотправленные ответы".
+La respuesta se conserva hasta que cierre el programa. Inténtelo más tarde: menú Ayuda, "Enviar las respuestas no enviadas".
+
+Подключение к сети сменилось. Закройте окно и выберите устройство снова.
+La conexión de red ha cambiado. Cierre la ventana y seleccione de nuevo el dispositivo.
+
+Подключение к сети прервалось или сменилось во время проверки.
+La conexión de red se interrumpió o cambió durante la comprobación.
+
+Сверьте адрес роутера в свойствах подключения этого компьютера.
+Compruebe la dirección del router en las propiedades de conexión de este ordenador.
+
+Роутер сейчас соединяется с провайдером.
+El router se está conectando ahora con el proveedor de internet.
+
+Связь с провайдером
+Conexión con el proveedor
+
+Укажите, кто утвердил опись.
+Indique quién aprobó el inventario.
+
+Дата утверждения не может быть раньше сканирования и позже сегодняшнего дня.
+La fecha de aprobación no puede ser anterior al escaneo ni posterior a hoy.
+
+Этот эталон - утверждённая опись № {0}. Отметка об утверждении будет снята.
+Esta referencia es el inventario aprobado n.º {0}. Se quitará la marca de aprobación.
+
+Проверить роутер не удалось.
+No se pudo comprobar el router.
+
+Без названия
+Sin nombre
+
+Не указано
+No indicado
+
+Не указан
+No indicado
+
+Не решено
+Sin decidir
+
+Требует внимания
+Requiere atención
+
+Требует внимания: {0}
+Requiere atención: {0}
+
+Для сведения
+Para información
+
+Для сведения: {0}
+Para información: {0}
+
+Замечания
+Observaciones
+
+Замечаний нет
+Sin observaciones
+
+Проверено частично
+Comprobado en parte
+
+Не проверено: при сканировании устройство не ответило.
+No comprobado: el dispositivo no respondió durante el análisis.
+
+Последний ответ - {0}.
+Última respuesta - {0}.
+
+Службы этого устройства не проверялись.
+No se comprobaron los servicios de este dispositivo.
+
+Проверено {0}. Замечаний нет.
+Comprobado {0}. Sin observaciones.
+
+Проверено частично, {0}. В проверенном замечаний нет.
+Comprobado en parte, {0}. Sin observaciones en lo comprobado.
+
+Проверено частично, {0}.
+Comprobado en parte, {0}.
+
+Опись сети
+Inventario de la red
+
+Опись сети...
+Inventario de la red...
+
+Опись сети № {0}
+Inventario de la red n.º {0}
+
+Опись сети № {0}, сканирование {1}
+Inventario de la red n.º {0}, análisis del {1}
+
+Лист {0} из {1}
+Página {0} de {1}
+
+Организация
+Organización
+
+Сканирование
+Análisis
+
+Программа
+Programa
+
+Разрешено
+Permitido
+
+Не разрешено
+No permitido
+
+Разрешено: да
+Permitido: sí
+
+Разрешено: нет
+Permitido: no
+
+Перечень устройств
+Lista de dispositivos
+
+Что проверялось
+Qué se comprobó
+
+Службы не проверялись.
+No se comprobaron los servicios.
+
+Порты: {0}.
+Puertos: {0}.
+
+Страницы входа без шифрования и сроки сертификатов HTTPS. У опрошенных управляемых свичей - стандартное слово доступа SNMP.
+Páginas de acceso sin cifrado y caducidad de los certificados HTTPS. En los switches gestionables consultados, la comunidad SNMP predeterminada.
+
+"Замечаний нет" значит, что по этому списку ничего не найдено. Остальное не проверялось.
+"Sin observaciones" significa que no se encontró nada de esta lista. Lo demás no se comprobó.
+
+Карточки устройств
+Fichas de dispositivos
+
+Не определено
+Sin identificar
+
+Не виден
+No visible
+
+Назначение
+Uso
+
+Утверждение описи
+Aprobación del inventario
+
+В описи {0} {0|устройство|устройства|устройств}: разрешено {1}, не разрешено {2}, не решено {3}.
+Dispositivos en el inventario - {0}: permitidos {1}, no permitidos {2}, sin decidir {3}.
+
+Не разрешены, должны быть отключены
+No permitidos, deben desconectarse
+
+Решение не принято
+Sin decisión
+
+После утверждения эта опись становится эталоном сети. Программа будет показывать устройства, которых в ней нет, и те, что не разрешены.
+Una vez aprobado, este inventario pasa a ser la referencia de la red. El programa mostrará los dispositivos que no figuran en él y los no permitidos.
+
+Отметка в программе: утвердил {0}, {1}.
+Registrado en el programa: aprobado por {0}, {1}.
+
+Составил
+Elaborado por
+
+Утверждаю
+Aprobado por
+
+ФИО, должность
+Nombre, cargo
+
+Дата
+Fecha
+
+Записать
+Guardar
+
+Проверить и сохранить PDF...
+Comprobar y guardar PDF...
+
+Сохранённые описи
+Inventarios guardados
+
+Сохранить PDF...
+Guardar PDF...
+
+Опись утверждена...
+Marcar como aprobado...
+
+Утверждённой описи этой сети нет.
+Esta red no tiene un inventario aprobado.
+
+Сканирование сделано в другой день. Службы не проверяются.
+El análisis es de otro día. No se comprobarán los servicios.
+
+По описи
+Según inventario
+
+Кто утвердил (ФИО, должность)
+Aprobado por (nombre, cargo)
+
+Дата утверждения (YYYY-MM-DD)
+Fecha de aprobación (YYYY-MM-DD)
+
+Есть в описи
+Figura
+
+Нет в описи
+No figura
+
+Действующая опись № {0}. Утвердил {1}, {2}.
+Inventario vigente n.º {0}. Aprobado por {1}, {2}.
+
+Сейчас в сети: нет в описи {0}, не разрешено {1}, не решено {2}.
+Ahora en línea: no figuran {0}, no permitidos {1}, sin decidir {2}.
+
+утвердил {0}, {1}
+aprobado por {0}, {1}
+
+не утверждена
+sin aprobar
+
+Опись № {0} станет эталоном этой сети.
+El inventario n.º {0} pasará a ser la referencia de esta red.
+
+Прежний эталон будет заменён.
+Se reemplazará la referencia anterior.
+
+По {0} {0|устройству|устройствам|устройствам} решение не принято.
+Dispositivos sin decisión - {0}.
+
+Утвердить?
+¿Aprobar?
+
+Проверяю службы: {0} из {1}
+Comprobando servicios: {0} de {1}
+
+По описи не разрешено, но сейчас в сети: {0}.
+No permitidos según el inventario, pero ahora en línea: {0}.
+
+№ {0}
+N.º {0}
+
+№
+N.º
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которой|которых|которых} ещё нет в базе. Поделиться?
+Se {0|ha encontrado|han encontrado} {0} {0|modelo que aún no está|modelos que aún no están} en la base. ¿Compartir?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которая|которые|которые} в базе пока под вопросом. Поделиться?
+Se {0|ha encontrado|han encontrado} {0} {0|modelo aún sin confirmar|modelos aún sin confirmar} en la base. ¿Compartir?
+
+Вы исправили {0} {0|модель|модели|моделей}. Поделиться?
+Ha corregido {0} {0|modelo|modelos}. ¿Compartir?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей} для общей базы. Поделиться?
+Se {0|ha encontrado|han encontrado} {0} {0|modelo|modelos} para la base común. ¿Compartir?
+
+Отметьте модели, которыми хотите поделиться. Отправляя, вы подтверждаете, что они указаны верно.
+Marque los modelos que quiere compartir. Al enviar, confirma que son correctos.
+
+Ещё нет в базе
+Aún no está en la base
+
+Под вопросом
+Sin confirmar
+
+Ваше исправление
+Su corrección
+
+Общая база
+Base común
+
+Посмотреть
+Ver
+
+Модели
+Modelos
+
+В файле hosts этого компьютера
+En el archivo hosts de este equipo
+
+Ищу рядом iPhone и iPad, около 12 секунд...
+Buscando iPhone y iPad cerca, unos 12 segundos...
+
+Держите телефон разблокированным рядом с компьютером.
+Mantenga el teléfono desbloqueado y cerca del ordenador.
+
+Спрашиваю модель: {0} из {1}, до 30 секунд на каждое устройство...
+Preguntando el modelo: {0} de {1}, hasta 30 segundos por dispositivo...
+
+Ответили: {0}
+Han respondido: {0}
+
+Хватит, выбрать
+Basta, elegir
+
+Модель по Bluetooth
+Modelo por Bluetooth
+
+Wi-Fi на этом компьютере выключен. Включите его и нажмите "Проверить каналы".
+El Wi-Fi está desactivado en este equipo. Actívelo y pulse "Comprobar canales".
+
+Bluetooth на этом компьютере выключен. Включить можно в Диспетчере устройств.
+El Bluetooth está desactivado en este equipo. Puede activarlo en el Administrador de dispositivos.
+
+Например: 2-й этаж, спальня.
+Por ejemplo: 2.ª planta, dormitorio.
+
+Ещё устройств: {0}
+Más dispositivos: {0}
+
+Учётная запись на этом устройстве. Пароль спросит следующее окно.
+Una cuenta de este dispositivo. La ventana siguiente pedirá la contraseña.
+
+В этой Windows нет программы SSH.
+Este Windows no tiene programa SSH.
+
+Сейчас в базе записей: {0}
+Registros en la base ahora: {0}
+
+начала MAC-адресов производителей
+prefijos MAC de fabricantes
+
+производители Bluetooth
+fabricantes de Bluetooth
+
+С вашей помощью устройств в базе может стать больше.
+Con su ayuda, la base puede incluir más dispositivos.

@@ -127,7 +127,7 @@ This is not an error, but the cable is faster and more reliable. If it is always
 the cable has address {0}, Wi-Fi has {1}.
 
 Хранилища (NAS)
-Storage (NAS)
+NAS
 
 Хранилище (NAS), похоже, подключено по Wi-Fi
 The storage (NAS) seems to be connected by Wi-Fi
@@ -568,7 +568,7 @@ Provider's router
 Switch
 
 NAS-хранилище
-NAS storage
+NAS
 
 Сервер
 Server
@@ -6162,7 +6162,7 @@ This device does not report what it is. Please tell us what it is.
 Tell us
 
 похоже на NAS-хранилище
-looks like NAS storage
+looks like a NAS
 
 Как устройство назвало модель
 How the device named its model
@@ -6178,3 +6178,486 @@ no secure connection (TLS 1.2): install Windows updates
 
 сертификат сервера не прошёл проверку: проверьте дату и время и установите обновления Windows
 the server certificate failed verification: check the date and time and install Windows updates
+
+Качество связи
+Connection quality
+
+Качество связи...
+Connection quality...
+
+Это ответы на ping, а не скорость. Пять запросов в секунду. Пределы для звонков и видео - по советам Microsoft для Teams: задержка меньше 100 мс, потери меньше 1 %, джиттер меньше 30 мс.
+These are ping replies, not speed. Five requests per second. The limits for calls and video follow Microsoft's advice for Teams: delay under 100 ms, loss under 1%, jitter under 30 ms.
+
+Данных мало. Для вывода нужно не меньше 20 секунд.
+Not enough data. At least 20 seconds are needed for a conclusion.
+
+Устройство не отвечает на ping. Связь оценить нельзя: ответы на ping могут быть выключены.
+The device does not answer ping. The connection cannot be rated: ping replies may be turned off.
+
+Для звонков и видео эта связь подходит.
+This connection is suitable for calls and video.
+
+Звонкам и видео эта связь может мешать. До роутера тоже есть задержки или потери: проверьте кабель или Wi-Fi этого компьютера.
+This connection may disturb calls and video. There are delays or losses on the way to the router too: check this computer's cable or Wi-Fi.
+
+Звонкам и видео эта связь может мешать.
+This connection may disturb calls and video.
+
+Телефоны и другие устройства на Wi-Fi засыпают и пропускают ping. Разбудите устройство и проверьте снова.
+Phones and other Wi-Fi devices go to sleep and miss pings. Wake the device and check again.
+
+Во время замера шло сканирование сети, числа могут быть хуже обычных.
+A network scan was running during the measurement, so the numbers may be worse than usual.
+
+Столбик - задержка одного ответа. Красный во всю высоту - ответа нет.
+Each bar is the delay of one reply. A full-height red bar means no reply.
+
+30 секунд
+30 seconds
+
+60 секунд
+60 seconds
+
+До устройства
+To the device
+
+До роутера
+To the router
+
+{0} мс
+{0} ms
+
+{0} % (без ответа {1} из {2})
+{0}% (no reply to {1} of {2})
+
+Потери
+Loss
+
+нет ответов на ping
+no ping replies
+
+Задержка
+Delay
+
+Худшая задержка
+Worst delay
+
+Джиттер
+Jitter
+
+Проверяю: {0} из {1} с
+Checking: {0} of {1} s
+
+Возможно, в настройках указан неверный адрес роутера: в этой сети отвечает другой роутер.
+The settings may contain the wrong router address: a different router responds on this network.
+
+Роутер сообщает, что у него нет связи с провайдером.
+The router reports that it has no connection to the internet provider.
+
+Проверьте кабель провайдера и индикаторы на роутере.
+Check the provider's cable and the lights on the router.
+
+Подождите несколько минут и проверьте снова.
+Wait a few minutes and check again.
+
+Место обрыва
+Where the connection breaks
+
+Путь до интернета
+Path to the internet
+
+Проверьте, включён ли роутер и подключён ли к нему кабель.
+Check that the router is on and its cable is plugged in.
+
+Адрес роутера в настройках не из сети этого компьютера.
+The router address in the settings does not belong to this computer's network.
+
+Не отвечает свич, к которому подключён этот компьютер.
+The switch this computer is connected to is not responding.
+
+Проверьте питание свича и кабель до него.
+Check the switch's power and the cable to it.
+
+Роутер не отвечает, а другие устройства сети отвечают.
+The router is not responding, but other devices on the network are.
+
+Не отвечает ни роутер, ни другие устройства сети.
+Neither the router nor other devices on the network respond.
+
+Проверьте кабель этого компьютера. Если он идёт в свич, проверьте питание свича.
+Check this computer's cable. If it goes to a switch, check the switch's power.
+
+Кабель или свич
+Cable or switch
+
+Доступ для ИИ на этом компьютере (только чтение)
+AI access on this computer (read only)
+
+Клиент ИИ может отправить сведения о сети, названия, места и ответственных в облако.
+An AI client may send network details, names, locations and responsible persons to the cloud.
+
+Доступ для ИИ включён (только чтение)
+AI access is on (read only)
+
+Доступ для ИИ выключен. Не удалось открыть локальный канал. Проверьте, не занято ли имя другой программой.
+AI access is off. The local channel could not be opened. Check whether another program is using its name.
+
+Сеть за роутером
+Network beyond the router
+
+За роутером связь есть, но интернет не отвечает.
+There is a connection beyond the router, but the internet is not responding.
+
+Роутер сообщает, что связь с провайдером есть, но интернет не отвечает.
+The router reports a connection to the provider, but the internet is not responding.
+
+Звонкам и видео эта связь может мешать. До роутера таких задержек и потерь не обнаружено.
+This connection may cause trouble for calls and video. No such delays or losses were found on the way to the router.
+
+Компьютер не успел отправить часть запросов, данных для вывода мало. Проверьте снова.
+The computer did not manage to send some of the requests, so there is not enough data for a conclusion. Check again.
+
+Часть запросов этот компьютер не смог отправить, в счёт они не идут.
+This computer could not send some of the requests; they are not counted.
+
+Компьютер засыпал или зависал во время замера, результат недействителен. Проверьте снова.
+The computer went to sleep or froze during the measurement, so the result is not valid. Check again.
+
+Подключение к сети прервалось или сменилось, результат недействителен. Закройте окно и выберите устройство снова.
+The network connection was lost or changed, so the result is not valid. Close the window and select the device again.
+
+Отправить неотправленные ответы
+Send unsent answers
+
+Ответ сохранён до закрытия программы. Попробуйте позже: меню Справка, "Отправить неотправленные ответы".
+The answer is kept until you close the program. Try again later: Help menu, "Send unsent answers".
+
+Подключение к сети сменилось. Закройте окно и выберите устройство снова.
+The network connection has changed. Close the window and select the device again.
+
+Подключение к сети прервалось или сменилось во время проверки.
+The network connection was lost or changed during the check.
+
+Сверьте адрес роутера в свойствах подключения этого компьютера.
+Check the router address in this computer's connection properties.
+
+Роутер сейчас соединяется с провайдером.
+The router is connecting to the internet provider right now.
+
+Связь с провайдером
+Connection to the provider
+
+Укажите, кто утвердил опись.
+Specify who approved the inventory.
+
+Дата утверждения не может быть раньше сканирования и позже сегодняшнего дня.
+The approval date cannot be before the scan or later than today.
+
+Этот эталон - утверждённая опись № {0}. Отметка об утверждении будет снята.
+This baseline is the approved inventory No. {0}. The approval mark will be removed.
+
+Проверить роутер не удалось.
+The router could not be checked.
+
+Без названия
+Unnamed
+
+Не указано
+Not specified
+
+Не указан
+Not specified
+
+Не решено
+Undecided
+
+Требует внимания
+Needs attention
+
+Требует внимания: {0}
+Needs attention: {0}
+
+Для сведения
+For information
+
+Для сведения: {0}
+For information: {0}
+
+Замечания
+Remarks
+
+Замечаний нет
+No remarks
+
+Проверено частично
+Partly checked
+
+Не проверено: при сканировании устройство не ответило.
+Not checked: the device did not respond during the scan.
+
+Последний ответ - {0}.
+Last response - {0}.
+
+Службы этого устройства не проверялись.
+The services of this device were not checked.
+
+Проверено {0}. Замечаний нет.
+Checked {0}. No remarks.
+
+Проверено частично, {0}. В проверенном замечаний нет.
+Partly checked, {0}. No remarks on what was checked.
+
+Проверено частично, {0}.
+Partly checked, {0}.
+
+Опись сети
+Network inventory
+
+Опись сети...
+Network inventory...
+
+Опись сети № {0}
+Network inventory No. {0}
+
+Опись сети № {0}, сканирование {1}
+Network inventory No. {0}, scanned {1}
+
+Лист {0} из {1}
+Page {0} of {1}
+
+Организация
+Organization
+
+Сканирование
+Scan
+
+Программа
+Program
+
+Разрешено
+Allowed
+
+Не разрешено
+Not allowed
+
+Разрешено: да
+Allowed: yes
+
+Разрешено: нет
+Allowed: no
+
+Перечень устройств
+Device list
+
+Что проверялось
+What was checked
+
+Службы не проверялись.
+Services were not checked.
+
+Порты: {0}.
+Ports: {0}.
+
+Страницы входа без шифрования и сроки сертификатов HTTPS. У опрошенных управляемых свичей - стандартное слово доступа SNMP.
+Login pages without encryption and expiry dates of HTTPS certificates. On managed switches that were queried - the default SNMP community string.
+
+"Замечаний нет" значит, что по этому списку ничего не найдено. Остальное не проверялось.
+"No remarks" means that nothing on this list was found. Nothing else was checked.
+
+Карточки устройств
+Device details
+
+Не определено
+Not identified
+
+Не виден
+Not visible
+
+Назначение
+Purpose
+
+Утверждение описи
+Inventory approval
+
+В описи {0} {0|устройство|устройства|устройств}: разрешено {1}, не разрешено {2}, не решено {3}.
+Devices in the inventory - {0}: allowed {1}, not allowed {2}, undecided {3}.
+
+Не разрешены, должны быть отключены
+Not allowed, must be disconnected
+
+Решение не принято
+No decision yet
+
+После утверждения эта опись становится эталоном сети. Программа будет показывать устройства, которых в ней нет, и те, что не разрешены.
+Once approved, this inventory becomes the network baseline. The program will point out devices that are not in it and those that are not allowed.
+
+Отметка в программе: утвердил {0}, {1}.
+Recorded in the program: approved by {0}, {1}.
+
+Составил
+Prepared by
+
+Утверждаю
+Approved by
+
+ФИО, должность
+Name, position
+
+Дата
+Date
+
+Записать
+Save
+
+Проверить и сохранить PDF...
+Check and save PDF...
+
+Сохранённые описи
+Saved inventories
+
+Сохранить PDF...
+Save PDF...
+
+Опись утверждена...
+Mark as approved...
+
+Утверждённой описи этой сети нет.
+This network has no approved inventory.
+
+Сканирование сделано в другой день. Службы не проверяются.
+The scan was made on another day. Services will not be checked.
+
+По описи
+By inventory
+
+Кто утвердил (ФИО, должность)
+Approved by (name, position)
+
+Дата утверждения (YYYY-MM-DD)
+Approval date (YYYY-MM-DD)
+
+Есть в описи
+Listed
+
+Нет в описи
+Not listed
+
+Действующая опись № {0}. Утвердил {1}, {2}.
+Current inventory No. {0}. Approved by {1}, {2}.
+
+Сейчас в сети: нет в описи {0}, не разрешено {1}, не решено {2}.
+Online now: not listed {0}, not allowed {1}, undecided {2}.
+
+утвердил {0}, {1}
+approved by {0}, {1}
+
+не утверждена
+not approved
+
+Опись № {0} станет эталоном этой сети.
+Inventory No. {0} will become the baseline of this network.
+
+Прежний эталон будет заменён.
+The previous baseline will be replaced.
+
+По {0} {0|устройству|устройствам|устройствам} решение не принято.
+Devices without a decision - {0}.
+
+Утвердить?
+Approve?
+
+Проверяю службы: {0} из {1}
+Checking services: {0} of {1}
+
+По описи не разрешено, но сейчас в сети: {0}.
+Not allowed by the inventory but online now: {0}.
+
+№ {0}
+No. {0}
+
+№
+No.
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которой|которых|которых} ещё нет в базе. Поделиться?
+Found {0} {0|model that is|models that are} not in the database yet. Share?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которая|которые|которые} в базе пока под вопросом. Поделиться?
+Found {0} {0|model that is|models that are} still unconfirmed in the database. Share?
+
+Вы исправили {0} {0|модель|модели|моделей}. Поделиться?
+You corrected {0} {0|model|models}. Share?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей} для общей базы. Поделиться?
+Found {0} {0|model|models} for the shared database. Share?
+
+Отметьте модели, которыми хотите поделиться. Отправляя, вы подтверждаете, что они указаны верно.
+Tick the models you want to share. By sending, you confirm that they are correct.
+
+Ещё нет в базе
+Not in the database yet
+
+Под вопросом
+Unconfirmed
+
+Ваше исправление
+Your correction
+
+Общая база
+Shared database
+
+Посмотреть
+View
+
+Модели
+Models
+
+В файле hosts этого компьютера
+In this computer's hosts file
+
+Ищу рядом iPhone и iPad, около 12 секунд...
+Looking for an iPhone or iPad nearby, about 12 seconds...
+
+Держите телефон разблокированным рядом с компьютером.
+Keep the phone unlocked and close to the computer.
+
+Спрашиваю модель: {0} из {1}, до 30 секунд на каждое устройство...
+Asking for the model: {0} of {1}, up to 30 seconds per device...
+
+Ответили: {0}
+Answered: {0}
+
+Хватит, выбрать
+Enough, choose
+
+Модель по Bluetooth
+Model via Bluetooth
+
+Wi-Fi на этом компьютере выключен. Включите его и нажмите "Проверить каналы".
+Wi-Fi is turned off on this computer. Turn it on and click "Check channels".
+
+Bluetooth на этом компьютере выключен. Включить можно в Диспетчере устройств.
+Bluetooth is turned off on this computer. You can turn it on in Device Manager.
+
+Например: 2-й этаж, спальня.
+For example: 2nd floor, bedroom.
+
+Ещё устройств: {0}
+More devices: {0}
+
+Учётная запись на этом устройстве. Пароль спросит следующее окно.
+An account on this device. The next window will ask for the password.
+
+В этой Windows нет программы SSH.
+This version of Windows has no SSH program.
+
+Сейчас в базе записей: {0}
+Entries in the database now: {0}
+
+начала MAC-адресов производителей
+manufacturer MAC prefixes
+
+производители Bluetooth
+Bluetooth manufacturers
+
+С вашей помощью устройств в базе может стать больше.
+With your help, the database can include more devices.
