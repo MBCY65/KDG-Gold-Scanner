@@ -50,7 +50,7 @@ namespace KdgNetScanner
 
         public MainWindow()
         {
-            People.Off = !set.BaseOn; Title = App.Title; var screen = Screens.Primary;
+            People.Off = !set.BaseOn; People.At = set.ShareUrl; Title = App.Title; var screen = Screens.Primary ?? Screens.All.FirstOrDefault();      // главный монитор назначен не у всех
             Width = screen == null ? 1380 : Math.Min(1380, screen.WorkingArea.Width * .94 / screen.Scaling);
             Height = screen == null ? 680 : Math.Min(680, screen.WorkingArea.Height * .94 / screen.Scaling); MinWidth = 700; MinHeight = 260; WindowStartupLocation = WindowStartupLocation.CenterScreen;
             using (Stream s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")) if (s != null) Icon = new WindowIcon(s);
@@ -63,7 +63,7 @@ namespace KdgNetScanner
             table.ActCol = 13; table.ActBusy = () => pacing; table.ActCan = () => pace.IsEnabled; table.ActPress = PaceClick; table.ActHint = Pace.About;
             pace.PropertyChanged += (s, e) => { if (e.Property == IsEnabledProperty) { table.InvalidateVisual(); if (paceItem != null) paceItem.IsEnabled = pace.IsEnabled; } };
             table.Preferred[13] = Math.Max(table.Preferred[13], (int)table.ActNeed());
-            top.Child = new StackPanel { Children = { MenuBar(), toolRow, updRow, warnRow, tabs } };
+            top.Child = new StackPanel { Children = { MenuBar(), toolRow, updRow, offRow, warnRow, tabs } };
             work.Children.Add(bar); Grid.SetColumn(left, 1); left.Margin = new Thickness(10, 0, 0, 0); work.Children.Add(left);
             var line = new DockPanel { Children = { count, giver, state } }; DockPanel.SetDock(giver, Dock.Right); count.Margin = new Thickness(0, 0, 14, 0); state.TextWrapping = TextWrapping.Wrap; state.MaxLines = 3; foot.Child = new StackPanel { Children = { work, line } };
             main = table.Framed(); shots = new ShotPane(new Baseline(() => nets.SelectedItem as Adapter, CurrentShot), m => { Device d = memory.FirstOrDefault(x => x.Mac == m && x.CustomName != ""); return d == null ? "" : d.CustomName; }, () => { set.Shots = Shot.Keep; try { set.Save(); } catch (Exception) { } }) { IsVisible = false };
@@ -190,8 +190,8 @@ namespace KdgNetScanner
             try { string note; memory.AddRange(Store.LoadMain(out note)); if (note != null) Say(note); Base.Own(memory); } catch (Exception ex) { Say("Список устройств не прочитан:\n" + Store.FileName + "\n\n" + ex.Message); }
             exchange = new LocalUI(memory, Ui, LocalNotice, Rebuild, () => nets.SelectedItem as Adapter);
             exchange.Load();
-            SyncBase(); Lamp(); Count(); Watch();
-            netTimer.Tick += delegate { netTimer.Stop(); Look_(); }; wifiTimer.Tick += delegate { Settled(); Fresh(); Look_(); }; wifiTimer.Start(); System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += NetChanged;
+            SyncBase(); Lamp(); Count(); Watch(); Library.Warm(() => Ui(() => { if (!closing) Lamp(); }));
+            netTimer.Tick += delegate { netTimer.Stop(); Look_(); }; wifiTimer.Tick += delegate { Settled(); Fresh(); Look_(); Plugs(); }; wifiTimer.Start(); System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += NetChanged;
         }
         void End()
         {
@@ -206,7 +206,7 @@ namespace KdgNetScanner
         int looking;
         // Ядро может отвечать долго: спрашиваем не из потока окна, окно берёт уже готовый ответ
         void Look_(Action then = null) { if (Interlocked.Exchange(ref looking, 1) == 1) return; ThreadPool.QueueUserWorkItem(_ => { List<Adapter> all = null; try { all = Net.Adapters(); } catch (Exception) { } Ui(() => { looking = 0; if (all != null) Moving(all); if (then != null) then(); }); }); }
-        void NetChanged(object s, EventArgs e) { Ui(() => { netTimer.Stop(); netTimer.Start(); }); }
+        void NetChanged(object s, EventArgs e) { LinkWatch.Look(); Ui(() => { netTimer.Stop(); netTimer.Start(); }); }
         /// <summary>Сети, с которой работали, больше нет, а другая есть: переходим в неё.</summary>
         void Moving(List<Adapter> all) { AirMoved(all); var net = nets.SelectedItem as Adapter; if (all.Count == 0 && lastNet != "") { OtherNet(); lastNet = ""; FindNet(false); } else if (all.Count > 0 && (net == null || all.All(x => x.Sign != net.Sign))) FindNet(false); }      // сеть пропала совсем: всё о прежней забыть
 
@@ -214,14 +214,15 @@ namespace KdgNetScanner
         // Компьютер перешёл в другую сеть: с прежней её не сравниваем, слежение начинается с полного сканирования
         void OtherNet()
         {
+            switches = new List<Switch>(); SwitchPorts.Fill(devices, switches, cards);      // свичи были прежней сети, даже если адреса там такие же
             exchange?.NetworkChanged();
             if (shots != null) shots.LeaveNetwork();
             era++; turn++; important.Reset(); KdgNetScanner.Near.Reset(); plan = null; completed = null; scanNet = null; routerNet = "";      // прежний адаптер не наш: роутер проверим при следующем полном сканировании
 
-            DropAir(); if (pacing) state.Text = "Проверка ping остановлена"; paceRun++; PaceLook(false); pace.IsEnabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
-            foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
+            DropAir(); paceDue = false; if (pacing) state.Text = "Проверка ping остановлена"; paceRun++; PaceLook(false); pace.IsEnabled = false; if (sweeper != null) sweeper.Stop(); if (scanner != null) scanner.Stop(); clash = new Clash(); scannedOnce = false; if (set.Watch) watchNext = DateTime.Now.AddSeconds(3);      // замер шёл по адресам прежней сети
+            foreach (Device d in devices.Union(memory)) { d.Online = d.Checked = d.Expanded = false; d.Check = null; d.DropShares(); }      // в другой сети под этими адресами чужие устройства
             table.Paced = lights.Tinted = false; whole = false; Pulse.Start(true);
-            warnings.Rules.Clear(); warned.Clear(); tipsNow = new List<Tip>(); warnRow.IsVisible = false; CountTips(null); Rebuild();      // предупреждения были о прежней сети
+            warnings.Rules.Clear(); warned.Clear(); tipsNow = new List<Tip>(); warnRow.IsVisible = false; CountTips(null); Rebuild(); ShowOffer();      // предупреждения были о прежней сети
         }
         volatile int turn;      // растёт только со сменой сети. Имени сети мало: можно уйти в другую и вернуться
         volatile int era; int scanEra;      // растёт с каждым сканированием и сменой сети: ответ, начатый раньше, уже не годится
@@ -231,6 +232,18 @@ namespace KdgNetScanner
             if (completed == null || dropped || scanner != null || scanNet == null) return null;
             return new Shot(devices.Where(d => scanIps.Contains(d.Ip)), completed.From, completed.To,
                 scanNet.Gateway, completed.Asked, completed.Scope) { Network = completed.Network };
+        }
+
+        async void ShowRegister()
+        {
+            var net = nets.SelectedItem as Adapter; if (net == null) { Say(Baseline.NoNet); return; }
+            try
+            {
+                var desk = new RegisterDesk(net, () => dropped || scanner != null ? null : completed, () => memory, () => Recent().ToList(), SaveList);
+                await new RegisterWindow(this, desk, () => new Scanner(set) { Plan = plan }, NetGuard, (over, title, labels, values, check) => Fields(title, labels, values, check, null, over)).ShowDialog(this);
+            }
+            catch (Exception ex) { Say(Lang.T("Ошибка") + "\n" + ex.Message); }
+            Rebuild(); RefreshWarnings();
         }
 
         void ShowIpPlan()
@@ -297,7 +310,7 @@ namespace KdgNetScanner
         /// <summary>only - проверяем только эти адреса, остальные устройства не трогаем; null - весь диапазон.</summary>
         void Run(List<uint> ips, List<uint> only)
         {
-            scanEra = ++era; if (!watchRun) KdgNetScanner.Near.Open(); CheckRouter(scanNet, only == null); if (sweeper != null) sweeper.Stop(); late.Clear(); if (only == null) { whole = dropped = false; ScanBlue(); } part = only; paceRun++; PaceLook(false); pace.IsEnabled = false; growing = only == null; if (growing) fitRows = 0; if (only == null) foreach (Device d in devices) { d.PathRate = 0; d.PaceFailed = false; }
+            scanEra = ++era; if (!watchRun) KdgNetScanner.Near.Open(); CheckRouter(scanNet, only == null); if (sweeper != null) sweeper.Stop(); late.Clear(); if (only == null) { whole = dropped = false; ScanBlue(); ShowUsb(); } part = only; paceRun++; PaceLook(false); pace.IsEnabled = false; growing = only == null; if (growing) fitRows = 0; if (only == null) foreach (Device d in devices) { d.PathRate = 0; d.PaceFailed = false; }
             if (!watchRun) { if (only == null) exchange.ClearScan(); else exchange.ClearScan(new HashSet<uint>(only)); }
             seen.Clear(); local = Net.Adapters(); Kind.Refresh();
             var sc = new Scanner(set) { Plan = plan, Deep = deepNext }; deepNext = false; sc.Found += r => Ui(() => Found(sc, r)); sc.Detailed += r => Ui(() => Told(sc, r)); sc.Finished += s => Ui(() => Done(sc, s)); scanner = sc;
@@ -321,16 +334,16 @@ namespace KdgNetScanner
                 ?? (r.Mac == "" && local.Any(a => a.Contains(r.Ip)) ? devices.FirstOrDefault(x => x.Ip == r.Ip) : null);
             // Прежний адрес ещё проверяется - решим в конце сканирования (Moved). Тихий обход к этому времени уже закончен
             // Этот адрес с этим MAC уже записан: берём его запись, а не переселяем сюда другой адрес той же карты
-            if (d == null && r.Mac != "" && !memory.Any(x => x.Ip == r.Ip && x.Mac == r.Mac)) { Device moved = devices.FirstOrDefault(x => x.Mac == r.Mac && !seen.Contains(x.Ip) && (Asked(x.Ip) ? watchRun : !x.Online)); if (moved != null) { moved.Ip = r.Ip; moved.DropShares(); d = moved; } }
+            if (d == null && r.Mac != "" && !memory.Any(x => x.Ip == r.Ip && x.Mac == r.Mac)) { Device moved = devices.FirstOrDefault(x => x.Mac == r.Mac && !seen.Contains(x.Ip) && (Asked(x.Ip) ? watchRun : !x.Online)); if (moved != null) { KdgNetScanner.Names.Move(moved, r.Ip); moved.DropShares(); d = moved; } }
             if (d == null)
             {
                 // Прежний адрес ещё проверяется - запись о нём не трогаем, он может ответить позже (Moved)
                 Device old = memory.Where(x => !devices.Contains(x) && (r.Mac != "" ? x.Mac == r.Mac && (x.Ip == r.Ip || !seen.Contains(x.Ip) && (part == null && !Asked(x.Ip) || watchRun)) : x.Mac == "" && x.Ip == r.Ip)).OrderByDescending(x => x.Ip == r.Ip).FirstOrDefault();
-                if (old != null) { d = old; d.Ip = r.Ip; Forget(d, r.Mac != ""); }      // в late не идёт: запись уже своя, сливать её с другим адресом той же карты нельзя
+                if (old != null) { d = old; KdgNetScanner.Names.Move(d, r.Ip); Forget(d, r.Mac != ""); }      // в late не идёт: запись уже своя, сливать её с другим адресом той же карты нельзя
                 else
                 {
                     Device twin = r.Mac == "" ? null : memory.FirstOrDefault(x => x.Mac == r.Mac); d = new Device { Ip = r.Ip, Fresh = twin == null, FirstSeen = twin == null ? DateTime.Now : twin.FirstSeen }; memory.Add(d);
-                    if (twin != null) { late.Add(d); Inventory.Copy(d, twin); d.CustomName = twin.CustomName; d.Comment = twin.Comment; d.What = twin.What; d.Brand = twin.Brand; d.Model = twin.Model; d.Not = twin.Not; }
+                    if (twin != null) { late.Add(d); Inventory.Copy(d, twin); d.CustomName = twin.CustomName; d.Comment = twin.Comment; d.What = twin.What; d.Brand = twin.Brand; d.Model = twin.Model; d.Not = twin.Not; d.Shared = twin.Shared; }
                 }
                 devices.Add(d);
             }
@@ -369,13 +382,14 @@ namespace KdgNetScanner
             r.Check.Apply(d, r);
             d.ScanServices = r.Browsed ? r.Services : null;
             d.Ping = r.Ping; d.Lag = r.Lag; d.Ports = r.Ports; PortHistory.Record(d, d.Ports, d.Probed); d.AppleHint = r.AppleHint; d.WsdPc = r.WsdPc; d.TvPorts = r.TvPorts; KdgNetScanner.Scanner.Refute(d, r); bool clashNow = false; { var got = new Device { Says = r.Says, SaysModel = r.SaysModel, SaysFrom = r.SaysFrom, SaysAlso = r.SaysAlso, SaysAt = DateTime.UtcNow }; if (got.SaysRank == 0) { if (d.SaysRank == 0 && r.Says != "") d.SetSays(r.Says, "", "", "", d.SaysAt); else if (d.SaysRank == 2 && r.Detailed) { System.Text.RegularExpressions.Match was = System.Text.RegularExpressions.Regex.Match(d.OwnSays, @"\(([^)]+)\)$"); string also = Evidence.Others(r.Models, d.OwnModel, "", was.Success ? was.Groups[1].Value : "");      /* марка тоже: Sony ABC123 и Samsung ABC123 - спор (Джон 195 E5) */ if (also != "") { d.SetSays("", "", "", also, DateTime.UtcNow); clashNow = true; } } }      /* прежняя модель и новая точная из этого прохода (таблица) - спор (Джон 194 E3) */ else if (d.OlderSays(got)) d.TakeSays(got); }      /* 1.39 A3: спор отменяет и прежнюю модель, одно имя спор не снимает */ if (r.Detailed) { d.SaysTable = r.SaysTable; d.TableFrom = r.TableModels; d.TableExact = r.TableExact; d.ProbeOwn = r.SaysModel != "" || r.SaysAlso != "" || clashNow;      /* и спор, созданный этим опросом со старой моделью (Джон 213) */ d.ProbeCodes = r.Models.All.Select(x => x.Value).Distinct().ToList(); }      /* 1.39: ответ с одним именем не стирает прежнюю модель */ if (r.Web != "") d.Web = r.Web; if (r.Services.Count > 0) d.Services = r.Services;
-            if (r.Ttl > 0) d.Ttl = r.Ttl; if (r.Odd != null) d.Odd = r.Odd; if (!d.Ports.Contains(445)) d.DropShares(); else if (d.Shares.Count == 0 && d.ShareNote == "") d.ShareNote = Device.Unread; if (!string.IsNullOrEmpty(r.HostName)) d.HostName = r.HostName;
+            if (r.Ttl > 0) d.Ttl = r.Ttl; if (r.Odd != null) d.Odd = r.Odd; if (!d.Ports.Contains(445)) d.DropShares(); else if (d.Shares.Count == 0 && d.ShareNote == "") d.ShareNote = Device.Unread; KdgNetScanner.Names.Take(d, r.HostName);
         }
 
         // ---------- 1.39 этап C: молчащие устройства (как в Windows) ----------
         string silentSign = ""; List<Device> silentAsked = new List<Device>(); bool deepNext, quietRange, autoNext;
         async void AskSilent(bool stopped, bool watched, bool range, bool again)
         {
+            asksOpen++;
             try
             {
                 List<Device> asked = silentAsked; silentAsked = new List<Device>();
@@ -399,6 +413,14 @@ namespace KdgNetScanner
                 Run(ips, ips);
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }      // async void: исключение не должно уронить программу
+            finally { asksOpen--; PaceSoon(); }
+        }
+        bool paceDue; string paceSaid = ""; int asksOpen;
+        /// <summary>Замер после сканирования начинается, когда закрыты окна с вопросами: иначе они закрывают таблицу и замера не видно (Тим 29.12.2026). Выбрали "Проверить ещё раз" - после этой проверки.</summary>
+        void PaceSoon()
+        {
+            if (!paceDue || asksOpen > 0 || scanner != null || closing) return;
+            paceDue = false; Measure(true, paceSaid);
         }
 
         void Done(Scanner sc, bool stopped)
@@ -419,7 +441,7 @@ namespace KdgNetScanner
             if (!stopped) RefreshWarnings();
             Rebuild(); if (KdgNetScanner.Near.Close(stopped)) CheckRouter(scanNet, false);      // итоговая проверка роутера отметит устройства прохода и спросит сервер
             int nw = devices.Count(x => x.IsNew && x.Online);
-            state.Text = (stopped ? "Остановлено. " : "Готово " + Dates.Time(DateTime.Now) + ". ") + "Не в сети: " + devices.Count(x => !x.Online && x.Checked) + (nw > 0 ? ", новых: " + nw : "") + kept; growing = false; if (!stopped && part == null) { if (whole) { set.KeepRows(scanNet.Sign, devices.Count(x => x.Online)); try { set.Save(); } catch (Exception) { } } Measure(set.PaceAfter, state.Text); int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); } AfterScan(fresh, home, stopped); if (other && set.Watch) watchNext = DateTime.Now.AddSeconds(3); if (part == null) AskGiver(); pace.IsEnabled = Pace.Where(devices) != null; Settled(); AskSilent(stopped, watched, range, again);
+            state.Text = (stopped ? "Остановлено. " : "Готово " + Dates.Time(DateTime.Now) + ". ") + "Не в сети: " + devices.Count(x => !x.Online && x.Checked) + (nw > 0 ? ", новых: " + nw : "") + kept; string said = state.Text; growing = false; if (!stopped && part == null) { if (whole) { set.KeepRows(scanNet.Sign, devices.Count(x => x.Online)); try { set.Save(); } catch (Exception) { } } if (set.PaceAfter) paceDue = true; else Measure(false); int at = era; ReadSwitches(() => { if (at == era) QuickTips(); }); } AfterScan(fresh, home, stopped); if (other && set.Watch) watchNext = DateTime.Now.AddSeconds(3); if (part == null) AskGiver(); pace.IsEnabled = Pace.Where(devices) != null; Settled(); if (stopped) paceDue = false; paceSaid = said; AskSilent(stopped, watched, range, again);
         }
 
         /// <summary>Высота окна по числу строк (Тим 20.12.2026): у кого 3-5 устройств, тому окно на весь экран не нужно. Под списком одна пустая строка; найдено больше - окно растёт вниз, но не за край экрана.</summary>
@@ -461,7 +483,7 @@ namespace KdgNetScanner
         /// <summary>Скорость своей карты узнаём всегда, это бесплатно; до устройств - по кнопке или если человек попросил в меню. По очереди, чтобы замеры не мешали друг другу.</summary>
         void Measure(bool all, string before = "")
         {
-            int run = ++paceRun, done = 0, good = 0; Adapter a = Pace.Where(devices); if (a == null) { if (all) { pace.IsEnabled = false; if (before == "") state.Text = Pace.Nothing; } return; }
+            if (all) paceDue = false; int run = ++paceRun, done = 0, good = 0; Adapter a = Pace.Where(devices); if (a == null) { if (all) { pace.IsEnabled = false; if (before == "") state.Text = Pace.Nothing; } return; }
             int by = 0; List<Device> l = all ? devices.Where(d => !d.Remote && d.Online && d.Ip != a.Ip && a.Contains(d.Ip)).OrderBy(d => d.Ip).ToList() : new List<Device>(); if (l.Count > 0) { foreach (Device d in devices) { d.PathRate = 0; d.PaceFailed = false; } FillPorts(); by = Pulse.Wait(devices.Where(d => d.Online).Select(d => d.Ip)); PaceLook(true); state.Text = Pace.Progress(0, l.Count); }
             new Thread(() =>
             {
@@ -545,7 +567,7 @@ namespace KdgNetScanner
         async void Edit(Window on, Device d)
         {
             var name = new TextBox { Text = d.CustomName }; var place = new TextBox { Text = d.Place }; var note = new TextBox { Text = d.Comment };
-            if (await Box(on, d.IpText + (d.HostName == "" ? "" : "  " + d.HostName), new StackPanel { Spacing = 4, Width = 380, Children = { Word("Моё название"), name, Word("Место"), place, Word("Комментарий"), note } }, true, name))
+            if (await Box(on, d.IpText + (d.HostName == "" ? "" : "  " + d.HostName), new StackPanel { Spacing = 4, Width = 380, Children = { Word("Моё название"), name, Word("Место (этаж, комната):"), place, Faint(Inventory.PlaceHint), Word("Комментарий"), note, About(new[] { d }) } }, true, name))
             { if (!memory.Contains(d) && !memory.Any(x => d.Mac != "" && x.Mac == d.Mac)) memory.Add(d);      // с карты портов: сканирование его ещё не видело
               string[] was = { d.CustomName.Trim(), d.Place.Trim(), d.Comment.Trim() }, v = { (name.Text ?? "").Trim(), (place.Text ?? "").Trim(), (note.Text ?? "").Trim() };
               foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac)) { bool me = x == d; if (v[0] != was[0] && (me || Inventory.Follows(x.CustomName, was[0]))) x.CustomName = v[0]; if (v[1] != was[1] && (me || Inventory.Follows(x.Place, was[1]))) x.Place = v[1]; if (v[2] != was[2] && (me || Inventory.Follows(x.Comment, was[2]))) x.Comment = v[2]; }      /* только изменённые поля (Джон 1388 C15) */ SaveList(); Rebuild(); if (map != null) map.Fresh(); }

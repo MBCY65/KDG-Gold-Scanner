@@ -35,7 +35,7 @@ namespace KdgNetScanner
                 var why = SpeedWhy.Row(d);
                 if (why != null) Say(why.Text(d));
             };
-            table.Question = d => { var m = new ContextMenu(); AddYesNo(m, d); m.Open(table); };
+            table.Question = d => { var m = new ContextMenu(); AddYesNo(m, d); if (Base.NoModel(d)) m.Items.Add(Item(YesText(d), async () => { await Answer(this, d); })); m.Open(table); };
             table.FolderClick = d =>
             {
                 if (d.CanRead) { if (dirs.IsEnabled) ReadShares(new[] { d }); }

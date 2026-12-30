@@ -51,7 +51,7 @@ namespace KdgNetScanner
         public readonly HashSet<T> Picked = new HashSet<T>();
         public T Current;
         public int SortCol; public bool SortDown;
-        public event Action Sorted, Activated, Resized; public event Action<T> Clicked;
+        public event Action Sorted, Activated, Resized, Marked; public event Action<T> Clicked;
         // Кнопка действия в заголовке столбца (замер скорости): выпуклая, со спидометром. Нажатие не сортирует
         public int ActCol = -1; public Func<bool> ActBusy, ActCan, ActDone; public Action MacPress; public Action ActPress; public string ActHint; int over = -1; static readonly Cursor Hand = new Cursor(StandardCursorType.Hand), SizeWE = new Cursor(StandardCursorType.SizeWestEast), Arrow = new Cursor(StandardCursorType.Arrow);
         public const double ActSize = 23, ActGap = 6, ActRoom = ActSize + ActGap + 16;
@@ -168,33 +168,44 @@ namespace KdgNetScanner
             else g.FillRectangle(c, new Rect(x - 3, b.Y + 10.5, 6, 2));
         }
         Rect ActAt(int column) { double x = -Side.Value; foreach (int c in Shown) { if (c == column) return ActBox(x, Widths[c], Width(Lang.T(Heads[c]) + (CanSort && c == SortCol ? SortDown ? "  ▼" : "  ▲" : ""), true)); x += Widths[c]; } return new Rect(); }
-        /// <summary>Выпуклая кнопка со спидометром, как в Windows: светлая с тёмным значком в любой схеме, во время замера синяя с белым.</summary>
-        // Во время замера в правом верхнем углу кнопки мигает красная точка, как лампочка тревоги (идея Тима)
-        Avalonia.Threading.DispatcherTimer blink; bool lit;
+        Avalonia.Threading.DispatcherTimer blink; bool lit; int ticks;
         void Blink(bool on)
         {
             if (!on) { if (blink != null) blink.Stop(); lit = false; return; }
-            if (blink == null) { blink = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; blink.Tick += delegate { if (!ActBusy()) { blink.Stop(); lit = false; } else lit = !lit; InvalidateVisual(); }; }
-            if (!blink.IsEnabled) { lit = true; blink.Start(); }
+            if (blink == null) { blink = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) }; blink.Tick += delegate { if (!ActBusy()) { blink.Stop(); lit = false; } else lit = ++ticks / 5 % 2 == 0; InvalidateVisual(); }; }
+            if (!blink.IsEnabled) { ticks = 0; lit = true; blink.Start(); }
         }
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { base.OnDetachedFromVisualTree(e); Blink(false); TipOff(); }
+        static IBrush Slope(Color one, Color two) => new LinearGradientBrush { StartPoint = new RelativePoint(.25, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(.75, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(one, 0), new GradientStop(two, 1) } };
+        static IBrush Glass(Color mid, Color rim, double x, double y) => new RadialGradientBrush { Center = RelativePoint.Center, GradientOrigin = new RelativePoint(x, y, RelativeUnit.Relative), GradientStops = { new GradientStop(mid, 0), new GradientStop(rim, 1) } };
+        /// <summary>Спидометр, как в Windows (Speedo.cs): до замера светлый, во время замера мигает синим и красным светодиодом, стрелка ходит, когда скорость измерена, горит синим ровно (Тим 20 и 29.12.2026).</summary>
         void Gauge(DrawingContext g, Rect p)
         {
-            bool run = ActBusy(), on = run ? lit : ActDone(), off = !run && !ActCan();
-            Color face = on ? Color.FromRgb(0, 102, 204) : Look.Dark ? Color.FromRgb(232, 236, 242) : Colors.White, ink = on ? Colors.White : Color.FromRgb(20, 45, 80);
-            if (off) ink = Look.Mix(face, ink, 0.4);
-            Color edge = on ? Color.FromRgb(0, 60, 130) : Color.FromRgb(70, 95, 130), hi = on ? Color.FromRgb(0, 60, 130) : Colors.White, lo = on ? Color.FromRgb(90, 160, 230) : Color.FromRgb(150, 165, 185);
-            g.FillRectangle(new SolidColorBrush(face), p);
-            Rect q = p.Deflate(1.5); var a = new Pen(new SolidColorBrush(hi)); var z = new Pen(new SolidColorBrush(lo));
-            g.DrawLine(a, q.TopLeft, q.TopRight); g.DrawLine(a, q.TopLeft, q.BottomLeft); g.DrawLine(z, q.BottomLeft, q.BottomRight); g.DrawLine(z, q.TopRight, q.BottomRight);
-            g.DrawRectangle(null, new Pen(new SolidColorBrush(edge)), p.Deflate(0.5));
-            var brush = new SolidColorBrush(ink); double s = Math.Max(2, Math.Round(p.Width / 12)), cx = p.X + Math.Round(p.Width / 2), cy = p.Y + Math.Round(p.Height * 0.66), r = Math.Round(p.Width * 0.36);
-            var arc = new StreamGeometry(); using (var c = arc.Open()) { c.BeginFigure(new Point(cx - r, cy), false); c.ArcTo(new Point(cx + r, cy), new Size(r, r), 0, false, SweepDirection.Clockwise); c.EndFigure(false); }
-            g.DrawGeometry(null, new Pen(brush, s, lineCap: PenLineCap.Round), arc);
-            foreach (double d in new[] { 225.0, 270, 315 }) { double k = d * Math.PI / 180; g.DrawLine(new Pen(brush, Math.Max(1.5, s * 0.75)), new Point(cx + Math.Cos(k) * (r - s - 3), cy + Math.Sin(k) * (r - s - 3)), new Point(cx + Math.Cos(k) * (r - s), cy + Math.Sin(k) * (r - s))); }
-            double n = 305 * Math.PI / 180; g.DrawLine(new Pen(brush, s, lineCap: PenLineCap.Round), new Point(cx, cy), new Point(cx + Math.Cos(n) * (r - s - 1), cy + Math.Sin(n) * (r - s - 1)));
-            g.DrawEllipse(brush, null, new Point(cx, cy), s, s);
-            if (run && lit) { double d = Math.Max(5, p.Width / 4.5); var o = new Point(p.Right - 2 - d / 2, p.Top + 2 + d / 2); g.DrawEllipse(new SolidColorBrush(face), null, o, d / 2 + 1.5, d / 2 + 1.5); g.DrawEllipse(new SolidColorBrush(Color.FromRgb(255, 40, 40)), new Pen(new SolidColorBrush(Color.FromRgb(150, 0, 0))), o, d / 2, d / 2); }
+            bool run = ActBusy(), on = run ? lit : ActDone(), off = !run && !ActCan(); double u = p.Width / 44; Func<double, double, Point> at = (x, y) => new Point(p.X + x * u, p.Y + y * u);
+            Action<double, IBrush> disk = (r, b) => g.DrawEllipse(b, null, at(22, 22), r * u, r * u); Color black = Colors.Black;
+            using (g.PushOpacity(off ? .5 : 1))
+            {
+                disk(21, Slope(Color.FromRgb(252, 252, 252), Color.FromRgb(92, 92, 98))); disk(18.4, Slope(Color.FromRgb(58, 60, 64), Color.FromRgb(190, 192, 196)));      // оправа и фаска
+                disk(17.2, Glass(on ? Color.FromRgb(40, 150, 255) : Colors.White, on ? Color.FromRgb(0, 40, 110) : Color.FromRgb(196, 204, 214), .5, .41));
+                Color[] hue = { Color.FromRgb(235, 45, 40), Color.FromRgb(255, 170, 20), Color.FromRgb(40, 190, 80) };      // медленно, средне, быстро - как огоньки скорости
+                Func<double, double, Point> way = (angle, r) => { double k = angle * Math.PI / 180; return at(22 + Math.Cos(k) * r, 22 + Math.Sin(k) * r); };
+                for (int i = 0; i < 3; i++)
+                {
+                    var arc = new StreamGeometry(); using (var c = arc.Open()) { c.BeginFigure(way(150 + 80 * i + (i > 0 ? 3 : 0), 13.6), false); c.ArcTo(way(230 + 80 * i, 13.6), new Size(13.6 * u, 13.6 * u), 0, false, SweepDirection.Clockwise); c.EndFigure(false); }
+                    g.DrawGeometry(null, new Pen(new SolidColorBrush(hue[i]), 4.4 * u), arc);
+                }
+                double needle = run ? .27 + .24 * Math.Sin(Environment.TickCount % 1200 / 1200.0 * 2 * Math.PI) : .72, turn = 150 + 240 * needle; Color arm = on ? Colors.White : Color.FromRgb(24, 34, 50); var ink = new SolidColorBrush(arm);
+                var hand = new StreamGeometry(); using (var c = hand.Open()) { c.BeginFigure(way(turn, 13.5), true); c.LineTo(way(turn + 140, 3.9)); c.LineTo(way(turn - 140, 3.9)); c.EndFigure(true); }
+                g.DrawGeometry(ink, new Pen(ink, 1.2 * u, lineJoin: PenLineJoin.Round), hand);
+                disk(4.2, Slope(Look.Mix(arm, Colors.White, .45), Look.Mix(arm, black, .25)));      // ось
+                g.DrawEllipse(new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(Color.FromArgb((byte)(on ? 70 : 110), 255, 255, 255), 0), new GradientStop(Color.FromArgb(0, 255, 255, 255), 1) } }, null, at(22, 13), 13 * u, 7.5 * u);      // блик стекла
+            }
+            if (!run) return;
+            Color red = Color.FromRgb(245, 30, 30); if (!lit) red = Look.Mix(red, Color.FromRgb(30, 34, 32), .72);      // погасший не исчезает: стекло темнеет
+            Action<double, IBrush> led = (r, b) => g.DrawEllipse(b, null, at(33, 11), r * u, r * u);
+            led(10.8, Slope(Color.FromRgb(250, 250, 250), Color.FromRgb(95, 95, 100))); led(8.6, Slope(Color.FromRgb(60, 60, 62), Color.FromRgb(150, 150, 155)));
+            led(7.8, Glass(Look.Mix(red, Color.FromRgb(255, 150, 130), lit ? .55 : .12), Look.Mix(red, black, .18), .43, .43));
+            g.DrawEllipse(new SolidColorBrush(Color.FromArgb((byte)(lit ? 235 : 90), 255, 255, 255)), null, at(30.6, 7.8), 2.4 * u, 1.95 * u);
         }
 
         int Edge(double x) { double at = -Side.Value; foreach (int c in Shown) { at += Widths[c]; if (Math.Abs(x - at) < 5) return c; } return -1; }
@@ -221,7 +232,7 @@ namespace KdgNetScanner
             if (d != null && shift && Current != null) { int a = Rows.IndexOf(Current), b = Rows.IndexOf(d); if (!ctrl) Picked.Clear(); for (int i = Math.Min(a, b); i <= Math.Max(a, b); i++) Picked.Add(Rows[i]); }
             else if (d != null && ctrl) { if (!Picked.Remove(d)) Picked.Add(d); Current = d; }
             else { Picked.Clear(); if (d != null) Picked.Add(d); Current = d; }
-            InvalidateVisual(); if (left && d != null && Clicked != null) Clicked(d); if (left && d != null && !ctrl && !shift && e.ClickCount == 1 && Linked != null) Linked(d, LinkAt(p) != null); if (left && d != null && e.ClickCount == 2 && Activated != null) Activated();
+            InvalidateVisual(); Marked?.Invoke(); if (left && d != null && Clicked != null) Clicked(d); if (left && d != null && !ctrl && !shift && e.ClickCount == 1 && Linked != null) Linked(d, LinkAt(p) != null); if (left && d != null && e.ClickCount == 2 && Activated != null) Activated();
         }
         protected virtual bool CellAction(T d, Point p, bool click) => false;
         protected override void OnPointerMoved(PointerEventArgs e)
@@ -259,7 +270,7 @@ namespace KdgNetScanner
             switch (e.Key)
             {
                 case Key.Down: i++; break; case Key.Up: i--; break; case Key.PageDown: i += page; break; case Key.PageUp: i -= page; break; case Key.Home: i = 0; break; case Key.End: i = Rows.Count - 1; break;
-                case Key.A: if (e.KeyModifiers != KeyModifiers.Control) return; foreach (T d in Rows) Picked.Add(d); InvalidateVisual(); e.Handled = true; return;
+                case Key.A: if (e.KeyModifiers != KeyModifiers.Control) return; foreach (T d in Rows) Picked.Add(d); InvalidateVisual(); Marked?.Invoke(); e.Handled = true; return;
                 case Key.Space: if (Current != null && Clicked != null) Clicked(Current); e.Handled = true; return;
                 case Key.Enter: if (Current != null && Activated != null) Activated(); e.Handled = true; return;
                 default: return;
@@ -272,7 +283,7 @@ namespace KdgNetScanner
         public void Pick(int i)
         {
             Current = Rows[i]; Picked.Clear(); Picked.Add(Current); double y = i * Row, room = Bounds.Height - Head;
-            if (y < Down.Value) Down.Value = y; else if (y + Row > Down.Value + room) Down.Value = y + Row - room; InvalidateVisual();
+            if (y < Down.Value) Down.Value = y; else if (y + Row > Down.Value + room) Down.Value = y + Row - room; InvalidateVisual(); Marked?.Invoke();
         }
 
         /// <summary>Таблица вместе с полосами прокрутки.</summary>

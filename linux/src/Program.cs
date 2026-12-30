@@ -17,7 +17,7 @@ namespace KdgNetScanner
         [STAThread]
         static int Main(string[] args)
         {
-            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); try { Settings settings = Settings.Load(); People.Off = !settings.BaseOn; Lang.Use(settings.Lang); } catch (Exception) { Lang.Use(""); }      // до первого окна
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); try { Settings settings = Settings.Load(); People.Off = !settings.BaseOn; People.At = settings.ShareUrl; Lang.Use(settings.Lang); } catch (Exception) { Lang.Use(""); }      // до первого окна
             if (args.Length > 0 && args[0] == "/scan") return Console_(args);
             if (args.Length > 0 && args[0] == "/shares") return Smb.Child(args);
             if (args.Length > 0 && args[0] == "/wifi") return Wifi_();

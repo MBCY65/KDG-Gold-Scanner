@@ -18,6 +18,7 @@ namespace KdgNetScanner
         const string Root = "/sys/bus/usb/devices";
         static string Read(string dir, string file) { try { return Names.Tidy(File.ReadAllText(Path.Combine(dir, file)), 200); } catch (IOException) { return ""; } catch (UnauthorizedAccessException) { return ""; } }
 
+        public static string Set() { try { return string.Join("|", Directory.GetFileSystemEntries(Root).OrderBy(x => x, StringComparer.Ordinal)); } catch (Exception) { return ""; } }
         public static List<UsbItem> All()
         {
             var l = new List<UsbItem>(); if (!Directory.Exists(Root)) return l; string[] all = Directory.GetFileSystemEntries(Root);
@@ -74,14 +75,20 @@ namespace KdgNetScanner
             if (usbBusy) return; usbBusy = true;      // обычно миллисекунды, но неисправное устройство может задержать ответ
             new System.Threading.Thread(() =>
             {
-                List<UsbItem> l; string err = ""; try { l = UsbTree.All(); } catch (Exception ex) { l = new List<UsbItem>(); err = ex.Message; }
-                Ui(() => { usbBusy = false; FillUsb(l, err); });
+                List<UsbItem> l; string err = "", was = UsbTree.Set(); try { l = UsbTree.All(); } catch (Exception ex) { l = new List<UsbItem>(); err = ex.Message; }
+                Ui(() => { usbBusy = false; if (closing) return; plugged = was; FillUsb(l, err); });      // набор прочитан до списка: перемену между ними увидит следующая проверка
             }) { IsBackground = true, Name = "usb" }.Start();
         }
-        bool usbBusy;
+        bool usbBusy; string plugged;      // null - список ещё не читали: до сканирования или щелчка по вкладке числа на ярлычке нет, как и на остальных (Тим 29.12.2026)
+        /// <summary>Вставили или вынули USB: число на ярлычке верно и без щелчка по вкладке (Тим 29.12.2026).</summary>
+        void Plugs()
+        {
+            if (usbBusy || plugged == null) return; string now = UsbTree.Set();
+            if (now != plugged) ShowUsb();
+        }
         void FillUsb(List<UsbItem> l, string err)
         {
-            usb.Show(l); tabs.Count(TabUsb, l.Count); int slow = l.Count(u => u.Slow);
+            usb.Show(l); tabs.Count(TabUsb, err != "" ? -1 : l.Count); int slow = l.Count(u => u.Slow);
             usbHead.Text = err != "" ? "Не удалось прочитать список USB. " + err : "Подключено к USB этого компьютера: " + l.Count + "." + (slow == 0 ? "" : " Работают медленнее, чем умеют: " + slow + ".");
             var old = cardKey as UsbItem; if (old == null) return; UsbItem now = l.FirstOrDefault(u => u.Driver == old.Driver && u.Code == old.Code && u.Serial == old.Serial); if (now != null) FillCard(now); else HideCard();
         }
@@ -101,7 +108,7 @@ namespace KdgNetScanner
         async void EditInventory()
         {
             if (cardKey is not Device d) return;
-            var values = await Fields("Инвентарь", Inventory.Prompts(), Inventory.Form(d), Inventory.Check);
+            var values = await Fields("Инвентарь", Inventory.Prompts(), Inventory.Form(d), Inventory.Check, about: new[] { d });
             if (values == null) return;
             Inventory.Apply(memory, d, values);
             SaveList(); Rebuild();
