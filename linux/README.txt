@@ -1,4 +1,4 @@
-KDG Gold Scanner 1.38 for Linux x86-64
+KDG Gold Scanner 1.42 for Linux x86-64
 
 Run ./KDG_Gold_Scanner from a writable folder. If the executable bit was lost
 when copying the file, run chmod +x KDG_Gold_Scanner first. Use the scanner
@@ -11,28 +11,33 @@ choose columns or change the MAC address format.
 
 Shared device database
 
-The desktop app checks for a signed database release automatically. Click
-the database indicator on the menu bar to see the options. Green means
-the database is current, yellow means a regular release is available locally,
-and red means the scanner lacks a current release. Flashing yellow means
-a check is in progress.
+The scanner recognises devices by its built-in lists. If you choose "Connect
+to the KDG shared database" in Help, it also asks the KDG server about the
+devices of your network whose model it did not find. It is off until you turn
+it on, and the window shows everything that is sent: the first 6 characters
+of the MAC address, ports and services. The database itself is not downloaded.
 
-You can opt in or out under Help. With your consent, confirming or rejecting
-a suggested entry sends that entry and your vote to the recipient shown in
-the consent dialog. To answer, right-click a device or click the question
-mark beside the suggested model. Before submitting a new model, check the
-fields in the preview and remove serial numbers or personal information.
-Closing the preview declines that submission.
+The database indicator on the menu bar: green means you are connected, yellow
+means the database is available but not connected, and red means the server
+file could not be read yet. Click it to see the options.
 
-Contributors receive a token for daily updates. If every device on your
-network is already identified after a full scan, the scanner can request
-a token by reporting this fact and the app version with your consent.
-The server sees your public IP address. No device list is sent in that request.
+To answer, right-click a device or click the question mark beside the
+suggested model. Your "Yes" and "No" are sent only with your consent. Before
+submitting a new model, check the fields in the preview and remove serial
+numbers or personal information. Closing the preview declines that submission.
 
-Settings, the local database and the update token are stored in settings.xml,
-people.dat and people.chk in the app data directory. See About for the device
-list location. To disable the public database entirely, close the application
-and set the ShareUrl attribute in settings.xml to "off". A shared directory
+After a scan a line above the list offers to share only what the database
+lacks: a model it does not have or has not confirmed yet, or your correction.
+You tick the models and see every field before anything is sent. An answer
+that did not get through is never resent by itself: use "Send unsent answers"
+in the Help menu while the program is open.
+
+The server sees your public IP address, like any website. It does not store
+the questions.
+
+Settings are stored in settings.xml and the server's answers in answers.xml in
+the app data directory. See About for the device list location. To switch the
+server off completely, untick "Contact the shared database server" in Help. A shared directory
 configured in scan settings exchanges model records, including MAC addresses,
 with other computers that can access that directory. Use a trusted folder.
 
