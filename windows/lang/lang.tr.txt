@@ -127,7 +127,7 @@ Bu bir hata değil, ama kablo daha hızlı ve güvenilir. Her zaman takılıysa 
 kablonun adresi {0}, Wi-Fi adresi {1}.
 
 Хранилища (NAS)
-Depolama (NAS)
+NAS
 
 Хранилище (NAS), похоже, подключено по Wi-Fi
 Depolama (NAS) Wi-Fi ile bağlı gibi görünüyor
@@ -568,7 +568,7 @@ Sağlayıcı router'ı
 Switch
 
 NAS-хранилище
-NAS depolama
+NAS
 
 Сервер
 Sunucu
@@ -6162,7 +6162,7 @@ Bu cihaz kendisi hakkında bilgi vermiyor. Ne olduğunu belirtin.
 Belirt
 
 похоже на NAS-хранилище
-NAS depolamaya benziyor
+NAS'a benziyor
 
 Как устройство назвало модель
 Cihaz modelini nasıl bildirdi
@@ -6178,3 +6178,753 @@ güvenli bağlantı yok (TLS 1.2): Windows güncelleştirmelerini yükleyin
 
 сертификат сервера не прошёл проверку: проверьте дату и время и установите обновления Windows
 sunucu sertifikası doğrulanamadı: tarih ve saati kontrol edin ve Windows güncelleştirmelerini yükleyin
+
+Качество связи
+Bağlantı kalitesi
+
+Качество связи...
+Bağlantı kalitesi...
+
+Это ответы на ping, а не скорость. Пять запросов в секунду. Пределы для звонков и видео - по советам Microsoft для Teams: задержка меньше 100 мс, потери меньше 1 %, джиттер меньше 30 мс.
+Bunlar ping yanıtlarıdır, hız değildir. Saniyede beş istek. Arama ve video sınırları Microsoft'un Teams önerilerine göredir: gecikme 100 ms'den az, kayıp %1'den az, jitter 30 ms'den az.
+
+Данных мало. Для вывода нужно не меньше 20 секунд.
+Yeterli veri yok. Sonuç için en az 20 saniye gerekir.
+
+Устройство не отвечает на ping. Связь оценить нельзя: ответы на ping могут быть выключены.
+Cihaz ping isteğine yanıt vermiyor. Bağlantı değerlendirilemiyor: ping yanıtları kapalı olabilir.
+
+Для звонков и видео эта связь подходит.
+Bu bağlantı aramalar ve video için uygundur.
+
+Звонкам и видео эта связь может мешать. До роутера тоже есть задержки или потери: проверьте кабель или Wi-Fi этого компьютера.
+Bu bağlantı aramaları ve videoyu bozabilir. Yönlendiriciye kadar da gecikme veya kayıp var: bu bilgisayarın kablosunu veya Wi-Fi bağlantısını kontrol edin.
+
+Звонкам и видео эта связь может мешать.
+Bu bağlantı aramaları ve videoyu bozabilir.
+
+Телефоны и другие устройства на Wi-Fi засыпают и пропускают ping. Разбудите устройство и проверьте снова.
+Telefonlar ve diğer Wi-Fi cihazları uykuya geçer ve ping isteklerini kaçırır. Cihazı uyandırıp yeniden kontrol edin.
+
+Во время замера шло сканирование сети, числа могут быть хуже обычных.
+Ölçüm sırasında ağ taraması sürüyordu, değerler normalden kötü olabilir.
+
+Столбик - задержка одного ответа. Красный во всю высоту - ответа нет.
+Her çubuk bir yanıtın gecikmesidir. Tam boy kırmızı çubuk, yanıt olmadığını gösterir.
+
+30 секунд
+30 saniye
+
+60 секунд
+60 saniye
+
+До устройства
+Cihaza kadar
+
+До роутера
+Yönlendiriciye kadar
+
+{0} мс
+{0} ms
+
+{0} % (без ответа {1} из {2})
+%{0} (yanıtsız: {1}/{2})
+
+Потери
+Kayıp
+
+нет ответов на ping
+ping yanıtı yok
+
+Задержка
+Gecikme
+
+Худшая задержка
+En kötü gecikme
+
+Джиттер
+Jitter
+
+Проверяю: {0} из {1} с
+Kontrol ediliyor: {0}/{1} sn
+
+Возможно, в настройках указан неверный адрес роутера: в этой сети отвечает другой роутер.
+Ayarlardaki yönlendirici adresi yanlış olabilir: bu ağda başka bir yönlendirici yanıt veriyor.
+
+Роутер сообщает, что у него нет связи с провайдером.
+Yönlendirici, internet sağlayıcısıyla bağlantısı olmadığını bildiriyor.
+
+Проверьте кабель провайдера и индикаторы на роутере.
+Sağlayıcının kablosunu ve yönlendiricideki ışıkları kontrol edin.
+
+Подождите несколько минут и проверьте снова.
+Birkaç dakika bekleyip yeniden kontrol edin.
+
+Место обрыва
+Kopma noktası
+
+Путь до интернета
+İnternete giden yol
+
+Проверьте, включён ли роутер и подключён ли к нему кабель.
+Yönlendiricinin açık ve kablosunun takılı olduğunu kontrol edin.
+
+Адрес роутера в настройках не из сети этого компьютера.
+Ayarlardaki yönlendirici adresi bu bilgisayarın ağına ait değil.
+
+Не отвечает свич, к которому подключён этот компьютер.
+Bu bilgisayarın bağlı olduğu switch yanıt vermiyor.
+
+Проверьте питание свича и кабель до него.
+Switch'in elektriğini ve ona giden kabloyu kontrol edin.
+
+Роутер не отвечает, а другие устройства сети отвечают.
+Yönlendirici yanıt vermiyor, ancak ağdaki diğer cihazlar yanıt veriyor.
+
+Не отвечает ни роутер, ни другие устройства сети.
+Ne yönlendirici ne de ağdaki diğer cihazlar yanıt veriyor.
+
+Проверьте кабель этого компьютера. Если он идёт в свич, проверьте питание свича.
+Bu bilgisayarın kablosunu kontrol edin. Kablo bir switch'e gidiyorsa switch'in elektriğini kontrol edin.
+
+Кабель или свич
+Kablo veya switch
+
+Доступ для ИИ на этом компьютере (только чтение)
+Bu bilgisayarda yapay zekâ erişimi (salt okunur)
+
+Клиент ИИ может отправить сведения о сети, названия, места и ответственных в облако.
+Bir yapay zekâ istemcisi ağ bilgilerini, adları, konumları ve sorumluları buluta gönderebilir.
+
+Доступ для ИИ включён (только чтение)
+Yapay zekâ erişimi açık (salt okunur)
+
+Доступ для ИИ выключен. Не удалось открыть локальный канал. Проверьте, не занято ли имя другой программой.
+Yapay zekâ erişimi kapalı. Yerel kanal açılamadı. Adını başka bir programın kullanıp kullanmadığını kontrol edin.
+
+Сеть за роутером
+Router'ın ötesindeki ağ
+
+За роутером связь есть, но интернет не отвечает.
+Router'ın ötesinde bağlantı var, ancak internet yanıt vermiyor.
+
+Роутер сообщает, что связь с провайдером есть, но интернет не отвечает.
+Router sağlayıcıyla bağlantı olduğunu bildiriyor, ancak internet yanıt vermiyor.
+
+Звонкам и видео эта связь может мешать. До роутера таких задержек и потерь не обнаружено.
+Bu bağlantı aramaları ve videoyu aksatabilir. Router'a kadar böyle gecikme ve kayıp saptanmadı.
+
+Компьютер не успел отправить часть запросов, данных для вывода мало. Проверьте снова.
+Bilgisayar isteklerin bir kısmını zamanında gönderemedi, sonuç için veri yetersiz. Yeniden denetleyin.
+
+Часть запросов этот компьютер не смог отправить, в счёт они не идут.
+Bu bilgisayar isteklerin bir kısmını gönderemedi, bunlar hesaba katılmaz.
+
+Компьютер засыпал или зависал во время замера, результат недействителен. Проверьте снова.
+Bilgisayar ölçüm sırasında uyku moduna geçti veya dondu, sonuç geçersiz. Yeniden denetleyin.
+
+Подключение к сети прервалось или сменилось, результат недействителен. Закройте окно и выберите устройство снова.
+Ağ bağlantısı kesildi veya değişti, sonuç geçersiz. Pencereyi kapatın ve cihazı yeniden seçin.
+
+Отправить неотправленные ответы
+Gönderilmemiş yanıtları gönder
+
+Ответ сохранён до закрытия программы. Попробуйте позже: меню Справка, "Отправить неотправленные ответы".
+Yanıt, program kapatılana kadar saklanır. Daha sonra yeniden deneyin: Yardım menüsü, "Gönderilmemiş yanıtları gönder".
+
+Подключение к сети сменилось. Закройте окно и выберите устройство снова.
+Ağ bağlantısı değişti. Pencereyi kapatın ve cihazı yeniden seçin.
+
+Подключение к сети прервалось или сменилось во время проверки.
+Denetim sırasında ağ bağlantısı kesildi veya değişti.
+
+Сверьте адрес роутера в свойствах подключения этого компьютера.
+Bu bilgisayarın bağlantı özelliklerindeki yönlendirici adresini denetleyin.
+
+Роутер сейчас соединяется с провайдером.
+Yönlendirici şu anda internet sağlayıcısına bağlanıyor.
+
+Связь с провайдером
+Sağlayıcı bağlantısı
+
+Укажите, кто утвердил опись.
+Envanteri kimin onayladığını belirtin.
+
+Дата утверждения не может быть раньше сканирования и позже сегодняшнего дня.
+Onay tarihi taramadan önce veya bugünden sonra olamaz.
+
+Этот эталон - утверждённая опись № {0}. Отметка об утверждении будет снята.
+Bu referans, {0} numaralı onaylı envanterdir. Onay işareti kaldırılacak.
+
+Проверить роутер не удалось.
+Yönlendirici kontrol edilemedi.
+
+Без названия
+Adsız
+
+Не указано
+Belirtilmedi
+
+Не указан
+Belirtilmedi
+
+Не решено
+Karar yok
+
+Требует внимания
+Dikkat gerekli
+
+Требует внимания: {0}
+Dikkat gerekli: {0}
+
+Для сведения
+Bilgi
+
+Для сведения: {0}
+Bilgi: {0}
+
+Замечания
+Notlar
+
+Замечаний нет
+Not yok
+
+Проверено частично
+Kısmen denetlendi
+
+Не проверено: при сканировании устройство не ответило.
+Denetlenmedi: cihaz tarama sırasında yanıt vermedi.
+
+Последний ответ - {0}.
+Son yanıt - {0}.
+
+Службы этого устройства не проверялись.
+Bu cihazın hizmetleri denetlenmedi.
+
+Проверено {0}. Замечаний нет.
+Denetlendi {0}. Not yok.
+
+Проверено частично, {0}. В проверенном замечаний нет.
+Kısmen denetlendi, {0}. Denetlenen kısımda not yok.
+
+Проверено частично, {0}.
+Kısmen denetlendi, {0}.
+
+Опись сети
+Ağ envanteri
+
+Опись сети...
+Ağ envanteri...
+
+Опись сети № {0}
+Ağ envanteri no. {0}
+
+Опись сети № {0}, сканирование {1}
+Ağ envanteri no. {0}, tarama {1}
+
+Лист {0} из {1}
+Sayfa {0} / {1}
+
+Организация
+Kuruluş
+
+Сканирование
+Tarama
+
+Программа
+Program
+
+Разрешено
+İzinli
+
+Не разрешено
+İzin yok
+
+Разрешено: да
+İzinli: evet
+
+Разрешено: нет
+İzinli: hayır
+
+Перечень устройств
+Cihaz listesi
+
+Что проверялось
+Neler denetlendi
+
+Службы не проверялись.
+Hizmetler denetlenmedi.
+
+Порты: {0}.
+Portlar: {0}.
+
+Страницы входа без шифрования и сроки сертификатов HTTPS. У опрошенных управляемых свичей - стандартное слово доступа SNMP.
+Şifrelemesiz oturum açma sayfaları ve HTTPS sertifikalarının bitiş tarihleri. Sorgulanan yönetilebilir switchlerde varsayılan SNMP topluluk adı.
+
+"Замечаний нет" значит, что по этому списку ничего не найдено. Остальное не проверялось.
+"Not yok", bu listeden hiçbir şeyin bulunmadığı anlamına gelir. Başka bir şey denetlenmedi.
+
+Карточки устройств
+Cihaz kartları
+
+Не определено
+Tanımlanamadı
+
+Не виден
+Görünmüyor
+
+Назначение
+Amaç
+
+Утверждение описи
+Envanter onayı
+
+В описи {0} {0|устройство|устройства|устройств}: разрешено {1}, не разрешено {2}, не решено {3}.
+Envanterdeki cihazlar - {0}: izinli {1}, izinsiz {2}, kararsız {3}.
+
+Не разрешены, должны быть отключены
+İzin verilmeyenler, bağlantısı kesilmeli
+
+Решение не принято
+Karar verilmedi
+
+После утверждения эта опись становится эталоном сети. Программа будет показывать устройства, которых в ней нет, и те, что не разрешены.
+Onaylandıktan sonra bu envanter ağın referansı olur. Program, envanterde olmayan ve izin verilmeyen cihazları gösterir.
+
+Отметка в программе: утвердил {0}, {1}.
+Programdaki kayıt: onaylayan {0}, {1}.
+
+Составил
+Hazırlayan
+
+Утверждаю
+Onaylayan
+
+ФИО, должность
+Ad soyad, görev
+
+Дата
+Tarih
+
+Записать
+Kaydet
+
+Проверить и сохранить PDF...
+Denetle ve PDF kaydet...
+
+Сохранённые описи
+Kayıtlı envanterler
+
+Сохранить PDF...
+PDF kaydet...
+
+Опись утверждена...
+Onaylandı olarak işaretle...
+
+Утверждённой описи этой сети нет.
+Bu ağın onaylı envanteri yok.
+
+Сканирование сделано в другой день. Службы не проверяются.
+Tarama başka bir gün yapıldı. Hizmetler denetlenmeyecek.
+
+По описи
+Envantere göre
+
+Кто утвердил (ФИО, должность)
+Onaylayan (ad soyad, görev)
+
+Дата утверждения (YYYY-MM-DD)
+Onay tarihi (YYYY-MM-DD)
+
+Есть в описи
+Listede
+
+Нет в описи
+Listede yok
+
+Действующая опись № {0}. Утвердил {1}, {2}.
+Geçerli envanter no. {0}. Onaylayan {1}, {2}.
+
+Сейчас в сети: нет в описи {0}, не разрешено {1}, не решено {2}.
+Şu anda ağda: listede olmayan {0}, izinsiz {1}, kararsız {2}.
+
+утвердил {0}, {1}
+onaylayan {0}, {1}
+
+не утверждена
+onaylanmadı
+
+Опись № {0} станет эталоном этой сети.
+{0} numaralı envanter bu ağın referansı olacak.
+
+Прежний эталон будет заменён.
+Önceki referans değiştirilecek.
+
+По {0} {0|устройству|устройствам|устройствам} решение не принято.
+Karar verilmemiş cihaz sayısı - {0}.
+
+Утвердить?
+Onaylansın mı?
+
+Проверяю службы: {0} из {1}
+Hizmetler denetleniyor: {0} / {1}
+
+По описи не разрешено, но сейчас в сети: {0}.
+Envantere göre izinsiz, ama şu anda ağda: {0}.
+
+№ {0}
+No. {0}
+
+№
+No.
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которой|которых|которых} ещё нет в базе. Поделиться?
+Veritabanında henüz olmayan {0} model bulundu. Paylaşılsın mı?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которая|которые|которые} в базе пока под вопросом. Поделиться?
+Veritabanında henüz doğrulanmamış {0} model bulundu. Paylaşılsın mı?
+
+Вы исправили {0} {0|модель|модели|моделей}. Поделиться?
+{0} modeli düzelttiniz. Paylaşılsın mı?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей} для общей базы. Поделиться?
+Ortak veritabanı için {0} model bulundu. Paylaşılsın mı?
+
+Отметьте модели, которыми хотите поделиться. Отправляя, вы подтверждаете, что они указаны верно.
+Paylaşmak istediğiniz modelleri işaretleyin. Göndererek doğru olduklarını onaylarsınız.
+
+Ещё нет в базе
+Veritabanında henüz yok
+
+Под вопросом
+Doğrulanmadı
+
+Ваше исправление
+Sizin düzeltmeniz
+
+Общая база
+Ortak veritabanı
+
+Посмотреть
+Görüntüle
+
+Модели
+Modeller
+
+Указать марку и модель...
+Marka ve modeli girin...
+
+В файле hosts этого компьютера
+Bu bilgisayarın hosts dosyasında
+
+Ищу рядом iPhone и iPad, около 12 секунд...
+Yakındaki iPhone ve iPad aranıyor, yaklaşık 12 saniye...
+
+Держите телефон разблокированным рядом с компьютером.
+Telefonu kilidi açık olarak bilgisayarın yakınında tutun.
+
+Спрашиваю модель: {0} из {1}, до 30 секунд на каждое устройство...
+Model soruluyor: {0} / {1}, cihaz başına en fazla 30 saniye...
+
+Ответили: {0}
+Yanıt verenler: {0}
+
+Хватит, выбрать
+Yeter, seç
+
+Модель по Bluetooth
+Bluetooth ile model
+
+Wi-Fi на этом компьютере выключен. Включите его и нажмите "Проверить каналы".
+Bu bilgisayarda Wi-Fi kapalı. Açın ve "Kanalları kontrol et" düğmesine tıklayın.
+
+Bluetooth на этом компьютере выключен. Включить можно в Диспетчере устройств.
+Bu bilgisayarda Bluetooth kapalı. Aygıt Yöneticisi'nden açabilirsiniz.
+
+Например: 2-й этаж, спальня.
+Örneğin: 2. kat, yatak odası.
+
+Ещё устройств: {0}
+Diğer cihazlar: {0}
+
+Учётная запись на этом устройстве. Пароль спросит следующее окно.
+Bu cihazdaki bir hesap. Parolayı sonraki pencere soracak.
+
+В этой Windows нет программы SSH.
+Bu Windows'ta SSH programı yok.
+
+Сейчас в базе записей: {0}
+Veritabanındaki kayıt sayısı: {0}
+
+начала MAC-адресов производителей
+üretici MAC önekleri
+
+производители Bluetooth
+Bluetooth üreticileri
+
+С вашей помощью устройств в базе может стать больше.
+Yardımınızla veritabanındaki cihaz sayısı artabilir.
+
+Текст на фото распознаёт сама Windows на вашем компьютере, интернет для этого не нужен. Сканер берёт из фото только готовый результат: буквы и цифры, которыми обозначены марка и модель. Вы можете их исправить.
+Fotoğraftaki metni bilgisayarınızda Windows'un kendisi tanır, bunun için internet gerekmez. Tarayıcı fotoğraftan yalnızca sonucu alır: markayı ve modeli gösteren harfler ve rakamlar. Bunları düzeltebilirsiniz.
+
+Сама фотография никуда не уходит, после распознавания её можно удалить. Мы не видим ни снимка, ни того, кто, где и когда его сделал.
+Fotoğrafın kendisi hiçbir yere gönderilmez; metin okunduktan sonra silebilirsiniz. Ne görüntüyü ne de onu kimin, nerede ve ne zaman çektiğini görürüz.
+
+В общую базу уходит только текст, и только если вы сами нажмёте "Отправить". Перед этим сканер покажет всё, что будет отправлено.
+Ortak veritabanına yalnızca metin gider, o da yalnızca siz "Gönder" düğmesine basarsanız. Tarayıcı öncesinde gönderilecek her şeyi gösterir.
+
+Снимайте только марку и номер модели (строка Model или M/N), остальное обрежьте: наклейка ровно, крупно и без бликов.
+Yalnızca markayı ve model numarasını (Model veya M/N satırı) çekin, gerisini kırpın: etiket düz, yakından ve parlama olmadan.
+
+Эта Windows не умеет читать текст с фотографий. Посмотрите на снимок и впишите модель сами.
+Bu Windows sürümü fotoğraflardaki metni okuyamıyor. Resme bakın ve modeli kendiniz yazın.
+
+Фотографии|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.heic;*.heif
+Fotoğraflar|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.heic;*.heif
+
+Фото наклейки
+Etiket fotoğrafı
+
+Модель не прочитана. Посмотрите на снимок и впишите её сами.
+Model okunamadı. Resme bakın ve kendiniz yazın.
+
+Модель не прочитана. Щёлкните по снимку, чтобы увидеть его крупно, и впишите модель сами.
+Model okunamadı. Büyütmek için resme tıklayın ve modeli kendiniz yazın.
+
+Прочитано {0}, подставлена известная модель {1}. Сверьте со снимком.
+{0} olarak okundu, yerine bilinen model {1} yazıldı. Resimle karşılaştırın.
+
+Прочитано с фото. Сверьте со снимком: похожие буквы и цифры легко перепутать.
+Fotoğraftan okundu. Resimle karşılaştırın: benzer harfler ve rakamlar kolayca karışır.
+
+Марка и модель по фото
+Fotoğraftan marka ve model
+
+Марка и модель по фото...
+Fotoğraftan marka ve model...
+
+Обведите мышью марку и модель, и сканер прочитает только это место.
+Farenizle markanın ve modelin çevresine çerçeve çizin; tarayıcı yalnızca o bölümü okur.
+
+Повернуть
+Döndür
+
+Весь снимок
+Tüm fotoğraf
+
+Взять
+Kullan
+
+Читаю...
+Okunuyor...
+
+Нужно только то, что в зелёной рамке
+Yalnızca yeşil çerçevedeki kısım gerekli
+
+Пример: на снимке нужны только марка и модель
+Örnek: fotoğrafta yalnızca marka ve model gerekli
+
+Загрузить фото...
+Fotoğraf yükle...
+
+С фото...
+Fotoğraftan...
+
+Можно выбрать сразу несколько снимков или перетащить их сюда.
+Birden fazla fotoğraf seçebilir veya buraya sürükleyebilirsiniz.
+
+За один раз можно взять не больше {0} снимков.
+Bir seferde en fazla {0} fotoğraf.
+
+Этот файл не открылся как фотография: {0}
+Bu dosya fotoğraf olarak açılamadı: {0}
+
+(выберите устройство)
+(cihaz seçin)
+
+Открыть снимок крупно
+Fotoğrafı büyüt
+
+Устройство
+Cihaz
+
+Устройство:
+Cihaz:
+
+Убрать
+Kaldır
+
+Это устройство уже выбрано у другого снимка.
+Bu cihaz başka bir fotoğraf için zaten seçildi.
+
+Впишите модель со снимка или уберите этот снимок.
+Fotoğraftaki modeli yazın veya bu fotoğrafı kaldırın.
+
+Выберите у снимка устройство, к которому он относится.
+Fotoğrafın ait olduğu cihazı seçin.
+
+Сохранено: {0}. У остальных снимков выберите устройство.
+Kaydedildi: {0}. Kalan fotoğraflar için cihaz seçin.
+
+{0} из {1} ответов
+{1} yanıttan {0}
+
+меньше 10% ответов
+yanıtların %10'undan azı
+
+больше 90% ответов
+yanıtların %90'inden fazlası
+
+около {0}% ответов
+yanıtların yaklaşık %{0} kadarı
+
+Так ответили люди с похожими устройствами: {0}.
+Benzer cihazları olan kişiler böyle yanıtladı: {0}.
+
+Доступ для ИИ
+Yapay zekâ erişimi
+
+Доступ для ИИ включён
+Yapay zekâ erişimi açık
+
+Программа с ИИ на этом компьютере, например Claude, теперь может прочитать из сканера список устройств, порты и предупреждения. Изменить она ничего не может. В самом сканере ничего не поменяется.
+Bu bilgisayardaki bir yapay zekâ programı, örneğin Claude, artık tarayıcıdaki cihaz listesini, portları ve uyarıları okuyabilir. Hiçbir şeyi değiştiremez. Tarayıcının kendisinde hiçbir şey değişmez.
+
+Осталось один раз подключить Claude:
+Şimdi Claude'u bir kez bağlamanız yeterli:
+
+Приложение Claude
+Claude uygulaması
+
+Текст для копирования
+Kopyalanacak metin
+
+Выключить доступ
+Erişimi kapat
+
+Проверка: сканер открыт, список устройств собран. Спросите Claude: "Какие устройства у меня в сети?"
+Kontrol: tarayıcı açık ve cihaz listesi hazır olsun. Claude'a sorun: "Ağımda hangi cihazlar var?"
+
+Как подключить Claude...
+Claude nasıl bağlanır...
+
+Скопируйте команду, вставьте её в PowerShell или в командную строку и нажмите Enter. Потом откройте Claude Code заново.
+Komutu kopyalayın, PowerShell'e veya komut istemine yapıştırın ve Enter'a basın. Ardından Claude Code'u yeniden açın.
+
+1. В Claude откройте Settings, затем Desktop app и Extensions (в других версиях - Developer) и нажмите Edit config: откроется папка с файлом claude_desktop_config.json. После этого полностью закройте Claude, в том числе значок у часов.\n2. Откройте файл Блокнотом. Файл пуст - вставьте весь текст из рамки. В нём уже есть записи - добавьте к ним раздел mcpServers, а если и он есть, только строку kdg-gold-scanner. Между соседними записями нужна запятая.\n3. Сохраните файл и снова запустите Claude.
+1. Claude'da Settings, ardından Desktop app ve Extensions (diğer sürümlerde Developer) bölümünü açın ve Edit config düğmesine basın: claude_desktop_config.json dosyasının klasörü açılır. Sonra saatin yanındaki simge dahil Claude'u tamamen kapatın.\n2. Dosyayı Not Defteri ile açın. Boşsa kutudaki metnin tamamını yapıştırın. İçinde kayıt varsa mcpServers bölümünü, o da varsa yalnızca kdg-gold-scanner satırını ekleyin. Yan yana iki kayıt arasında virgül olmalıdır.\n3. Dosyayı kaydedin ve Claude'u yeniden başlatın.
+
+Этого устройства уже нет в списке. Выберите другое или закройте окно и просканируйте сеть.
+Bu cihaz artık listede yok. Başka birini seçin ya da pencereyi kapatıp ağı tarayın.
+
+Общая база KDG подключена, проверена {0}. Нажмите, чтобы спросить её сейчас.
+KDG ortak veritabanına bağlanıldı. Son kontrol: {0}. Şimdi sorgulamak için tıklayın.
+
+Нет связи с общей базой KDG, сканер попробует ещё раз. Встроенные списки работают.
+KDG ortak veritabanıyla bağlantı yok. Tarayıcı yeniden deneyecek. Yerleşik listeler çalışmaya devam ediyor.
+
+Общая база KDG не подключена, работают встроенные списки. Нажмите, чтобы узнать больше.
+KDG ortak veritabanına bağlanılmadı. Yerleşik listeler çalışıyor. Daha fazla bilgi için tıklayın.
+
+Связываюсь с общей базой KDG...
+KDG ortak veritabanına bağlanılıyor...
+
+Общая база KDG не ответила, сканер попробует ещё раз.
+KDG ortak veritabanı yanıt vermedi. Tarayıcı yeniden deneyecek.
+
+Нет связи с общей базой KDG:
+KDG ortak veritabanıyla bağlantı yok:
+
+Встроенные списки и прежние ответы работают. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес feedback.kdggold.eu, порт 443.
+Yerleşik listeler ve önceki yanıtlar hâlâ kullanılabiliyor. İnternet bağlantınızı ve güvenlik duvarının programın dışarıya bağlanmasını engelleyip engellemediğini kontrol edin. Programın 443 numaralı port üzerinden feedback.kdggold.eu adresine erişmesi gerekiyor.
+
+Общая база KDG на связи.
+KDG ortak veritabanına erişilebiliyor.
+
+Обращаться к серверу общей базы
+Ortak veritabanı sunucusuyla iletişim kur
+
+Без этой галочки сканер не обращается к серверу общей базы: ни вопросов, ни ответов.
+Bu kutu işaretli değilse tarayıcı ortak veritabanı sunucusuyla iletişim kurmaz. Ne sorgu ne de yanıt gönderir.
+
+Спросить общую базу сейчас
+Ortak veritabanını şimdi sorgula
+
+Подключить общую базу KDG
+KDG ortak veritabanına bağlan
+
+Сканер спросит сервер KDG об устройствах, которых нет во встроенных списках. Сначала покажем, что уходит.
+Tarayıcı, yerleşik listelerde bulunmayan cihazları KDG sunucusuna soracak. Önce ne gönderileceğini göstereceğiz.
+
+Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества пользуются обновлённой базой каждый день: меню Справка, "Подключить общую базу KDG".
+Birkaç farklı ağdaki kişiler aynı yanıtı verdiğinde bu yanıt ortak veritabanına otomatik olarak eklenir. Topluluk üyeleri güncellenmiş veritabanını her gün kullanır: Yardım menüsü, "KDG ortak veritabanına bağlan".
+
+Подключить
+Bağlan
+
+Новых вопросов к общей базе KDG нет.
+KDG ortak veritabanına gönderilecek yeni sorgu yok.
+
+Спрашиваю общую базу KDG...
+KDG ortak veritabanı sorgulanıyor...
+
+Общая база KDG подсказала {0} {0|модель|модели|моделей}.
+KDG ortak veritabanı {0} model önerdi.
+
+Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
+Yerleşik listeler {0} cihazı tanıyamadı. KDG ortak veritabanı sorgulansın mı?
+
+Подключить общую базу KDG?
+KDG ortak veritabanına bağlan?
+
+Сканер узнаёт устройства по своим встроенным спискам. В общей базе есть и модели, которые назвали KDG и пользователи сканера. Участники пользуются обновлённой базой каждый день.
+Tarayıcı, cihazları kendi yerleşik listeleriyle tanır. Ortak veritabanında KDG'nin ve tarayıcı kullanıcılarının belirttiği modeller de vardır. Katılımcılar güncellenmiş veritabanını her gün kullanır.
+
+Не отправляются: полный MAC-адрес, адреса и имена устройств, ваши названия и заметки.
+Gönderilmeyenler: MAC adresinin tamamı, cihazların adresleri ve adları, sizin verdiğiniz adlar ve notlarınız.
+
+Вы уже участвуете ответами. Если выбрать "Не сейчас", всё останется как было: ответы уходят, вопросов нет.
+Yanıt göndererek zaten katılıyorsunuz. "Şimdi değil" seçeneğini seçerseniz her şey olduğu gibi kalır. Yanıtlar gönderilir, sorgu gönderilmez.
+
+На сегодня вопросы к общей базе KDG закончились. Об остальных устройствах сканер спросит в следующие дни.
+KDG ortak veritabanı için bugünkü sorgu sınırına ulaşıldı. Tarayıcı diğer cihazları önümüzdeki günlerde soracak.
+
+Во встроенных списках записей: {0}
+Yerleşik listelerdeki kayıt sayısı: {0}
+
+Нет во встроенных списках
+Yerleşik listelerde yok
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которой|которых|которых} нет во встроенных списках. Поделиться?
+Yerleşik listelerde olmayan {0} model bulundu. Paylaşılsın mı?
+
+Если вы не подключили общую базу KDG и не отвечаете на вопросы о моделях, сведения об устройствах вашей сети сама никуда не отправляет. Раз в день скачивает с нашего сайта небольшой открытый файл: номер базы, способы узнавания и известие о новой версии. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), проверяете, есть ли новая версия, отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+KDG ortak veritabanına bağlanmadıysanız ve modellerle ilgili soruları yanıtlamıyorsanız program ağınızdaki cihazlarla ilgili bilgileri kendiliğinden hiçbir yere göndermez. Günde bir kez sitemizden veritabanı numarasını, cihaz tanıma yöntemlerini ve yeni sürüm duyurusunu içeren küçük, herkese açık bir dosya indirir. Bunun dışında internete yalnızca üretici veritabanını güncellediğinizde (IEEE sitesinden indirir), yeni bir sürüm olup olmadığını kontrol ettiğinizde, bize mesaj gönderdiğinizde, ortak veritabanına yanıt gönderdiğinizde veya otomatik hata raporlarını etkinleştirmişseniz bağlanır. MAC ile arama tarayıcıyı açar ve adresin yalnızca başını iletir.
+
+Если вы подключили общую базу, спрашивает наш сервер об устройствах, которых нет во встроенных списках: отправляет первые 6 знаков MAC-адреса, открытые порты и службы. Ваши "да" и "нет" о моделях уходят сразу.
+Ortak veritabanına bağlandıysanız program yerleşik listelerde bulunmayan cihazları sunucumuza sorar. Bunun için MAC adresinin ilk 6 karakterini, açık portları ve hizmetleri gönderir. Modeller için verdiğiniz "evet" ve "hayır" yanıtlarını hemen gönderir.
+
+За ответ сервер выдаёт талон участника: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.
+Yanıt karşılığında sunucu bir katılımcı kuponu verir: içinde yalnızca bitiş tarihi ve sunucunun imzası vardır ve o gün yanıt veren herkes için aynıdır.
+
+Лицензия Apache 2.0, без гарантий. У общей базы KDG свои условия: DATABASE-TERMS.md на странице программы.
+Apache 2.0 lisansı, garanti yok. KDG ortak veritabanının kendi koşulları vardır: programın sayfasındaki DATABASE-TERMS.md dosyası.
+
+Ответы. Ваши "да" и "нет" о моделях уходят сразу: вид, производитель и модель устройства, первые 6 знаков его MAC-адреса, версия программы. О новой модели уходит то же самое, порты, службы и способ, которым устройство назвало модель, но сначала мы всё это покажем. KDG использует ответы только для KDG Gold Scanner: в открытые файлы новые ответы не попадают, другим программам и базам мы их не передаём.
+Yanıtlar. Modeller için verdiğiniz "evet" ve "hayır" yanıtları hemen gönderilir. Yanıtlarla birlikte cihazın türü, üreticisi ve modeli, MAC adresinin ilk 6 karakteri ile program sürümü gönderilir. Yeni bir model için aynı bilgilerin yanı sıra portlar, hizmetler ve cihazın modelini nasıl bildirdiği de gönderilir. Ancak önce tüm bunları size gösteririz. KDG, yanıtları yalnızca KDG Gold Scanner için kullanır. Yeni yanıtlar herkese açık dosyalarda yer almaz. Bunları başka programlara veya veritabanlarına aktarmayız.
+
+Общая база KDG отвечает участникам. Ответьте "Да" или "Нет" о модели или назовите модель устройства, и она ответит вам.
+KDG ortak veritabanı katılımcılara yanıt verir. Bir model için "Evet" veya "Hayır" yanıtını verin ya da cihazın modelini belirtin. Böylece veritabanı size de yanıt verir.
+
+Больше не отправлять мои ответы
+Yanıtlarımı göndermeyi bırak
+
+Вопросы. Об устройствах, модель которых не нашлась во встроенных списках, сканер спросит сервер KDG. Для этого он отправит первые 6 знаков MAC-адреса каждого такого устройства, порты (открытые, объявленные самим устройством или известные по его службам) и службы и получит в ответ модель. С повтором того же вопроса уходит квитанция сервера, по ней он не считает вопрос новым. Если сервер попросит подтвердить участие, сканер отправит талон, полученный за ваш ответ.
+Sorgular. Tarayıcı, modeli yerleşik listelerde bulunamayan cihazları KDG sunucusuna soracak. Bunun için bu cihazların her birinin MAC adresinin ilk 6 karakterini, portlarını (açık portları, cihazın kendisinin duyurduğu portları veya cihazın duyurduğu hizmetlerin standart portlarını) ve hizmetlerini gönderecek ve yanıt olarak cihazın modelini alacak. Aynı sorgu tekrarlandığında sunucunun verdiği alındı kodu da sorguyla birlikte gönderilir. Sunucu bu kod sayesinde sorguyu yeni bir sorgu olarak saymaz. Sunucu katılımınızı doğrulamanızı isterse tarayıcı, yanıtınız karşılığında aldığınız katılımcı kuponunu gönderir.
+
+Сервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. Сами вопросы сервер не сохраняет. Чтобы ограничить их число, он хранит отпечаток вашего адреса (хеш с ключом) и счётчики, не дольше 30 дней после последнего вопроса. Ответ хранится у KDG один год: с датой, версией программы и отметкой, что из этой сети о модели уже отвечали. Модель, попавшая в базу, может остаться в ней и дольше.
+Her web sitesi gibi sunucu da internet adresinizi görür ve barındırma hizmeti sağlayıcısı isteklerin teknik günlüğünü tutar. Sunucu sorguların kendisini kaydetmez. Sayılarını sınırlamak için adresinizin parmak izini (anahtarlı özet değerini) ve sayaçları son sorgudan sonra en fazla 30 gün saklar. Yanıt, yanıt tarihi, program sürümü ve bu ağdan bu model hakkında daha önce yanıt verildiğine dair bir işaretle birlikte KDG'de bir yıl saklanır. Veritabanına eklenen bir model orada daha uzun süre kalabilir.
+
+Общая база KDG ничего нового об этих устройствах не подсказала.
+KDG ortak veritabanında bu cihazlar hakkında yeni bir bilgi bulunamadı.

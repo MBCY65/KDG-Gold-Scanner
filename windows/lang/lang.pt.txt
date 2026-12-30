@@ -127,7 +127,7 @@ Não é um erro, mas o cabo é mais rápido e fiável. Se estiver sempre ligado,
 o cabo tem o endereço {0}, o Wi-Fi {1}.
 
 Хранилища (NAS)
-Armazenamento (NAS)
+NAS
 
 Хранилище (NAS), похоже, подключено по Wi-Fi
 O armazenamento (NAS) parece ligado por Wi-Fi
@@ -568,7 +568,7 @@ Router do operador
 Switch
 
 NAS-хранилище
-Armazenamento NAS
+NAS
 
 Сервер
 Servidor
@@ -6162,7 +6162,7 @@ Este dispositivo não informa o que é. Indique-nos o que é.
 Indicar
 
 похоже на NAS-хранилище
-parece um armazenamento NAS
+parece um NAS
 
 Как устройство назвало модель
 Como o dispositivo indicou o seu modelo
@@ -6178,3 +6178,753 @@ sem ligação segura (TLS 1.2): instale as atualizações do Windows
 
 сертификат сервера не прошёл проверку: проверьте дату и время и установите обновления Windows
 o certificado do servidor não passou na verificação: verifique a data e a hora e instale as atualizações do Windows
+
+Качество связи
+Qualidade da ligação
+
+Качество связи...
+Qualidade da ligação...
+
+Это ответы на ping, а не скорость. Пять запросов в секунду. Пределы для звонков и видео - по советам Microsoft для Teams: задержка меньше 100 мс, потери меньше 1 %, джиттер меньше 30 мс.
+São respostas ao ping, não a velocidade. Cinco pedidos por segundo. Os limites para chamadas e vídeo seguem as recomendações da Microsoft para o Teams: atraso inferior a 100 ms, perdas inferiores a 1 %, jitter inferior a 30 ms.
+
+Данных мало. Для вывода нужно не меньше 20 секунд.
+Dados insuficientes. Para uma conclusão são necessários pelo menos 20 segundos.
+
+Устройство не отвечает на ping. Связь оценить нельзя: ответы на ping могут быть выключены.
+O dispositivo não responde ao ping. Não é possível avaliar a ligação: as respostas ao ping podem estar desativadas.
+
+Для звонков и видео эта связь подходит.
+Esta ligação serve para chamadas e vídeo.
+
+Звонкам и видео эта связь может мешать. До роутера тоже есть задержки или потери: проверьте кабель или Wi-Fi этого компьютера.
+Esta ligação pode prejudicar chamadas e vídeo. Até ao router também há atrasos ou perdas: verifique o cabo ou o Wi-Fi deste computador.
+
+Звонкам и видео эта связь может мешать.
+Esta ligação pode prejudicar chamadas e vídeo.
+
+Телефоны и другие устройства на Wi-Fi засыпают и пропускают ping. Разбудите устройство и проверьте снова.
+Os telefones e outros dispositivos Wi-Fi entram em suspensão e falham alguns pings. Acorde o dispositivo e verifique novamente.
+
+Во время замера шло сканирование сети, числа могут быть хуже обычных.
+Durante a medição decorria uma análise da rede, os valores podem ser piores do que o habitual.
+
+Столбик - задержка одного ответа. Красный во всю высоту - ответа нет.
+Cada barra é o atraso de uma resposta. Uma barra vermelha a toda a altura indica que não houve resposta.
+
+30 секунд
+30 segundos
+
+60 секунд
+60 segundos
+
+До устройства
+Até ao dispositivo
+
+До роутера
+Até ao router
+
+{0} мс
+{0} ms
+
+{0} % (без ответа {1} из {2})
+{0} % (sem resposta: {1} de {2})
+
+Потери
+Perdas
+
+нет ответов на ping
+sem respostas ao ping
+
+Задержка
+Atraso
+
+Худшая задержка
+Pior atraso
+
+Джиттер
+Jitter
+
+Проверяю: {0} из {1} с
+A verificar: {0} de {1} s
+
+Возможно, в настройках указан неверный адрес роутера: в этой сети отвечает другой роутер.
+O endereço do roteador nas configurações pode estar errado: nesta rede responde outro roteador.
+
+Роутер сообщает, что у него нет связи с провайдером.
+O roteador informa que não tem ligação ao provedor de internet.
+
+Проверьте кабель провайдера и индикаторы на роутере.
+Verifique o cabo do provedor e as luzes do roteador.
+
+Подождите несколько минут и проверьте снова.
+Aguarde alguns minutos e verifique novamente.
+
+Место обрыва
+Ponto de interrupção
+
+Путь до интернета
+Caminho até à internet
+
+Проверьте, включён ли роутер и подключён ли к нему кабель.
+Verifique se o roteador está ligado e com o cabo conectado.
+
+Адрес роутера в настройках не из сети этого компьютера.
+O endereço do roteador nas configurações não pertence à rede deste computador.
+
+Не отвечает свич, к которому подключён этот компьютер.
+O switch ao qual este computador está ligado não responde.
+
+Проверьте питание свича и кабель до него.
+Verifique a alimentação do switch e o cabo até ele.
+
+Роутер не отвечает, а другие устройства сети отвечают.
+O roteador não responde, mas outros dispositivos da rede respondem.
+
+Не отвечает ни роутер, ни другие устройства сети.
+Nem o roteador nem outros dispositivos da rede respondem.
+
+Проверьте кабель этого компьютера. Если он идёт в свич, проверьте питание свича.
+Verifique o cabo deste computador. Se for para um switch, verifique a alimentação do switch.
+
+Кабель или свич
+Cabo ou switch
+
+Доступ для ИИ на этом компьютере (только чтение)
+Acesso para IA neste computador (só leitura)
+
+Клиент ИИ может отправить сведения о сети, названия, места и ответственных в облако.
+Um cliente de IA pode enviar para a nuvem dados da rede, nomes, locais e responsáveis.
+
+Доступ для ИИ включён (только чтение)
+Acesso para IA ativado (só leitura)
+
+Доступ для ИИ выключен. Не удалось открыть локальный канал. Проверьте, не занято ли имя другой программой.
+Acesso para IA desativado. Não foi possível abrir o canal local. Verifique se outro programa está a usar o nome dele.
+
+Сеть за роутером
+Rede além do router
+
+За роутером связь есть, но интернет не отвечает.
+Há ligação para além do router, mas a Internet não responde.
+
+Роутер сообщает, что связь с провайдером есть, но интернет не отвечает.
+O router indica que há ligação ao provedor, mas a Internet não responde.
+
+Звонкам и видео эта связь может мешать. До роутера таких задержек и потерь не обнаружено.
+Esta ligação pode prejudicar chamadas e vídeo. Até ao router não foram detetados atrasos nem perdas deste tipo.
+
+Компьютер не успел отправить часть запросов, данных для вывода мало. Проверьте снова.
+O computador não conseguiu enviar a tempo parte dos pedidos e não há dados suficientes para uma conclusão. Verifique novamente.
+
+Часть запросов этот компьютер не смог отправить, в счёт они не идут.
+Este computador não conseguiu enviar parte dos pedidos; não são contabilizados.
+
+Компьютер засыпал или зависал во время замера, результат недействителен. Проверьте снова.
+O computador entrou em suspensão ou bloqueou durante a medição, o resultado não é válido. Verifique novamente.
+
+Подключение к сети прервалось или сменилось, результат недействителен. Закройте окно и выберите устройство снова.
+A ligação à rede foi interrompida ou mudou, o resultado não é válido. Feche a janela e selecione novamente o dispositivo.
+
+Отправить неотправленные ответы
+Enviar as respostas não enviadas
+
+Ответ сохранён до закрытия программы. Попробуйте позже: меню Справка, "Отправить неотправленные ответы".
+A resposta é guardada até fechar o programa. Tente mais tarde: menu Ajuda, "Enviar as respostas não enviadas".
+
+Подключение к сети сменилось. Закройте окно и выберите устройство снова.
+A ligação à rede mudou. Feche a janela e selecione novamente o dispositivo.
+
+Подключение к сети прервалось или сменилось во время проверки.
+A ligação à rede foi interrompida ou mudou durante a verificação.
+
+Сверьте адрес роутера в свойствах подключения этого компьютера.
+Verifique o endereço do roteador nas propriedades da ligação deste computador.
+
+Роутер сейчас соединяется с провайдером.
+O roteador está agora a ligar-se ao provedor de internet.
+
+Связь с провайдером
+Ligação ao provedor
+
+Укажите, кто утвердил опись.
+Indique quem aprovou o inventário.
+
+Дата утверждения не может быть раньше сканирования и позже сегодняшнего дня.
+A data de aprovação não pode ser anterior à análise nem posterior a hoje.
+
+Этот эталон - утверждённая опись № {0}. Отметка об утверждении будет снята.
+Esta referência é o inventário aprovado n.º {0}. A marca de aprovação será removida.
+
+Проверить роутер не удалось.
+Não foi possível verificar o router.
+
+Без названия
+Sem nome
+
+Не указано
+Não indicado
+
+Не указан
+Não indicado
+
+Не решено
+Por decidir
+
+Требует внимания
+Requer atenção
+
+Требует внимания: {0}
+Requer atenção: {0}
+
+Для сведения
+Para informação
+
+Для сведения: {0}
+Para informação: {0}
+
+Замечания
+Observações
+
+Замечаний нет
+Sem observações
+
+Проверено частично
+Verificado em parte
+
+Не проверено: при сканировании устройство не ответило.
+Não verificado: o dispositivo não respondeu durante a análise.
+
+Последний ответ - {0}.
+Última resposta - {0}.
+
+Службы этого устройства не проверялись.
+Os serviços deste dispositivo não foram verificados.
+
+Проверено {0}. Замечаний нет.
+Verificado {0}. Sem observações.
+
+Проверено частично, {0}. В проверенном замечаний нет.
+Verificado em parte, {0}. Sem observações no que foi verificado.
+
+Проверено частично, {0}.
+Verificado em parte, {0}.
+
+Опись сети
+Inventário da rede
+
+Опись сети...
+Inventário da rede...
+
+Опись сети № {0}
+Inventário da rede n.º {0}
+
+Опись сети № {0}, сканирование {1}
+Inventário da rede n.º {0}, análise de {1}
+
+Лист {0} из {1}
+Página {0} de {1}
+
+Организация
+Organização
+
+Сканирование
+Análise
+
+Программа
+Programa
+
+Разрешено
+Permitido
+
+Не разрешено
+Não permitido
+
+Разрешено: да
+Permitido: sim
+
+Разрешено: нет
+Permitido: não
+
+Перечень устройств
+Lista de dispositivos
+
+Что проверялось
+O que foi verificado
+
+Службы не проверялись.
+Os serviços não foram verificados.
+
+Порты: {0}.
+Portas: {0}.
+
+Страницы входа без шифрования и сроки сертификатов HTTPS. У опрошенных управляемых свичей - стандартное слово доступа SNMP.
+Páginas de início de sessão sem encriptação e validade dos certificados HTTPS. Nos switches geríveis consultados, a comunidade SNMP predefinida.
+
+"Замечаний нет" значит, что по этому списку ничего не найдено. Остальное не проверялось.
+"Sem observações" significa que nada desta lista foi encontrado. O resto não foi verificado.
+
+Карточки устройств
+Fichas dos dispositivos
+
+Не определено
+Não identificado
+
+Не виден
+Não visível
+
+Назначение
+Finalidade
+
+Утверждение описи
+Aprovação do inventário
+
+В описи {0} {0|устройство|устройства|устройств}: разрешено {1}, не разрешено {2}, не решено {3}.
+Dispositivos no inventário - {0}: permitidos {1}, não permitidos {2}, por decidir {3}.
+
+Не разрешены, должны быть отключены
+Não permitidos, devem ser desligados
+
+Решение не принято
+Sem decisão
+
+После утверждения эта опись становится эталоном сети. Программа будет показывать устройства, которых в ней нет, и те, что не разрешены.
+Depois de aprovado, este inventário passa a ser a referência da rede. O programa mostrará os dispositivos que não constam nele e os não permitidos.
+
+Отметка в программе: утвердил {0}, {1}.
+Registado no programa: aprovado por {0}, {1}.
+
+Составил
+Elaborado por
+
+Утверждаю
+Aprovado por
+
+ФИО, должность
+Nome, cargo
+
+Дата
+Data
+
+Записать
+Guardar
+
+Проверить и сохранить PDF...
+Verificar e guardar PDF...
+
+Сохранённые описи
+Inventários guardados
+
+Сохранить PDF...
+Guardar PDF...
+
+Опись утверждена...
+Marcar como aprovado...
+
+Утверждённой описи этой сети нет.
+Esta rede não tem um inventário aprovado.
+
+Сканирование сделано в другой день. Службы не проверяются.
+A análise é de outro dia. Os serviços não serão verificados.
+
+По описи
+Pelo inventário
+
+Кто утвердил (ФИО, должность)
+Aprovado por (nome, cargo)
+
+Дата утверждения (YYYY-MM-DD)
+Data de aprovação (YYYY-MM-DD)
+
+Есть в описи
+Consta
+
+Нет в описи
+Não consta
+
+Действующая опись № {0}. Утвердил {1}, {2}.
+Inventário em vigor n.º {0}. Aprovado por {1}, {2}.
+
+Сейчас в сети: нет в описи {0}, не разрешено {1}, не решено {2}.
+Agora online: não constam {0}, não permitidos {1}, por decidir {2}.
+
+утвердил {0}, {1}
+aprovado por {0}, {1}
+
+не утверждена
+não aprovado
+
+Опись № {0} станет эталоном этой сети.
+O inventário n.º {0} passará a ser a referência desta rede.
+
+Прежний эталон будет заменён.
+A referência anterior será substituída.
+
+По {0} {0|устройству|устройствам|устройствам} решение не принято.
+Dispositivos sem decisão - {0}.
+
+Утвердить?
+Aprovar?
+
+Проверяю службы: {0} из {1}
+A verificar serviços: {0} de {1}
+
+По описи не разрешено, но сейчас в сети: {0}.
+Não permitidos pelo inventário, mas agora online: {0}.
+
+№ {0}
+N.º {0}
+
+№
+N.º
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которой|которых|которых} ещё нет в базе. Поделиться?
+{0|Encontrado|Encontrados} {0} {0|modelo que ainda não está|modelos que ainda não estão} na base. Partilhar?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которая|которые|которые} в базе пока под вопросом. Поделиться?
+{0|Encontrado|Encontrados} {0} {0|modelo ainda por confirmar|modelos ainda por confirmar} na base. Partilhar?
+
+Вы исправили {0} {0|модель|модели|моделей}. Поделиться?
+Corrigiu {0} {0|modelo|modelos}. Partilhar?
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей} для общей базы. Поделиться?
+{0|Encontrado|Encontrados} {0} {0|modelo|modelos} para a base partilhada. Partilhar?
+
+Отметьте модели, которыми хотите поделиться. Отправляя, вы подтверждаете, что они указаны верно.
+Assinale os modelos que quer partilhar. Ao enviar, confirma que estão corretos.
+
+Ещё нет в базе
+Ainda não está na base
+
+Под вопросом
+Por confirmar
+
+Ваше исправление
+A sua correção
+
+Общая база
+Base partilhada
+
+Посмотреть
+Ver
+
+Модели
+Modelos
+
+Указать марку и модель...
+Indicar marca e modelo...
+
+В файле hosts этого компьютера
+No arquivo hosts deste computador
+
+Ищу рядом iPhone и iPad, около 12 секунд...
+A procurar iPhone e iPad por perto, cerca de 12 segundos...
+
+Держите телефон разблокированным рядом с компьютером.
+Mantenha o telefone desbloqueado perto do computador.
+
+Спрашиваю модель: {0} из {1}, до 30 секунд на каждое устройство...
+A perguntar o modelo: {0} de {1}, até 30 segundos por dispositivo...
+
+Ответили: {0}
+Responderam: {0}
+
+Хватит, выбрать
+Chega, escolher
+
+Модель по Bluetooth
+Modelo por Bluetooth
+
+Wi-Fi на этом компьютере выключен. Включите его и нажмите "Проверить каналы".
+O Wi-Fi está desligado neste computador. Ligue-o e clique em "Verificar canais".
+
+Bluetooth на этом компьютере выключен. Включить можно в Диспетчере устройств.
+O Bluetooth está desligado neste computador. Pode ligá-lo no Gestor de dispositivos.
+
+Например: 2-й этаж, спальня.
+Por exemplo: 2.º andar, quarto.
+
+Ещё устройств: {0}
+Mais dispositivos: {0}
+
+Учётная запись на этом устройстве. Пароль спросит следующее окно.
+Uma conta neste dispositivo. A janela seguinte pedirá a palavra-passe.
+
+В этой Windows нет программы SSH.
+Este Windows não tem um programa SSH.
+
+Сейчас в базе записей: {0}
+Registos na base agora: {0}
+
+начала MAC-адресов производителей
+prefixos MAC de fabricantes
+
+производители Bluetooth
+fabricantes Bluetooth
+
+С вашей помощью устройств в базе может стать больше.
+Com a sua ajuda, a base pode incluir mais dispositivos.
+
+Текст на фото распознаёт сама Windows на вашем компьютере, интернет для этого не нужен. Сканер берёт из фото только готовый результат: буквы и цифры, которыми обозначены марка и модель. Вы можете их исправить.
+O próprio Windows reconhece o texto da foto no seu computador; não é preciso internet. O scanner retira da foto apenas o resultado: as letras e os algarismos da marca e do modelo. Pode corrigi-los.
+
+Сама фотография никуда не уходит, после распознавания её можно удалить. Мы не видим ни снимка, ни того, кто, где и когда его сделал.
+A própria foto não é enviada para lado nenhum; depois do reconhecimento pode apagá-la. Não vemos a imagem nem quem a tirou, onde ou quando.
+
+В общую базу уходит только текст, и только если вы сами нажмёте "Отправить". Перед этим сканер покажет всё, что будет отправлено.
+Para a base partilhada vai apenas o texto, e só se clicar em "Enviar". Antes disso, o scanner mostra tudo o que será enviado.
+
+Снимайте только марку и номер модели (строка Model или M/N), остальное обрежьте: наклейка ровно, крупно и без бликов.
+Fotografe apenas a marca e o número do modelo (linha Model ou M/N) e corte o resto: etiqueta direita, de perto e sem reflexos.
+
+Эта Windows не умеет читать текст с фотографий. Посмотрите на снимок и впишите модель сами.
+Esta versão do Windows não consegue ler texto em fotos. Veja a imagem e escreva o modelo manualmente.
+
+Фотографии|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.heic;*.heif
+Fotos|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.heic;*.heif
+
+Фото наклейки
+Foto da etiqueta
+
+Модель не прочитана. Посмотрите на снимок и впишите её сами.
+Não foi possível ler o modelo. Veja a imagem e escreva-o manualmente.
+
+Модель не прочитана. Щёлкните по снимку, чтобы увидеть его крупно, и впишите модель сами.
+Não foi possível ler o modelo. Clique na imagem para a ampliar e escreva o modelo manualmente.
+
+Прочитано {0}, подставлена известная модель {1}. Сверьте со снимком.
+Lido {0}; foi colocado o modelo conhecido {1}. Compare com a imagem.
+
+Прочитано с фото. Сверьте со снимком: похожие буквы и цифры легко перепутать.
+Lido da foto. Compare com a imagem: letras e algarismos parecidos confundem-se facilmente.
+
+Марка и модель по фото
+Marca e modelo a partir de uma foto
+
+Марка и модель по фото...
+Marca e modelo a partir de uma foto...
+
+Обведите мышью марку и модель, и сканер прочитает только это место.
+Desenhe com o rato uma moldura à volta da marca e do modelo, e o scanner lerá apenas essa zona.
+
+Повернуть
+Rodar
+
+Весь снимок
+Foto inteira
+
+Взять
+Usar
+
+Читаю...
+A ler...
+
+Нужно только то, что в зелёной рамке
+Só é preciso o que está na moldura verde
+
+Пример: на снимке нужны только марка и модель
+Exemplo: na foto só são precisos a marca e o modelo
+
+Загрузить фото...
+Carregar fotos...
+
+С фото...
+De uma foto...
+
+Можно выбрать сразу несколько снимков или перетащить их сюда.
+Pode escolher várias fotos de uma vez ou arrastá-las para aqui.
+
+За один раз можно взять не больше {0} снимков.
+No máximo {0} fotos de cada vez.
+
+Этот файл не открылся как фотография: {0}
+Não foi possível abrir este ficheiro como foto: {0}
+
+(выберите устройство)
+(escolha um dispositivo)
+
+Открыть снимок крупно
+Ampliar a foto
+
+Устройство
+Dispositivo
+
+Устройство:
+Dispositivo:
+
+Убрать
+Retirar
+
+Это устройство уже выбрано у другого снимка.
+Este dispositivo já está escolhido noutra foto.
+
+Впишите модель со снимка или уберите этот снимок.
+Escreva o modelo da foto ou retire esta foto.
+
+Выберите у снимка устройство, к которому он относится.
+Escolha o dispositivo a que a foto pertence.
+
+Сохранено: {0}. У остальных снимков выберите устройство.
+Guardado: {0}. Escolha um dispositivo para as restantes fotos.
+
+{0} из {1} ответов
+{0} de {1} respostas
+
+меньше 10% ответов
+menos de 10% das respostas
+
+больше 90% ответов
+mais de 90% das respostas
+
+около {0}% ответов
+cerca de {0}% das respostas
+
+Так ответили люди с похожими устройствами: {0}.
+Assim responderam pessoas com dispositivos semelhantes: {0}.
+
+Доступ для ИИ
+Acesso para IA
+
+Доступ для ИИ включён
+O acesso para IA está ativado
+
+Программа с ИИ на этом компьютере, например Claude, теперь может прочитать из сканера список устройств, порты и предупреждения. Изменить она ничего не может. В самом сканере ничего не поменяется.
+Um programa com IA neste computador, por exemplo o Claude, já pode ler no scanner a lista de dispositivos, as portas e os avisos. Não pode alterar nada. No próprio scanner nada muda.
+
+Осталось один раз подключить Claude:
+Falta ligar o Claude uma única vez:
+
+Приложение Claude
+Aplicação Claude
+
+Текст для копирования
+Texto para copiar
+
+Выключить доступ
+Desativar o acesso
+
+Проверка: сканер открыт, список устройств собран. Спросите Claude: "Какие устройства у меня в сети?"
+Para verificar: scanner aberto e lista de dispositivos pronta. Pergunte ao Claude: "Que dispositivos há na minha rede?"
+
+Как подключить Claude...
+Como ligar o Claude...
+
+Скопируйте команду, вставьте её в PowerShell или в командную строку и нажмите Enter. Потом откройте Claude Code заново.
+Copie o comando, cole-o no PowerShell ou na linha de comandos e prima Enter. Depois volte a abrir o Claude Code.
+
+1. В Claude откройте Settings, затем Desktop app и Extensions (в других версиях - Developer) и нажмите Edit config: откроется папка с файлом claude_desktop_config.json. После этого полностью закройте Claude, в том числе значок у часов.\n2. Откройте файл Блокнотом. Файл пуст - вставьте весь текст из рамки. В нём уже есть записи - добавьте к ним раздел mcpServers, а если и он есть, только строку kdg-gold-scanner. Между соседними записями нужна запятая.\n3. Сохраните файл и снова запустите Claude.
+1. No Claude abra Settings, depois Desktop app e Extensions (Developer noutras versões) e clique em Edit config: abre-se a pasta com claude_desktop_config.json. Depois feche o Claude por completo, incluindo o ícone junto ao relógio.\n2. Abra o ficheiro no Bloco de Notas. Se estiver vazio, cole todo o texto da caixa. Se já tiver entradas, junte a secção mcpServers ou, se ela já existir, só a linha kdg-gold-scanner. Entre duas entradas vizinhas é necessária uma vírgula.\n3. Guarde o ficheiro e volte a abrir o Claude.
+
+Этого устройства уже нет в списке. Выберите другое или закройте окно и просканируйте сеть.
+Este dispositivo já não está na lista. Escolha outro ou feche a janela e analise a rede.
+
+Общая база KDG подключена, проверена {0}. Нажмите, чтобы спросить её сейчас.
+Ligação à base partilhada KDG estabelecida. Última verificação: {0}. Clique para a consultar agora.
+
+Нет связи с общей базой KDG, сканер попробует ещё раз. Встроенные списки работают.
+Sem ligação à base partilhada KDG. O scanner voltará a tentar. As listas integradas continuam a funcionar.
+
+Общая база KDG не подключена, работают встроенные списки. Нажмите, чтобы узнать больше.
+A base partilhada KDG não está ligada. As listas integradas continuam a funcionar. Clique para saber mais.
+
+Связываюсь с общей базой KDG...
+A estabelecer ligação à base partilhada KDG...
+
+Общая база KDG не ответила, сканер попробует ещё раз.
+A base partilhada KDG não respondeu. O scanner voltará a tentar.
+
+Нет связи с общей базой KDG:
+Sem ligação à base partilhada KDG:
+
+Встроенные списки и прежние ответы работают. Проверьте интернет и не закрыт ли программе выход в файрволе: нужен адрес feedback.kdggold.eu, порт 443.
+As listas integradas e as respostas anteriores continuam disponíveis. Verifique a ligação à internet e se a firewall bloqueia as ligações de saída do programa. O programa precisa de aceder a feedback.kdggold.eu pela porta 443.
+
+Общая база KDG на связи.
+A base partilhada KDG está acessível.
+
+Обращаться к серверу общей базы
+Contactar o servidor da base partilhada
+
+Без этой галочки сканер не обращается к серверу общей базы: ни вопросов, ни ответов.
+Se esta caixa não estiver assinalada, o scanner não contacta o servidor da base partilhada. Não envia consultas nem respostas.
+
+Спросить общую базу сейчас
+Consultar a base partilhada agora
+
+Подключить общую базу KDG
+Ligar à base partilhada KDG
+
+Сканер спросит сервер KDG об устройствах, которых нет во встроенных списках. Сначала покажем, что уходит.
+O scanner vai consultar o servidor da KDG sobre os dispositivos que não constam das listas integradas. Primeiro mostramos-lhe o que será enviado.
+
+Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества пользуются обновлённой базой каждый день: меню Справка, "Подключить общую базу KDG".
+Uma resposta é adicionada automaticamente à base partilhada quando pessoas de várias redes diferentes dão a mesma resposta. Os membros da comunidade utilizam a base atualizada todos os dias: menu Ajuda, "Ligar à base partilhada KDG".
+
+Подключить
+Ligar
+
+Новых вопросов к общей базе KDG нет.
+Não há novas consultas a fazer à base partilhada KDG.
+
+Спрашиваю общую базу KDG...
+A consultar a base partilhada KDG...
+
+Общая база KDG подсказала {0} {0|модель|модели|моделей}.
+A base partilhada KDG sugeriu {0} {0|modelo|modelos}.
+
+Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
+As listas integradas não reconheceram {0} {0|dispositivo|dispositivos}. Consultar a base partilhada KDG?
+
+Подключить общую базу KDG?
+Ligar à base partilhada KDG?
+
+Сканер узнаёт устройства по своим встроенным спискам. В общей базе есть и модели, которые назвали KDG и пользователи сканера. Участники пользуются обновлённой базой каждый день.
+O scanner reconhece os dispositivos através das suas listas integradas. A base partilhada inclui também os modelos identificados pela KDG e pelos utilizadores do scanner. Os participantes utilizam a base atualizada todos os dias.
+
+Не отправляются: полный MAC-адрес, адреса и имена устройств, ваши названия и заметки.
+Não são enviados o endereço MAC completo, os endereços e os nomes dos dispositivos, os nomes que lhes atribuiu nem as suas notas.
+
+Вы уже участвуете ответами. Если выбрать "Не сейчас", всё останется как было: ответы уходят, вопросов нет.
+Já participa ao enviar respostas. Se escolher "Agora não", tudo ficará como antes. Continuarão a ser enviadas respostas, mas não serão feitas consultas.
+
+На сегодня вопросы к общей базе KDG закончились. Об остальных устройствах сканер спросит в следующие дни.
+Foi atingido o limite de consultas de hoje à base partilhada KDG. O scanner consultará a base sobre os restantes dispositivos nos próximos dias.
+
+Во встроенных списках записей: {0}
+Registos nas listas integradas: {0}
+
+Нет во встроенных списках
+Não consta das listas integradas
+
+{0|Найдена|Найдено|Найдено} {0} {0|модель|модели|моделей}, {0|которой|которых|которых} нет во встроенных списках. Поделиться?
+{0|Encontrado|Encontrados} {0} {0|modelo que não consta|modelos que não constam} das listas integradas. Partilhar?
+
+Если вы не подключили общую базу KDG и не отвечаете на вопросы о моделях, сведения об устройствах вашей сети сама никуда не отправляет. Раз в день скачивает с нашего сайта небольшой открытый файл: номер базы, способы узнавания и известие о новой версии. Кроме этого, в интернет обращается, только когда вы обновляете базу производителей (скачивает её с сайта IEEE), проверяете, есть ли новая версия, отправляете нам сообщение или ответ в общую базу, или включили автоматические отчёты о сбоях. Поиск по MAC открывает браузер и передаёт только начало адреса.
+Se não se ligou à base partilhada da KDG e não responde a perguntas sobre os modelos, o programa não envia por iniciativa própria informações sobre os dispositivos da sua rede para lado nenhum. Uma vez por dia, transfere do nosso site um pequeno ficheiro de acesso público com o número da base, os métodos de reconhecimento de dispositivos e um aviso sobre uma nova versão. Fora isso, só acede à internet quando atualiza a base de fabricantes (transfere-a do site do IEEE), verifica se há uma nova versão, nos envia uma mensagem, envia uma resposta para a base partilhada ou tem os relatórios automáticos de falhas ativados. A pesquisa por MAC abre o navegador e só transmite o início do endereço.
+
+Если вы подключили общую базу, спрашивает наш сервер об устройствах, которых нет во встроенных списках: отправляет первые 6 знаков MAC-адреса, открытые порты и службы. Ваши "да" и "нет" о моделях уходят сразу.
+Se se ligou à base partilhada, o programa consulta o nosso servidor sobre os dispositivos que não constam das listas integradas: envia os primeiros 6 caracteres do endereço MAC, as portas abertas e os serviços. Envia de imediato as suas respostas "sim" e "não" sobre os modelos.
+
+За ответ сервер выдаёт талон участника: в нём только срок и подпись сервера, у всех, кто получил его в тот же день, он одинаковый.
+Em troca de uma resposta, o servidor emite um vale de participante: contém apenas a data de fim e a assinatura do servidor, e é igual para todos os que responderam nesse dia.
+
+Лицензия Apache 2.0, без гарантий. У общей базы KDG свои условия: DATABASE-TERMS.md на странице программы.
+Licença Apache 2.0, sem garantia. A base partilhada da KDG tem condições próprias: DATABASE-TERMS.md na página do programa.
+
+Ответы. Ваши "да" и "нет" о моделях уходят сразу: вид, производитель и модель устройства, первые 6 знаков его MAC-адреса, версия программы. О новой модели уходит то же самое, порты, службы и способ, которым устройство назвало модель, но сначала мы всё это покажем. KDG использует ответы только для KDG Gold Scanner: в открытые файлы новые ответы не попадают, другим программам и базам мы их не передаём.
+Respostas. As suas respostas "sim" e "não" sobre os modelos são enviadas de imediato, juntamente com o tipo, o fabricante e o modelo do dispositivo, os primeiros 6 carateres do respetivo endereço MAC e a versão do programa. Se o modelo for novo, são enviados os mesmos dados, bem como as portas, os serviços e a forma como o dispositivo indicou o seu modelo, mas primeiro mostramos-lhe todas estas informações. A KDG utiliza as respostas apenas para o KDG Gold Scanner. As novas respostas não são incluídas em ficheiros de acesso público e não as transmitimos a outros programas nem a outras bases de dados.
+
+Общая база KDG отвечает участникам. Ответьте "Да" или "Нет" о модели или назовите модель устройства, и она ответит вам.
+A base partilhada KDG responde aos participantes. Responda "Sim" ou "Não" sobre um modelo ou indique o modelo do dispositivo e a base responder-lhe-á.
+
+Больше не отправлять мои ответы
+Deixar de enviar as minhas respostas
+
+Вопросы. Об устройствах, модель которых не нашлась во встроенных списках, сканер спросит сервер KDG. Для этого он отправит первые 6 знаков MAC-адреса каждого такого устройства, порты (открытые, объявленные самим устройством или известные по его службам) и службы и получит в ответ модель. С повтором того же вопроса уходит квитанция сервера, по ней он не считает вопрос новым. Если сервер попросит подтвердить участие, сканер отправит талон, полученный за ваш ответ.
+Consultas. O scanner vai consultar o servidor da KDG sobre os dispositivos cujo modelo não tenha sido encontrado nas listas integradas. Para isso, enviará os primeiros 6 carateres do endereço MAC de cada um desses dispositivos, as respetivas portas (as abertas, as que o próprio dispositivo anuncia ou as portas padrão dos serviços que anuncia) e os respetivos serviços e receberá o modelo como resposta. Quando se repete a mesma consulta, é enviado com ela o comprovativo de receção do servidor. Com base nesse comprovativo, o servidor não a conta como uma nova consulta. Se o servidor pedir a confirmação da participação, o scanner enviará o vale de participante que recebeu em troca da sua resposta.
+
+Сервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. Сами вопросы сервер не сохраняет. Чтобы ограничить их число, он хранит отпечаток вашего адреса (хеш с ключом) и счётчики, не дольше 30 дней после последнего вопроса. Ответ хранится у KDG один год: с датой, версией программы и отметкой, что из этой сети о модели уже отвечали. Модель, попавшая в базу, может остаться в ней и дольше.
+Como qualquer site, o servidor vê o seu endereço de internet e o fornecedor de alojamento mantém um registo técnico dos pedidos. O servidor não guarda as consultas em si. Para limitar o número de consultas, guarda uma impressão do seu endereço (um hash com chave) e os contadores durante um máximo de 30 dias após a última consulta. A KDG guarda a resposta durante um ano com a respetiva data, a versão do programa e uma indicação de que já foi dada uma resposta sobre o modelo a partir desta rede. Um modelo incluído na base pode permanecer nela durante mais tempo.
+
+Общая база KDG ничего нового об этих устройствах не подсказала.
+A base partilhada KDG não trouxe nada de novo sobre estes dispositivos.
