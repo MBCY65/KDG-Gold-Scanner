@@ -47,6 +47,7 @@ namespace KdgNetScanner
             public Dictionary<string, string> Firms = new Dictionary<string, string>(), Apple = new Dictionary<string, string>(), Years = new Dictionary<string, string>();
             public Dictionary<string, string[]> Usb = new Dictionary<string, string[]>();
             public Dictionary<string, string> Things = new Dictionary<string, string>(), Vendors = new Dictionary<string, string>();      // USB: остальные устройства и производители
+            public int UsbCount, RuleCount;
         }
         static readonly object gate = new object();
         static volatile Data data;
@@ -81,8 +82,19 @@ namespace KdgNetScanner
                     }
                 }
             }
+            b.UsbCount = b.Usb.Keys.Union(b.Things.Keys).Count(); b.RuleCount = b.Rules.Values.Sum(x => x.Count) + b.Apple.Count;
             return b;
         }
+        /// <summary>Сколько чего во встроенных списках, для подсказки у огонька (Тим 29.12.2026). Считаем загруженное; пока базы не прочитаны - пусто, окно их чтения не ждёт.</summary>
+        public static string Holds()
+        {
+            Data d = data; if (d == null || !Oui.Loaded) return "";
+            var rows = new[] { new KeyValuePair<string, int>("USB-устройства", d.UsbCount), new KeyValuePair<string, int>("начала MAC-адресов производителей", Oui.Count), new KeyValuePair<string, int>("производители Bluetooth", d.Firms.Count), new KeyValuePair<string, int>("правила узнавания устройств", d.RuleCount) }.Where(x => x.Value > 0).ToList();
+            Func<int, string> n = x => x.ToString("N0", CultureInfo.CurrentCulture);
+            return Lang.F("Во встроенных списках записей: {0}", n(rows.Sum(x => x.Value))) + "\n" + string.Join("\n", rows.Select(x => Kind.Up(Lang.T(x.Key)) + ": " + n(x.Value)).ToArray());
+        }
+        /// <summary>Прочитать базы заранее, не в потоке окна.</summary>
+        public static void Warm(Action done) { global::System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { int n = All.UsbCount + Oui.Count; done(); } catch (Exception ex) { global::System.Diagnostics.Debug.WriteLine(ex); } }); }
 
         // Текст приходит от чужих устройств, поэтому у каждого сравнения есть предел времени
         static Match Try(Rule r, string text)

@@ -23,14 +23,14 @@ namespace KdgNetScanner
             if (!d.Answered || d.Model == "" || d.Brand == "" || Base.Check(d.Model, d.Brand, d).StartsWith("!")) return null;
             if (NameInside(d)) return null;      // "Ваши названия устройств никуда не передаются" (координатор 23.12): лучше потерять одну отправку
             byte[] mac = Net.ParseMac(d.Mac);
-            string start = mac == null || Kind.IsRandom(d.Mac) || Kind.IsVirtual(d.Mac) ? "" : BitConverter.ToString(mac, 0, 3).Replace("-", "");
+            string start = mac == null || Kind.IsRandom(d.Mac) || Kind.IsVirtual(d.Mac) || Kind.IsAdapter(d.Mac) ? "" : BitConverter.ToString(mac, 0, 3).Replace("-", "");
             var l = new List<string[]>
             {
                 new[] { "what", "Что это", d.What },
                 new[] { "brand", "Марка", d.Brand },
                 new[] { "model", "Модель", d.Model },
                 new[] { "oui", "Начало MAC (только производитель)", start },
-                new[] { "ports", "Открытые порты", string.Join(",", d.Ports.Concat(d.TvPorts).Distinct().OrderBy(x => x).Select(x => x.ToString()).ToArray()) },
+                new[] { "ports", "Порты", string.Join(",", d.Ports.Concat(d.TvPorts).Distinct().OrderBy(x => x).Select(x => x.ToString()).ToArray()) },
                 new[] { "can", "Службы (что умеет)", string.Join(",", d.Services.Where(Known).OrderBy(x => x, StringComparer.Ordinal).ToArray()) },
                 new[] { "app", "Версия программы", App.Version }
             };
@@ -115,39 +115,31 @@ namespace KdgNetScanner
         }
         /// <summary>Уйдёт ли с этим ответом метка роутера (для окна отправки и сообщения после неё).</summary>
         public static bool WithTag(List<string[]> r, string tag) { return Near && KdgNetScanner.Near.Valid(tag) != "" && r != null && r.Any(x => x[0] == "oui" && x[2] != ""); }
+        /// <summary>Сервер принял ответ и сообщил, что вышла новая версия: только номер, для строки состояния.</summary>
+        static volatile string news = "";
+        public static string News { get { string v = news; return v == "" ? "" : " " + Lang.F("Вышла версия {0}.", v); } }
+        static void Heard(string v) { news = v != null && System.Text.RegularExpressions.Regex.IsMatch(v, @"\A[0-9]{1,3}(\.[0-9]{1,4}){1,3}\z") && new Version(v) > new Version(App.Version) ? v : ""; }
         public static string Send(string url, string body) { bool t; return Send(url, body, "", out t); }
         public static string Send(string url, string body, string tag) { bool t; return Send(url, body, tag, out t); }
         /// <summary>tagged - метка роутера действительно ушла с ответом.</summary>
         public static string Send(string url, string body, string tag, out bool tagged)
         {
-            tagged = false;
-            if (!Allowed(url)) return "Адрес общей базы в настройках неверный.";
-            if (People.Off || !Settings.MayFetch()) return "Ответ записан на этом компьютере.";
-            int code; string r = Once(url, body, tag, out tagged, out code);
-            // 1.39 (Джон 231 Р5): прежний приёмник не знает поля method и отвечает 400 до записи. Один повтор того же ответа без кода -
-            // только штатному адресу, только после явного 400 и только для обычного ответа с кодом (не голос, не known)
-            string plain = code == 400 && url == Standard ? WithoutMethod(body) : null;
-            if (plain != null && Settings.MayFetch() && !People.Off) r = Once(url, plain, tag, out tagged, out code);
-            return r;
+            Reply r = Send(url, body, tag, () => Settings.MayFetch()); tagged = r.Tagged; return r.Denied ? Local : r.Error;
         }
-#if KDG_TESTS
-        internal static string TestStandard;      // только в сборке тестов: "штатный" адрес испытательного сервера
-        static string Standard { get { return TestStandard ?? App.ShareTo; } }
-#else
-        static string Standard { get { return App.ShareTo; } }
-#endif
-        /// <summary>Тот же ответ без поля method; null - кода в ответе нет, это голос или known.</summary>
-        internal static string WithoutMethod(string body)
+        const string Local = "Ответ записан на этом компьютере.";
+        /// <summary>Согласие смотрим в файле настроек: отказаться могли и в другом окне программы.</summary>
+        internal static Reply Send(Part p) { return Send(p.Url, p.Body, p.Tag, () => Settings.Consent(new Uri(p.Url).AbsoluteUri, p.Vote, p.Refused)); }
+        /// <summary>may - можно ли отправлять, спрашивается перед каждым запросом. null - сейчас не узнать: это неудача, а не отказ.</summary>
+        internal static Reply Send(string url, string body, string tag, Func<bool?> may)
         {
-            try
-            {
-                XElement e = XElement.Parse(body);
-                if (e.Name != "answer" || e.Attribute("method") == null || e.Attribute("vote") != null || e.Attribute("known") != null) return null;
-                e.SetAttributeValue("method", null); return e.ToString(SaveOptions.DisableFormatting);
-            }
-            catch (System.Xml.XmlException) { return null; }
+            var r = new Reply(); int code = 0; bool tagged;
+            if (!Allowed(url)) { r.Error = "Адрес общей базы в настройках неверный."; return r; }
+            Func<bool> go = () => { bool? yes = People.Off ? false : may(); r.Denied = yes == false; if (yes == null) r.Error = "Настройки сейчас заняты другой программой. Повторите через минуту."; return yes == true; };
+            string error = Once(url, body, tag, go, out tagged, out code); if (r.Error == "") r.Error = error;
+            r.Tagged = tagged; r.Reached = code > 0; return r;
         }
-        static string Once(string url, string body, string tag, out bool tagged, out int code)
+        /// <summary>go - согласие: его смотрим последним, когда всё уже готово и остаётся только отправить.</summary>
+        static string Once(string url, string body, string tag, Func<bool> go, out bool tagged, out int code)
         {
             tagged = false; code = 0;
             try
@@ -156,8 +148,9 @@ namespace KdgNetScanner
                 var q = (HttpWebRequest)WebRequest.Create(url); q.Proxy = WebRequest.GetSystemWebProxy();
                 q.Method = "POST"; q.ContentType = "application/xml; charset=utf-8"; q.UserAgent = "KDG"; q.Timeout = q.ReadWriteTimeout = 15000; q.AllowAutoRedirect = false;
                 string sent = Tagged(body, tag, url); byte[] b = Encoding.UTF8.GetBytes(sent); q.ContentLength = b.Length;
+                if (!go()) return "";
                 using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length);
-                using (var a = (HttpWebResponse)q.GetResponse()) if ((code = (int)a.StatusCode) > 0 && a.StatusCode == HttpStatusCode.OK && a.Headers["X-KDG"] == "saved") { People.GotPass(a.Headers["X-KDG-Pass"]); tagged = sent != body; return ""; } else return "Сервер ответил: " + (int)a.StatusCode;      // 200 без отметки - не наш приёмник
+                using (var a = (HttpWebResponse)q.GetResponse()) if ((code = (int)a.StatusCode) > 0 && a.StatusCode == HttpStatusCode.OK && a.Headers["X-KDG"] == "saved") { People.GotPass(a.Headers["X-KDG-Pass"]); Heard(a.Headers["X-KDG-Update"]); tagged = sent != body; return ""; } else return "Сервер ответил: " + (int)a.StatusCode;      // 200 без отметки - не наш приёмник
             }
             catch (WebException ex)
             {

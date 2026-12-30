@@ -318,7 +318,7 @@ namespace KdgNetScanner
         readonly Button send = new Button { Name = "send", Text = "Отправить" }, copy = new Button { Name = "copy", Text = "Скопировать" }, close = new Button { Name = "close", Text = "Закрыть", DialogResult = DialogResult.Cancel };
         readonly Button file = new Button { Name = "file", Text = "Добавить картинку..." }, snap = new Button { Name = "snap", Text = "Снять окно сканера" };
         readonly FlowLayoutPanel row = new FlowLayoutPanel { Name = "pics", WrapContents = false };
-        readonly List<Pic> pics = new List<Pic>(); readonly ToolTip tip = new ToolTip(); readonly string crash; readonly float k; bool busy, sent;
+        readonly List<Pic> pics = new List<Pic>(); readonly ToolTip tip = new ToolTip { AutoPopDelay = Hold.Long }; readonly string crash; readonly float k; bool busy, sent;
 
         public FeedbackForm(Font font, Icon icon, float scale, string crashed)
         {

@@ -100,7 +100,7 @@ namespace KdgNetScanner
                             file.Flush(true);
                         }
 #endif
-                        if (replace && File.Exists(path)) File.Replace(temp, path, null);
+                        if (replace) Place.Swap(temp, path);
                         else File.Move(temp, path);
                     }
                     finally

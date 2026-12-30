@@ -17,18 +17,19 @@ namespace KdgNetScanner
     /// <summary>Окно "Поделиться?". Отмена и закрытие значат "нет".</summary>
     public class ShareForm : Form
     {
+        internal const string Never = "Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.";
         public ShareForm(List<string[]> r, Font font, float k, string to, bool near)
         {
             Func<int, int> z = v => (int)(v * k);
             Font = font; Text = "Поделиться с другими?"; FormBorderStyle = FormBorderStyle.FixedDialog; StartPosition = FormStartPosition.CenterParent; MinimizeBox = MaximizeBox = ShowInTaskbar = false; ClientSize = new Size(z(540), z(464));
             Controls.Add(new Label { Left = z(12), Top = z(12), Width = z(516), Height = z(20), UseMnemonic = false, Text = "Ваш ответ поможет сканеру узнавать такие же устройства у других людей." });
-            Controls.Add(new Label { Name = "when", Left = z(12), Top = z(36), Width = z(516), Height = z(54), UseMnemonic = false, Text = "Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества получают её обновлённой каждый день: меню Справка, \"Участвовать в общей базе устройств\"." });
-            Controls.Add(new Label { Left = z(12), Top = z(94), Width = z(516), Height = z(near ? 34 : 18), UseMnemonic = false, Text = near ? Lang.F("Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}", to) : Lang.F("Уйдёт только то, что в таблице. Получатель: {0}", to) });
-            var t = new ListView { Name = "table", Left = z(12), Top = z(near ? 130 : 114), Width = z(516), Height = z(near ? 168 : 184), View = View.Details, FullRowSelect = true, GridLines = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, AccessibleName = "Что будет отправлено" };
+            Controls.Add(new Label { Name = "when", Left = z(12), Top = z(36), Width = z(516), Height = z(54), UseMnemonic = false, Text = "Ответ сам попадает в общую базу, когда так же ответят люди из нескольких разных сетей. Участники сообщества пользуются обновлённой базой каждый день: меню Справка, \"Подключить общую базу KDG\"." });
+            Controls.Add(new Label { Left = z(12), Top = z(94), Width = z(516), Height = z(34), UseMnemonic = false, Text = near ? Lang.F("Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}", to) : Lang.F("Уйдёт только то, что в таблице. Получатель: {0}", to) });
+            var t = new ListView { Name = "table", Left = z(12), Top = z(130), Width = z(516), Height = z(168), View = View.Details, FullRowSelect = true, GridLines = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, AccessibleName = "Что будет отправлено" };
             t.Columns.Add("Что", z(220)); t.Columns.Add("Значение", z(270));
             foreach (string[] x in r) t.Items.Add(new ListViewItem(new[] { Lang.T(x[1]), x[2] == "" ? Lang.T("(ничего)") : x[0] == "what" ? Lang.T(x[2]) : x[2] }));      // вид уходит по-русски, как его знает сервер
             Controls.Add(t);
-            Controls.Add(new Label { Name = "never", Left = z(12), Top = z(306), Width = z(516), Height = z(118), UseMnemonic = false, Text = "Не отправляется: полный MAC-адрес, адреса в вашей сети, имя устройства, ваши названия и комментарии, папки. Проверьте, что в марке и модели нет серийного номера и личных данных.\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали." });
+            Controls.Add(new Label { Name = "never", Left = z(12), Top = z(306), Width = z(516), Height = z(118), UseMnemonic = false, Text = Never });
             var yes = new Button { Name = "yes", Text = "Отправить", Left = z(318), Top = z(428), Width = z(100), Height = z(27), DialogResult = DialogResult.Yes };
             var no = new Button { Name = "no", Text = "Не отправлять", Left = z(424), Top = z(428), Width = z(104), Height = z(27), DialogResult = DialogResult.Cancel };
             Controls.Add(yes); Controls.Add(no); CancelButton = no;
@@ -39,33 +40,41 @@ namespace KdgNetScanner
 
     public partial class MainForm
     {
+        Outbox outbox;
+        /// <summary>Отправка ответов: порядок, согласие и повтор - в Outbox, здесь только окно.</summary>
+        Outbox Out
+        {
+            get
+            {
+                return outbox ?? (outbox = new Outbox
+                {
+                    Ui = Ui, Rows = () => memory.Concat(devices), Url = () => set.ShareUrl != "" ? set.ShareUrl : App.ShareTo, On = () => BaseOn, Joined = () => Settings.Yes(set.Vote, VoteTo),
+                    Shine = Lamp, Say = s => lbStatus.Text = s, Save = () => SaveList(), Thanks = Thanks, Ended = Settled, Ask = next => { if (set.Vote == "") Asking(() => AskVote()); next(); },
+                    Denied = () => { SaveSettings(); SyncNear(); }      // запись настроек забирает отказ из другого окна к себе
+                });
+            }
+        }
+        void Asking(Action ask) { asking++; try { ask(); } finally { asking--; } }
+
         // Спрашиваем после ответа человека и только о новом: тот же ответ второй раз не предлагаем
         // was - запись общей базы, вместо которой человек назвал свою модель: "нет" о ней уходит только после новой модели, а не рядом с ней.
-        // Не отправилось - долг остаётся у устройства ("no|запись" в Shared, хранится в файле) и уйдёт со следующей удачной отправкой
-        void OfferShare(Device d, string[] was = null, string start = null)      // start - метка на момент, когда человек начал исправлять (окно модели)
+        void OfferShare(Device d, string[] was = null, string start = null, int? stamp = null)      // start - метка на момент, когда человек начал исправлять (окно модели)
         {
             if (!d.CanShare) return;
-            bool owe = d.Shared.StartsWith("no|"), later = was == null && owe; if (later) { was = d.Shared.Split('|').Skip(1).ToArray(); if (was.Length != 6) was = null; }
             if (was != null && (!d.Answered || People.Same(was, d.Brand, d.Model))) was = null;
-            if (was != null) { d.Shared = "no|" + string.Join("|", was); SaveList(); } else if (owe) { d.Shared = ""; SaveList(); }
-            string tag = start ?? Near.TagFor(d);      // метку фиксируем до окна: что показали, то и уйдёт, и "нет" о прежней модели - с той же
-            // Отложенное "нет" (долг с прошлого раза): в какой сети его сказали, неизвестно - уходит без метки
-            Action<string> after = sent => { if (was != null) Told(d, was, null, sent, later ? "" : tag); else { if (sent != "") { d.Shared = sent; SaveList(); } Settled(); } };      // sent - что уже отправлено; долг стирает Told, когда "нет" дошло
-            List<string[]> r = Share.Record(d);
-            if (r == null) { after(""); return; }
-            string body = Share.Body(r);
-            if (body == d.Shared) { Settled(); return; }
-            string url = set.ShareUrl != "" ? set.ShareUrl : App.ShareTo; Uri to; if (!Share.Allowed(url) || !Uri.TryCreate(url, UriKind.Absolute, out to)) { after(""); return; }
-            bool share, near = Share.WithTag(r, tag); sending++; try { using (var f = new ShareForm(r, Font, k, to.Host, near)) share = f.ShowDialog(this) == DialogResult.Yes; } finally { sending--; }      // пока человек решает, "всё известно" не шлём
-            if (!share) { after(""); return; }
-            lbStatus.Text = "Отправляю ответ в общую базу..."; sending++;
-            new System.Threading.Thread(() =>
+            int refused = stamp ?? Settings.Stamp(set.Refused); string tag = start ?? Near.TagFor(d);      // метку фиксируем до окна: что показали, то и уйдёт, и "нет" о прежней модели - с той же
+            var parts = new List<Part>(); List<string[]> r = Share.Record(d); string body = r == null ? "" : Share.Body(r), url = Out.Url(); Uri to;
+            if (r != null && body != d.Shared && Share.Allowed(url) && Uri.TryCreate(url, UriKind.Absolute, out to))
             {
-                bool tagged; string err = Share.Send(url, body, near ? tag : "", out tagged);
-                if (err == "") Ui(() => { if (set.Vote == "") AskVote(); });      // первый отправленный ответ: спрашиваем, помогать ли дальше
-                Ui(() => { sending--; if (err == "") { lbStatus.Text = tagged ? "Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми." : "Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек."; } else lbStatus.Text = "Ответ не отправлен. " + err; if (err == "") { after(body); Thanks(); } else Settled(); });
-            }) { IsBackground = true, Name = "share" }.Start();
+                string[] row = Inventory.Had(d); bool share = false, near = Share.WithTag(r, tag); Asking(() => { using (var f = new ShareForm(r, Font, k, to.AbsoluteUri, near)) share = f.ShowDialog(this) == DialogResult.Yes; });      // пока человек решает, "всё известно" не шлём
+                if (share) parts.Add(new Part { D = d, Row = row, Url = url, Body = body, Tag = near ? tag : "", Refused = refused });
+                else { set.OfferSkip = Offer.Skip(set.OfferSkip, r); Out.Drop(new[] { Offer.Sent(body) }); SaveSettings(); }
+            }
+            if (was != null) Told(d, was, null, tag, parts, refused); else if (parts.Count > 0) Out.Send(parts); else Settled();
         }
+
+        /// <summary>Перестал участвовать: всё, что не ушло, стираем. Вызывать после сохранения настроек.</summary>
+        void DropUnsent() { Out.Clear(); }
 
         // ---------- "Да" и "Нет" о записи общей базы ----------
         static readonly Dictionary<bool, Image> icons = new Dictionary<bool, Image>();
@@ -79,60 +88,70 @@ namespace KdgNetScanner
         }
 
         /// <summary>Ответ человека о записи общей базы. was - что показывали (null - показывали не её), now - что это на самом деле (null - он не знает).
-        /// before - хвост исправления: что уже отправлено ("" - ничего); запишется вместо долга, когда "нет" дойдёт или слать его нельзя.</summary>
-        void Told(Device d, string[] was, string[] now, string before = null, string tag = null)      // tag - метка, зафиксированная в начале исправления
+        /// first - что уйдёт раньше: новая модель, которую он вписал сам.</summary>
+        void Told(Device d, string[] was, string[] now, string tag = null, List<Part> first = null, int? stamp = null)      // tag - метка, зафиксированная в начале исправления
         {
-            bool no = was != null && !ReferenceEquals(was, now); var send = new List<string>(); string[] had = Inventory.Had(d);
+            int refused = stamp ?? Settings.Stamp(set.Refused);      // до записи списка: ответ дан сейчас, а с новой моделью - до её окна
+            bool no = was != null && !ReferenceEquals(was, now); string[] had = Inventory.Had(d); List<Part> parts = first ?? new List<Part>();
             foreach (Device x in memory.Union(new[] { d }).Where(x => x == d || d.Mac != "" && x.Mac == d.Mac))
             {
                 if (no) x.Not = People.Deny(x.Not, was[1], was[2]);
                 if (now != null && Inventory.Takes(x, d, had)) { x.What = now[0]; x.Brand = now[1]; x.Model = now[2]; }      // ответ другой строки MAC не заменяем (Джон 1389)
             }
-            if (now != null) send.Add(Share.Vote(now, true)); if (no) send.Add(Share.Vote(was, false));      // сначала верная модель: если дойдёт только половина, она не навредит
             d.IsNew = false; SaveList(); Rebuild(); SyncBase();
-            if (!d.CanShare) return;
-            string url = set.ShareUrl != "" ? set.ShareUrl : App.ShareTo; Action paid = () => { if (before != null) { d.Shared = before; SaveList(); } }; if (!Share.Allowed(url)) { paid(); return; }
-            if (set.Vote == "" || set.Vote.StartsWith("yes") && !set.Vote.EndsWith(" " + VoteTo)) { sending++; try { AskVote(); } finally { sending--; } }      // получатель сменился - спрашиваем заново
-            if (!Helps) { paid(); lbStatus.Text = "Ответ записан на этом компьютере."; return; }
-            sending++; if (tag == null) tag = Near.TagFor(d);      // метка - та, что сейчас; сменится сеть до отправки - уйдёт без неё
-            new System.Threading.Thread(() =>
-            {
-                string err = ""; int sent = string.IsNullOrEmpty(before) ? 0 : 1; foreach (string b in send) { err = Share.Send(url, b, tag); if (err != "" && sent > 0) err = Share.Send(url, b, tag); if (err != "") break; sent++; }      // половину исправления не бросаем: вторую часть пробуем дважды
-                Ui(() => { sending--; if (err == "") paid(); lbStatus.Text = err == "" ? "Спасибо! Ваш ответ учтён в общей базе." : sent > 0 ? "Ответ записан на этом компьютере, но отправлен не полностью. " + err : "Ответ записан на этом компьютере, но не отправлен. " + err; if (sent > 0) Thanks(); else Settled(); });
-            }) { IsBackground = true, Name = "vote" }.Start();
+            string url = Out.Url(); if (!d.CanShare || !BaseOn || !Share.Allowed(url)) return;
+            if (parts.Count == 0 && (set.Vote == "" || set.Vote.StartsWith("yes") && !Out.Joined())) Asking(() => AskVote());      // получатель сменился - спрашиваем заново. Перед новой моделью не спрашиваем: спросим, когда она дойдёт
+            if (parts.Count == 0 && !Out.Joined()) { lbStatus.Text = "Ответ записан на этом компьютере."; return; }
+            if (tag == null) tag = Near.TagFor(d);      // метка - та, что сейчас; сменится сеть до отправки - уйдёт без неё
+            if (now != null) parts.Add(new Part { D = d, Vote = true, Row = now, Url = url, Body = Share.Vote(now, true), Tag = tag, Refused = refused });      // сначала верная модель: если дойдёт только половина, она не навредит
+            if (no) parts.Add(new Part { D = d, Vote = true, No = true, Row = was, Url = url, Body = Share.Vote(was, false), Tag = tag, Refused = refused });
+            Out.Send(parts);
         }
 
         string VoteTo { get { Uri u; return Uri.TryCreate(set.ShareUrl != "" ? set.ShareUrl : App.ShareTo, UriKind.Absolute, out u) ? u.AbsoluteUri : "?"; } }      // полный адрес: другой порт или путь - другой получатель
-        bool Helps { get { return BaseOn && set.Vote == "yes " + VoteTo && Settings.Helps(VoteTo); } }
+        /// <summary>Согласие на "да" и "нет": общая база подключена или прежнее участие (до 1.42).</summary>
+        bool Helps { get { return BaseOn && Settings.Yes(set.Vote, VoteTo) && Settings.Helps(VoteTo); } }
+        /// <summary>Общая база подключена: сканер спрашивает сервер о неузнанных устройствах. Прежнее участие сюда не входит: о вопросах тогда не говорили.</summary>
+        bool Asks { get { return BaseOn && set.Vote == "yes2 " + VoteTo; } }
+        void Thanks() { if (Answers.MembersOnly && People.HasPass) AskServer(true); }      // сервер отвечал только участникам, а ответ только что приняли
 
-        /// <summary>Ежедневную базу сервер отдаёт по талону, а талон даёт за ответ.</summary>
-        bool Gets { get { return People.HasPass && Helps; } }
-        void Thanks() { if (!Gets) return; lbStatus.Text = Lang.T(lbStatus.Text) + " " + Lang.T("Теперь обновлённая база приходит каждый день."); Fresh(true); }
-
-        /// <summary>Единственный путь к согласию: сначала объяснение, по умолчанию "Не сейчас".</summary>
-        bool AskVote(bool fetch = true)
+        /// <summary>Единственный путь к согласию: сначала объяснение, по умолчанию "Не сейчас". Прежний участник, который отказался от вопросов, остаётся прежним участником.</summary>
+        bool AskVote(bool ask = true)
         {
-            string have = People.Date == DateTime.MinValue ? "" : Lang.F("У вас база от {0}.", Dates.Day(People.Date)) + " ";
-            bool yes = Theme.Say(this, "Участвовать в общей базе устройств?\n\nЭтот сканер бесплатный и без рекламы.\n\nЭту базу устройств сообщество собирает вместе. Участники получают обновлённую базу каждый день. Чтобы участвовать, анонимно поделитесь информацией о марках и моделях устройств своей сети. Вместе с ней передаются технические признаки, по которым сканер узнаёт такие же устройства. Ваше имя и ваши названия устройств никуда не передаются.\n\nВы назвали модель, которой нет в базе, и её узнают сканеры других людей. Они назвали свою, и её узнает ваш. Чем больше участников, тем больше устройств определяется у вас.\n\n" + have + Lang.T("Остальные получают обычный выпуск базы, он выходит реже.") + " " + Lang.T("Достаточно одного ответа, дальше обновлённая база приходит каждый день сама, пока вы участвуете.")
-                + "\n\nВаши \"да\" и \"нет\" уходят сразу, а с ними вид, производитель и модель устройства, первая половина его MAC-адреса, порты и службы, версия программы. О новой модели сначала покажем, что уйдёт. Адреса, имена и список вашей сети не уходят. Если сканер узнал в вашей сети всё, он сообщит базе только это и версию программы.\n" + Lang.T(NearText) + "\nСервер, как любой сайт, видит ваш адрес в интернете, и хостинг ведёт технический журнал запросов. С ответом сохраняется не адрес, а только отметка, что из этой сети о модели уже отвечали.\nПолучатель: " + VoteTo + "\n\nПередумать можно в любой момент: меню Справка.", App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, null, null, true, true, "Участвовать", "Не сейчас") == DialogResult.Yes;
-            set.Vote = yes ? "yes " + VoteTo : "no"; set.NearTold = true; SaveSettings(); SyncNear(); if (!yes) Near.Forget(); Lamp(); if (fetch) Fresh(true); Settled(); return yes;
+            if (set.Owes) { SaveSettings(); if (set.Owes) return false; }
+            set.Renew(); if (Asks) { Lamp(); return true; }      // её только что подключили в другом окне программы
+            string to = VoteTo; bool was = Settings.Yes(set.Vote, to); int known = set.Refused;
+            bool yes = Theme.Say(this, Lang.T(Answers.AskText) + (was ? "\n\n" + Lang.T(Answers.WasText) : "") + "\n\n" + Lang.F("Получатель: {0}", to) + "\n\n" + Lang.T("Передумать можно в любой момент: меню Справка."), App.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, null, null, true, true, "Подключить", "Не сейчас") == DialogResult.Yes;
+            if (!BaseOn || to != VoteTo) return false;      // пока окно было открыто, получателя сменили: согласие давали не ему
+            if (yes) set.Agree(to, known); else if (was) set.Stay(to, known); else set.Refuse(); set.AskTold = true; SaveSettings(); SyncNear(); if (!yes && !was) { Near.Forget(); DropUnsent(); } Lamp(); if (ask) { Fresh(true); AskServer(true); } return Settings.Yes(set.Vote, VoteTo) && (yes || was);
         }
 
-        int sending;      // ответов в пути или перед отправкой: они важнее, и талон придёт с ними
-        bool whole, settling; DateTime settled;      // whole - вся своя сеть просканирована до конца, и из списка ничего не удаляли
-        bool dropped;      // с начала сканирования что-то удалили: оно могло быть неузнанным
-        /// <summary>Помощник, у которого всё узнано: отвечать не о чем, и это не отказ (Тим, 20.12.2026). Сообщаем базе только это и получаем талон, как за ответ.</summary>
-        void Settled()
+        int asking; bool Sending { get { return asking > 0 || Out.Busy; } }      // человек решает или ответ в пути: они важнее, и талон придёт с ними
+        bool whole, dropped;      // whole - вся своя сеть просканирована до конца, и из списка ничего не удаляли; dropped - с начала сканирования что-то удалили
+        /// <summary>Сканирование или отправка закончились: предложить поделиться и спросить общую базу о неузнанных.</summary>
+        void Settled() { ShowOffer(); AskServer(false); }
+
+        bool askBusy;
+        /// <summary>Спросить общую базу об устройствах, которых нет во встроенных списках: только если человек её подключил. byHand - он сам попросил: тогда говорим о любом исходе.</summary>
+        void AskServer(bool byHand)
         {
-            if (!whole || settling || sending > 0 || scanner != null || !BaseOn || People.HasPass) return;
-            TimeSpan ago = DateTime.UtcNow - settled; if (ago >= TimeSpan.Zero && ago < TimeSpan.FromHours(1)) return;
-            List<Device> here = devices.Where(d => d.Online).ToList(); if (here.Count == 0 || here.Any(d => d.Doubt || Kind.What(d) == "") || !Helps) return;
-            settling = true; settled = DateTime.UtcNow; string url = set.ShareUrl != "" ? set.ShareUrl : App.ShareTo;
+            if (!Asks || askBusy || Sending || scanner != null) return;
+            if (!Settings.MayFetch()) { if (byHand) lbStatus.Text = "Настройки сейчас заняты другой программой. Повторите через минуту."; return; }
+            List<Answers.Note> l = Answers.Due(devices, byHand);
+            if (l.Count == 0) { if (byHand) lbStatus.Text = Answers.Rest > 0 ? Answers.RestText : "Новых вопросов к общей базе KDG нет."; return; }
+            askBusy = true; Lamp(); if (byHand) lbStatus.Text = "Спрашиваю общую базу KDG...";
             new System.Threading.Thread(() =>
             {
-                string err = Share.Send(url, Share.AllKnown());
-                Ui(() => { settling = false; if (err == "" && Gets) { lbStatus.Text = "Теперь обновлённая база приходит каждый день."; Fresh(true); } });      // не вышло - молча, повторим через час
-            }) { IsBackground = true, Name = "settled" }.Start();
+                var got = Answers.Got.Failed; try { got = Answers.Ask(l, false); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }      // фоновый поток: сбой в нём закрыл бы программу
+                Ui(() =>
+                {
+                    askBusy = false; Rebuild(); Lamp(); ShowOffer(); if (got == Answers.Got.Nothing) return;
+                    var asked = new HashSet<string>(l.Select(q => q.Key)); int n = devices.Count(d => d.Online && FromPeople(d, Kind.What(d)) != null && Answers.About(d) != null && asked.Contains(Answers.About(d).Key));
+                    string said = n > 0 ? Lang.F("Общая база KDG подсказала {0} {0|модель|модели|моделей}.", n) : got == Answers.Got.Members ? Lang.T(Answers.MembersText) : got == Answers.Got.Failed ? Lang.T("Общая база KDG не ответила, сканер попробует ещё раз.") : got == Answers.Got.Later ? Lang.T(Answers.RestText) : Lang.T("Общая база KDG ничего нового об этих устройствах не подсказала.");
+                    if (byHand) lbStatus.Text = said; else if (n > 0 && scanner == null) { bool same = paceSaid == lbStatus.Text; lbStatus.Text = Lang.T(lbStatus.Text) + " " + said; if (same) paceSaid = lbStatus.Text; }
+                    if (got == Answers.Got.Ok && l.Count >= 50) AskServer(false);      // устройств больше, чем входит в один вопрос
+                });
+            }) { IsBackground = true, Name = "ask" }.Start();
         }
     }
 }

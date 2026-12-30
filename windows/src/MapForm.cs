@@ -163,7 +163,7 @@ namespace KdgNetScanner
         public NetMap Map; public Device Picked; public event Action Edit; public event Action Zoomed; public event Action Placed;
         MapGrip held; Point heldAt; bool moving;      // взятое мышью на карте; moving - уже тянут, а не просто щёлкнули
         public bool Holding { get { return held != null; } }
-        float zoom; readonly float k; Point grab, start; bool drag, laying; readonly ToolTip tip = new ToolTip(); Device over; MapLook look = new MapLook();
+        float zoom; readonly float k; Point grab, start; bool drag, laying; readonly ToolTip tip = new ToolTip { AutoPopDelay = Hold.Long }; Device over; MapLook look = new MapLook();
         public MapBoard(float scale)
         {
             k = scale; AutoScroll = true; TabStop = true; AccessibleName = "Карта сети";
@@ -222,7 +222,7 @@ namespace KdgNetScanner
             }
             MapGrip g = Map == null ? null : Map.Grip(On(e.Location)); Cursor = g != null && g.Item == null ? Cursors.SizeAll : Cursors.Default;      // рамку за заголовок и роутер видно, что можно тащить
             MapItem i = At(e.Location); Device d = i == null ? null : i.D; if (d == over) return; over = d;
-            tip.SetToolTip(this, d == null ? "" : Theme.Fold(string.Join("\n", new[] { i.Own ? i.Name : Lang.T(i.Name), Lang.T(Kind.Up(d.Guess)), string.Join("\n", i.All.Select(y => y.IpText + "  " + Macs.Show(y.Mac)).ToArray()), d.HostName, d.Vendor, i.Place == "" ? "" : Lang.F("Место: {0}", i.Place), d.Comment }.Where(x => x != "").Distinct().ToArray())));
+            tip.SetToolTip(this, d == null ? "" : Theme.Fold(string.Join("\n", new[] { i.Own ? i.Name : Lang.T(i.Name), Lang.T(Kind.Up(d.Guess)), string.Join("\n", i.All.Select(y => y.IpText + "  " + Macs.Show(y.Mac)).ToArray()), d.HostName, Lang.T(d.Vendor), i.Place == "" ? "" : Lang.F("Место: {0}", i.Place), d.Comment }.Where(x => x != "").Distinct().ToArray())));
         }
         protected override void OnMouseWheel(MouseEventArgs e) { if (held != null) return; if ((ModifierKeys & Keys.Control) != 0) Zoom = Now * (e.Delta > 0 ? 1.15f : 1 / 1.15f); else { base.OnMouseWheel(e); Invalidate(); } }
         protected override void OnScroll(ScrollEventArgs e) { base.OnScroll(e); Invalidate(); }
@@ -238,7 +238,7 @@ namespace KdgNetScanner
         readonly ComboBox which = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Name = "which", AccessibleName = "Свич", Visible = false }; int was;
         readonly CheckBox off = new CheckBox { Text = "И те, что не в сети", AutoSize = true, Name = "off" };
         readonly Button plan = new Button { Text = "План помещения...", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "plan" };
-        readonly Button reset = new Button { Text = "Вернуть раскладку программы", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "reset" }; readonly ToolTip tip = new ToolTip();      // кнопка всегда доступна: на выключенной подсказка не видна, а из неё человек узнаёт, что значки можно тащить
+        readonly Button reset = new Button { Text = "Вернуть раскладку программы", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Name = "reset" }; readonly ToolTip tip = new ToolTip { AutoPopDelay = Hold.Long };      // кнопка всегда доступна: на выключенной подсказка не видна, а из неё человек узнаёт, что значки можно тащить
         readonly Label zoomed = new Label { AutoSize = true }; readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1500 }; string last = "";
 
         public MapForm(Font font, Icon icon, float k, Func<List<Device>> all, Func<Adapter> adapter, Func<string> scanning, Action<Form, Device> change, Func<List<Switch>> read = null, Func<List<Device>> memory = null, Func<Form, bool> connect = null)

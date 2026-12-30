@@ -47,12 +47,14 @@ namespace KdgNetScanner
                 alarms[Offline] = new Tip { Key = Offline, Title = "Подключение к сети не найдено.", See = Why.Title };
                 return;
             }
-            string text = "";
-            try { text = Baseline.Warning(net, completed); }
+            string text = "", place = Baseline.Title; var who = new List<Seen>();
+            try { text = Baseline.Warning(net, completed, who); if (text != "" && Baseline.Load(net).Register != "") place = RegisterDesk.Name; }
             catch (System.IO.InvalidDataException) { }
             catch (System.IO.IOException) { }
             catch (UnauthorizedAccessException) { }
-            if (text != "") alarms[Base] = new Tip { Key = Base, Title = text, See = Baseline.Compare, Do = Baseline.Title };
+            // Кто именно и где это в меню
+            if (text != "") alarms[Base] = new Tip { Key = Base, Title = text, See = string.Join("; ", who.Take(3).Select(x => (x.Name != "" ? x.Name : x.Host != "" ? x.Host : Lang.T(x.Kind)) + ", " + x.IpText).ToArray()) + (who.Count > 3 ? "..." : ""),
+                Do = Lang.T("Инструменты") + " - " + Lang.T(place) };
             foreach (Mapping rule in Rules)
             {
                 string key = Ports + "." + rule.Protocol + "." + rule.Outside;

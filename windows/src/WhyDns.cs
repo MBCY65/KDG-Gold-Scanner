@@ -267,7 +267,7 @@ namespace KdgNetScanner
         public DnsAnswer Negative;
         public List<DnsAnswer> Replies = new List<DnsAnswer>();
         public IEnumerable<IPAddress> DirectServers { get { return Config.Servers.Take(4); } }
-        public bool CanQuery { get { return Negative != null && Config.Servers.Count > 0; } }
+        public bool CanQuery { get { return !Moved && Negative != null && Config.Servers.Count > 0; } }
         public bool Unexpected { get { return Negative != null && (Negative.Found || Replies.Any(a => a.Host == Negative.Host && a.Found)); } }
         bool SlowDns { get { return Names.Any(a => a.Found && a.Ms >= 500); } }
         public bool Different
@@ -340,11 +340,16 @@ namespace KdgNetScanner
         {
             var list = new List<DnsAnswer>();
             if (!result.CanQuery) return list;
+            if (result.Card != null) gone = () => Left(result.Card.Ip, result.Since);
+            try {
+            Stay(result, stop);
             foreach (IPAddress server in result.DirectServers)
             {
                 list.Add(Timed(stop, "example.com", server));
                 list.Add(Timed(stop, result.Negative.Host, server));
             }
+            Stay(result, stop);
+            } catch (LinkLost) { result.Moved = true; list.Clear(); }
             return list;
         }
     }

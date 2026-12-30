@@ -40,10 +40,10 @@ namespace KdgNetScanner
             {
                 updInfo = i;
                 updText.Text = Updates.Text(i); updShown = i.Version + "|" + Lang.Code;
-                new ToolTip().SetToolTip(updText, Theme.Fold(updText.Text));
+                new ToolTip { AutoPopDelay = Hold.Long }.SetToolTip(updText, Theme.Fold(updText.Text));
             }
             if (updRow.Visible != show) updRow.Visible = show;
-            if (show) { updRow.BackColor = Theme.Mix(Theme.Back, Theme.Play, 0.22); updText.ForeColor = Theme.Text; updGet.ForeColor = Theme.Link(updRow.BackColor); }
+            if (show) { Strip(updRow, Theme.Mix(Theme.Back, Theme.Play, 0.22)); updText.ForeColor = Theme.Text; updGet.ForeColor = Theme.Link(updRow.BackColor); }
         }
 
         /// <summary>По нажатию: даже когда общая база выключена. Только этот один запрос.</summary>

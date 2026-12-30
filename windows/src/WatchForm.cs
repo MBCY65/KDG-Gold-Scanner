@@ -433,8 +433,8 @@ namespace KdgNetScanner
         void Ssh(Device d)
         {
             string exe = Sys(@"OpenSSH\ssh.exe");
-            if (!File.Exists(exe)) { Warn("В этой Windows нет программы SSH. Её можно добавить: Параметры, Приложения, Дополнительные компоненты, Клиент OpenSSH."); return; }
-            string[] v = Ask("Вход по SSH: " + d.IpText, new[] { "Имя пользователя:" }, new[] { set.SshUser }, x => Login.IsMatch(x[0].Trim()) ? null : "Имя пользователя: латинские буквы, цифры, точка, дефис и подчёркивание");
+            if (!File.Exists(exe)) { Warn(Setup.Seven ? "В этой Windows нет программы SSH." : "В этой Windows нет программы SSH. Её можно добавить: Параметры, Приложения, Дополнительные компоненты, Клиент OpenSSH."); return; }
+            string[] v = AskAbout(this, "Вход по SSH: " + d.IpText, new[] { "Имя пользователя:" }, new[] { set.SshUser }, x => Login.IsMatch(x[0].Trim()) ? null : "Имя пользователя: латинские буквы, цифры, точка, дефис и подчёркивание", "Учётная запись на этом устройстве. Пароль спросит следующее окно.", new[] { d });
             if (v == null) return;
             set.SshUser = v[0].Trim(); SaveSettings();
             Start(Sys("cmd.exe"), SshArgs(exe, set.SshUser, d.IpText));      // пароль спросит сам ssh в своём окне

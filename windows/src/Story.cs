@@ -91,7 +91,7 @@ namespace KdgNetScanner
             inventory.Raw("Моё название", d.CustomName);
             inventory.Raw("Имя в сети", d.HostName);
             inventory.Raw("IP", d.IpText);
-            inventory.Raw("Производитель", d.Vendor);
+            inventory.Say("Производитель", d.Vendor);
             inventory.Raw("Модель", d.Model);
             inventory.Raw("MAC", Macs.Show(d.Mac));
             inventory.Raw("Место", d.Place == "" ? "-" : d.Place);
@@ -112,7 +112,7 @@ namespace KdgNetScanner
                 }
             a.Raw("Что это", Lang.T(Kind.Up(d.Guess)) + (c.Level == "" ? "" : " (" + Lang.T(c.Level) + ")"));
             a.Raw("Моё название", d.CustomName); a.Raw("Место", d.Place); a.Raw("Комментарий", d.Comment);
-            a.Raw("Производитель", d.Vendor); a.Raw("Модель", d.Model);
+            a.Say("Производитель", d.Vendor); a.Raw("Модель", d.Model);
             a.Raw("Имя в сети", d.HostName);
             bool old = PortHistory.Old(d, DateTime.Now);
             a.PortRow("Открытые порты", d.PortsText, old);

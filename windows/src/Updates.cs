@@ -19,7 +19,7 @@ namespace KdgNetScanner
     {
         /// <summary>Другой адрес из settings.xml (UpdateUrl) - для проверки на испытательном сервере. Подпись KDG нужна всё равно.</summary>
         public static string Override = "";
-        public static string Url { get { Uri u; return Override != "" && Uri.TryCreate(Override, UriKind.Absolute, out u) && (u.Scheme == "https" || u.Scheme == "http") && u.UserInfo == "" && u.Query == "" && u.Fragment == "" && u.AbsolutePath.EndsWith("/app.xml", StringComparison.Ordinal) ? u.AbsoluteUri : People.Url.Replace("people.xml", "app.xml"); } }
+        public static string Url { get { Uri u; return Override != "" && Uri.TryCreate(Override, UriKind.Absolute, out u) && (u.Scheme == "https" || u.Scheme == "http") && u.UserInfo == "" && u.Query == "" && u.Fragment == "" && u.AbsolutePath.EndsWith("/app.xml", StringComparison.Ordinal) ? u.AbsoluteUri : new Uri(new Uri(App.ShareTo), "app.xml").AbsoluteUri; } }
         const int MaxBytes = 64 * 1024, MaxNews = 400;
 
         public class Info

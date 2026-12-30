@@ -31,7 +31,7 @@ namespace KdgNetScanner
         // Слово из догадки программы - строка списка. Порядок важен: "точка Wi-Fi" раньше "роутера"
         static readonly string[][] Map = {
             new[] { "телевизор или", "" }, new[] { "или телевизор", "" }, new[] { "роутер или", "" }, new[] { "iPhone или", "" }, new[] { "Xbox или", "" },
-            new[] { "точка Wi-Fi", "Точка Wi-Fi" }, new[] { "роутер", "Роутер" }, new[] { "NAS-хранилище", "NAS-хранилище" }, new[] { "KVM", "KVM-консоль" }, new[] { "Raspberry", "Мини-компьютер" }, new[] { "умного дома", "" }, new[] { "сервер", "Сервер" },
+            new[] { "коммутатор", "Коммутатор (свитч)" }, new[] { "точка Wi-Fi", "Точка Wi-Fi" }, new[] { "роутер", "Роутер" }, new[] { "NAS-хранилище", "NAS-хранилище" }, new[] { "KVM", "KVM-консоль" }, new[] { "Raspberry", "Мини-компьютер" }, new[] { "умного дома", "" }, new[] { "сервер", "Сервер" },
             new[] { "телевизор", "Телевизор" }, new[] { "Apple TV", "ТВ-приставка" }, new[] { "ТВ-приставк", "ТВ-приставка" }, new[] { "PlayStation", "Игровая приставка" }, new[] { "Xbox", "Игровая приставка" }, new[] { "Nintendo", "Игровая приставка" }, new[] { "Steam Deck", "Игровая приставка" },
             new[] { "радио", "Интернет-радио" }, new[] { "аудиоплеер", "Аудиоплеер" }, new[] { "ресивер", "Ресивер или усилитель" }, new[] { "колонк", "Колонка или саундбар" }, new[] { "3D-принтер", "Другое" }, new[] { "принтер", "Принтер или МФУ" },
             new[] { "видеорегистратор", "" }, new[] { "камера", "Камера" }, new[] { "IP-телефон", "IP-телефон" }, new[] { "iPhone", "Смартфон" }, new[] { "iPad", "Планшет" }, new[] { "смартфон", "Смартфон" }, new[] { "часы", "Часы или браслет" },
@@ -184,11 +184,18 @@ namespace KdgNetScanner
             string said = Norm(d.SaysModel != "" ? d.SaysModel : p.Success ? p.Groups[1].Value : d.Says);
             return said == m || said == Norm(x.Brand) + m;
         }
+        /// <summary>1.41, единый принцип для всех видов: вид понятен, а марка и модель нет - предложить указать их. Ответившего не беспокоим: "Не знаю модель" - тоже ответ.</summary>
+        public static bool NoModel(Device d)
+        {
+            string g = Kind.Guess(d); if (d.Answered || g == "этот компьютер" || KindOf(g) == "" || Prefill(d, null)[2] != "") return false;
+            Hit h = Library.Find(d); return h == null || h.Weak || h.Model == "" || Library.Better(d, g) != h.Text;      // модель уже видна в строке - обычное "Да, это оно"
+        }
+        public static string YesText(Device d) { return d.Answered ? "Изменить ответ, что это..." : d.Guess == "" ? "Указать, что это..." : NoModel(d) ? "Указать марку и модель..." : "Да, это оно..."; }
         public static string[] Prefill(Device d, IEnumerable<Device> all)
         {
             int sure; Known b = Find(d, out sure); bool dispute = all == null ? Argued(d) : d.SaysAlso != "" || d.Mac != "" && all.Any(x => x.Mac == d.Mac && x.SaysAlso != "");      // окно - по живому списку, остальное - по снимку      // спор на любой строке этого MAC (Джон 195 C10)
             if (dispute && b != null && sure < 2) { b = null; sure = 0; }
-            Match m = Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");
+            Match m = Kind.PrinterElse(d) ? Match.Empty : Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");      // 1.41: модель чужого принтера к ПК и NAS не относится
             string maker = BrandOf(m.Success && !dispute ? m.Groups[2].Value : "");
             if (maker == "") maker = BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple";
             string what = d.Answered ? d.What : b != null && sure > 0 ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Kind.Guess(d) == "похоже на NAS-хранилище" ? "" : KindOf(Kind.Guess(d));      // одна марка карты - вид не подставляем (Джон 227 Р2)
@@ -210,6 +217,7 @@ namespace KdgNetScanner
             Known k = shared.FirstOrDefault(x => x.Mac == d.Mac);
             if (k != null) { sure = 2; return k; }
             if (Kind.IsRandom(d.Mac) || d.Mac.Length < 8) return null;
+            if (Kind.PrinterElse(d)) return null;      // назвался моделью подключённого принтера: такой же принтер в базе - не это устройство (Джон 278)
             if (Argued(d)) return null;      // у самого устройства спор модели: подтверждение только по полному MAC (Джон 196 C20)
             string oui = d.Mac.Substring(0, 8);
             List<Known> near = own.Concat(shared).Where(x => x.Mac != d.Mac && x.Model != "" && x.Mac.StartsWith(oui) && !Kind.IsRandom(x.Mac) && !argued.Contains(x.Mac)).ToList();

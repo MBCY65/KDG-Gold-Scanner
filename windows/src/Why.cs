@@ -31,15 +31,18 @@ namespace KdgNetScanner
         }
 
         public static bool Valid(uint ip) { return ip != 0 && (ip >> 16) != 0xA9FE; }
-        public bool CanTest { get { return Card != null && Valid(Card.Ip) && Card.Gateway != 0; } }
+        public bool CanTest { get { return !Moved && Card != null && Valid(Card.Ip) && Card.Gateway != 0; } }
         bool Online { get { return Far.Heard || Outside.Any(x => x.Ok); } }
         bool Resolved { get { return Names.Any(x => x.Found); } }
         const string Reconnect = "Подключитесь к сети заново.", Restart = "Перезагрузите роутер.";
+        const string Later = "Подождите несколько минут и проверьте снова.";
         const string Other = "Попробуйте открыть другой сайт.", Settings = "Проверьте настройки VPN и прокси.";
 
+        internal const string Lost = "Подключение к сети прервалось или сменилось во время проверки.";
         // Первый элемент - одна причина, остальные - шаги в порядке выполнения.
         public string[] Advice()
         {
+            if (Moved) return new[] { Lost, "Проверить снова" };
             if (!Read) return new[] { "Не удалось прочитать настройки сети.", "Проверить снова" };
             if (Card == null) return new[] { "Нет подключения к сети.", "Проверьте кабель или подключитесь к Wi-Fi." };
             if (!Valid(Card.Ip) && Dhcp == true) return new[] { "Компьютер не получил адрес от роутера", Reconnect, Restart };
@@ -53,10 +56,15 @@ namespace KdgNetScanner
             }
             if (!Online)
             {
-                if (Vpn || Proxy == true) return new[] { "Прямое соединение по IP не удалось.", Settings, Other };
-                if (!Ping && !Arp) return new[] { "Роутер не отвечает.", Reconnect, Restart };
-                if (Resolved) return new[] { "Прямое соединение по IP не удалось.", Other, "Проверьте правила брандмауэра." };
-                return new[] { "Роутер отвечает. Проблема, вероятно, на роутере или у провайдера.", Restart, "Если не помогло, позвоните провайдеру." };
+                if (Detour) return new[] { "Прямое соединение по IP не удалось.", Settings, Other };
+                if (Live && Wan != false && !Joining) return new[] { "Прямое соединение по IP не удалось.", Other, "Проверьте правила брандмауэра." };
+                if (Wrong != 0) return new[] { "Возможно, в настройках указан неверный адрес роутера: в этой сети отвечает другой роутер.", CheckAddress };
+                if (!RouterOk) return NoRouter();
+                if (Joining) return new[] { "Роутер сейчас соединяется с провайдером.", Later, Call };
+                if (Wan == false) return new[] { "Роутер сообщает, что у него нет связи с провайдером.", "Проверьте кабель провайдера и индикаторы на роутере.", Restart, Call };
+                if (Beyond != 0) return new[] { "За роутером связь есть, но интернет не отвечает.", Later, Call };
+                if (Wan == true) return new[] { "Роутер сообщает, что связь с провайдером есть, но интернет не отвечает.", Later, Restart, Call };
+                return new[] { "Роутер отвечает. Проблема, вероятно, на роутере или у провайдера.", Restart, Call };
             }
             if (!Resolved) return new[] { "Связь по IP есть, но DNS не находит адреса сайтов.", "Проверьте настройки DNS.", Reconnect };
             if (Names.Any(x => !x.Found)) return new[] { "DNS нашёл адрес только одного сайта.", Other, "Проверьте настройки DNS." };
@@ -73,7 +81,7 @@ namespace KdgNetScanner
 
         public IEnumerable<string> Checks(bool local)
         {
-            if (Read)
+            if (Read && !Moved)
             {
                 string link = Card == null ? "" : " - " + (Card.Wired ? Lang.T("Кабель") : "Wi-Fi");
                 if (Wifi != null)
@@ -87,7 +95,7 @@ namespace KdgNetScanner
                     string mode = !Dhcp.HasValue ? "DHCP ?" : Dhcp.Value ? "DHCP" : Lang.T("Вручную");
                     yield return Mark(Valid(Card.Ip)) + "IPv4  " + (Card.Ip == 0 ? "-" : Net.ToText(Card.Ip)) + " (" + mode + ")";
                     if (Valid(Card.Ip))
-                        yield return Mark(Ping || Arp) + Lang.T("Роутер") + "  " + (Card.Gateway == 0 ? "-" : Net.ToText(Card.Gateway) + (Ping ? " (ping)" : Arp ? " (ping -, ARP +)" : " (ping -, ARP -)"));
+                        yield return RouterMark + Lang.T("Роутер") + "  " + (Card.Gateway == 0 ? "-" : Net.ToText(Card.Gateway) + (Outsider && !Ping ? "" : Ping ? " (ping)" : Arp ? " (ping -, ARP +)" : Mute || Slow ? " (ping -, ARP -)" : " (ping ?, ARP ?)"));
                     if (CanTest)
                     {
                         yield return Mark(Online) + Lang.T("Интернет") + " (IPv4)";
@@ -107,7 +115,7 @@ namespace KdgNetScanner
         public IEnumerable<string> Details(bool local)
         {
             if (!CanTest) { yield return Lang.T("Внешние проверки пропущены."); yield break; }
-            if (!Ping)
+            if (!Ping && !Outsider)
             {
 #if LINUX
                 yield return "ARP (UDP " + Net.ToText(Card.Gateway) + ":9)";
@@ -124,6 +132,7 @@ namespace KdgNetScanner
         {
             var lines = Checks(local).ToList();
             lines.Insert(0, Lang.T(Slow ? SlowMode : Offline));
+            if (!Slow && !local && Read) lines.Insert(1, Lang.T(Road) + ": " + ChainText(false));      // на экране вместо строки рисунок
             string[] a = Advice();
             lines.Add(""); lines.Add(Lang.T(Happened)); lines.Add(Lang.T(a[0]));
             // Если найдена другая проблема, оставляем и пояснение скорости канала.
@@ -180,8 +189,14 @@ namespace KdgNetScanner
                 card = adapters.Where(a => a.Name == nic.Name).OrderByDescending(a => Why.Valid(a.Ip)).FirstOrDefault()
                     ?? new Adapter { Name = nic.Name, Wired = nic.Wired, Ip = nic.Ip, Gateway = nic.Gateway, Mask = nic.Mask };
             }
+            result.Own = adapters.Select(a => a.Ip).ToArray();
+            foreach (var n in up)
+                try { result.Own6.AddRange(n.GetIPProperties().UnicastAddresses.Select(x => x.Address).Where(x => x.AddressFamily == AddressFamily.InterNetworkV6)); }
+                catch (NetworkInformationException) { }
+            result.Overlap = adapters.Any(a => a.Name != card.Name && a.Ip != 0 && (card.Contains(a.Ip) || a.Contains(card.Ip)));
             var ni = up.First(n => n.Name == card.Name);
             card.Id = ni.Id;
+            if (card.Wired) result.Mac = BitConverter.ToString(ni.GetPhysicalAddress().GetAddressBytes());
             result.Card = card;
             try
             {
@@ -199,7 +214,8 @@ namespace KdgNetScanner
             return result;
         }
 
-        protected virtual bool Proxy()
+        /// <summary>null - узнать не удалось.</summary>
+        protected virtual bool? Proxy()
         {
 #if LINUX
             return LinuxProxy();
@@ -214,8 +230,12 @@ namespace KdgNetScanner
         }
 
         protected virtual WifiLink Wireless(string id, bool frequency) { return Air.Linked(id, frequency); }
-        protected virtual bool Ping(uint ip) { return Scanner.PingOnce(ip, 800) >= 0; }
-        protected virtual bool Arp(Adapter card) { return !string.IsNullOrEmpty(Scanner.Arp(card.Gateway, card)); }
+        /// <summary>Последний запрос не ушёл с этого компьютера: молчанием это считать нельзя.</summary>
+        protected bool Stuck;
+        protected virtual bool Ping(uint ip) { long ms = Scanner.PingTry(ip, 800); Stuck = ms < -1; return ms >= 0; }
+        protected virtual bool Arp(Adapter card, Func<bool> stop) { bool yes = !string.IsNullOrEmpty(Scanner.Arp(card.Gateway, card, stop)); Unasked = Scanner.ArpFailed; return yes; }
+        /// <summary>То же о запросе ARP: система не смогла спросить.</summary>
+        protected bool Unasked;
         protected virtual bool Connect(IPAddress ip)
         {
             using (var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
@@ -232,20 +252,20 @@ namespace KdgNetScanner
 
         // Отдельный срок у каждой операции, включая системные вызовы без собственного тайм-аута.
         // Опоздавшая операция не пишет в результат. Закрытое окно не запускает следующие запросы.
-        static T Within<T>(CancellationToken stop, int ms, Func<T> ask)
+        T Within<T>(CancellationToken stop, int ms, Func<T> ask)
         {
-            stop.ThrowIfCancellationRequested();
+            Still(stop);
             var watch = Stopwatch.StartNew();
             var task = Task.Run(() =>
             {
-                if (stop.IsCancellationRequested || watch.ElapsedMilliseconds >= ms) return default(T);
+                if (stop.IsCancellationRequested || watch.ElapsedMilliseconds >= ms || gone()) return default(T);
                 try { return ask(); }
                 catch (Exception ex) { Debug.WriteLine(ex); return default(T); }
             });
-            return task.Wait(ms, stop) ? task.Result : default(T);
+            T said = task.Wait(ms, stop) ? task.Result : default(T); Still(stop); return said;
         }
 
-        static bool Try(CancellationToken stop, List<Why.Attempt> list, string target, int ms, Func<bool> ask)
+        bool Try(CancellationToken stop, List<Why.Attempt> list, string target, int ms, Func<bool> ask)
         {
             var watch = Stopwatch.StartNew();
             bool ok = Within(stop, ms, ask);
@@ -255,9 +275,16 @@ namespace KdgNetScanner
 
         public Why Run(CancellationToken stop, IProgress<string> progress = null, bool slow = false)
         {
+            try { return Go(stop, progress, slow); }
+            catch (LinkLost) { return new Why { Moved = true, Slow = slow }; }
+        }
+
+        Why Go(CancellationToken stop, IProgress<string> progress, bool slow)
+        {
+            LinkWatch.Look(); int since = LinkWatch.Turn;
             Why r = Within(stop, 4500, Read) ?? new Why();
-            r.Slow = slow;
-            Adapter card = r.Card;
+            r.Slow = slow; r.Since = since;
+            Adapter card = r.Card; if (card != null && Why.Valid(card.Ip)) gone = () => Left(card.Ip, since);
             if (card != null)
             {
                 if (slow)
@@ -275,12 +302,25 @@ namespace KdgNetScanner
                 r.Dhcp = Within(stop, 2300, () => LinuxDhcp(card.Name));
 #endif
             }
+            // Свичи и соседи запомнены при сканировании: в другой сети они чужие
+            if (card != null && !r.Overlap && Around.Fits(card, r.Wifi))
+            {
+                r.Switches = Around.Switches;
+                Port port = r.Mac == "" ? null : SwitchPorts.Own(Around.Switches, r.Mac, out r.Plug);
+                if (port == null) r.Plug = null; else r.Socket = port.Name;
+            }
             if (r.CanTest)
             {
                 if (progress != null) progress.Report("Роутер");
+                bool? heard = slow ? false : (bool?)null;      // null - ответа не дождались или запрос не ушёл: это не молчание
                 if (slow) Sample(r, stop, progress);
-                else r.Ping = Within(stop, 1300, () => Ping(card.Gateway));
-                if (!r.Ping) r.Arp = Within(stop, 9500, () => Arp(card));
+                else if (!r.Outsider) r.Ping = (heard = Within(stop, 1300, () => Ping(card.Gateway) ? true : Stuck ? (bool?)null : false)) == true;      // адрес не из этой сети: запрос ушёл бы за её пределы
+                if (!r.Ping && !r.Outsider)
+                {
+                    var watch = Stopwatch.StartNew(); Func<bool> late = () => stop.IsCancellationRequested || gone() || watch.ElapsedMilliseconds >= ArpTime;
+                    var arp = Within(stop, ArpTime, () => Arp(card, late) ? true : Unasked || late() ? (bool?)null : false);
+                    r.Arp = arp == true; r.Mute = arp == false && heard == false;
+                }
                 if (progress != null) progress.Report("Интернет");
                 foreach (string address in new[] { External, "8.8.8.8", "9.9.9.9" })
                 {
@@ -294,7 +334,13 @@ namespace KdgNetScanner
                 r.Negative = Timed(stop, WhyDns.Negative(Environment.GetEnvironmentVariable("KDG_DNS_NX_ZONE")), null);
             }
             if (progress != null) progress.Report("Прокси");
-            r.Proxy = Within(stop, 2000, () => (bool?)Proxy());
+            r.Proxy = Within(stop, 2000, Proxy);
+            if (r.NeedsChain)
+            {
+                if (progress != null) progress.Report("Место обрыва");
+                FindBreak(r, stop);
+            }
+            Stay(r, stop);
             return r;
         }
     }

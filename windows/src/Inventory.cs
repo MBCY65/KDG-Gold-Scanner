@@ -34,11 +34,11 @@ namespace KdgNetScanner
         /// <summary>1.38.1: всё, что ввёл человек в строке. Строки сливаются при переезде, только если это совпадает целиком.</summary>
         internal static string[] UserData(Device d)
         {
-            return (new[] { d.CustomName, d.Comment, d.Place, d.What, d.Brand, d.Model, d.Not, d.Mark.ToString(), d.Important.ToString() }).Concat(Values(d)).ToArray();
+            return (new[] { d.CustomName, d.Comment, d.Place, d.What, d.Brand, d.Model, d.Not, d.Mark.ToString(), d.Important.ToString(), d.Purpose, d.Allowed.ToString() }).Concat(Values(d)).ToArray();
         }
         internal static bool HasRecord(Device d)
         {
-            return d.Important || d.Mark != DeviceMark.Unchecked || Values(d).Any(v => v != "");
+            return d.Important || d.Mark != DeviceMark.Unchecked || d.Purpose != "" || d.Allowed != Permission.Undecided || Values(d).Any(v => v != "");
         }
 
         internal static IEnumerable<Device> Related(IEnumerable<Device> memory, IEnumerable<Device> selection)
@@ -61,7 +61,7 @@ namespace KdgNetScanner
         }
         internal static void Copy(Device to, Device from)
         {
-            Set(to, Values(from)); to.Mark = from.Mark; to.Important = from.Important; to.Place = from.Place;
+            Set(to, Values(from)); to.Mark = from.Mark; to.Important = from.Important; to.Place = from.Place; to.Purpose = from.Purpose; to.Allowed = from.Allowed;
         }
         internal static IEnumerable<XAttribute> Attributes(Device d)
         {
@@ -69,6 +69,8 @@ namespace KdgNetScanner
             for (int i = 0; i < Keys.Length; i++)
                 if (values[i] != "") yield return new XAttribute(Keys[i], Store.Clean(values[i]));
             if (d.Important) yield return new XAttribute("important", "1");
+            if (d.Purpose != "") yield return new XAttribute("purpose", Store.Clean(d.Purpose));
+            if (d.Allowed != Permission.Undecided) yield return new XAttribute("allowed", d.Allowed == Permission.Yes ? "yes" : "no");
             if (d.Mark != DeviceMark.Unchecked) yield return new XAttribute("mark", d.Mark == DeviceMark.Own ? "own" : "guest");
         }
         internal static bool Read(Device d, XElement e)
@@ -78,15 +80,31 @@ namespace KdgNetScanner
             d.Important = important == "1";
             string mark = (string)e.Attribute("mark");
             d.Mark = mark == "own" ? DeviceMark.Own : mark == "guest" ? DeviceMark.Guest : DeviceMark.Unchecked;
-            return (important == null || d.Important) && (mark == null || d.Mark != DeviceMark.Unchecked);
+            string allowed = (string)e.Attribute("allowed"); d.Purpose = (string)e.Attribute("purpose") ?? "";
+            d.Allowed = allowed == "yes" ? Permission.Yes : allowed == "no" ? Permission.No : Permission.Undecided;
+            return (important == null || d.Important) && (mark == null || d.Mark != DeviceMark.Unchecked) && (allowed == null || d.Allowed != Permission.Undecided);
         }
 
         internal static string[] Prompts()
         {
             return Labels.Select((s, i) => i == 2 || i == 3 ? Lang.T(s) + " (YYYY-MM-DD)" : s).Concat(new[] { "Место (этаж, комната):" }).ToArray();
         }
+        internal const string PlaceHint = "Например: 2-й этаж, спальня.";
+        /// <summary>Устройство одной строкой для окон с полями: адрес и имя, которое человек видит в списке.</summary>
+        internal static string Who(Device d)
+        {
+            string at = d.Ip == 0 ? Macs.Show(d.Mac) : d.IpText, n = d.CustomName != "" ? d.CustomName : d.HostName != "" ? d.HostName : Lang.T(Kind.Up(d.Guess));
+            n = (n ?? "").Trim(); if (n.Length > 32) n = n.Substring(0, char.IsHighSurrogate(n[29]) ? 29 : 30) + "...";
+            return n == "" ? at : at + "  " + n;
+        }
+        /// <summary>О каких устройствах спрашивает окно (Тим 29.12): по одному на строке, лишние - счётом.</summary>
+        internal static string Who(IList<Device> l, int max)
+        {
+            var s = l.Take(l.Count <= max ? max : max - 1).Select(Who).ToList(); if (s.Count < l.Count) s.Add(Lang.T("Ещё устройств: " + (l.Count - s.Count)));
+            return string.Join("\n", s.ToArray());
+        }
         internal static string[] Form(Device d) { return Values(d).Concat(new[] { d.Place }).ToArray(); }
-        static bool Date(string s, out DateTime day)
+        internal static bool Date(string s, out DateTime day)
         {
             return DateTime.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day);
         }
@@ -108,6 +126,21 @@ namespace KdgNetScanner
                 string[] mine = Values(x);
                 for (int i = 0; i < Labels.Length; i++) if (values[i] != before[i] && Follows(mine[i], before[i])) mine[i] = values[i];
                 Set(x, mine); if (values[Labels.Length] != before[Labels.Length] && Follows(x.Place, before[Labels.Length])) x.Place = values[Labels.Length];
+            }
+        }
+        /// <summary>Назначение и разрешение сразу нескольким отмеченным. null - это поле не менять. Другой адрес той же карты получает их, если своего там не вписано.</summary>
+        internal static void Decide(IEnumerable<Device> memory, IEnumerable<Device> picked, string purpose, Permission? allowed)
+        {
+            var chosen = new HashSet<Device>(picked); var all = memory.ToList();
+            foreach (Device d in chosen.ToList())
+            {
+                string old = d.Purpose; Permission was = d.Allowed;
+                foreach (Device x in Related(all, new[] { d }).Where(x => x == d || !chosen.Contains(x)).ToList())
+                {
+                    if (purpose != null && (x == d || Follows(x.Purpose, old))) x.Purpose = purpose.Trim();
+                    if (allowed.HasValue && (x == d || x.Allowed == Permission.Undecided || x.Allowed == was)) x.Allowed = allowed.Value;
+                }
+                if (!all.Contains(d)) { if (purpose != null) d.Purpose = purpose.Trim(); if (allowed.HasValue) d.Allowed = allowed.Value; }
             }
         }
         /// <summary>Поле другой строки того же MAC меняется вместе с выбранной, только если было таким же, как у выбранной до правки: своё значение другой строки не трогаем (Джон 1390).</summary>

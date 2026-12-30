@@ -570,7 +570,7 @@ namespace KdgNetScanner
             Gate(r);
             r.HostName = Names.Tidy(r.HostName); r.Says = Names.Tidy(r.Says);      // откуда бы имя ни пришло
             if (stop) return;
-            if (deep || (set.ResolveNames && !gentle)) r.Web = io.Call("web", r.Ip, string.Join(",", r.Ports) + (deep ? ":deep" : ""), () => Web.Read(r.Ip, r.Ports, () => stop, r.Check));
+            if (deep || (set.ResolveNames && !gentle)) r.Web = io.Call("web", r.Ip, string.Join(",", r.Ports) + (deep ? ":deep" : ""), () => { r.Check.Paged = true; return Web.Read(r.Ip, r.Ports, () => stop, r.Check); });
             if (stop) return;
             if (adapters.Any(x => x.Contains(r.Ip))) r.Ttl = io.Call("ttl", r.Ip, "", () => Ttl(r.Ip));      // через роутер число уже меньше исходного
             if (!gentle)
@@ -584,6 +584,7 @@ namespace KdgNetScanner
             }
             if (deep && !stop) r.Odd = io.Call("ports", r.Ip, "odd:" + string.Join(",", Case.OddPorts), () => ScanPorts(r.Ip, Case.OddPorts, 20));
             if (stop) return;
+            r.Check.Asked = r.Odd == null ? ports.ToArray() : ports.Union(Case.OddPorts).ToArray();
             r.Detailed = true;
         }
 
@@ -646,7 +647,10 @@ namespace KdgNetScanner
             catch (PingException) { return 0; }
         }
 
-        internal static long PingOnce(uint ip, int timeout)
+        internal static long PingOnce(uint ip, int timeout) { return Math.Max(-1, PingTry(ip, timeout)); }
+
+        /// <summary>Мс; -1 - ответа нет; -2 - этот компьютер не смог отправить запрос, о связи это ничего не говорит.</summary>
+        internal static long PingTry(uint ip, int timeout)
         {
             try
             {
@@ -654,10 +658,10 @@ namespace KdgNetScanner
                 {
                     Pulse.Beat(); PingReply x = p.Send(Net.ToAddress(ip), timeout); if (x.Status == IPStatus.Success) Pulse.Beat();
                     // "узел недоступен" присылает роутер или сам ПК, это не ответ устройства
-                    return x.Status == IPStatus.Success ? x.RoundtripTime : -1;
+                    return x.Status == IPStatus.Success ? x.RoundtripTime : x.Status == IPStatus.NoResources || x.Status == IPStatus.HardwareError || x.Status == IPStatus.Unknown ? -2 : -1;
                 }
             }
-            catch (PingException) { return -1; }
+            catch (PingException) { return -2; }
         }
 
         List<int> ScanPorts(uint ip, IEnumerable<int> which, int threads)
@@ -671,6 +675,18 @@ namespace KdgNetScanner
         }
 
         internal bool Stopped { get { return stop; } }
+
+        /// <summary>Дополнить проверку служб для описи: редкие порты и страницы, если сканирование их не спрашивало. null - остановили или на адресе уже не это устройство.</summary>
+        internal ServiceCheck Complete(uint ip, string mac, ServiceCheck was)
+        {
+            if (stop || MacAt(ip) != mac) return null;
+            var c = new ServiceCheck { Ip = was.Ip, When = was.When, Ports = was.Ports, Asked = was.Asked, Paged = was.Paged };
+            foreach (int p in was.Logins) c.Logins.Add(p); foreach (var x in was.Certificates) c.Certificates[x.Key] = x.Value;
+            int[] left = Case.OddPorts.Except(was.Asked).ToArray(); if (left.Length > 0) { c.Ports = c.Ports.Union(ScanPorts(ip, left, 20)).OrderBy(p => p).ToArray(); c.Asked = c.Asked.Union(left).ToArray(); }
+            if (!c.Paged && !stop) { Web.Read(ip, c.Ports, () => stop, c); c.Paged = true; }
+            if (stop || MacAt(ip) != mac) return null;      // уснуло или ушло посреди проверки: закрытых портов отсюда не следует
+            c.Added = DateTime.Now; return c;
+        }
 
         // Только установка TCP-соединения, без чтения баннера и входа.
         internal bool WatchPort(uint ip, int port, int timeout) { return !stop && connect(ip, port, timeout); }
@@ -705,14 +721,18 @@ namespace KdgNetScanner
             return a == null ? "" : Arp(ip, a) ?? "";
         }
 
+        /// <summary>Последний запрос ARP этого потока система не смогла отправить: "никого нет" отсюда не следует.</summary>
+        [ThreadStatic] internal static bool ArpFailed;
+
 #if !LINUX      // для Linux - в его проекте
-        internal static string Arp(uint ip, Adapter by)
+        internal static string Arp(uint ip, Adapter by, Func<bool> stop = null)
         {
             var mac = new byte[8];
             int len = mac.Length;
             uint d = BitConverter.ToUInt32(Net.ToAddress(ip).GetAddressBytes(), 0);
             uint s = BitConverter.ToUInt32(Net.ToAddress(by.Ip).GetAddressBytes(), 0);
-            Pulse.Beat(); if (SendARP(d, s, mac, ref len) != 0 || len != 6) return null;
+            Pulse.Beat(); int said = SendARP(d, s, mac, ref len); ArpFailed = said != 0 && said != 31 && said != 67;      // 31 и 67 - ответа не было
+            if (said != 0 || len != 6) return null;
             Pulse.Beat();
             return mac.Take(6).All(b => b == 0) ? null : BitConverter.ToString(mac, 0, 6);
         }
@@ -763,6 +783,47 @@ namespace KdgNetScanner
             if (n == "" && !stop()) n = Tidy(FromMdns(ip));
             return n;
         }
+        static Dictionary<uint, string> hosts; static int hostsAt; static DateTime hostsOf; static readonly object hostsGate = new object();
+        /// <summary>Имя этого адреса в файле hosts. Это пометка на этом компьютере, а не имя устройства, поэтому показываем её отдельно.</summary>
+        public static string InHosts(uint ip)
+        {
+            lock (hostsGate)
+            {
+                if (hosts == null || unchecked(Environment.TickCount - hostsAt) > 10000 || unchecked(Environment.TickCount - hostsAt) < 0) { hosts = ReadHosts(); hostsAt = Environment.TickCount; }
+                string n; return hosts.TryGetValue(ip, out n) ? n : "";
+            }
+        }
+#if LINUX
+        const string HostsFile = "/etc/hosts";
+#else
+        static readonly string HostsFile = Path.Combine(Environment.SystemDirectory, @"drivers\etc\hosts");
+#endif
+        static Dictionary<uint, string> ReadHosts()
+        {
+            for (int i = 0; ; i++)
+            {
+                try
+                {
+                    DateTime t = File.GetLastWriteTimeUtc(HostsFile); if (hosts != null && t == hostsOf) return hosts;
+                    using (var f = new FileStream(HostsFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(f)) { var all = Listed(r); hostsOf = t; return all; }
+                }
+                catch (FileNotFoundException) { hostsOf = DateTime.MinValue; return new Dictionary<uint, string>(); }
+                catch (IOException) { } catch (UnauthorizedAccessException) { }
+                if (i == 3) return hosts ?? new Dictionary<uint, string>();      // занят (Джон 282): остаёмся при прежнем, время не запоминаем - прочитаем в следующий раз
+                Thread.Sleep(30);
+            }
+        }
+        internal static Dictionary<uint, string> Listed(TextReader file)
+        {
+            var all = new Dictionary<uint, string>(); string line; IPAddress a;
+            while ((line = file.ReadLine()) != null)
+            {
+                string[] w = line.Split('#')[0].Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (w.Length < 2 || !IPAddress.TryParse(w[0], out a) || a.AddressFamily != AddressFamily.InterNetwork) continue;
+                uint ip = Net.ToUint(a); if (ip != 0 && !IPAddress.IsLoopback(a) && !all.ContainsKey(ip)) all[ip] = Tidy(w[1]);      // Windows отвечает первым именем
+            }
+            return all;
+        }
         /// <summary>Имя назначает само устройство: без управляющих и невидимых знаков и не длиннее 100.</summary>
         internal static string Tidy(string s, int most = 100)
         {
@@ -802,9 +863,20 @@ namespace KdgNetScanner
         }
         static Encoding Oem() { int n = System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage; try { return Encoding.GetEncoding(n < 400 ? 437 : n); } catch (ArgumentException) { return Encoding.ASCII; } catch (NotSupportedException) { return Encoding.ASCII; } }
 
+        /// <summary>Имя после опроса. Устройство промолчало - прежнее остаётся, но не то, что версии до 1.41 взяли из hosts.</summary>
+        internal static void Take(Device d, string name)
+        {
+            if (!string.IsNullOrEmpty(name)) d.HostName = name;
+            else d.HostName = Own(d);
+        }
+        /// <summary>Запомненное имя, если оно не взято из hosts. Спрашивать до смены адреса строки.</summary>
+        internal static string Own(Device d) { return d.HostName != "" && d.HostName.Equals(InHosts(d.Ip), StringComparison.OrdinalIgnoreCase) ? "" : d.HostName; }
+        /// <summary>Та же запись на новом адресе: имя из hosts остаётся у прежнего адреса.</summary>
+        internal static void Move(Device d, uint ip) { if (d.Ip != ip) d.HostName = Own(d); d.Ip = ip; }
         internal static string DnsOnly(uint ip, Func<bool> stop) { return Tidy(FromDns(ip, stop)); }
         static string FromDns(uint ip, Func<bool> stop)
         {
+            if (InHosts(ip) != "") return "";      // Windows ответила бы записью из hosts
             try
             {
                 IAsyncResult ar = Dns.BeginGetHostEntry(Net.ToAddress(ip), null, null);
@@ -926,7 +998,7 @@ namespace KdgNetScanner
             return location;
         }
 
-        internal static List<string> Discover(uint ip, uint local, string target, Func<bool> stop)
+        internal static List<string> Discover(uint ip, uint local, string target, Func<bool> stop, int most = 4)
         {
             var urls = new List<string>();
             string host = Net.ToText(ip);
@@ -947,7 +1019,7 @@ namespace KdgNetScanner
                         try { if (local != 0) u.Send(all, all.Length, new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900)); } catch (SocketException) { }
                     }
                     var sw = Stopwatch.StartNew();
-                    while (sw.ElapsedMilliseconds < 1800 && urls.Count < 4 && !stop())
+                    while (sw.ElapsedMilliseconds < 1800 && urls.Count < most && !stop())
                     {
                         u.Client.ReceiveTimeout = (int)Math.Max(1, Math.Min(200, 1800 - sw.ElapsedMilliseconds));
                         IPEndPoint from = null;

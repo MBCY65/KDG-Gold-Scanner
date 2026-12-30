@@ -158,7 +158,7 @@ namespace KdgNetScanner
         readonly Func<uint, int, long> ping;
         readonly Func<uint, int, int, bool> tcp;
 
-        internal ImportantWatch() : this(null, Scanner.Arp, Scanner.PingOnce, null) { }
+        internal ImportantWatch() : this(null, (ip, by) => Scanner.Arp(ip, by), Scanner.PingOnce, null) { }
         internal ImportantWatch(Func<TimeSpan> time, Func<uint, Adapter, string> resolve, Func<uint, int, long> echo,
             Func<uint, int, int, bool> connect)
         {
