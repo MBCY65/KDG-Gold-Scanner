@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.42.0, 14 languages.
+Local network scanner for Windows and Linux. Version 1.42.0, 14 languages. On our website it is called [KDG Gold LAN Scanner](https://www.kdggold.com/en/content/kdg-gold-scanner/): it is the same program.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -13,7 +13,7 @@ The program is licensed under the Apache License 2.0, see LICENSE and NOTICE. Th
 ## What it recognises
 
 - Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and everything connected to USB on this computer (it knows 20,437 USB devices by name; the Windows version also recognises 2,191 wireless receivers).
-- For network devices: 54,750 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
+- For network devices: 59,494 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
 - A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a device reports about itself (HomeKit, Bonjour/mDNS, UPnP; from 1.38 also Cisco Small Business switches, asked directly, NAS that report their model over UPnP, and DABMAN internet radios, whose model is taken from the device name: only "DABMAN" and the model code, the rest of the name is not used as the model; from 1.39 also printers and MFPs that report their model over IPP, eSCL or WSD). A model the device reports is shown as a fact; guesses from ports and MAC are shown separately. Serial numbers and MAC addresses from such answers are not taken.
 - In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer.
 - Wi-Fi tab (from 1.35): a table of all networks in range with the Wi-Fi version (802.11b to Wi-Fi 7), band, channel, channel width, signal, security, channel load and number of connected devices, where the access point reports them. What it does not report stays empty.
