@@ -19,7 +19,7 @@ namespace KdgNetScanner
     /// <summary>Соседи по сети: ядро само спрашивает MAC (ARP), когда на адрес что-то отправляют. Права администратора не нужны.</summary>
     static class Neighbors
     {
-        public class Entry { public string Mac = "", State = ""; }
+        public class Entry { public string Mac = "", State = ""; public int Age = -1; }      // Age - сколько секунд назад устройство отвечало; -1 - неизвестно
         static readonly object gate = new object();
         static Dictionary<string, Entry> last = new Dictionary<string, Entry>(); static DateTime read;
 
@@ -37,12 +37,12 @@ namespace KdgNetScanner
         static Dictionary<string, Entry> Read()
         {
             var r = new Dictionary<string, Entry>();
-            foreach (string line in Tool.Run("ip", "-4 neigh show", 3000).Split('\n'))
+            foreach (string line in Tool.Run("ip", "-s -4 neigh show", 3000).Split('\n'))
             {
-                // 192.168.1.1 dev eth0 lladdr 00:11:22:33:44:55 REACHABLE
+                // 192.168.1.1 dev eth0 lladdr 00:11:22:33:44:55 ref 1 used 12/7/3 probes 1 REACHABLE      (used: пользовались / отвечало / менялась, секунд назад)
                 string[] p = line.Split(' ', StringSplitOptions.RemoveEmptyEntries); uint ip; if (p.Length < 4 || !Net.TryParse(p[0], out ip)) continue;
-                int m = Array.IndexOf(p, "lladdr"), c = Array.IndexOf(p, "dev"); if (c < 0 || c + 1 >= p.Length) continue; byte[] mac = m > 0 && m + 1 < p.Length ? Net.ParseMac(p[m + 1]) : null;
-                r[ip + p[c + 1]] = new Entry { State = p[p.Length - 1], Mac = mac == null || mac.All(b => b == 0) ? "" : BitConverter.ToString(mac) };
+                int m = Array.IndexOf(p, "lladdr"), c = Array.IndexOf(p, "dev"); if (c < 0 || c + 1 >= p.Length) continue; byte[] mac = m > 0 && m + 1 < p.Length ? Net.ParseMac(p[m + 1]) : null; int a = Array.IndexOf(p, "used"), age = -1; string[] t = a > 0 && a + 1 < p.Length ? p[a + 1].Split('/') : new string[0]; if (t.Length != 3 || !int.TryParse(t[1], out age)) age = -1;
+                r[ip + p[c + 1]] = new Entry { State = p[p.Length - 1], Age = age, Mac = mac == null || mac.All(b => b == 0) ? "" : BitConverter.ToString(mac) };
             }
             return r;
         }
@@ -121,23 +121,42 @@ namespace KdgNetScanner
 
     public partial class Scanner
     {
-        internal static string Arp(uint ip, Adapter by, Func<bool> stop = null)
+        internal static string Arp(uint ip, Adapter by, Func<bool> stop = null, bool sure = false)
         {
             ArpFailed = false; uint local = by.Ip; if (ip == local) return Own(local, by.Name);
             try { using (var u = new UdpClient(new IPEndPoint(Net.ToAddress(local), 0))) u.Send(new byte[1], 1, new IPEndPoint(Net.ToAddress(ip), 9)); }
             catch (SocketException) { ArpFailed = true; return null; }      // запрос не ушёл: нет пути до этого адреса или его не пустил этот компьютер
-            bool asked = false; string card = by.Name;
-            for (var w = Stopwatch.StartNew(); w.ElapsedMilliseconds < 9000; Thread.Sleep(100))
+            string card = by.Name; var w = Stopwatch.StartNew();
+            return Alive.Ask(fresh => Neighbors.Of(ip, card, fresh), () => Knock(ip, local), () => PingOnce(ip, 700) >= 0 || Answers(ip, local), () => w.ElapsedMilliseconds, () => Thread.Sleep(100), stop ?? (() => false), sure);
+        }
+
+        // Любой пакет: по нему ядро ищет устройство, а устаревшую запись о нём перепроверяет
+        static void Knock(uint ip, uint local)
+        {
+            try { using (var u = new UdpClient(new IPEndPoint(Net.ToAddress(local), 0))) u.Send(new byte[1], 1, new IPEndPoint(Net.ToAddress(ip), 9)); } catch (SocketException) { }
+        }
+        /// <summary>На ping молчит, но жив ли? Отказ в соединении - тоже ответ устройства. Порты из обычного списка: лишнего устройству не посылаем.</summary>
+        static bool Answers(uint ip, uint local)
+        {
+            using (var end = new CancellationTokenSource())
             {
-                if (stop != null && stop()) return null;
-                Neighbors.Entry e = Neighbors.Of(ip, card); if (e == null) { if (w.ElapsedMilliseconds > 3500) return null; continue; }
-                if (e.State == "FAILED" && w.ElapsedMilliseconds > 400) return null;
-                if (e.Mac == "") continue;
-                if (e.State == "REACHABLE" || e.State == "PERMANENT" || e.State == "NOARP") return e.Mac;
-                // Запись старая: ядро перепроверяет её несколько секунд. Ответ на ping решает сразу
-                if (!asked) { if (stop != null && stop()) return null; asked = true; if (PingOnce(ip, 700) >= 0) { Neighbors.Entry f = Neighbors.Of(ip, card, true); return f != null && f.Mac != "" ? f.Mac : null; } }      // после ответа читаем запись заново: она могла смениться
+                Func<int, System.Threading.Tasks.Task<bool>> knock = async port =>
+                {
+                    bool udp = port == 9;
+                    using (var s = new Socket(AddressFamily.InterNetwork, udp ? SocketType.Dgram : SocketType.Stream, udp ? ProtocolType.Udp : ProtocolType.Tcp))
+                        try
+                        {
+                            s.Bind(new IPEndPoint(Net.ToAddress(local), 0)); await s.ConnectAsync(new IPEndPoint(Net.ToAddress(ip), port), end.Token).ConfigureAwait(false); if (!udp) return true;
+                            await s.SendAsync(new byte[1], SocketFlags.None, end.Token).ConfigureAwait(false); return await s.ReceiveAsync(new byte[16], SocketFlags.None, end.Token).ConfigureAwait(false) >= 0;
+                        }
+                        catch (SocketException e) { return e.SocketErrorCode == SocketError.ConnectionRefused; }
+                        catch (OperationCanceledException) { return false; }
+                };
+                var all = new[] { 9, 80, 443, 445, 22 }.Select(p => System.Threading.Tasks.Task.Run(() => knock(p))).ToArray(); bool yes = false;
+                for (var w = Stopwatch.StartNew(); !yes && w.ElapsedMilliseconds < 700 && !all.All(t => t.IsCompleted); Thread.Sleep(20)) yes = all.Any(t => t.IsCompletedSuccessfully && t.Result);
+                yes |= all.Any(t => t.IsCompletedSuccessfully && t.Result); end.Cancel(); try { System.Threading.Tasks.Task.WaitAll(all, 1000); } catch (AggregateException) { }
+                return yes;
             }
-            return null;
         }
 
         static string Own(uint ip, string card)

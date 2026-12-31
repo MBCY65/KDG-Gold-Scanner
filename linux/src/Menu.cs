@@ -98,7 +98,8 @@ namespace KdgNetScanner
             MenuItem know = Item("Полезно знать", null); know.Items.Add(Item("Что включено в каждый порт свича...", () => new LearnWindow(this, "", "ports").ShowDialog(this))); know.Items.Add(Item("Как проверить кабель, не доставая его из стены...", () => new LearnWindow(this, "", "cable").ShowDialog(this))); help.Items.Add(know);
             MenuItem all = Item("Показывать подсказки", () => { if (hints.Full) { hints.Quiet = true; state.Text = "Подсказки отключены"; HintsChanged(); } else { hints.Restore(); state.Text = "Все подсказки снова включены"; HintsChanged(); } }); all.ToggleType = MenuItemToggleType.CheckBox; help.SubmenuOpened += (s, e) => { if (e.Source == help) all.IsChecked = hints.Full; }; ToolTip.SetTip(all, Lang.T("Снята - программа сама ничего не показывает, или часть подсказок отключена. Щелчок возвращает все")); help.Items.Add(all);
             help.Items.Add(Item("Определить устройство по MAC...", () => LookupMac(this, ""))); help.Items.Add(Item("Обновить базу производителей (MAC)", UpdateOui)); HelpBase(help); help.Items.Add(new Separator());
-            help.Items.Add(Item("Сайт KDG Gold (kdggold.com)", async () => { if (!await Tool.Open(App.Site)) Say("Браузер не открылся. Адрес страницы:\n" + App.Site); }));
+            help.Items.Add(Item("Сайт KDG Gold (kdggold.com)", async () => { if (!await Tool.Open(App.Home)) Say("Браузер не открылся. Адрес страницы:\n" + App.Home); }));
+            help.Items.Add(Item(FlagButton.Tip, AboutUs));
             help.Items.Add(Item("Сообщить об ошибке или пожелании...", async () => await new ReportWindow(this, null).ShowDialog(this)));
             var reports = Item("Отправлять отчёты о сбоях автоматически", () => ChangeReports(!set.CrashAuto));
             reports.ToggleType = MenuItemToggleType.CheckBox;

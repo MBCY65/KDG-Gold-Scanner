@@ -25,14 +25,22 @@ namespace KdgNetScanner
         void BuildOffer()
         {
             var shut = new Button { Content = "✕", Padding = new Thickness(6, 0), Background = Brushes.Transparent }; Avalonia.Automation.AutomationProperties.SetName(shut, Lang.T("Закрыть"));
-            shut.Click += delegate { SkipOffer(offers); };
+            shut.Click += delegate { if (thankful) Thanked(); else SkipOffer(offers); }; thankTimer.Tick += delegate { Thanked(); };
             offLook.Click += delegate { OpenOffer(); };
             offText.PointerReleased += (s, e) => { if (e.InitialPressMouseButton == MouseButton.Left) Dispatcher.UIThread.Post(OpenOffer); };
             var side = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { offLook, shut } };
             DockPanel.SetDock(side, Dock.Right); offRow.Child = new DockPanel { Children = { side, offText } };
         }
+        /// <summary>Благодарность за новую модель - в той же строке, без кнопки, на десять секунд. Пока она видна, предложение ждёт.</summary>
+        void Grateful()
+        {
+            if (closing) return; thankful = true; string s = Lang.T(Outbox.Gratitude); offText.Text = offShown = s; ToolTip.SetTip(offText, s); offLook.IsVisible = false; PaintOffer(); offRow.IsVisible = true; thankTimer.Stop(); thankTimer.Start();
+        }
+        void Thanked() { thankTimer.Stop(); if (!thankful || closing) return; thankful = false; offShown = ""; offLook.IsVisible = true; offRow.IsVisible = false; ShowOffer(); }
+        bool thankful; readonly DispatcherTimer thankTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        void PaintOffer() { Color bg = Look.Mix(Look.Back, Look.Play, 0.14); offRow.Background = new SolidColorBrush(bg); offText.Foreground = new SolidColorBrush(Look.Text); offLook.Foreground = new SolidColorBrush(Look.Link(bg)); }
         /// <summary>Общая база не подключена, а сканер кого-то не узнал: один раз предлагаем спросить её, той же строкой и без окна. 0 - предлагать нечего.</summary>
-        int Unasked() { return !BaseOn || Asks || set.AskTold || set.Vote == "no" || scanner != null || !KdgNetScanner.Share.Allowed(Out.Url()) ? 0 : Answers.Due(devices).Count; }
+        int Unasked() { return !BaseOn || Asks || set.AskTold || set.Vote == "no" || scanner != null || !KdgNetScanner.Share.Allowed(Out.Url()) ? 0 : Answers.Devices(Answers.Due(devices)); }
         void SkipOffer(List<Offer> l) { if (Unasked() > 0) { set.AskTold = true; SaveSettings(); ShowOffer(); return; } if (l.Count > 0) { set.OfferSkip = Offer.Skip(set.OfferSkip, l); Out.Drop(l.Select(o => o.Key)); SaveSettings(); } offers = offers.Except(l).ToList(); ShowOffer(); }
         /// <summary>Из предложенного - то, что и сейчас в таблице: сеть или диапазон могли смениться.</summary>
         List<Offer> Offered() { return offers.Where(o => o.D.Online && devices.Contains(o.D)).ToList(); }
@@ -40,21 +48,18 @@ namespace KdgNetScanner
         /// <summary>Есть чем поделиться - строка над списком. Во время сканирования и отправки её не меняем; от участия отказались - не предлагаем.</summary>
         void ShowOffer()
         {
-            if (closing) return;
+            if (closing || thankful) return;
             if (scanner != null || Sending) { if (offRow.IsVisible && Offered().Count == 0) offRow.IsVisible = false; return; }
             offers = BaseOn && set.Vote != "no" && KdgNetScanner.Share.Allowed(Out.Url()) ? Offer.Find(devices, memory.Union(devices), set.OfferSkip, Asks) : new List<Offer>();
-            int ask = Unasked(); string s = ask > 0 ? Lang.F("Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?", ask) : Offer.Text(offers); bool show = s != "";
+            int ask = Unasked(); string s = ask > 0 ? Lang.F("Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?", ask) : Offer.Text(offers); bool show = s != "";
             if (show && offShown != s) { offText.Text = offShown = s; ToolTip.SetTip(offText, s); }
             offRow.IsVisible = show;
-            if (show)
-            {
-                Color bg = Look.Mix(Look.Back, Look.Play, 0.14); offRow.Background = new SolidColorBrush(bg);
-                offText.Foreground = new SolidColorBrush(Look.Text); offLook.Foreground = new SolidColorBrush(Look.Link(bg));
-            }
+            if (show) PaintOffer();
         }
 
         async void OpenOffer()
         {
+            if (thankful) return;
             if (Unasked() > 0) { if (asking > 0) return; asking++; try { await AskVote(this); } finally { asking--; } if (!closing) { ShowOffer(); AskServer(true); } return; }
             List<Offer> l = Offered(); int net = turn; string url = Out.Url(); if (l.Count == 0 || Sending || !KdgNetScanner.Share.Allowed(url)) return;
             Dictionary<Offer, string> tags = l.ToDictionary(o => o, o => KdgNetScanner.Near.TagFor(o.D));      // метку фиксируем до окна: что показали, то и уйдёт

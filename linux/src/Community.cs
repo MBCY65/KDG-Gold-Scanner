@@ -246,9 +246,8 @@ namespace KdgNetScanner
             askBusy = true; Lamp(); if (byHand) state.Text = "Спрашиваю общую базу KDG...";
             var got = Answers.Got.Failed; try { got = await Task.Run(() => Answers.Ask(l, false)); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
             askBusy = false; if (closing) return; Rebuild(); Lamp(); ShowOffer(); if (got == Answers.Got.Nothing) return;
-            var asked = new HashSet<string>(l.Select(q => q.Key)); int n = devices.Count(d => d.Online && FromPeople(d, Kind.What(d)) != null && Answers.About(d) != null && asked.Contains(Answers.About(d).Key));
-            string said = n > 0 ? Lang.F("Общая база KDG подсказала {0} {0|модель|модели|моделей}.", n) : got == Answers.Got.Members ? Lang.T(Answers.MembersText) : got == Answers.Got.Failed ? Lang.T("Общая база KDG не ответила, сканер попробует ещё раз.") : got == Answers.Got.Later ? Lang.T(Answers.RestText) : Lang.T("Общая база KDG ничего нового об этих устройствах не подсказала.");
-            if (byHand) state.Text = said; else if (n > 0 && scanner == null) state.Text = Lang.T(state.Text) + " " + said;
+            bool found; string said = Answers.Said(devices, l, got, out found);
+            if (byHand) state.Text = said; else if (found && scanner == null) state.Text = Lang.T(state.Text) + " " + said;
             if (got == Answers.Got.Ok && l.Count >= 50) AskServer(false);      // устройств больше, чем входит в один вопрос
         }
 
@@ -257,7 +256,7 @@ namespace KdgNetScanner
         Outbox Out => outbox ??= new Outbox
         {
             Ui = a => Ui(() => { if (!closing) a(); }), Rows = () => memory.Concat(devices), Url = () => set.ShareUrl != "" ? set.ShareUrl : App.ShareTo, On = () => BaseOn, Joined = () => Settings.Yes(set.Vote, VoteTo),
-            Shine = Lamp, Say = s => state.Text = s, Save = () => SaveList(), Thanks = Thanks, Ended = Settled, Denied = () => { SaveSettings(); SyncNear(); },
+            Shine = Lamp, Say = s => state.Text = s, Save = () => SaveList(), Thanks = Thanks, Grateful = Grateful, Ended = Settled, Denied = () => { SaveSettings(); SyncNear(); },
             Ask = async next => { if (set.Vote == "") { asking++; try { await AskVote(this); } finally { asking--; } } if (!closing) next(); }
         };
 
@@ -286,7 +285,7 @@ namespace KdgNetScanner
         static string[] FromPeople(Device d, string shown)
         {
             if (d.Answered) return null;
-            Hit h = Library.Find(d); return h != null && h.Row != null && h.Text == shown ? h.Row : null;
+            Hit h = Library.Find(d); return h != null && h.Row != null && (h.Text == shown || Kind.IsAsked(d, shown)) ? h.Row : null;
         }
 
         // first - что уйдёт раньше: новая модель, которую человек вписал сам
@@ -318,7 +317,7 @@ namespace KdgNetScanner
             string shown = Kind.What(d); uint ip = d.Ip; string mac = d.Mac;      // что человек видел, когда открыл меню
             Func<bool> still = () => Kind.What(d) == shown && d.Ip == ip && d.Mac == mac && devices.Contains(d);
             string[] row = FromPeople(d, shown); List<string[]> other = People.Others(d, 5); if (row != null) other.RemoveAll(x => People.Same(row, x[1], x[2]));
-            MenuItem yes = Item("Да, это " + Kind.Up(shown), async () => { if (!still()) await Answer(this, d); else if (row != null) await Told(this, d, row, row); else await Confirm(d); }); yes.Icon = new TextBlock { Text = "✓", Foreground = new SolidColorBrush(Look.Play) }; m.Items.Add(yes);
+            MenuItem yes = Item("Да, это " + Kind.Agree(d, shown), async () => { if (!still()) await Answer(this, d); else if (row != null) await Told(this, d, row, row); else await Confirm(d); }); yes.Icon = new TextBlock { Text = "✓", Foreground = new SolidColorBrush(Look.Play) }; m.Items.Add(yes);
             Answers.Note more = Asks ? Answers.Wants(d) : null; bool bare = row == null && other.Count == 0 && more == null;      // more - варианты есть у сервера, их ещё не спрашивали
             MenuItem no = Item(bare ? "Нет, это другое..." : "Нет, это другое", null); no.Icon = new TextBlock { Text = "✕", Foreground = new SolidColorBrush(Look.Stop) }; m.Items.Add(no);
             if (bare) { no.Click += async (s, e) => { await Answer(this, d); }; return; }
@@ -361,8 +360,9 @@ namespace KdgNetScanner
             if (what == "" || what == "Другое") return false;
             if (lib && h.Caught) return false;      // модель из текста устройства человек впишет сам, в окне
             if (lib) { brand = h.Brand; model = h.Model; }
-            bool apple = System.Text.RegularExpressions.Regex.IsMatch(shown, @"\biP(hone|ad)\b");      // iPhone и iPad - всегда Apple, даже если слова Apple в строке нет
-            if (!lib) { string b = apple ? "Apple" : Base.BrandOf(d.Vendor); if (b != "" && (apple || shown.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) brand = b; }
+            bool apple = System.Text.RegularExpressions.Regex.IsMatch(lib ? shown : g, @"\biP(hone|ad)\b");      // iPhone и iPad - всегда Apple, даже если слова Apple в строке нет
+            string[] self = lib ? null : Kind.SelfModel(d); if (self != null && shown.IndexOf(self[1], StringComparison.OrdinalIgnoreCase) >= 0) { brand = self[0]; model = self[1]; }
+            if (!lib && model == "") { string b = apple ? "Apple" : Base.BrandOf(d.Vendor); if (b != "" && (apple || shown.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) brand = b; }
             if (brand != "" && !(apple && brand == "Apple") && shown.IndexOf(brand, StringComparison.OrdinalIgnoreCase) < 0) brand = model = "";
             if (model != "" && (shown.IndexOf(model, StringComparison.OrdinalIgnoreCase) < 0 || Base.Check(model, brand, d) != "")) return false;
             return true;

@@ -129,6 +129,8 @@ namespace KdgNetScanner
         readonly Blinker lights = new Blinker { Height = 22, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 6, 0) };
         readonly DispatcherTimer blink = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(70) };
         readonly Button homeLink = new Button { Content = "kdggold.com", Padding = new Thickness(6, 1), Background = Brushes.Transparent };
+        readonly FlagButton flagLink = new FlagButton();
+        async void AboutUs() { string page = App.AboutUs; if (!await Tool.Open(page)) Say("Браузер не открылся. Адрес страницы:\n" + page); }
         readonly StackPanel menuEnd = new StackPanel { Orientation = Orientation.Horizontal };
         int rowPhase; DockPanel menuRow; bool fitOnce;
         void SaveSettings()
@@ -139,9 +141,10 @@ namespace KdgNetScanner
         {
             table.Lights = lights;
             if (Lang.Rtl) menu.FlowDirection = FlowDirection.RightToLeft;
-            homeLink.Click += async delegate { if (!await Tool.Open(App.Site)) Say("Браузер не открылся. Адрес страницы:\n" + App.Site); };
-            ToolTip.SetTip(homeLink, Lang.T("KDG Gold, Кипр. Открыть страницу программы"));
-            menuEnd.Children.Add(homeLink); BaseButton();
+            homeLink.Click += async delegate { if (!await Tool.Open(App.Home)) Say("Браузер не открылся. Адрес страницы:\n" + App.Home); };
+            flagLink.Click += delegate { AboutUs(); };
+            ToolTip.SetTip(homeLink, Lang.T("KDG Gold, Кипр. Открыть сайт"));
+            menuEnd.Children.Add(homeLink); menuEnd.Children.Add(flagLink); BaseButton();
             var row = menuRow = new DockPanel();
             DockPanel.SetDock(menuEnd, Dock.Right);
             row.Children.Add(menuEnd); row.Children.Add(lights); row.Children.Add(menu);
@@ -168,9 +171,10 @@ namespace KdgNetScanner
             lights.Width = Math.Clamp(table.Widths[0] - 14, 108, 148);
             double free = (menuRow != null && menuRow.Bounds.Width > 0 ? menuRow.Bounds.Width : top.Bounds.Width) - menu.Items.OfType<MenuItem>().Sum(x => x.Bounds.Width) - 24;
             foreach (Control child in menuEnd.Children)
-                if (child != homeLink && child.IsVisible) free -= child.Bounds.Width;
+                if (child != homeLink && child != flagLink && child.IsVisible) free -= child.Bounds.Width;
             lights.IsVisible = set.Glow != 3 && free >= lights.Width + 14;
-            homeLink.IsVisible = !narrowToolbar && free >= (lights.IsVisible ? lights.Width + 14 : 0) + 120;
+            homeLink.IsVisible = !narrowToolbar && free >= (lights.IsVisible ? lights.Width + 14 : 0) + 120 + FlagButton.Room;
+            flagLink.IsVisible = homeLink.IsVisible;      // вместе со ссылкой; в узком окне остаётся пункт в "Справке"
             lights.InvalidateVisual();
         }
 

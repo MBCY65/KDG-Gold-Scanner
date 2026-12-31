@@ -97,7 +97,7 @@ namespace KdgNetScanner
         }
         void OpenMenu(ItemsControl m, Device row, List<Device> selected)
         {
-            Device d = Own(row); var f = row as Folder; if (f != null) { m.Items.Add(Item("Открыть папку " + f.Share.Replace("_", "__"), () => OpenShare(d, f.Share))); m.Items.Add(new Separator()); }
+            Device d = Own(row); var f = row as Folder; if (f != null) { m.Items.Add(Item("Открыть папку " + f.Share.Replace("_", "__"), () => OpenShare(d, f.Share))); }
             List<string> w = Pages(d); if (w.Count == 0) { w.Add("http://" + d.IpText); w.Add("https://" + d.IpText); }
             { var web = Item("Открыть в браузере", null); foreach (string u in w) { string x = u; web.Items.Add(Item(x, () => OpenWeb(x))); } m.Items.Add(web); }
             var s = Item("Общие папки", null); var read = Item("Показать папки", () => ReadShares(selected)); read.IsEnabled = dirs.IsEnabled && selected.Any(x => x.Online && x.Ports.Contains(445)); s.Items.Add(read); s.Items.Add(Item("Открыть в файловом менеджере", () => OpenShare(d, "")));

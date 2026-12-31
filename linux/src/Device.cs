@@ -230,16 +230,29 @@ namespace KdgNetScanner
             m.Items.Clear(); List<Device> l = Chosen(); if (l.Count == 0) { m.Items.Add(new MenuItem { Header = "Выберите устройство в таблице", IsEnabled = false }); return; }
             Device row = table.Current != null && table.Picked.Contains(table.Current) ? table.Current : table.Picked.First();
             Device d = Own(row); bool free = scanner == null;
-            if (l.Count == 1 && d.Doubt) AddYesNo(m, d);
-            if (l.Count == 1 && row is not Folder) m.Items.Add(Item("Всё об этом устройстве", () => OpenCard(d, true)));
-            MenuItem inv = Item("Расследовать: что это?", () => Investigate(d), new KeyGesture(Key.F3)); inv.IsEnabled = free; m.Items.Add(inv); m.Items.Add(Item(YesText(d), async () => await Answer(this, d), new KeyGesture(Key.F4))); m.Items.Add(new Separator());
-            OpenMenu(m, row, l); if (d.Ports.Contains(22)) m.Items.Add(Item("Вход по SSH...", () => Ssh(d)));
+            // Порядок - от самого нужного к редкому (Тим 31.12.2026), как в Windows
+            MenuItem copy = Item("Копировать", null); copy.Items.Add(Item("IP: " + d.IpText, () => Put(d.IpText))); if (d.Mac != "") foreach (string form in Macs.Forms(d.Mac)) { string x = form; copy.Items.Add(Item("MAC: " + x, () => Put(x))); } if (d.HostName != "") copy.Items.Add(Item("Имя: " + d.HostName.Replace("_", "__"), () => Put(d.HostName)));
+            copy.Items.Add(Item("Строки целиком", CopyRows, new KeyGesture(Key.C, KeyModifiers.Control))); m.Items.Add(copy);
+            OpenMenu(m, row, l);
             m.Items.Add(Item("Удалённый рабочий стол (RDP)", () => Remote(d)));
-            if (l.Count == 1 && row is not Folder) { MenuItem quality = Item(Quality.Menu, () => ShowQuality(d)); quality.IsEnabled = free && !Kind.IsSelf(d); m.Items.Add(quality); }
-            m.Items.Add(Item("Ping без остановки", () => Terminal("ping", d.IpText))); m.Items.Add(Item("Трассировка", () => Terminal("tracepath", "-n", d.IpText))); m.Items.Add(new Separator());
-            if (d.Mac != "") m.Items.Add(Item("Определить по MAC...", () => LookupMac(this, Macs.Show(d.Mac)))); if (l.Any(x => !x.Remote && x.Mac != "")) m.Items.Add(Item(l.Count > 1 ? "Разбудить выбранные (WoL)" : "Разбудить (WoL)", Wake)); MenuItem re = Item("Проверить ещё раз", Again); re.IsEnabled = free; m.Items.Add(re);
-            m.Items.Add(Item("Когда появлялось в сети...", () => Say(Visits.Text(d))));
+            if (d.Ports.Contains(22)) m.Items.Add(Item("Вход по SSH...", () => Ssh(d)));
+            m.Items.Add(new Separator());
+            if (l.Count == 1 && row is not Folder) m.Items.Add(Item("Всё об этом устройстве", () => OpenCard(d, true)));
+            if (l.Count == 1 && d.Doubt) AddYesNo(m, d);
             m.Items.Add(Item("Моё название, место и комментарий...", () => Edit(this, d), new KeyGesture(Key.F2)));
+            if (l.Count > 1) m.Items.Add(Item("Место для выбранных...", Place));
+            m.Items.Add(Item(YesText(d), async () => await Answer(this, d), new KeyGesture(Key.F4)));
+            MenuItem inv = Item("Расследовать: что это?", () => Investigate(d), new KeyGesture(Key.F3)); inv.IsEnabled = free; m.Items.Add(inv);
+            m.Items.Add(new Separator());
+            MenuItem re = Item("Проверить ещё раз", Again); re.IsEnabled = free; m.Items.Add(re);
+            m.Items.Add(Item("Ping без остановки", () => Terminal("ping", d.IpText))); m.Items.Add(Item("Трассировка", () => Terminal("tracepath", "-n", d.IpText)));
+            if (l.Count == 1 && row is not Folder) { MenuItem quality = Item(Quality.Menu, () => ShowQuality(d)); quality.IsEnabled = free && !Kind.IsSelf(d); m.Items.Add(quality); }
+            if (l.Any(x => !x.Remote && x.Mac != "")) m.Items.Add(Item(l.Count > 1 ? "Разбудить выбранные (WoL)" : "Разбудить (WoL)", Wake));
+            m.Items.Add(new Separator());
+            var importantItem = Item(ImportantWatch.Star, () => ToggleImportant(l));
+            importantItem.ToggleType = MenuItemToggleType.CheckBox;
+            importantItem.IsChecked = l.All(x => x.Important);
+            m.Items.Add(importantItem);
             var marks = Item("Метка", null);
             foreach (DeviceMark mark in Enum.GetValues(typeof(DeviceMark)))
             {
@@ -249,13 +262,11 @@ namespace KdgNetScanner
                 marks.Items.Add(choice);
             }
             m.Items.Add(marks);
-            var importantItem = Item(ImportantWatch.Star, () => ToggleImportant(l));
-            importantItem.ToggleType = MenuItemToggleType.CheckBox;
-            importantItem.IsChecked = l.All(x => x.Important);
-            m.Items.Add(importantItem);
-            if (l.Count > 1) m.Items.Add(Item("Место для выбранных...", Place));
-            MenuItem copy = Item("Копировать", null); copy.Items.Add(Item("IP: " + d.IpText, () => Put(d.IpText))); if (d.Mac != "") foreach (string form in Macs.Forms(d.Mac)) { string x = form; copy.Items.Add(Item("MAC: " + x, () => Put(x))); } if (d.HostName != "") copy.Items.Add(Item("Имя: " + d.HostName.Replace("_", "__"), () => Put(d.HostName)));
-            copy.Items.Add(Item("Строки целиком", CopyRows, new KeyGesture(Key.C, KeyModifiers.Control))); m.Items.Add(copy); MenuItem del = Item("Удалить из списка", Delete, new KeyGesture(Key.Delete)); del.IsEnabled = free; m.Items.Add(new Separator()); m.Items.Add(del);
+            m.Items.Add(Item("Когда появлялось в сети...", () => Say(Visits.Text(d))));
+            if (d.Mac != "") m.Items.Add(Item("Определить по MAC...", () => LookupMac(this, Macs.Show(d.Mac))));
+            m.Items.Add(new Separator());
+            MenuItem del = Item("Удалить из списка", Delete, new KeyGesture(Key.Delete)); del.IsEnabled = free;
+            m.Items.Add(del);
         }
         void CopyRows() { Copy(d => string.Join("\t", table.Shown.Select(c => table.ScreenText(d, c)))); }
     }

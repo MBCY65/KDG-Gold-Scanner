@@ -140,7 +140,7 @@ namespace KdgNetScanner
 
         void Paint(Color? preview = null)
         {
-            Look.Set(preview.HasValue || set.Dark, preview ?? Look.Parse(set.DarkColor)); PaintCard(); FitLights(); homeLink.Foreground = new SolidColorBrush(Look.Link(Look.Panel)); RequestedThemeVariant = Look.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            Look.Set(preview.HasValue || set.Dark, preview ?? Look.Parse(set.DarkColor)); PaintCard(); PaintOffer(); FitLights(); homeLink.Foreground = new SolidColorBrush(Look.Link(Look.Panel)); RequestedThemeVariant = Look.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
             why.Foreground = new SolidColorBrush(Look.Warm);
             Background = new SolidColorBrush(Look.Back); Foreground = new SolidColorBrush(Look.Text); top.Background = foot.Background = airPanel.Background = new SolidColorBrush(Look.Panel); warnRow.Background = new SolidColorBrush(Look.NewRow); warnText.Foreground = details.Foreground = moreWarnings.Foreground = new SolidColorBrush(Look.NewText); giver.Foreground = new SolidColorBrush(Look.Muted); tabs.Paint(); ScanLook(); table.InvalidateVisual(); blue.InvalidateVisual(); shots.Repaint();
         }

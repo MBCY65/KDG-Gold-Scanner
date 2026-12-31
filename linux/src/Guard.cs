@@ -340,7 +340,7 @@ namespace KdgNetScanner
             if (l.Count > 3) { Tell("Подключились новые устройства: " + l.Count, "Откройте сканер, они выделены в списке.", l[0], Hints.NewDevice); return; }
             Tell(l.Count == 1 ? "Подключилось новое устройство" : "Подключились новые устройства", string.Join("\n", l.Select(Brief)), l[0], Hints.NewDevice);
         }
-        static string Brief(Device d) { string g = Kind.Up(d.Guess); return d.IpText + ": " + (g != "" ? g : d.HostName != "" ? d.HostName : Kind.IsRandom(d.Mac) ? "похоже на телефон или планшет" : d.Vendor != "" ? d.Vendor : "что это, неясно"); }
+        static string Brief(Device d) { string g = Kind.Up(d.Firm); return d.IpText + ": " + (g != "" ? g : d.HostName != "" ? d.HostName : Kind.IsRandom(d.Mac) ? "похоже на телефон или планшет" : d.Vendor != "" ? d.Vendor : "что это, неясно"); }
 
         void Tell(string title, string text, Device d, string key)
         {
@@ -442,7 +442,7 @@ namespace KdgNetScanner
         void CheckClash(uint ip, string mac)
         {
             string[] two = clash.See(ip, mac, DateTime.Now); if (two == null) return;
-            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Guess), v = Kind.VendorOf(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
+            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Firm), v = Kind.VendorOf(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
             Alarm(Clash.Say(ip, who(two[0]), who(two[1])));
         }
 
