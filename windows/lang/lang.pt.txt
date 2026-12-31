@@ -2295,9 +2295,6 @@ Se o programa falhar, ele próprio envia a descrição do erro e os dados do com
 О программе
 Acerca de
 
-KDG Gold, Кипр. Открыть страницу программы
-KDG Gold, Chipre. Abrir a página do programa
-
 Сайт KDG Gold, Кипр
 Site da KDG Gold, Chipre
 
@@ -3372,8 +3369,8 @@ Não enviar
 Отправляю ответ в общую базу...
 A enviar a resposta para a base comum...
 
-Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
-Obrigado, a resposta foi aceite. Os outros vão vê-la quando mais algumas pessoas responderem o mesmo.
+Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+A resposta foi aceite. Os outros vão vê-la quando mais algumas pessoas responderem o mesmo.
 
 Ответ не отправлен. {0}
 A resposta não foi enviada. {0}
@@ -5210,8 +5207,8 @@ Terminal de pagamento
 Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
 Será enviado o que está na tabela e uma impressão do roteador para a troca na sua rede. Destinatário: {0}
 
-Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
-Obrigado, a resposta foi aceita. Na sua rede o scanner poderá sugerir este modelo na próxima troca, antes mesmo de outras pessoas o confirmarem.
+Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+A resposta foi aceita. Na sua rede o scanner poderá sugerir este modelo na próxima troca, antes mesmo de outras pessoas o confirmarem.
 
 Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
 Ao mesmo tempo, para a troca de nomes na sua rede, envia uma impressão do roteador e as primeiras metades dos MAC dos dispositivos não reconhecidos.
@@ -6872,8 +6869,8 @@ A consultar a base partilhada KDG...
 Общая база KDG подсказала {0} {0|модель|модели|моделей}.
 A base partilhada KDG sugeriu {0} {0|modelo|modelos}.
 
-Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
-As listas integradas não reconheceram {0} {0|dispositivo|dispositivos}. Consultar a base partilhada KDG?
+Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?
+A base partilhada KDG pode conhecer o modelo de {0} {0|dispositivo|dispositivos}. Consultá-la?
 
 Подключить общую базу KDG?
 Ligar à base partilhada KDG?
@@ -6928,3 +6925,39 @@ Como qualquer site, o servidor vê o seu endereço de internet e o fornecedor de
 
 Общая база KDG ничего нового об этих устройствах не подсказала.
 A base partilhada KDG não trouxe nada de novo sobre estes dispositivos.
+
+Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.
+Modelos sugeridos pela base partilhada KDG: {0}. Para ver os incertos, coloque o rato sobre a linha do dispositivo.
+
+похоже на компьютер
+parece um computador
+
+похоже на NAS
+parece um NAS
+
+О компании KDG Gold
+Sobre a KDG Gold
+
+KDG Gold, Кипр. Открыть сайт
+KDG Gold, Chipre. Abrir o site
+
+Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.
+Obrigado por participar! Utilizadores como você ajudam a comunidade e a si próprios nas próximas análises.
+
+Что для этого нужно...
+O que é necessário...
+
+Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, "Разбудить (WoL)", если она разрешена в его настройках.
+Só é possível desligar ou reiniciar pela rede um computador com Windows que esteja configurado para isso:\n- a partilha de ficheiros e impressoras está permitida e a firewall dele deixa-a passar;\n- a sua conta tem direitos de administrador nesse computador. Se não tiver, o scanner pedirá o nome de utilizador e a palavra-passe de um administrador desse computador.\n\nNem todos os dispositivos o suportam: um telefone, um router, uma impressora, um televisor ou um rádio de internet não se desligam com este comando.\n\nPara ligar um computador pela rede há outro comando, "Acordar (WoL)", se estiver permitido nas definições dele.
+
+Компьютер {0} не принял вашу учётную запись или у неё нет там прав администратора. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете. Сканер их не сохраняет.
+O computador {0} não aceitou a sua conta ou esta não tem aí direitos de administrador. Introduza o nome de utilizador e a palavra-passe de um administrador do computador {0}, e não do computador que está a usar agora. O scanner não os guarda.
+
+Компьютер {0} отказал в доступе. У этой учётной записи может не быть там прав администратора, или Windows на том компьютере не даёт их по сети местным учётным записям. Можно ввести другую учётную запись администратора компьютера {0}.
+O computador {0} recusou o acesso. É possível que esta conta não tenha aí direitos de administrador ou que o Windows nesse computador não os conceda pela rede a contas locais. Pode introduzir outra conta de administrador do computador {0}.
+
+Имя или пароль не подошли. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете.
+O nome de utilizador ou a palavra-passe não estão corretos. Introduza o nome de utilizador e a palavra-passe de um administrador do computador {0}, e não do computador que está a usar agora.
+
+Компьютер {0} не пустил эту учётную запись: {1}\n\nМожно ввести другую учётную запись администратора компьютера {0}.
+O computador {0} não admitiu esta conta: {1}\n\nPode introduzir outra conta de administrador do computador {0}.

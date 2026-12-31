@@ -2295,9 +2295,6 @@ Se il programma si blocca, invia da solo la descrizione dell'errore e i dati del
 О программе
 Informazioni
 
-KDG Gold, Кипр. Открыть страницу программы
-KDG Gold, Cipro. Apri la pagina del programma
-
 Сайт KDG Gold, Кипр
 Sito di KDG Gold, Cipro
 
@@ -3372,8 +3369,8 @@ Non inviare
 Отправляю ответ в общую базу...
 Invio della risposta al database comune...
 
-Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
-Grazie, la risposta è stata accettata. Gli altri la vedranno quando altre persone risponderanno allo stesso modo.
+Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+La risposta è stata accettata. Gli altri la vedranno quando altre persone risponderanno allo stesso modo.
 
 Ответ не отправлен. {0}
 La risposta non è stata inviata. {0}
@@ -5210,8 +5207,8 @@ Terminale di pagamento (POS)
 Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
 Verrà inviato ciò che è nella tabella e un'impronta del router per lo scambio nella tua rete. Destinatario: {0}
 
-Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
-Grazie, la risposta è stata accettata. Nella tua rete lo scanner potrà proporre questo modello al prossimo scambio, ancora prima che altre persone lo confermino.
+Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+La risposta è stata accettata. Nella tua rete lo scanner potrà proporre questo modello al prossimo scambio, ancora prima che altre persone lo confermino.
 
 Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
 Nello stesso momento, per lo scambio dei nomi nella tua rete, invia un'impronta del router e le prime metà dei MAC dei dispositivi non riconosciuti.
@@ -6872,8 +6869,8 @@ Interrogazione del database condiviso KDG in corso...
 Общая база KDG подсказала {0} {0|модель|модели|моделей}.
 Il database condiviso KDG ha suggerito {0} {0|modello|modelli}.
 
-Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
-Gli elenchi integrati non hanno riconosciuto {0} {0|dispositivo|dispositivi}. Interrogare il database condiviso KDG?
+Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?
+Il database condiviso KDG potrebbe conoscere il modello di {0} {0|dispositivo|dispositivi}. Interrogarlo?
 
 Подключить общую базу KDG?
 Connetti al database condiviso KDG?
@@ -6928,3 +6925,39 @@ Come ogni sito web, il server vede il suo indirizzo internet e il fornitore di h
 
 Общая база KDG ничего нового об этих устройствах не подсказала.
 Il database condiviso KDG non ha fornito nulla di nuovo su questi dispositivi.
+
+Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.
+Modelli suggeriti dal database condiviso KDG: {0}. Per vedere quelli incerti, porti il mouse sulla riga del dispositivo.
+
+похоже на компьютер
+sembra un computer
+
+похоже на NAS
+sembra un NAS
+
+О компании KDG Gold
+Informazioni su KDG Gold
+
+KDG Gold, Кипр. Открыть сайт
+KDG Gold, Cipro. Apri il sito web
+
+Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.
+Grazie per la partecipazione! Gli utenti come te aiutano la comunità e sé stessi nelle prossime scansioni.
+
+Что для этого нужно...
+Che cosa serve...
+
+Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, "Разбудить (WoL)", если она разрешена в его настройках.
+Tramite la rete si può spegnere o riavviare solo un computer Windows configurato per questo:\n- la condivisione di file e stampanti è consentita e il suo firewall la lascia passare;\n- il tuo account ha i diritti di amministratore su di esso. In caso contrario, lo scanner chiederà il nome utente e la password di un amministratore di quel computer.\n\nNon tutti i dispositivi lo supportano: telefono, router, stampante, televisore o radio internet non si possono spegnere con questo comando.\n\nPer accendere un computer tramite la rete c'è un altro comando, "Sveglia (WoL)", se è consentito nelle sue impostazioni.
+
+Компьютер {0} не принял вашу учётную запись или у неё нет там прав администратора. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете. Сканер их не сохраняет.
+Il computer {0} non ha accettato il tuo account oppure questo non ha lì i diritti di amministratore. Inserisci il nome utente e la password di un amministratore del computer {0}, non di quello che stai usando ora. Lo scanner non li salva.
+
+Компьютер {0} отказал в доступе. У этой учётной записи может не быть там прав администратора, или Windows на том компьютере не даёт их по сети местным учётным записям. Можно ввести другую учётную запись администратора компьютера {0}.
+Il computer {0} ha negato l'accesso. È possibile che questo account non abbia lì i diritti di amministratore o che Windows su quel computer non li conceda agli account locali tramite la rete. Puoi inserire un altro account amministratore del computer {0}.
+
+Имя или пароль не подошли. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете.
+Il nome utente o la password non sono corretti. Inserisci il nome utente e la password di un amministratore del computer {0}, non di quello che stai usando ora.
+
+Компьютер {0} не пустил эту учётную запись: {1}\n\nМожно ввести другую учётную запись администратора компьютера {0}.
+Il computer {0} non ha ammesso questo account: {1}\n\nPuoi inserire un altro account amministratore del computer {0}.

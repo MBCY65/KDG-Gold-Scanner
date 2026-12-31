@@ -2295,9 +2295,6 @@ Si le programme plante, il envoie lui-même la description de l'erreur et les do
 О программе
 À propos
 
-KDG Gold, Кипр. Открыть страницу программы
-KDG Gold, Chypre. Ouvrir la page du programme
-
 Сайт KDG Gold, Кипр
 Site de KDG Gold, Chypre
 
@@ -3372,8 +3369,8 @@ Ne pas envoyer
 Отправляю ответ в общую базу...
 Envoi de la réponse à la base commune...
 
-Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
-Merci, la réponse a été acceptée. Les autres la verront quand quelques personnes de plus auront répondu pareil.
+Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+La réponse a été acceptée. Les autres la verront quand quelques personnes de plus auront répondu pareil.
 
 Ответ не отправлен. {0}
 La réponse n'a pas été envoyée. {0}
@@ -5210,8 +5207,8 @@ Terminal de paiement
 Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
 Sera envoyé ce qui figure dans le tableau, plus une empreinte du routeur pour l'échange dans votre réseau. Destinataire : {0}
 
-Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
-Merci, la réponse a été acceptée. Dans votre réseau, le scanner pourra proposer ce modèle lors du prochain échange, avant même que d'autres personnes ne le confirment.
+Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+La réponse a été acceptée. Dans votre réseau, le scanner pourra proposer ce modèle lors du prochain échange, avant même que d'autres personnes ne le confirment.
 
 Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
 En même temps, pour l'échange de noms dans votre réseau, il envoie une empreinte du routeur et les premières moitiés des MAC des appareils non reconnus.
@@ -6872,8 +6869,8 @@ Interrogation de la base commune KDG...
 Общая база KDG подсказала {0} {0|модель|модели|моделей}.
 La base commune KDG a proposé {0} {0|modèle|modèles}.
 
-Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
-Les listes intégrées n'ont pas reconnu {0} {0|appareil|appareils}. Interroger la base commune KDG ?
+Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?
+La base commune KDG connaît peut-être le modèle de {0} {0|appareil|appareils}. L'interroger ?
 
 Подключить общую базу KDG?
 Se connecter à la base commune KDG ?
@@ -6928,3 +6925,39 @@ Comme tout site web, le serveur voit votre adresse internet et l'hébergeur tien
 
 Общая база KDG ничего нового об этих устройствах не подсказала.
 La base commune KDG n'a rien apporté de nouveau sur ces appareils.
+
+Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.
+Modèles proposés par la base commune KDG : {0}. Pour voir ceux qui sont incertains, placez la souris sur la ligne de l'appareil.
+
+похоже на компьютер
+on dirait un ordinateur
+
+похоже на NAS
+on dirait un NAS
+
+О компании KDG Gold
+À propos de KDG Gold
+
+KDG Gold, Кипр. Открыть сайт
+KDG Gold, Chypre. Ouvrir le site web
+
+Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.
+Merci de votre participation ! Les utilisateurs comme vous aident la communauté et s'aident eux-mêmes lors des prochaines analyses.
+
+Что для этого нужно...
+Ce qu'il faut pour cela...
+
+Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, "Разбудить (WoL)", если она разрешена в его настройках.
+Seul un ordinateur Windows configuré pour cela peut être arrêté ou redémarré par le réseau :\n- le partage de fichiers et d'imprimantes y est autorisé et son pare-feu le laisse passer ;\n- votre compte y dispose des droits d'administrateur. Sinon, le scanner demandera le nom d'utilisateur et le mot de passe d'un administrateur de cet ordinateur.\n\nTous les appareils ne le permettent pas : un téléphone, un routeur, une imprimante, un téléviseur ou une radio internet ne peuvent pas être éteints avec cette commande.\n\nPour allumer un ordinateur par le réseau, il existe une autre commande, "Réveiller (WoL)", si ses paramètres l'autorisent.
+
+Компьютер {0} не принял вашу учётную запись или у неё нет там прав администратора. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете. Сканер их не сохраняет.
+L'ordinateur {0} n'a pas accepté votre compte, ou celui-ci n'y dispose pas des droits d'administrateur. Saisissez le nom d'utilisateur et le mot de passe d'un administrateur de l'ordinateur {0}, et non de celui que vous utilisez actuellement. Le scanner ne les enregistre pas.
+
+Компьютер {0} отказал в доступе. У этой учётной записи может не быть там прав администратора, или Windows на том компьютере не даёт их по сети местным учётным записям. Можно ввести другую учётную запись администратора компьютера {0}.
+L'ordinateur {0} a refusé l'accès. Il se peut que ce compte n'y dispose pas des droits d'administrateur, ou que Windows sur cet ordinateur ne les accorde pas aux comptes locaux par le réseau. Vous pouvez saisir un autre compte administrateur de l'ordinateur {0}.
+
+Имя или пароль не подошли. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете.
+Le nom d'utilisateur ou le mot de passe est incorrect. Saisissez le nom d'utilisateur et le mot de passe d'un administrateur de l'ordinateur {0}, et non de celui que vous utilisez actuellement.
+
+Компьютер {0} не пустил эту учётную запись: {1}\n\nМожно ввести другую учётную запись администратора компьютера {0}.
+L'ordinateur {0} n'a pas admis ce compte : {1}\n\nVous pouvez saisir un autre compte administrateur de l'ordinateur {0}.

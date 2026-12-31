@@ -2295,9 +2295,6 @@ Wenn das Programm abstürzt, sendet es die Fehlerbeschreibung und Computerdaten 
 О программе
 Über
 
-KDG Gold, Кипр. Открыть страницу программы
-KDG Gold, Zypern. Programmseite öffnen
-
 Сайт KDG Gold, Кипр
 Website von KDG Gold, Zypern
 
@@ -3372,8 +3369,8 @@ Nicht senden
 Отправляю ответ в общую базу...
 Sende die Antwort an die gemeinsame Datenbank...
 
-Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
-Danke, die Antwort wurde angenommen. Andere sehen sie, wenn noch einige Menschen gleich antworten.
+Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+Die Antwort wurde angenommen. Andere sehen sie, wenn noch einige Menschen gleich antworten.
 
 Ответ не отправлен. {0}
 Die Antwort wurde nicht gesendet. {0}
@@ -5213,8 +5210,8 @@ Kartenterminal
 Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
 Gesendet wird, was in der Tabelle steht, und ein Router-Fingerabdruck für den Austausch in Ihrem Netzwerk. Empfänger: {0}
 
-Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
-Danke, die Antwort wurde angenommen. In Ihrem Netzwerk kann der Scanner dieses Modell beim nächsten Austausch vorschlagen, noch bevor andere Personen es bestätigen.
+Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+Die Antwort wurde angenommen. In Ihrem Netzwerk kann der Scanner dieses Modell beim nächsten Austausch vorschlagen, noch bevor andere Personen es bestätigen.
 
 Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
 Zugleich sendet er für den Austausch von Namen in Ihrem Netzwerk einen Router-Fingerabdruck und die ersten Hälften der MAC-Adressen unerkannter Geräte.
@@ -6875,8 +6872,8 @@ Gemeinsame KDG-Datenbank wird abgefragt...
 Общая база KDG подсказала {0} {0|модель|модели|моделей}.
 Die gemeinsame KDG-Datenbank hat {0} {0|Modell|Modelle} vorgeschlagen.
 
-Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
-Die integrierten Listen haben {0} {0|Gerät|Geräte} nicht erkannt. Gemeinsame KDG-Datenbank abfragen?
+Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?
+Zu {0} {0|Gerät|Geräten} kennt die gemeinsame KDG-Datenbank vielleicht das Modell. Abfragen?
 
 Подключить общую базу KDG?
 Mit der gemeinsamen KDG-Datenbank verbinden?
@@ -6931,3 +6928,39 @@ Wie jede Website sieht der Server Ihre Internetadresse und der Hoster führt ein
 
 Общая база KDG ничего нового об этих устройствах не подсказала.
 Die gemeinsame KDG-Datenbank hat keine neuen Informationen zu diesen Geräten geliefert.
+
+Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.
+Von der gemeinsamen KDG-Datenbank vorgeschlagene Modelle: {0}. Die unsicheren sehen Sie, wenn Sie mit der Maus auf die Zeile des Geräts zeigen.
+
+похоже на компьютер
+sieht aus wie ein Computer
+
+похоже на NAS
+sieht aus wie ein NAS
+
+О компании KDG Gold
+Über KDG Gold
+
+KDG Gold, Кипр. Открыть сайт
+KDG Gold, Zypern. Website öffnen
+
+Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.
+Danke fürs Mitmachen! Nutzer wie Sie helfen der Community und sich selbst bei den nächsten Scans.
+
+Что для этого нужно...
+Was dafür nötig ist...
+
+Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, "Разбудить (WoL)", если она разрешена в его настройках.
+Über das Netzwerk lässt sich nur ein Windows-Computer herunterfahren oder neu starten, der dafür eingerichtet ist:\n- die Datei- und Druckerfreigabe ist auf ihm erlaubt, und seine Firewall lässt sie zu;\n- Ihr Konto hat auf ihm Administratorrechte. Wenn nicht, fragt der Scanner nach Benutzername und Kennwort eines Administrators dieses Computers.\n\nNicht jedes Gerät unterstützt das: Telefon, Router, Drucker, Fernseher oder Internetradio lassen sich mit diesem Befehl nicht ausschalten.\n\nEingeschaltet wird ein Computer über das Netzwerk mit einem anderen Befehl, "Aufwecken (WoL)", wenn das in seinen Einstellungen erlaubt ist.
+
+Компьютер {0} не принял вашу учётную запись или у неё нет там прав администратора. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете. Сканер их не сохраняет.
+Der Computer {0} hat Ihr Konto nicht akzeptiert, oder es hat dort keine Administratorrechte. Geben Sie Benutzername und Kennwort eines Administrators des Computers {0} ein, nicht des Computers, an dem Sie gerade arbeiten. Der Scanner speichert sie nicht.
+
+Компьютер {0} отказал в доступе. У этой учётной записи может не быть там прав администратора, или Windows на том компьютере не даёт их по сети местным учётным записям. Можно ввести другую учётную запись администратора компьютера {0}.
+Der Computer {0} hat den Zugriff verweigert. Möglicherweise hat dieses Konto dort keine Administratorrechte, oder Windows gewährt sie auf diesem Computer lokalen Konten nicht über das Netzwerk. Sie können ein anderes Administratorkonto des Computers {0} eingeben.
+
+Имя или пароль не подошли. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете.
+Benutzername oder Kennwort ist falsch. Geben Sie Benutzername und Kennwort eines Administrators des Computers {0} ein, nicht des Computers, an dem Sie gerade arbeiten.
+
+Компьютер {0} не пустил эту учётную запись: {1}\n\nМожно ввести другую учётную запись администратора компьютера {0}.
+Der Computer {0} hat dieses Konto nicht zugelassen: {1}\n\nSie können ein anderes Administratorkonto des Computers {0} eingeben.

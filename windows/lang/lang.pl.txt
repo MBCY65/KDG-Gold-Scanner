@@ -2295,9 +2295,6 @@ Jeśli program ulegnie awarii, sam wyśle opis błędu i dane o komputerze, bez 
 О программе
 O programie
 
-KDG Gold, Кипр. Открыть страницу программы
-KDG Gold, Cypr. Otwórz stronę programu
-
 Сайт KDG Gold, Кипр
 Strona KDG Gold, Cypr
 
@@ -3372,8 +3369,8 @@ Nie wysyłaj
 Отправляю ответ в общую базу...
 Wysyłanie odpowiedzi do wspólnej bazy...
 
-Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
-Dziękujemy, odpowiedź przyjęto. Inni zobaczą ją, gdy jeszcze kilka osób odpowie tak samo.
+Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+Odpowiedź przyjęto. Inni zobaczą ją, gdy jeszcze kilka osób odpowie tak samo.
 
 Ответ не отправлен. {0}
 Odpowiedź nie została wysłana. {0}
@@ -5210,8 +5207,8 @@ Terminal płatniczy
 Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
 Zostanie wysłane to, co jest w tabeli, oraz odcisk routera do wymiany w Twojej sieci. Odbiorca: {0}
 
-Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
-Dziękujemy, odpowiedź została przyjęta. W Twojej sieci skaner będzie mógł zaproponować ten model przy następnej wymianie, jeszcze zanim potwierdzą go inni.
+Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+Odpowiedź została przyjęta. W Twojej sieci skaner będzie mógł zaproponować ten model przy następnej wymianie, jeszcze zanim potwierdzą go inni.
 
 Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
 Jednocześnie, do wymiany nazw w Twojej sieci, wysyła odcisk routera i pierwsze połowy adresów MAC nierozpoznanych urządzeń.
@@ -6872,8 +6869,8 @@ Wysyłam zapytanie do wspólnej bazy KDG...
 Общая база KDG подсказала {0} {0|модель|модели|моделей}.
 Modele podpowiedziane przez wspólną bazę KDG: {0}.
 
-Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
-Urządzenia nierozpoznane na podstawie wbudowanych list: {0}. Zapytać wspólną bazę KDG?
+Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?
+Urządzenia, których model może znać wspólna baza KDG: {0}. Zapytać ją?
 
 Подключить общую базу KDG?
 Połącz ze wspólną bazą KDG?
@@ -6928,3 +6925,39 @@ Jak każda strona internetowa, serwer widzi Twój adres w internecie, a dostawca
 
 Общая база KDG ничего нового об этих устройствах не подсказала.
 Wspólna baza KDG nie dostarczyła nowych informacji o tych urządzeniach.
+
+Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.
+Modele podpowiedziane przez wspólną bazę KDG: {0}. Aby zobaczyć niepewne, wskaż myszą wiersz urządzenia.
+
+похоже на компьютер
+wygląda na komputer
+
+похоже на NAS
+wygląda na NAS
+
+О компании KDG Gold
+O firmie KDG Gold
+
+KDG Gold, Кипр. Открыть сайт
+KDG Gold, Cypr. Otwórz stronę internetową
+
+Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.
+Dziękujemy za udział! Tacy użytkownicy jak Ty pomagają społeczności i sobie samym przy kolejnych skanowaniach.
+
+Что для этого нужно...
+Co jest do tego potrzebne...
+
+Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, "Разбудить (WoL)", если она разрешена в его настройках.
+Przez sieć można wyłączyć lub uruchomić ponownie tylko komputer z systemem Windows, który jest do tego skonfigurowany:\n- udostępnianie plików i drukarek jest na nim dozwolone, a jego zapora je przepuszcza;\n- Twoje konto ma na nim uprawnienia administratora. Jeśli ich nie ma, skaner poprosi o nazwę użytkownika i hasło administratora tego komputera.\n\nNie każde urządzenie to obsługuje: telefonu, routera, drukarki, telewizora ani radia internetowego nie da się wyłączyć tym poleceniem.\n\nDo włączania komputera przez sieć służy inne polecenie, "Wybudź (WoL)", jeśli zezwalają na to jego ustawienia.
+
+Компьютер {0} не принял вашу учётную запись или у неё нет там прав администратора. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете. Сканер их не сохраняет.
+Komputer {0} nie przyjął Twojego konta albo nie ma ono na nim uprawnień administratora. Podaj nazwę użytkownika i hasło administratora komputera {0}, a nie tego, przy którym teraz pracujesz. Skaner ich nie zapisuje.
+
+Компьютер {0} отказал в доступе. У этой учётной записи может не быть там прав администратора, или Windows на том компьютере не даёт их по сети местным учётным записям. Можно ввести другую учётную запись администратора компьютера {0}.
+Komputer {0} odmówił dostępu. To konto może nie mieć tam uprawnień administratora albo system Windows na tym komputerze nie przyznaje ich przez sieć kontom lokalnym. Możesz podać inne konto administratora komputera {0}.
+
+Имя или пароль не подошли. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете.
+Nazwa użytkownika lub hasło są nieprawidłowe. Podaj nazwę użytkownika i hasło administratora komputera {0}, a nie tego, przy którym teraz pracujesz.
+
+Компьютер {0} не пустил эту учётную запись: {1}\n\nМожно ввести другую учётную запись администратора компьютера {0}.
+Komputer {0} nie wpuścił tego konta: {1}\n\nMożesz podać inne konto administratora komputera {0}.

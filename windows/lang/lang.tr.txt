@@ -2295,9 +2295,6 @@ Program çökerse hata açıklamasını ve bilgisayar hakkındaki bilgileri penc
 О программе
 Hakkında
 
-KDG Gold, Кипр. Открыть страницу программы
-KDG Gold, Kıbrıs. Programın sayfasını aç
-
 Сайт KDG Gold, Кипр
 KDG Gold sitesi, Kıbrıs
 
@@ -3372,8 +3369,8 @@ Gönderme
 Отправляю ответ в общую базу...
 Yanıt ortak veritabanına gönderiliyor...
 
-Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
-Teşekkürler, yanıt kabul edildi. Birkaç kişi daha aynı yanıtı verince başkaları da görecek.
+Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+Yanıt kabul edildi. Birkaç kişi daha aynı yanıtı verince başkaları da görecek.
 
 Ответ не отправлен. {0}
 Yanıt gönderilmedi. {0}
@@ -5210,8 +5207,8 @@ yazar kasaya veya ödeme terminaline benziyor
 Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
 Tablodakiler ve ağınızdaki paylaşım için bir yönlendirici parmak izi gönderilecek. Alıcı: {0}
 
-Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
-Teşekkürler, yanıt kabul edildi. Ağınızda tarayıcı bu modeli bir sonraki paylaşımda, başkaları onaylamadan önce önerebilecek.
+Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+Yanıt kabul edildi. Ağınızda tarayıcı bu modeli bir sonraki paylaşımda, başkaları onaylamadan önce önerebilecek.
 
 Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
 Aynı anda, ağınızda ad paylaşımı için bir yönlendirici parmak izi ve tanınmayan cihazların MAC adreslerinin ilk yarılarını gönderir.
@@ -6872,8 +6869,8 @@ KDG ortak veritabanı sorgulanıyor...
 Общая база KDG подсказала {0} {0|модель|модели|моделей}.
 KDG ortak veritabanı {0} model önerdi.
 
-Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
-Yerleşik listeler {0} cihazı tanıyamadı. KDG ortak veritabanı sorgulansın mı?
+Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?
+KDG ortak veritabanı {0} cihazın modelini biliyor olabilir. Sorgulansın mı?
 
 Подключить общую базу KDG?
 KDG ortak veritabanına bağlan?
@@ -6928,3 +6925,39 @@ Her web sitesi gibi sunucu da internet adresinizi görür ve barındırma hizmet
 
 Общая база KDG ничего нового об этих устройствах не подсказала.
 KDG ortak veritabanında bu cihazlar hakkında yeni bir bilgi bulunamadı.
+
+Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.
+KDG ortak veritabanının önerdiği modeller: {0}. Kesin olmayanları görmek için fareyi cihazın satırının üzerine getirin.
+
+похоже на компьютер
+bilgisayara benziyor
+
+похоже на NAS
+NAS'a benziyor
+
+О компании KDG Gold
+KDG Gold hakkında
+
+KDG Gold, Кипр. Открыть сайт
+KDG Gold, Kıbrıs. Web sitesini aç
+
+Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.
+Katılımınız için teşekkürler! Sizin gibi kullanıcılar hem topluluğa hem de sonraki taramalarda kendilerine yardımcı oluyor.
+
+Что для этого нужно...
+Bunun için gerekenler...
+
+Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, "Разбудить (WoL)", если она разрешена в его настройках.
+Ağ üzerinden yalnızca bunun için ayarlanmış bir Windows bilgisayarı kapatılabilir veya yeniden başlatılabilir:\n- bilgisayarda dosya ve yazıcı paylaşımına izin verilmiştir ve güvenlik duvarı bunu engellemez;\n- hesabınızın o bilgisayarda yönetici hakları vardır. Yoksa tarayıcı o bilgisayarın bir yöneticisinin kullanıcı adını ve parolasını sorar.\n\nHer cihaz bunu desteklemez: telefon, yönlendirici, yazıcı, televizyon veya internet radyosu bu komutla kapatılamaz.\n\nBir bilgisayarı ağ üzerinden açmak için, ayarlarında izin verilmişse, başka bir komut vardır: "Uyandır (WoL)".
+
+Компьютер {0} не принял вашу учётную запись или у неё нет там прав администратора. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете. Сканер их не сохраняет.
+{0} bilgisayarı hesabınızı kabul etmedi veya hesabınızın orada yönetici hakları yok. Şu anda kullandığınız bilgisayarın değil, {0} bilgisayarının bir yöneticisinin kullanıcı adını ve parolasını girin. Tarayıcı bunları kaydetmez.
+
+Компьютер {0} отказал в доступе. У этой учётной записи может не быть там прав администратора, или Windows на том компьютере не даёт их по сети местным учётным записям. Можно ввести другую учётную запись администратора компьютера {0}.
+{0} bilgisayarı erişimi reddetti. Bu hesabın orada yönetici hakları olmayabilir veya o bilgisayardaki Windows bu hakları yerel hesaplara ağ üzerinden vermiyor olabilir. {0} bilgisayarının başka bir yönetici hesabını girebilirsiniz.
+
+Имя или пароль не подошли. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете.
+Kullanıcı adı veya parola yanlış. Şu anda kullandığınız bilgisayarın değil, {0} bilgisayarının bir yöneticisinin kullanıcı adını ve parolasını girin.
+
+Компьютер {0} не пустил эту учётную запись: {1}\n\nМожно ввести другую учётную запись администратора компьютера {0}.
+{0} bilgisayarı bu hesabı kabul etmedi: {1}\n\n{0} bilgisayarının başka bir yönetici hesabını girebilirsiniz.

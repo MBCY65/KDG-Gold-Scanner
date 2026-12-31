@@ -2295,9 +2295,6 @@ If the program fails, it sends the error description and computer information by
 О программе
 About
 
-KDG Gold, Кипр. Открыть страницу программы
-KDG Gold, Cyprus. Open the program page
-
 Сайт KDG Gold, Кипр
 KDG Gold website, Cyprus
 
@@ -3372,8 +3369,8 @@ Do not send
 Отправляю ответ в общую базу...
 Sending the answer to the shared database...
 
-Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
-Thank you, the answer was accepted. Others will see it when a few more people answer the same way.
+Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.
+The answer was accepted. Others will see it when a few more people answer the same way.
 
 Ответ не отправлен. {0}
 The answer was not sent. {0}
@@ -5210,8 +5207,8 @@ Payment terminal
 Уйдёт то, что в таблице, и отпечаток роутера для обмена в вашей сети. Получатель: {0}
 What is in the table is sent, plus a router fingerprint for sharing within your network. Recipient: {0}
 
-Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
-Thank you, the answer was accepted. On your network the scanner will be able to offer this model at the next exchange, even before other people confirm it.
+Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми.
+The answer was accepted. On your network the scanner will be able to offer this model at the next exchange, even before other people confirm it.
 
 Тогда же для обмена названиями в вашей сети передаёт отпечаток роутера и первые половины MAC неузнанных устройств.
 At the same time, for sharing names within your network, it sends a router fingerprint and the first halves of the MAC addresses of unrecognised devices.
@@ -6872,8 +6869,8 @@ Querying the KDG shared database...
 Общая база KDG подсказала {0} {0|модель|модели|моделей}.
 The KDG shared database suggested {0} {0|model|models}.
 
-Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?
-The built-in lists did not recognise {0} {0|device|devices}. Query the KDG shared database?
+Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?
+The KDG shared database may know the model of {0} {0|device|devices}. Query it?
 
 Подключить общую базу KDG?
 Connect to the KDG shared database?
@@ -6928,3 +6925,39 @@ Like any website, the server sees your internet address, and the hosting provide
 
 Общая база KDG ничего нового об этих устройствах не подсказала.
 The KDG shared database provided no new information about these devices.
+
+Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.
+Models suggested by the KDG shared database: {0}. To see the uncertain ones, point the mouse at the device's row.
+
+похоже на компьютер
+looks like a computer
+
+похоже на NAS
+looks like a NAS
+
+О компании KDG Gold
+About KDG Gold
+
+KDG Gold, Кипр. Открыть сайт
+KDG Gold, Cyprus. Open the website
+
+Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.
+Thank you for taking part! Users like you help both the community and themselves with future scans.
+
+Что для этого нужно...
+What this requires...
+
+Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, "Разбудить (WoL)", если она разрешена в его настройках.
+Only a Windows computer that is set up for it can be shut down or restarted over the network:\n- file and printer sharing is allowed on it, and its firewall lets this through;\n- your account has administrator rights on it. If it does not, the scanner will ask for the user name and password of an administrator of that computer.\n\nNot every device supports this: a phone, router, printer, TV or internet radio cannot be switched off with this command.\n\nA different command, "Wake up (WoL)", turns a computer on over the network if this is allowed in its settings.
+
+Компьютер {0} не принял вашу учётную запись или у неё нет там прав администратора. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете. Сканер их не сохраняет.
+Computer {0} did not accept your account, or your account has no administrator rights there. Enter the user name and password of an administrator of computer {0}, not of the computer you are using now. The scanner does not save them.
+
+Компьютер {0} отказал в доступе. У этой учётной записи может не быть там прав администратора, или Windows на том компьютере не даёт их по сети местным учётным записям. Можно ввести другую учётную запись администратора компьютера {0}.
+Computer {0} denied access. This account may have no administrator rights there, or Windows on that computer does not grant them to local accounts over the network. You can enter another administrator account of computer {0}.
+
+Имя или пароль не подошли. Введите имя и пароль администратора компьютера {0}, а не того, за которым вы сейчас работаете.
+The user name or password is not correct. Enter the user name and password of an administrator of computer {0}, not of the computer you are using now.
+
+Компьютер {0} не пустил эту учётную запись: {1}\n\nМожно ввести другую учётную запись администратора компьютера {0}.
+Computer {0} did not let this account in: {1}\n\nYou can enter another administrator account of computer {0}.
