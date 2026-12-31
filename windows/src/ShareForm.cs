@@ -49,7 +49,7 @@ namespace KdgNetScanner
                 return outbox ?? (outbox = new Outbox
                 {
                     Ui = Ui, Rows = () => memory.Concat(devices), Url = () => set.ShareUrl != "" ? set.ShareUrl : App.ShareTo, On = () => BaseOn, Joined = () => Settings.Yes(set.Vote, VoteTo),
-                    Shine = Lamp, Say = s => lbStatus.Text = s, Save = () => SaveList(), Thanks = Thanks, Ended = Settled, Ask = next => { if (set.Vote == "") Asking(() => AskVote()); next(); },
+                    Shine = Lamp, Say = s => lbStatus.Text = s, Save = () => SaveList(), Thanks = Thanks, Grateful = Grateful, Ended = Settled, Ask = next => { if (set.Vote == "") Asking(() => AskVote()); next(); },
                     Denied = () => { SaveSettings(); SyncNear(); }      // запись настроек забирает отказ из другого окна к себе
                 });
             }
@@ -84,7 +84,7 @@ namespace KdgNetScanner
         static string[] FromPeople(Device d, string shown)
         {
             if (d.Answered) return null;
-            Hit h = Library.Find(d); return h != null && h.Row != null && h.Text == shown ? h.Row : null;
+            Hit h = Library.Find(d); return h != null && h.Row != null && (h.Text == shown || Kind.IsAsked(d, shown)) ? h.Row : null;
         }
 
         /// <summary>Ответ человека о записи общей базы. was - что показывали (null - показывали не её), now - что это на самом деле (null - он не знает).
@@ -146,9 +146,8 @@ namespace KdgNetScanner
                 Ui(() =>
                 {
                     askBusy = false; Rebuild(); Lamp(); ShowOffer(); if (got == Answers.Got.Nothing) return;
-                    var asked = new HashSet<string>(l.Select(q => q.Key)); int n = devices.Count(d => d.Online && FromPeople(d, Kind.What(d)) != null && Answers.About(d) != null && asked.Contains(Answers.About(d).Key));
-                    string said = n > 0 ? Lang.F("Общая база KDG подсказала {0} {0|модель|модели|моделей}.", n) : got == Answers.Got.Members ? Lang.T(Answers.MembersText) : got == Answers.Got.Failed ? Lang.T("Общая база KDG не ответила, сканер попробует ещё раз.") : got == Answers.Got.Later ? Lang.T(Answers.RestText) : Lang.T("Общая база KDG ничего нового об этих устройствах не подсказала.");
-                    if (byHand) lbStatus.Text = said; else if (n > 0 && scanner == null) { bool same = paceSaid == lbStatus.Text; lbStatus.Text = Lang.T(lbStatus.Text) + " " + said; if (same) paceSaid = lbStatus.Text; }
+                    bool found; string said = Answers.Said(devices, l, got, out found);
+                    if (byHand) lbStatus.Text = said; else if (found && scanner == null) { bool same = paceSaid == lbStatus.Text; lbStatus.Text = Lang.T(lbStatus.Text) + " " + said; if (same) paceSaid = lbStatus.Text; }
                     if (got == Answers.Got.Ok && l.Count >= 50) AskServer(false);      // устройств больше, чем входит в один вопрос
                 });
             }) { IsBackground = true, Name = "ask" }.Start();

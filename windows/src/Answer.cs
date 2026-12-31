@@ -190,23 +190,23 @@ namespace KdgNetScanner
             string g = Kind.Guess(d); if (d.Answered || g == "этот компьютер" || KindOf(g) == "" || Prefill(d, null)[2] != "") return false;
             Hit h = Library.Find(d); return h == null || h.Weak || h.Model == "" || Library.Better(d, g) != h.Text;      // модель уже видна в строке - обычное "Да, это оно"
         }
-        public static string YesText(Device d) { return d.Answered ? "Изменить ответ, что это..." : d.Guess == "" ? "Указать, что это..." : NoModel(d) ? "Указать марку и модель..." : "Да, это оно..."; }
+        public static string YesText(Device d) { return d.Answered ? "Изменить ответ, что это..." : Kind.What(d) == "" ? "Указать, что это..." : NoModel(d) ? "Указать марку и модель..." : "Да, это оно..."; }
         public static string[] Prefill(Device d, IEnumerable<Device> all)
         {
             int sure; Known b = Find(d, out sure); bool dispute = all == null ? Argued(d) : d.SaysAlso != "" || d.Mac != "" && all.Any(x => x.Mac == d.Mac && x.SaysAlso != "");      // окно - по живому списку, остальное - по снимку      // спор на любой строке этого MAC (Джон 195 C10)
             if (dispute && b != null && sure < 2) { b = null; sure = 0; }
             Match m = Kind.PrinterElse(d) ? Match.Empty : Regex.Match(d.Says, @"^(\S.{1,40}?) \((.+)\)$");      // 1.41: модель чужого принтера к ПК и NAS не относится
-            string maker = BrandOf(m.Success && !dispute ? m.Groups[2].Value : "");
-            if (maker == "") maker = BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple";
+            string maker = BrandOf(dispute || Kind.PrinterElse(d) ? "" : Kind.Who(d) != "" ? Kind.Who(d) : m.Success ? m.Groups[2].Value : ""); string[] self = dispute ? null : Kind.SelfModel(d);
+            if (self != null && Kind.NewMaker(d)) maker = self[0]; else if (maker == "") maker = BrandOf(d.Vendor); if (maker == "" && Regex.IsMatch(Kind.Guess(d), "iPhone|iPad|Apple")) maker = "Apple";
             string what = d.Answered ? d.What : b != null && sure > 0 ? b.What : Kind.IsProvider(d) ? "Роутер провайдера" : Kind.Guess(d) == "похоже на NAS-хранилище" ? "" : KindOf(Kind.Guess(d));      // одна марка карты - вид не подставляем (Джон 227 Р2)
             string brand = d.Answered ? d.Brand : b != null && sure > 0 ? b.Brand : maker;
-            string model = d.Answered ? d.Model : b != null && sure > 0 ? b.Model : m.Success && !dispute && d.SaysModel == m.Groups[1].Value && BrandOf(m.Groups[2].Value) != "" ? m.Groups[1].Value : "";
+            string model = d.Answered ? d.Model : b != null && sure > 0 ? b.Model : self != null ? self[1] : "";      // 1.42.1: модель видна в столбце - она же и в окне
             // Марку и модель, которые показаны в таблице из открытых баз, тоже подставляем: "Да" значит согласие именно с тем, что видно
             Hit h = d.Answered || b != null && sure > 0 ? null : Library.Find(d);
             if (h != null && !h.Weak && h.Brand != "" && Library.Better(d, Kind.Guess(d)) == h.Text && (brand == "" || BrandOf(h.Brand) == BrandOf(brand)))
             {
                 string hk = KindOf(h.Kind); if (hk != "" && (what == "" || !Kinds.Contains(what))) what = hk;
-                brand = h.Brand; if (model == "" && !h.Caught && !dispute) model = h.Model;
+                brand = h.Brand; if ((model == "" || self != null && Kind.What(d) == h.Text) && h.Model != "" && !h.Caught && !dispute) model = h.Model;
             }
             return new[] { what ?? "", brand ?? "", model ?? "" };
         }

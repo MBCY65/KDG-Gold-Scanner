@@ -87,7 +87,7 @@ namespace KdgNetScanner
 #else
         [DllImport("iphlpapi.dll")]
         static extern int GetBestInterface(uint address, out int index);
-        static bool Best(uint ip, Adapter a)
+        internal static bool Best(uint ip, Adapter a)
         {
             int index; return a.Index == 0 || GetBestInterface(BitConverter.ToUInt32(Net.ToAddress(ip).GetAddressBytes(), 0), out index) == 0 && index == a.Index;
         }

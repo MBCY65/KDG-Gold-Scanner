@@ -249,11 +249,11 @@ namespace KdgNetScanner
 
         public Case(Device d)
         {
-            Guess = Kind.Guess(d);
+            Guess = Kind.Guess(d); bool asked = Kind.Unproven(d, Kind.FromBase(d, Guess));      // модель общей базы под вопросом: вид может быть точным, а вся строка - нет
             string v = d.Vendor;
             if (Guess == "этот компьютер" || Guess == "роутер" && Kind.IsGateway(d))      // роутер не на адресе шлюза (Synology по модели) - по своим признакам (Джон 227 Р4)
             {
-                Level = "точно";
+                Level = asked ? "вероятно" : "точно";
                 Clues.Add(new Clue { From = "Место в сети", Text = Guess == "роутер" ? "через него этот компьютер выходит в интернет" : "адрес этого компьютера", Means = Guess });
                 For.Add(Clues[0]);
             }
@@ -297,7 +297,7 @@ namespace KdgNetScanner
             bool weak = Guess.StartsWith("похоже") || Guess.StartsWith("есть ");
             int sure; Known k = Base.Find(d, out sure); if (k != null && k.Text == "") { k = null; sure = 0; }      // "Другое" ничего не называет
             if (k != null) Clues.Add(new Clue { From = "Своя база", Text = k.Text + (sure == 2 ? ": так ответили на другом вашем ПК" : sure == 1 ? ": такая же модель уже подтверждена" : ": у неё такие же порты и производитель, но это может быть и другая модель") });
-            Level = d.Told ? "подтверждено вами" : sure == 2 ? "подтверждено на другом вашем ПК" : sure == 1 ? "такая же модель уже подтверждена" : Kind.Reported(d, Guess, lib) ? "точно" : Guess == "" ? "" : weak || me.Count > 0 && firm == 0 ? "предположительно" : firm >= 2 && Against.Count == 0 ? "почти наверняка" : "вероятно";
+            Level = d.Told ? "подтверждено вами" : sure == 2 ? "подтверждено на другом вашем ПК" : sure == 1 ? "такая же модель уже подтверждена" : asked ? "вероятно" : Kind.Reported(d, Guess, lib) ? "точно" : Guess == "" ? "" : weak || me.Count > 0 && firm == 0 ? "предположительно" : firm >= 2 && Against.Count == 0 ? "почти наверняка" : "вероятно";
         }
 
         /// <summary>К какому роду техники относится догадка. Пусто - род не назван ("техника Samsung").</summary>

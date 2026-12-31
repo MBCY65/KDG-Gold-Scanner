@@ -279,7 +279,7 @@ namespace KdgNetScanner
         /// <summary>Сообщение: как обычное окно Windows, но в цветах программы и со своей рамкой.</summary>
         public static DialogResult Say(IWin32Window owner, string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon, Image picture = null, CheckBox tick = null, bool safe = false, bool scroll = false, string sayYes = "Да", string sayNo = "Нет")
         {
-            using (var f = new Form { Text = title, Font = Theme.Base, FormBorderStyle = FormBorderStyle.FixedDialog, MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = owner == null, StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
+            using (var f = new Form { Text = title, Font = Theme.Base, FormBorderStyle = FormBorderStyle.FixedDialog, MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = owner == null, TopMost = owner == null, StartPosition = owner == null ? FormStartPosition.CenterScreen : FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })      // без окна-хозяина (установка, удаление) сообщение оставалось за чужими окнами
             {
                 float k; using (Graphics g = f.CreateGraphics()) k = g.DpiX / 96f;
                 var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding((int)(12 * k)) };

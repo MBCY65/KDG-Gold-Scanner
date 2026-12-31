@@ -22,11 +22,15 @@ namespace KdgNetScanner
     public static class App
     {
         public const string Title = "KDG Gold Scanner";
-        public const string Site = "https://kdggold.com/";      // страницы программы на сайте ещё нет; когда появится, вписать её адрес
+        public const string Site = "https://kdggold.com/";      // без языка: для списка программ Windows и извещения о версии
+        /// <summary>Страница сайта на языке программы. Сайт есть на четырёх языках, остальным открываем английский. Считаем при нажатии, а не при запуске.</summary>
+        static string Page(string path) { string l = Lang.Code; return "https://www.kdggold.com/" + (l == "ru" || l == "de" || l == "el" ? l : "en") + "/" + path; }
+        public static string Home { get { return Page(""); } }
+        public static string AboutUs { get { return Page("content/about-us/"); } }
         public const string Signer = "KDG GOLD & SILVER COIN PARTNERS LTD";      // имя в подписи Microsoft
         public static readonly string Feedback = "https://feedback.kdggold.eu/feedback.php";      // адрес приёмника сообщений на сайте; пусто = пункт меню скрыт
         public static readonly string ShareTo = "https://feedback.kdggold.eu/share.php";      // приёмник ответов общей базы; в settings.xml можно указать другой (ShareUrl)
-        public const string Version = "1.42.0";
+        public const string Version = "1.42.1";
     }
 
     /// <summary>Даты для человека - так, как заданы в его Windows (Язык и регион). В служебных файлах программы формат свой и постоянный.</summary>
@@ -195,6 +199,8 @@ namespace KdgNetScanner
         public string IpText { get { return Net.ToText(Ip); } }
         public string Vendor { get { return Kind.VendorOf(Mac); } }      // 1.39: у виртуальной - программа, а не владелец блока MAC
         public string Guess { get { return Kind.Full(this); } }
+        /// <summary>То же без модели, которая под вопросом. "" - неизвестно, что это: способ подключения вид не заменяет.</summary>
+        public string Firm { get { return Kind.Firm(this, true); } }
         int levelEra = -1; string levelText = "";
         /// <summary>Насколько уверен вывод "что это" (как в окне "Расследовать"); считается один раз на перестройку таблицы</summary>
         public string Level { get { if (levelEra != Kind.Era) { levelText = new Case(this).Level; levelEra = Kind.Era; } return levelText; } }
@@ -730,7 +736,7 @@ namespace KdgNetScanner
         {
             if (d == null) return local.Any(a => a.HasGateway && Net.ToText(a.Gateway) == ip) ? "Роутер" : "";
             if (d.CustomName != "") return d.CustomName;
-            return Base.KindOf(d.Guess) == "" ? "" : Up(d.Guess);
+            return Base.KindOf(d.Guess) == "" ? "" : Up(d.Firm);
         }
 
         /// <summary>Вид без способа подключения: то, что подтверждают "Да" или "Нет"</summary>
@@ -738,11 +744,127 @@ namespace KdgNetScanner
 
         public static string FromBase(Device d, string guess)
         {
-            if (d.Answered) return Base.Text(d.What, d.Brand, d.Model) == "" ? "" : Base.Text(d.What, d.Brand, d.Model);
+            if (d.Answered)
+            {
+                string[] own = d.Model == "" && d.What != "Другое" ? SelfModel(d) : null; string code = AppleCode.IsMatch(d.Model) ? Library.Apple(d.Model) : "", mine = Base.Text(d.What, d.Brand, code != "" ? code : d.Model);
+                if (own == null || d.Brand != "" && own[0] != "" && !string.Equals(d.Brand, own[0], StringComparison.OrdinalIgnoreCase)) return mine;
+                return Base.Text(d.What, d.Brand != "" ? d.Brand : own[0], own[1]);      // человек назвал только вид, а модель устройство называет само
+            }
             int sure; Known k = Base.Find(d, out sure);
-            if (guess == "роутер" && (k == null || sure == 0)) return IsProvider(d) ? Provider : guess;
-            return k == null || sure == 0 && guess != "" && !guess.StartsWith("есть ") ? Library.Better(d, guess) : sure > 0 ? k.Text : "похоже на: " + k.Text;
+            if (guess == "роутер" && (k == null || sure == 0)) { if (IsProvider(d)) return Provider; string r = Named(d, guess); return r.StartsWith(guess) ? r : guess; }
+            return k == null || sure == 0 && guess != "" && !guess.StartsWith("есть ") ? Named(d, guess) : sure > 0 ? k.Text : "похоже на: " + k.Text;
         }
+
+        // ---------- 1.42.1 (Тим 31.12.2026): модель видна прямо в столбце "Что это" ----------
+        static readonly System.Text.RegularExpressions.Regex Loose = new System.Text.RegularExpressions.Regex(@"\bили\b|/|^похоже|^возможно"), AppleCode = new System.Text.RegularExpressions.Regex(@"^[A-Za-z]+\d+,\d+$");
+        static readonly string[] Computers = { "Компьютер", "Ноутбук", "Мини-компьютер", "Сервер" }, Waves = { "Роутер", "Роутер провайдера", "Точка Wi-Fi" };
+
+        internal static bool Loosely(string kind) { return Loose.IsMatch(kind.ToLowerInvariant()); }
+        // Проигрыватели, медиасерверы и приёмники экрана: по UPnP отвечает программа, её название - не модель устройства, где бы она ни работала
+        static readonly System.Text.RegularExpressions.Regex Software = new System.Text.RegularExpressions.Regex(@"\b(kodi|xbmc|plex\w*|jellyfin|emby|serviio|universal media server|ps3 media server|(mini|ready)dlna|readymedia|twonky\w*|foobar\w*|windows media|vlc|mediamonkey|j\.? ?river|asset upnp|minimserver|logitech media server|lyrion|squeezelite|roon|bubbleupnp|gerbera|mediatomb|tversity|rygel|gmedia-?render\w*|gmrender[\w-]*|upmpdcli|mezzmo|airserver|airreceiver|reflector|5kplayer|itunes|allshare|cyberlink|powerdvd)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant),
+            Legal = new System.Text.RegularExpressions.Regex(@"[,\s]+(inc|ltd|llc|corp|co|gmbh|ag|sa|bv|corporation|company|limited)\.?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant),
+            Word = new System.Text.RegularExpressions.Regex(@"^[A-Za-z][A-Za-z0-9&.+-]{1,14}( [A-Za-z0-9&.+-]{1,12})?$"), NoMaker = new System.Text.RegularExpressions.Regex(@"^(unknown|none|null|generic|default|manufacturer|vendor|oem|n.a|upnp\b.*|linux|microsoft|test)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        internal static bool IsSoftware(Device d) { return Software.IsMatch(d.SaysModel) || Software.IsMatch(d.Says); }
+        /// <summary>Производитель, которого устройство назвало само: известная марка, иначе короткое название как есть ("Acme"), длинное название фирмы - "".</summary>
+        static string Maker(string who)
+        {
+            string b = Base.BrandOf(who); if (b != "") return b;
+            for (string w = who.Trim(); ; w = b) { b = Legal.Replace(w, ""); if (b == w) break; }
+            return Word.IsMatch(b) && !NoMaker.IsMatch(b) ? b : "";
+        }
+        // Серии: первое слово такой модели - не производитель
+        static readonly System.Text.RegularExpressions.Regex Line = new System.Text.RegularExpressions.Regex(@"^(\w+jet|envy|ecotank|pixma|bravia|viera|aquos|galaxy|\w+station|\w+pad|\w+book|chromecast|fire|nest|echo|surface|xbox|smart|media|network|wireless|digital|home|color|web|mini|pro|serie?s?)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        /// <summary>Производитель, которого назвало само устройство: "X100 (EU) (Acme)" - "Acme". По UPnP его не дописываем, если он уже стоит в начале модели: "Acme X100".</summary>
+        internal static string Who(Device d)
+        {
+            string m = d.SaysModel, s = d.Says; if (m == "") return "";
+            if (s.StartsWith(m + " (", StringComparison.Ordinal) && s.EndsWith(")") && s.Length > m.Length + 3) return s.Substring(m.Length + 2, s.Length - m.Length - 3);
+            int i = m.IndexOf(' '); return i > 1 && s == m && d.SaysFrom.StartsWith("upnp") && m.Take(i).All(x => char.IsLetter(x) || x == '-' || x == '&') && !Line.IsMatch(m) ? m.Substring(0, i) : "";
+        }
+
+        /// <summary>Марка и точная модель, которые устройство само назвало; null - не назвало, назвало разные, это программа или модель чужого принтера.</summary>
+        internal static string[] SelfModel(Device d)
+        {
+            string m = d.SaysModel; if (m == "" || m.Length > 40 || Base.Argued(d) || !Evidence.Exact(m) || IsSoftware(d) || PrinterElse(d)) return null;
+            string kind = d.Answered && d.What != "" ? d.What : Base.KindOf(Guess(d));      // человек назвал вид - ему и верим
+            if (d.SaysFrom.StartsWith("upnp") && d.SaysFrom != "upnp-nas" && (d.Answered && Computers.Contains(kind) || kind == "NAS-хранилище" && !Upnp.NasModel.IsMatch(m))) return null;      // NAS называет себя кодом линейки
+            if (AppleCode.IsMatch(m)) { m = Library.Apple(m); return m == "" ? null : new[] { "Apple", m }; }      // код "MacBookPro18,3" человеку ничего не говорит
+            string who = Who(d), brand = who == "" ? Base.BrandOf(d.Vendor) : d.Says == m ? Base.BrandOf(who) : Maker(who);      // марку карты берём, только если устройство не назвало свою
+            return Base.Check(m, brand, d).StartsWith("!") ? null : new[] { brand, m };      // "TV", "Samsung" - описание или марка, а не модель
+        }
+        /// <summary>На компьютере по UPnP может отвечать программа, которой нет в нашем списке: название показываем, но под вопросом и в общую базу не предлагаем.</summary>
+        internal static bool Soft(Device d) { return !d.Answered && d.SaysFrom.StartsWith("upnp") && d.SaysFrom != "upnp-nas" && Computers.Contains(Base.KindOf(Guess(d))); }
+        /// <summary>Устройство назвало другого производителя, чем марка его сетевой карты (LG с картой HP). Raspberry Pi - исключение: это сама плата.</summary>
+        internal static bool OtherMaker(Device d)
+        {
+            string who = Who(d); if (who == "" || IsSoftware(d) || Has(d.Vendor, "raspberry", "electro-mechanics", "electro mechanics", "electromechanics", "innotek", "industrial devices")) return false;      // модуль Wi-Fi чужой фирмы - не расхождение; у Intel, Realtek, Foxconn, AzureWave и других марки в списке нет вовсе
+            string card = Base.BrandOf(d.Vendor), own = Maker(who);
+            return card != "" && own != "" && !string.Equals(card, own, StringComparison.OrdinalIgnoreCase);
+        }
+        /// <summary>Марки разошлись, а названная нам незнакома: на чужой карте так может назваться любая программа. Показываем под вопросом.</summary>
+        internal static bool Strange(Device d) { return !d.Answered && OtherMaker(d) && NewMaker(d); }
+        /// <summary>Производитель назван самим устройством, но в нашем списке марок его нет.</summary>
+        internal static bool NewMaker(Device d) { string who = Who(d); return who != "" && Base.BrandOf(who) == ""; }
+
+        /// <summary>Вид и модель одной строкой, без повторов: "телевизор" и "LG OLED55C1", "приставка Apple TV" и "Apple TV 4K".</summary>
+        internal static string Join(string kind, string brand, string model)
+        {
+            if (model.StartsWith(brand + " ", StringComparison.OrdinalIgnoreCase) || brand != "" && !kind.StartsWith("техника ") && kind.IndexOf(brand, StringComparison.OrdinalIgnoreCase) >= 0) brand = "";
+            string name = brand == "" ? model : brand + " " + model;
+            if (kind == "" || kind.StartsWith("есть ") || kind.StartsWith("техника ")) return name;
+            if (kind.Split(new[] { " или " }, StringSplitOptions.None).Any(x => x[0] < 128 && model.StartsWith(x, StringComparison.OrdinalIgnoreCase))) return model;      // "iPhone или iPad" и "iPhone 15 Pro"
+            if (Loose.IsMatch(kind)) return kind + ": " + name;
+            if (kind == "компьютер Mac") kind = "компьютер";
+            string[] w = kind.Split(' ');
+            for (int i = 0; i < w.Length; i++)
+            {
+                string tail = string.Join(" ", w.Skip(i).ToArray()); if (tail == "" || tail[0] > 127 || !(name + " ").StartsWith(tail + " ", StringComparison.OrdinalIgnoreCase) && !(model + " ").StartsWith(tail + " ", StringComparison.OrdinalIgnoreCase)) continue;
+                kind = string.Join(" ", w.Take(i).ToArray()); break;
+            }
+            return kind == "" ? name : kind + " " + name;
+        }
+
+        /// <summary>Уточнение догадки: модель, которую назвало само устройство, иначе открытые базы, иначе модель общей базы под вопросом. "" - уточнить нечем.</summary>
+        static string Named(Device d, string guess) { bool sure; return Named(d, guess, out sure); }
+        static string Named(Device d, string guess, out bool sure)
+        {
+            sure = false; string better = Library.Better(d, guess); string[] self = guess == "этот компьютер" ? null : SelfModel(d);
+            if (self == null) return better != "" ? better : Asked(d, guess);
+            Hit h = Library.Find(d); bool open = better != "" && !h.Weak, kin = open && string.Equals(h.Brand, self[0], StringComparison.OrdinalIgnoreCase);
+            if (open && h.Model != "" && (People.Same(h.Brand, h.Model) == People.Same(self[0], self[1]) || h.Row == null && (h.From.StartsWith("модель, которую") || kin && !h.Model.Any(char.IsDigit)))) return better;      // та же модель или её понятное название; с другой моделью важнее слово самого устройства
+            string kind = open && h.Row == null && (kin || h.Model == "") ? h.Kind : guess, name = self[1];
+            string card = Base.BrandOf(d.Vendor); if (kind == guess && card != "" && self[0] != "" && Who(d) != "" && !string.Equals(card, self[0], StringComparison.OrdinalIgnoreCase) && kind.IndexOf(card, StringComparison.OrdinalIgnoreCase) >= 0) { sure = true; kind = ""; }      // вид угадан по марке карты, а устройство назвало другую: две марки в строке не смешиваем
+            if (Soft(d)) { sure = false; return (kind == "" ? Base.KindOf(guess).ToLowerInvariant() : guess) + ": " + Join("", self[0], name); }
+            if (Strange(d)) { sure = false; string bare = Join("", self[0], name); return kind == "" || kind.StartsWith("есть ") || kind.StartsWith("техника ") ? bare : kind + ": " + bare; }
+            string all = Join(kind, self[0], name); sure |= !Loose.IsMatch(kind) || all == name; return all;
+        }
+
+        /// <summary>Своя догадка о виде и модель из общей базы, которой уверенно устройство не узнать: "компьютер: Dell Vostro", всегда со знаком вопроса. "" - модели нет или вид другой.</summary>
+        internal static string Asked(Device d, string guess)
+        {
+            string a = Base.KindOf(guess); bool loose = guess.IndexOf(" или ", StringComparison.Ordinal) >= 0; if (d.Answered || a == "" && !loose || guess == "этот компьютер") return "";
+            Hit h = Library.Find(d); if (h == null || h.Row == null || h.Model == "") return "";
+            string b = Base.Kinds.FirstOrDefault(x => string.Equals(x, h.Kind, StringComparison.OrdinalIgnoreCase)) ?? "";
+            bool same = b != "" && (a == b || Computers.Contains(a) && Computers.Contains(b) || Waves.Contains(a) && Waves.Contains(b) || loose && guess.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0);
+            return same ? guess + ": " + Base.Text("", h.Brand, h.Model) : "";
+        }
+        /// <summary>В столбце модель общей базы под вопросом.</summary>
+        internal static bool IsAsked(Device d, string shown) { string a = d.Told || shown.IndexOf(": ", StringComparison.Ordinal) < 0 ? "" : Asked(d, Guess(d)); return a != "" && a == shown; }
+        /// <summary>Что подтверждает "Да" в меню: для модели под вопросом - она сама, без вида.</summary>
+        internal static string Agree(Device d, string shown) { int i = d.Told || shown.StartsWith("похоже на: ") ? -1 : shown.IndexOf(": ", StringComparison.Ordinal); if (i < 0) return Up(shown);
+            Hit h = IsAsked(d, shown) ? Library.Find(d) : null; return h != null && !string.Equals(h.Kind, Base.KindOf(Guess(d)), StringComparison.OrdinalIgnoreCase) && Base.KindOf(Guess(d)) != "" ? Up(h.Text.StartsWith("возможно, ") ? h.Text.Substring(10) : h.Text) : shown.Substring(i + 2);      // база называет другой вид ("ноутбук", а в строке "компьютер"): человек должен видеть, что подтверждает
+        }
+        /// <summary>Модель в строке не доказана: из общей базы под вопросом, от неизвестной программы на компьютере или незнакомая марка на чужой карте.</summary>
+        internal static bool Unproven(Device d, string shown) { int sure; if (d.Told) return false; Base.Find(d, out sure); if (sure > 0) return false;      // человек уже ответил о такой же модели: ответ переносится везде одинаково
+            return IsAsked(d, shown) || (Soft(d) || Strange(d)) && d.SaysModel != "" && shown.EndsWith(d.SaysModel, StringComparison.OrdinalIgnoreCase); }
+        /// <summary>Для снимка, описи, карты и списков без знака вопроса: сомнительную модель не пишем.</summary>
+        internal static string Firm(Device d, bool link)
+        {
+            string g = Guess(d), shown = FromBase(d, g), l = link ? How(d, g) : ""; if (shown == "" || Unproven(d, shown)) shown = g;
+            return shown == "" || l == "" ? shown : shown + ", " + l;
+        }
+        /// <summary>Что писать, когда вид неизвестен: в столбце, описи и сравнении снимков.</summary>
+        public const string Unknown = "Неизвестное устройство";
 
         /// <summary>Для показа: с большой буквы. Марки вроде iPhone и iPad пишутся по-своему, их не трогаем.</summary>
         public static string Up(string s)
@@ -753,10 +875,13 @@ namespace KdgNetScanner
 
         public static string Full(Device d)
         {
-            string g = Guess(d), l = g == "точка Wi-Fi" ? "" : Link(d);
-            string known = FromBase(d, g); if (known != "") g = known;
-            if (l == "" && IsVirtual(d.Mac) && VmNameOf(d.Mac) != null) l = "на этом ПК";      // 1.39: ВМ, которую знает программа виртуализации этого ПК (не способ подключения, поэтому не в Link)
-            return g == "" || l == "" ? g + l : g + ", " + l;
+            string g = Guess(d), l = How(d, g), known = FromBase(d, g); if (known != "") g = known;
+            return l == "" ? g : (g == "" ? Unknown : g) + ", " + l;
+        }
+        static string How(Device d, string g)
+        {
+            string l = g == "точка Wi-Fi" ? "" : Link(d);
+            return l == "" && IsVirtual(d.Mac) && VmNameOf(d.Mac) != null ? "на этом ПК" : l;      // 1.39: ВМ, которую знает программа виртуализации этого ПК (не способ подключения, поэтому не в Link)
         }
 
         /// <summary>Знак вопроса сразу после догадки, до способа подключения: "iPhone?, Wi-Fi". s - уже переведённый текст ячейки</summary>
@@ -863,7 +988,7 @@ namespace KdgNetScanner
         internal static bool Reported(Device d, string guess, Hit hit)
         {
             string shown = FromBase(d, guess);
-            if (shown != "") return hit != null && hit.Identifies && hit.Text == shown;
+            if (shown != "" && shown != guess) { if (hit != null && hit.Identifies && hit.Text == shown) return true; bool self; return Named(d, guess, out self) == shown && self; }
             if (guess == "" || guess.StartsWith("похоже") || guess.StartsWith("есть ")) return false;
             if (guess == Declared(d)) return true;
             if (hit != null && hit.Identifies && hit.Kind == guess) return true;
@@ -914,7 +1039,7 @@ namespace KdgNetScanner
             string sharer = Sharer(d); if (sharer != "") return sharer;      // печать есть, но это не принтер (1.41)
             string declared = Declared(d);
             if (declared != "") return declared;
-            string n = d.HostName, v = d.Vendor, say = n + " " + d.Says; List<int> p = d.Ports;
+            string n = d.HostName, v = OtherMaker(d) ? "" : d.Vendor, say = n + " " + d.Says; List<int> p = d.Ports;      // марка карты чужая - вид по ней не определяем
             // Игровые приставки. Steam Deck: имя steamdeck у всех одинаковое, пока его не сменили; модуль Wi-Fi чужой, по MAC не узнать
             if (Has(n, "steamdeck", "steam-deck") || Has(v, "valve corporation")) return "Steam Deck";
             if (Has(v, "nintendo") || Has(n, "nintendo")) return "Nintendo Switch";
@@ -1041,7 +1166,7 @@ namespace KdgNetScanner
             string what = d.Told ? "Вы подтвердили: " + Base.Text(d.What, d.Brand, d.Model) + "." : What(d, g);
             string can = Can(d), sum = d.Told ? "" : new Case(d).Summary();
             if (can != "") what += (what == "" ? "" : "\n") + "Само сообщает, что умеет: " + can + ".";
-            Hit lib = d.Answered ? null : Library.Find(d); string year = Library.Since(d.Mac);
+            Hit lib = d.Told ? null : Library.Find(d); string year = Library.Since(d.Mac);
             if (lib != null) what += (what == "" ? "" : "\n") + (lib.Source == People.Source ? (lib.From == Near.From ? "Общая база KDG (названо на другом компьютере этой сети): " : "Общая база KDG (ответы людей из разных сетей): ") + lib.Text + "." : "Открытая база (" + lib.Source + "), " + lib.From + ": " + lib.Text + ".");
             if (year != "") what += (what == "" ? "" : "\n") + "Такие MAC-адреса выдаются с " + year + " года, значит, устройство не старше.";
             if (d.Says != "") what = "Само называет себя: " + (Library.Apple(d.Says.Split(' ')[0]) == "" ? d.Says : Library.Apple(d.Says.Split(' ')[0]) + ", код " + d.Says) + (what == "" ? "" : "\n" + what);

@@ -94,8 +94,9 @@ namespace KdgNetScanner
     {
         readonly Frame owner; readonly Form f;
         int hot = -1, down = -1;
-        Bitmap flag;
-        protected override void Dispose(bool all) { if (all && flag != null) flag.Dispose(); base.Dispose(all); }
+        internal const string FlagTip = "О компании KDG Gold"; const int FlagAt = 3;
+        Bitmap flag; Rectangle flagBox; ToolTip tip;      // flagBox - где флажок нарисован в главном окне; в окнах установки и удаления он просто картинка: они работают с правами администратора
+        protected override void Dispose(bool all) { if (all && flag != null) flag.Dispose(); if (all && tip != null) tip.Dispose(); base.Dispose(all); }
 
         public TitleBar(Frame o, Form form) { owner = o; f = form; TabStop = false; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); SetStyle(ControlStyles.Selectable, false); }
 
@@ -107,7 +108,7 @@ namespace KdgNetScanner
         {
             if (p.Y < (f.WindowState == FormWindowState.Normal && Count == 3 ? 5 : 0)) return -1;      // верхняя кромка нужна для растягивания
             for (int i = 0; i < Count; i++) if (Btn(i).Contains(p)) return On(i) ? i : -1;
-            return -1;
+            return flagBox.Contains(p) ? FlagAt : -1;
         }
 
         protected override void WndProc(ref Message m)
@@ -119,14 +120,24 @@ namespace KdgNetScanner
             }
             base.WndProc(ref m);
         }
-        protected override void OnMouseMove(MouseEventArgs e) { int i = At(e.Location); if (i != hot) { hot = i; Invalidate(); } base.OnMouseMove(e); }
-        protected override void OnMouseLeave(EventArgs e) { hot = -1; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseMove(MouseEventArgs e) { Hot(At(e.Location)); base.OnMouseMove(e); }
+        protected override void OnMouseLeave(EventArgs e) { Hot(-1); Invalidate(); base.OnMouseLeave(e); }
+        void Hot(int i)
+        {
+            if (i == hot) return;
+            bool was = hot == FlagAt, now = i == FlagAt; hot = i; Invalidate();
+            if (was == now) return;
+            Cursor = now ? Cursors.Hand : Cursors.Default;
+            if (tip == null) tip = new ToolTip { ShowAlways = true };
+            tip.SetToolTip(this, now ? Lang.T(FlagTip) : "");
+        }
         protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) { down = At(e.Location); Invalidate(); } base.OnMouseDown(e); }
         protected override void OnMouseUp(MouseEventArgs e)
         {
             int d = down; down = -1; Invalidate(); base.OnMouseUp(e);
             if (e.Button != MouseButtons.Left || d < 0 || At(e.Location) != d) return;
-            hot = -1;
+            if (d == FlagAt) { var main = f as MainForm; if (main != null) main.AboutUs(); return; }
+            Hot(-1);
             if (d == 0) f.Close();
             else if (d == 1) f.WindowState = f.WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
             else f.WindowState = FormWindowState.Minimized;
@@ -173,7 +184,13 @@ namespace KdgNetScanner
                 int up = (int)Math.Round(Height / 2.0 - Middle(font)); double axis = up + Middle(font);      // по этой оси стоят и буквы, и флажок
                 int wide = Math.Min(room, TextRenderer.MeasureText(g, f.Text, font, new Size(int.MaxValue, Height), how).Width);
                 TextRenderer.DrawText(g, f.Text, font, new Rectangle(x, up, wide, Height), ink, how);
-                if (flag != null && room > 0) g.DrawImage(flag, x + wide + (int)(4 * k), (int)Math.Floor(axis - flag.Height / 2.0), flag.Width, flag.Height);
+                flagBox = Rectangle.Empty;
+                if (flag != null && room > 0)
+                {
+                    var at = new Rectangle(x + wide + (int)(4 * k), (int)Math.Floor(axis - flag.Height / 2.0), flag.Width, flag.Height);
+                    g.DrawImage(flag, at); if (f is MainForm) flagBox = at;
+                    if (hot == FlagAt) using (var p = new Pen(ink)) g.DrawRectangle(p, at.X - 1, at.Y - 1, at.Width + 1, at.Height + 1);
+                }
             }
             for (int i = 0; i < Count; i++)
             {

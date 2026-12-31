@@ -267,6 +267,17 @@ namespace KdgNetScanner
         bool blueBusy, blueDone; string blueOwn = "";
         readonly ToolStripStatusLabel lbCount = new ToolStripStatusLabel { BorderSides = ToolStripStatusLabelBorderSides.Right, TextAlign = ContentAlignment.MiddleLeft };   // счётчик виден всегда, сообщения его не затирают
         readonly ToolStripStatusLabel lbDhcp = new ToolStripStatusLabel { Name = "dhcp", BorderSides = ToolStripStatusLabelBorderSides.Left, TextAlign = ContentAlignment.MiddleLeft };      // кто в сети раздаёт адреса
+        StatusStrip foot; string dhcpText = "", dhcpTip = "";
+        /// <summary>В узком окне сначала укорачивается "Кто раздаёт адреса" (полный текст - в подсказке), а сообщение слева остаётся целым. Не хватило и этого - сообщение целиком тоже в подсказке.</summary>
+        void FitFoot()
+        {
+            if (foot == null || foot.IsDisposed) return; int edge = (int)(10 * k), grip = foot.SizingGrip ? foot.SizeGripBounds.Width : 0;
+            Func<string, Font, int> wide = (t, font) => TextRenderer.MeasureText(t, font, Size.Empty, TextFormatFlags.NoPrefix).Width + edge;
+            int need = wide(lbStatus.Text, lbStatus.Font), room = foot.ClientSize.Width - grip - wide(lbCount.Text, lbCount.Font), give = Math.Max(room - need, (int)(110 * k)); string s = dhcpText;
+            if (wide(s, lbDhcp.Font) > give) { int a = 0, b = s.Length; while (a < b) { int m = (a + b + 1) / 2; if (wide(s.Substring(0, m).TrimEnd() + "...", lbDhcp.Font) <= give) a = m; else b = m - 1; } s = s.Substring(0, a).TrimEnd() + "..."; }
+            if (lbDhcp.Text != s) lbDhcp.Text = s; lbDhcp.ToolTipText = s == dhcpText ? dhcpTip : Theme.Fold(dhcpText) + "\n\n" + dhcpTip;
+            string tip = need > room - wide(s, lbDhcp.Font) ? Theme.Fold(lbStatus.Text) : ""; if (lbStatus.ToolTipText != tip) lbStatus.ToolTipText = tip;
+        }
         readonly ToolStripStatusLabel lbStatus = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
         // Ход сканирования: полоса во всю ширину окна над строкой состояния, справа проценты и сколько осталось
         readonly Panel barRow = new Panel { Dock = DockStyle.Bottom, Visible = false };
@@ -472,7 +483,8 @@ namespace KdgNetScanner
             var helpBase = new ToolStripMenuItem("Подключить общую базу KDG") { Name = "vote", ToolTipText = Lang.T("Сканер спросит сервер KDG об устройствах, которых нет во встроенных списках. Сначала покажем, что уходит.") };
             Action leave = () => { set.Refuse(); SaveSettings(); SyncNear(); Near.Forget(); DropUnsent(); Rebuild(); Fresh(true); }; var stop = Item("Больше не отправлять мои ответы", delegate { leave(); });      // только прежнему участнику (до 1.42), который общую базу не подключил
             helpBase.Click += delegate { if (Asks) leave(); else AskVote(); }; var again = Item(Outbox.Menu, delegate { Out.Again(); }); help.DropDownOpening += delegate { again.Visible = Out.Count > 0; again.Enabled = !Sending; participate.Checked = BaseOn; helpBase.Checked = Asks; stop.Visible = !Asks && Helps; helpBase.Enabled = getBase.Enabled = BaseOn; }; help.DropDownItems.Add(helpBase); help.DropDownItems.Add(stop); help.DropDownItems.Add(again);
-            help.DropDownItems.Add(Item("Сайт KDG Gold (kdggold.com)", delegate { Start(App.Site, ""); }));
+            help.DropDownItems.Add(Item("Сайт KDG Gold (kdggold.com)", delegate { Start(App.Home, ""); }));
+            help.DropDownItems.Add(Item(TitleBar.FlagTip, delegate { AboutUs(); }));      // то же, что флажок в заголовке: для тех, кто работает с клавиатуры
             if (!Setup.Here) help.DropDownItems.Add(Item("Установить на этот компьютер...", delegate { InstallHere(); }));
             if (App.Feedback != "") help.DropDownItems.Add(Item("Сообщить об ошибке или пожелании...", delegate { using (var w = new FeedbackForm(Font, Icon, k, null)) w.ShowDialog(this); }));
             if (App.Feedback != "")
@@ -483,11 +495,11 @@ namespace KdgNetScanner
             }
             help.DropDownItems.Add(Item("Проверить обновления", delegate { CheckUpdates(); }));
             help.DropDownItems.Add(Item("О программе", delegate { About(); }));
-            // Справа ссылка на страницу программы; флаг - в заголовке окна (Frame.cs)
+            // Справа ссылка на сайт; флаг - в заголовке окна (Frame.cs)
             var home = new ToolStripMenuItem("kdggold.com") { Name = "home", Alignment = ToolStripItemAlignment.Right, AutoToolTip = false,
-                ToolTipText = Lang.T("KDG Gold, Кипр. Открыть страницу программы"), AccessibleName = "Сайт KDG Gold, Кипр" };
+                ToolTipText = Lang.T("KDG Gold, Кипр. Открыть сайт"), AccessibleName = "Сайт KDG Gold, Кипр" };
             home.Font = new Font(ms.Font, FontStyle.Underline);
-            home.Click += delegate { Start(App.Site, ""); };
+            home.Click += delegate { Start(App.Home, ""); };
             lamp = new ToolStripMenuItem("База") { Name = "lamp", Alignment = ToolStripItemAlignment.Right, AutoToolTip = false, ImageScaling = ToolStripItemImageScaling.None, AccessibleName = "Общая база устройств" };
             lamp.Click += delegate { AskBase(); };
             lights = new Blinker(k) { Name = "lights", AutoToolTip = false, ToolTipText = Lang.T(LightsTip), AccessibleRole = AccessibleRole.Graphic, AccessibleName = "Работа сканера" };
@@ -567,7 +579,7 @@ namespace KdgNetScanner
 
             var ss = new StatusStrip();
             lbCount.Font = new Font(Font, FontStyle.Bold);
-            ss.ShowItemToolTips = true; ss.Items.Add(lbCount); ss.Items.Add(lbStatus); ss.Items.Add(lbDhcp); ShowDhcp();
+            ss.ShowItemToolTips = true; ss.Items.Add(lbCount); ss.Items.Add(lbStatus); ss.Items.Add(lbDhcp); foot = ss; ShowDhcp(); EventHandler refoot = delegate { FitFoot(); }; ss.SizeChanged += refoot; lbStatus.TextChanged += refoot; lbCount.TextChanged += refoot; Shown += refoot;
             lbDhcp.Click += delegate { if (!lbDhcp.IsLink) return; if (dhcpNow == Wall.NoSetup && !Setup.Here) InstallHere(); else Theme.Say(this, Wall.Explain(dhcpNow), App.Title, MessageBoxButtons.OK, MessageBoxIcon.Information); };
             barRow.Height = (int)(22 * k); barRow.Padding = new Padding((int)(4 * k), (int)(2 * k), (int)(4 * k), (int)(2 * k));
             lbLeft.Width = (int)(230 * k); lbLeft.Padding = new Padding((int)(8 * k), 0, 0, 0);
@@ -2478,7 +2490,7 @@ namespace KdgNetScanner
             string shown = Kind.What(d); uint ip = d.Ip; string mac = d.Mac;      // что человек видел, когда открыл меню
             Func<bool> still = () => Kind.What(d) == shown && d.Ip == ip && d.Mac == mac && devices.Contains(d);
             string[] row = FromPeople(d, shown); List<string[]> other = People.Others(d, 5); if (row != null) other.RemoveAll(x => People.Same(row, x[1], x[2]));
-            ToolStripMenuItem yes = Item("Да, это " + Kind.Up(shown), delegate { if (!still()) Answer(d); else if (row != null) Told(d, row, row); else Confirm(d); }); yes.Image = VoteIcon(true); if (row != null) { string part = People.Part(d, row); if (part != "") yes.ToolTipText = Lang.F("Так ответили люди с похожими устройствами: {0}.", part); } m.Add(yes);
+            ToolStripMenuItem yes = Item("Да, это " + Kind.Agree(d, shown), delegate { if (!still()) Answer(d); else if (row != null) Told(d, row, row); else Confirm(d); }); yes.Image = VoteIcon(true); if (row != null) { string part = People.Part(d, row); if (part != "") yes.ToolTipText = Lang.F("Так ответили люди с похожими устройствами: {0}.", part); } m.Add(yes);
             Answers.Note more = Asks ? Answers.Wants(d) : null; bool bare = row == null && other.Count == 0 && more == null;      // more - варианты есть у сервера, их ещё не спрашивали
             ToolStripMenuItem no = Item(bare ? "Нет, это другое..." : "Нет, это другое", null); no.Image = VoteIcon(false); m.Add(no);
             if (bare) { no.Click += delegate { Answer(d); }; return; }
@@ -2613,14 +2625,16 @@ namespace KdgNetScanner
             if (row == null) { m.Add(new ToolStripMenuItem("Выберите устройство в таблице") { Enabled = false }); return; }
             Device d = row.D; string ip = d.IpText;
             bool many = Selected().Count > 1;
-            if (row.Share != null) { string s = row.Share; m.Add(Item("Открыть папку " + s, delegate { OpenShare(d, s); }, "Enter")); m.Add(new ToolStripSeparator()); }
+            var selection = Selected();
 
-            if (!many && row.Share == null) m.Add(Item("Всё об этом устройстве", delegate { OpenCard(d, true); }));
-            ToolStripMenuItem inv = Item("Расследовать: что это?", delegate { Investigate(); }, "F3"); inv.Enabled = scanner == null; m.Add(inv);
-            if (!many && d.Doubt) AddYesNo(m, d);
-            if (!many && (d.Answered ? (d.Brand == "Apple" || d.Brand == "") && d.Model == "" && (d.What == "Смартфон" || d.What == "Планшет") : System.Text.RegularExpressions.Regex.IsMatch(Kind.Guess(d), "iPhone|iPad"))) m.Add(Bold(Item("Узнать модель по Bluetooth...", delegate { AskApple(d); })));
-            m.Add(Item(YesText(d), delegate { Answer(d); }, "F4"));
-            m.Add(new ToolStripSeparator());
+            // Порядок - от самого нужного к редкому (Тим 31.12.2026): скопировать, открыть, назвать, проверить, пометить, убрать
+            ToolStripMenuItem copy = Item("Копировать", null);
+            copy.DropDownItems.Add(Item("IP: " + ip, delegate { Copy(ip); }));
+            if (d.Mac != "") foreach (string form in Macs.Forms(d.Mac)) { string x = form; copy.DropDownItems.Add(Item("MAC: " + x, delegate { Copy(x); })); }
+            if (d.HostName != "") copy.DropDownItems.Add(Item("Имя: " + d.HostName, delegate { Copy(d.HostName); }));
+            copy.DropDownItems.Add(Item("Строки целиком", delegate { CopyRows(); }, "Ctrl+C"));
+            m.Add(copy);
+            if (row.Share != null) { string s = row.Share; m.Add(Item("Открыть папку " + s, delegate { OpenShare(d, s); }, "Enter")); }
             ToolStripMenuItem web = Item("Открыть в браузере", null);
             var urls = new List<string>();
             foreach (int p in d.Ports)
@@ -2629,7 +2643,6 @@ namespace KdgNetScanner
             if (urls.Count == 0) { urls.Add("http://" + ip); urls.Add("https://" + ip); }
             foreach (string u in urls) { string x = u; web.DropDownItems.Add(Item(x, delegate { Start(x, ""); })); }
             m.Add(web);
-
             ToolStripMenuItem dirs = Item("Общие папки", null);
             ToolStripMenuItem read = Item("Показать папки", delegate { ReadShares(Selected()); });
             read.Enabled = btShares.Enabled; dirs.DropDownItems.Add(read); dirs.DropDownItems.Add(new ToolStripSeparator());
@@ -2638,27 +2651,29 @@ namespace KdgNetScanner
             dirs.DropDownItems.Add(new ToolStripSeparator());
             dirs.DropDownItems.Add(Item("Диск C: (администратор, C$)", delegate { OpenShare(d, "C$"); }));
             m.Add(dirs);
-            if (d.Ports.Contains(22)) m.Add(Item("Вход по SSH...", delegate { Ssh(d); }));
-            if (CanPower(d))
-            {
-                ToolStripMenuItem off = Item("Выключить или перезагрузить", null);
-                off.DropDownItems.Add(Item("Выключить через минуту...", delegate { Power(d, "/s"); })); off.DropDownItems.Add(Item("Перезагрузить через минуту...", delegate { Power(d, "/r"); })); off.DropDownItems.Add(Item("Отменить", delegate { Power(d, "/a"); }));
-                m.Add(off);
-            }
             m.Add(Item("Удалённый рабочий стол (RDP)", delegate { Start(Sys("mstsc.exe"), "/v:" + ip); }));
-            if (!many && row.Share == null) { ToolStripMenuItem quality = Item(Quality.Menu, delegate { ShowQuality(d); }); quality.Enabled = scanner == null && !Kind.IsSelf(d); m.Add(quality); }
+            if (d.Ports.Contains(22)) m.Add(Item("Вход по SSH...", delegate { Ssh(d); }));
+            m.Add(new ToolStripSeparator());
+            if (!many && row.Share == null) m.Add(Item("Всё об этом устройстве", delegate { OpenCard(d, true); }));
+            if (!many && d.Doubt) AddYesNo(m, d);
+            m.Add(Item("Моё название, место и комментарий...", delegate { EditName(); }, "F2"));
+            if (many) m.Add(Item("Место для выбранных...", delegate { SetPlace(); }));
+            m.Add(Item(YesText(d), delegate { Answer(d); }, "F4"));
+            if (!many && (d.Answered ? (d.Brand == "Apple" || d.Brand == "") && d.Model == "" && (d.What == "Смартфон" || d.What == "Планшет") : System.Text.RegularExpressions.Regex.IsMatch(Kind.Guess(d), "iPhone|iPad"))) m.Add(Bold(Item("Узнать модель по Bluetooth...", delegate { AskApple(d); })));
+            ToolStripMenuItem inv = Item("Расследовать: что это?", delegate { Investigate(); }, "F3"); inv.Enabled = scanner == null; m.Add(inv);
+            m.Add(new ToolStripSeparator());
+            ToolStripMenuItem re = Item("Проверить ещё раз", delegate { Rescan(); }); re.Enabled = scanner == null; m.Add(re);
             m.Add(Item("Ping без остановки", delegate { Start(Sys("cmd.exe"), "/k ping -t " + ip); }));
             m.Add(Item("Трассировка (tracert)", delegate { Start(Sys("cmd.exe"), "/k tracert -d " + ip); }));
-            m.Add(new ToolStripSeparator());
+            if (!many && row.Share == null) { ToolStripMenuItem quality = Item(Quality.Menu, delegate { ShowQuality(d); }); quality.Enabled = scanner == null && !Kind.IsSelf(d); m.Add(quality); }
             ToolStripMenuItem wol = Item(many ? "Разбудить выбранные (WoL)" : "Разбудить (WoL)", delegate { WakeSelected(); });
             wol.Enabled = Selected().Any(x => !x.Remote && x.Mac != "");
             m.Add(wol);
-            ToolStripMenuItem re = Item("Проверить ещё раз", delegate { Rescan(); }); re.Enabled = scanner == null; m.Add(re);
             m.Add(new ToolStripSeparator());
-            m.Add(Item("Когда появлялось в сети...", delegate { Theme.Say(this, Visits.Text(d), d.CustomName != "" ? d.CustomName : d.IpText, MessageBoxButtons.OK, MessageBoxIcon.Information); }));
-            m.Add(Item("Моё название, место и комментарий...", delegate { EditName(); }, "F2"));
+            var star = Item(ImportantWatch.Star, delegate { ToggleImportant(selection); });
+            star.Checked = selection.All(x => x.Important);
+            m.Add(star);
             var marks = Item("Метка", null);
-            var selection = Selected();
             foreach (DeviceMark mark in Enum.GetValues(typeof(DeviceMark)))
             {
                 var choice = Item(Inventory.Marks[(int)mark], delegate { SetMark(selection, mark); });
@@ -2666,17 +2681,15 @@ namespace KdgNetScanner
                 marks.DropDownItems.Add(choice);
             }
             m.Add(marks);
-            var star = Item(ImportantWatch.Star, delegate { ToggleImportant(selection); });
-            star.Checked = selection.All(x => x.Important);
-            m.Add(star);
-            if (many) m.Add(Item("Место для выбранных...", delegate { SetPlace(); }));
+            m.Add(Item("Когда появлялось в сети...", delegate { Theme.Say(this, Visits.Text(d), d.CustomName != "" ? d.CustomName : d.IpText, MessageBoxButtons.OK, MessageBoxIcon.Information); }));
             if (d.Mac != "") m.Add(Item("Определить по MAC...", delegate { LookupMac(Macs.Show(d.Mac)); }));
-            ToolStripMenuItem copy = Item("Копировать", null);
-            copy.DropDownItems.Add(Item("IP: " + ip, delegate { Copy(ip); }));
-            if (d.Mac != "") foreach (string form in Macs.Forms(d.Mac)) { string x = form; copy.DropDownItems.Add(Item("MAC: " + x, delegate { Copy(x); })); }
-            if (d.HostName != "") copy.DropDownItems.Add(Item("Имя: " + d.HostName, delegate { Copy(d.HostName); }));
-            copy.DropDownItems.Add(Item("Строки целиком", delegate { CopyRows(); }, "Ctrl+C"));
-            m.Add(copy);
+            m.Add(new ToolStripSeparator());
+            // Пункт виден у любого устройства (Тим 31.12.2026): где команда невозможна, она серая, а последняя строка объясняет, что для неё нужно
+            ToolStripMenuItem off = Item("Выключить или перезагрузить", null); bool can = CanPower(d);
+            off.DropDownItems.Add(Item("Выключить через минуту...", delegate { Power(d, "/s"); })); off.DropDownItems.Add(Item("Перезагрузить через минуту...", delegate { Power(d, "/r"); })); off.DropDownItems.Add(Item("Отменить", delegate { Power(d, "/a"); }));
+            foreach (ToolStripItem x in off.DropDownItems) x.Enabled = can;
+            off.DropDownItems.Add(new ToolStripSeparator()); off.DropDownItems.Add(Item("Что для этого нужно...", delegate { Theme.Say(this, PowerNeeds, "Выключить или перезагрузить", MessageBoxButtons.OK, MessageBoxIcon.Information); }));
+            m.Add(off);
             m.Add(Item("Удалить из списка", delegate { DeleteSelected(); }, "Del"));
         }
 
@@ -2696,6 +2709,8 @@ namespace KdgNetScanner
         Func<bool> NetGuard() { var a = cbNet.SelectedItem as Adapter; uint mine = a == null ? 0 : a.Ip; LinkWatch.Look(); int was = turn, since = LinkWatch.Turn; return () => turn != was || LinkWatch.Lost(mine, since); }
         void Teach(string topic) { using (var h = new SnmpHelp(Font, Icon, k, "", topic)) h.ShowDialog(this); }
         static string Sys(string exe) { return Path.Combine(Environment.SystemDirectory, exe); }
+
+        internal void AboutUs() { Start(App.AboutUs, ""); }
 
         void Start(string file, string args)
         {
@@ -2783,8 +2798,9 @@ namespace KdgNetScanner
             if (what == "" || what == "Другое") return false;
             if (lib && h.Caught) return false;      // модель из текста устройства человек впишет сам, в окне
             if (lib) { brand = h.Brand; model = h.Model; }
-            bool apple = System.Text.RegularExpressions.Regex.IsMatch(shown, @"\biP(hone|ad)\b");      // iPhone и iPad - всегда Apple, даже если слова Apple в строке нет
-            if (!lib) { string b = apple ? "Apple" : Base.BrandOf(d.Vendor); if (b != "" && (apple || shown.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) brand = b; }
+            bool apple = System.Text.RegularExpressions.Regex.IsMatch(lib ? shown : g, @"\biP(hone|ad)\b");      // iPhone и iPad - всегда Apple, даже если слова Apple в строке нет
+            string[] self = lib ? null : Kind.SelfModel(d); if (self != null && shown.IndexOf(self[1], StringComparison.OrdinalIgnoreCase) >= 0) { brand = self[0]; model = self[1]; }
+            if (!lib && model == "") { string b = apple ? "Apple" : Base.BrandOf(d.Vendor); if (b != "" && (apple || shown.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) brand = b; }
             if (brand != "" && !(apple && brand == "Apple") && shown.IndexOf(brand, StringComparison.OrdinalIgnoreCase) < 0) brand = model = "";
             if (model != "" && (shown.IndexOf(model, StringComparison.OrdinalIgnoreCase) < 0 || Base.Check(model, brand, d) != "")) return false;
             return true;

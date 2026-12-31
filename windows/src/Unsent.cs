@@ -61,6 +61,9 @@ namespace KdgNetScanner
         public const string Menu = "Отправить неотправленные ответы";
         internal const string Saved = "Ответ сохранён до закрытия программы. Попробуйте позже: меню Справка, \"Отправить неотправленные ответы\".", Kept = "Ответ записан на этом компьютере.";
 
+        /// <summary>Строка под шапкой после новой модели (Тим 31.12.2026): когда сервер её принял, одна на всю отправку, исчезает сама.</summary>
+        internal const string Gratitude = "Спасибо за участие! Такие пользователи, как вы, помогают сообществу и самим себе в следующих сканированиях.";
+
         // Окно программы
         public Action<Action> Ui; public Func<IEnumerable<Device>> Rows; public Func<string> Url;
         public Func<bool> On, Joined;      // база включена; участвует. По памяти: файл настроек читает сама отправка, не в потоке окна
@@ -69,10 +72,15 @@ namespace KdgNetScanner
         public Action<Action> Ask;
         /// <summary>Что-то дошло: за это дают талон на ежедневную базу.</summary>
         public Action Thanks;
+        /// <summary>Отправка закончилась, и новые модели приняты: поблагодарить один раз, сколько бы их ни было.</summary>
+        public Action Grateful = () => { };
         public Func<Part, Reply> Post = p => Share.Send(p);      // не в потоке окна
 
         readonly List<List<Part>> kept = new List<List<Part>>(); readonly Queue<List<Part>> line = new Queue<List<Part>>();
         int turn, running; bool again, good, bad;
+        /// <summary>Одна отправка (или одно "отправить ещё раз"): приняли ли в ней новую модель. Две отправки подряд - две благодарности.</summary>
+        sealed class Batch { public bool Fresh; }
+        Batch retry = new Batch();
         public readonly SendLight Light = new SendLight(); public Action Shine = () => { };      // Shine - перерисовать огонёк
 
         bool Live(Part p) { return On() && p.Url == Url() && (p.Vote || !dropped.Contains(Offer.Sent(p.Body))) && p.Still(Rows()); }
@@ -88,7 +96,7 @@ namespace KdgNetScanner
             var parts = answer.ToList(); foreach (Part p in parts) if (!p.Vote) dropped.Remove(Offer.Sent(p.Body));      // передумал и согласился
             var keys = new HashSet<string>(parts.Where(p => !p.Vote).Select(p => Offer.Sent(p.Body)).Where(x => x != ""));
             foreach (var c in kept) c.RemoveAll(p => parts.Any(p.Same) || !p.Vote && keys.Contains(Offer.Sent(p.Body)));      // то же самое второй раз не нужно
-            Start(parts, null);
+            Start(parts, null, new Batch());
         }
 
         /// <summary>Решил этими моделями не делиться: из ждущих тоже убираем.</summary>
@@ -101,13 +109,13 @@ namespace KdgNetScanner
             if (again || Count == 0) return;
             Save(); foreach (var c in kept) c.RemoveAll(p => !p.Vote && Rows().Any(d => Offer.Again(d, p.Body)));      // об этой модели уже отправила другая копия программы
             if (Count == 0) return;      // список могла исправить другая копия программы: запись забирает её правки к себе
-            again = true; foreach (var c in kept) line.Enqueue(c); kept.Clear(); Next(true);
+            again = true; retry = new Batch(); foreach (var c in kept) line.Enqueue(c); kept.Clear(); Next(true);
         }
         void Next(bool link)
         {
             if (!link) { kept.AddRange(line); line.Clear(); }
             if (line.Count == 0) { again = false; return; }
-            Start(line.Dequeue(), Next);
+            Start(line.Dequeue(), Next, retry);
         }
 
         /// <summary>Перестал участвовать: всё, что не ушло, забываем, начатое дальше не идёт.</summary>
@@ -116,46 +124,47 @@ namespace KdgNetScanner
         /// <summary>Отказались в другой копии программы: ответы, данные до этого отказа, забываем. Данные позже - нет: их разрешили заново.</summary>
         void Forget(int refused) { kept.RemoveAll(c => c.Any(p => p.Refused <= refused)); var left = line.Where(c => c.All(p => p.Refused > refused)).ToList(); line.Clear(); foreach (var c in left) line.Enqueue(c); }
 
-        void Start(List<Part> chain, Action<bool> next) { running++; Step(chain, 0, turn, next); }
-        void Step(List<Part> chain, int sent, int began, Action<bool> next)
+        void Start(List<Part> chain, Action<bool> next, Batch all) { running++; Step(chain, 0, turn, next, all); }
+        void Step(List<Part> chain, int sent, int began, Action<bool> next, Batch all)
         {
             Trim(chain);
-            if (chain.Count == 0 || turn != began) { End(sent, turn == began, true, next); return; }
+            if (chain.Count == 0 || turn != began) { End(sent, turn == began, true, next, all); return; }
             Part now = chain[0]; if (!now.Vote) Say(Lang.T("Отправляю ответ в общую базу..."));
             Light.Begin(); Shine();
             var work = new Thread(() =>
             {
                 Reply r; try { r = Post(now); } catch (Exception ex) { r = new Reply { Error = ex.Message }; }
-                Ui(() => Answered(chain, sent, began, next, now, r));
+                Ui(() => Answered(chain, sent, began, next, all, now, r));
             }) { IsBackground = true, Name = "share" };
             work.Start();
         }
 
-        void Answered(List<Part> chain, int sent, int began, Action<bool> next, Part now, Reply r)
+        void Answered(List<Part> chain, int sent, int began, Action<bool> next, Batch all, Part now, Reply r)
         {
-            if (r.Denied) { bool ours = turn == began; if (ours) { Forget(now.Refused); Denied(); } Say(Lang.T(Kept)); End(sent, ours, true, next); return; }      // отказались в другом окне программы
+            if (r.Denied) { bool ours = turn == began; if (ours) { Forget(now.Refused); Denied(); } Say(Lang.T(Kept)); End(sent, ours, true, next, all); return; }      // отказались в другом окне программы
             if (r.Error != "")
             {
-                if (turn != began) { Say(Lang.T(Kept)); End(sent, false, true, next); return; }
+                if (turn != began) { Say(Lang.T(Kept)); End(sent, false, true, next, all); return; }
                 bad = true;
                 string text = now.Vote ? Lang.T((sent > 0 ? "Ответ записан на этом компьютере, но отправлен не полностью. " : "Ответ записан на этом компьютере, но не отправлен. ") + r.Error) : Lang.T("Ответ не отправлен. " + r.Error);
                 Trim(chain); if (chain.Count > 0) { kept.Add(chain); text += " " + Lang.T(Saved); }
-                Say(text); End(sent, true, r.Reached, next); return;
+                Say(text); End(sent, true, r.Reached, next, all); return;
             }
             chain.Remove(now); sent++; good = true;
             if (now.Vote && !now.No && now.Still(Rows()) && !Offer.Again(now.D, now.Body)) { now.D.Shared = now.Body; Save(); }      // "да" уже учтено: строка "Поделиться?" эту модель не предлагает
-            if (now.Vote) { if (chain.Count == 0) Say(Lang.T("Спасибо! Ваш ответ учтён в общей базе.") + Share.News); Step(chain, sent, began, next); return; }
-            Say(Lang.T(r.Tagged ? "Спасибо, ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми." : "Спасибо, ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.") + Share.News);
+            if (now.Vote) { if (chain.Count == 0 && !all.Fresh) Say(Lang.T("Спасибо! Ваш ответ учтён в общей базе.") + Share.News); Step(chain, sent, began, next, all); return; }
+            all.Fresh = true; Say(Lang.T(r.Tagged ? "Ответ принят. В вашей сети сканер сможет предложить эту модель при следующем обмене, ещё до подтверждения другими людьми." : "Ответ принят. Другим его покажут, когда так же ответят ещё несколько человек.") + Share.News);
             if (now.Still(Rows())) { now.D.Shared = now.Body; Save(); }
-            if (turn == began && chain.All(p => p.Vote)) Ask(() => Step(chain, sent, began, next)); else Step(chain, sent, began, next);
+            if (turn == began && chain.All(p => p.Vote)) Ask(() => Step(chain, sent, began, next, all)); else Step(chain, sent, began, next, all);
         }
 
-        void End(int sent, bool ours, bool link, Action<bool> next)
+        void End(int sent, bool ours, bool link, Action<bool> next, Batch all)
         {
             running--; if (next != null && ours) next(link);
             if (sent > 0 && ours) Thanks();
             if (running == 0) { Light.End(good, bad); good = bad = false; }
             Ended();
+            if (all.Fresh && (next == null || !again)) { all.Fresh = false; Grateful(); }      // и тогда, когда после ответа сервера человек отказался участвовать дальше: эту модель он уже дал
         }
     }
 }

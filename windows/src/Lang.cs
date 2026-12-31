@@ -239,6 +239,17 @@ namespace KdgNetScanner
             if (b.Exact.TryGetValue(s, out t)) return true; if (!Cyrillic(s)) { t = s; return true; } if (s == "" || !char.IsUpper(s[0]) || !b.Exact.TryGetValue(char.ToLowerInvariant(s[0]) + s.Substring(1), out t) || t == "") return false;
             t = Big(t[0]) + t.Substring(1); return true;
         }
+        /// <summary>1.42.1: вид устройства и модель латиницей, "KVM-консоль NanoKVM Pro", "похоже на компьютер: Dell Vostro". Вид переводим целиком, модель не трогаем.</summary>
+        static bool Named(string s, Book b, out string t)
+        {
+            t = null; int last = s.Length - 1; while (last >= 0 && !Cyrillic(s[last].ToString())) last--; if (last < 0) return false;
+            for (int i = s.LastIndexOf(' '); i > last; i = s.LastIndexOf(' ', i - 1))
+            {
+                string kind = s.Substring(0, i).TrimEnd(':'), x; if (Base.KindOf(kind) == "" && !Kind.Loosely(kind) && !string.Equals(kind, "устройство умного дома", StringComparison.OrdinalIgnoreCase) || !Known(kind, b, out x)) continue;
+                t = x + s.Substring(kind.Length); return true;
+            }
+            return false;
+        }
         static string Find(string ru, int depth, Book b)
         {
             string t;
@@ -253,8 +264,9 @@ namespace KdgNetScanner
             // "Компьютер с Windows, кабель", "Принтер - вероятно": обе части известны целиком, шаблон "Компьютер {0}" их не разрывает
             foreach (string mark in new[] { ", ", " - " })
             {
-                int i = ru.LastIndexOf(mark, StringComparison.Ordinal); string x, y; if (i > 0 && Known(ru.Substring(0, i), b, out x) && Known(ru.Substring(i + mark.Length), b, out y)) return x + mark + y;
+                int i = ru.LastIndexOf(mark, StringComparison.Ordinal); string x, y; if (i > 0 && (Known(ru.Substring(0, i), b, out x) || Named(ru.Substring(0, i), b, out x)) && Known(ru.Substring(i + mark.Length), b, out y)) return x + mark + y;
             }
+            if (Named(ru, b, out t)) return t;
             if (depth > 5) return ru;
             foreach (Pattern p in b.Patterns) if (p.Quick(ru)) { Match m = p.R.Match(ru); if (m.Success && p.Fits(m)) return p.Apply(m, depth); }
             if (ru.IndexOf('\n') >= 0) return string.Join("\n", ru.Split('\n').Select(x => Tr(x, depth + 1)));

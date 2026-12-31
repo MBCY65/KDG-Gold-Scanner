@@ -60,8 +60,9 @@ namespace KdgNetScanner
         static string[] Row_(Device d, List<Device> all)
         {
             if (d.Answered) return d.Brand == "" || d.Model == "" ? null : new[] { d.What, d.Brand, d.Model };
-            if (d.SaysModel == "" || Base.Argued(d) || Kind.PrinterElse(d)) return null;
-            string[] f = Base.Prefill(d, all); if (f[2] == "" && d.SaysRank == 2) f[2] = d.SaysModel;      // марка известна по MAC, а модель устройство назвало точно
+            if (d.SaysModel == "" || Base.Argued(d) || Kind.PrinterElse(d) || Kind.IsSoftware(d) || Kind.Soft(d) || Kind.NewMaker(d) || Kind.OtherMaker(d)) return null; int sure; Base.Find(d, out sure); if (sure == 1) return null;      // узнано по ответу человека о другом таком же устройстве: это не ответ об этом
+                 // 1.42.1: программа или марка не из списка - не модель для общей базы
+            string[] self = Kind.SelfModel(d); if (self == null) return null; string[] f = Base.Prefill(d, all); if (d.SaysRank == 2 && (f[2] == "" || f[2] == self[1])) f[2] = d.SaysModel;      // марка известна по MAC, а модель устройство назвало точно
             if (f[1] == "Synology") { string v = Oui.Find(d.Mac); if (v != "" && !v.StartsWith("Synology", StringComparison.OrdinalIgnoreCase)) return null; }      // DSM на чужом железе (ARC, Xpenology) называет себя моделью Synology
             if (People.Denied(d, f[1], f[2])) return null;      // человек уже сказал, что это не она
             return Base.Kinds.Contains(f[0]) && f[1] != "" && f[2] != "" && Base.Norm(f[2]) == Base.Norm(d.SaysModel) ? f : null;

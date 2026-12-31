@@ -29,7 +29,7 @@ namespace KdgNetScanner
         /// <summary>Ответ на один вопрос. Key - сам вопрос: начало MAC, порты, службы. Paid - квитанция сервера: повтор того же вопроса не тратит запас.</summary>
         internal class Note
         {
-            public string Oui = "", Ports = "", Can = "", Paid = "", PaidMore = ""; public DateTime At; public long Base; public bool Weak, Many; public Card Main; public List<Card> More;      // More: null - вариантов ещё не спрашивали
+            public string Oui = "", Ports = "", Can = "", Paid = "", PaidMore = ""; public DateTime At; public long Base; public bool Weak, Many; public Card Main; public HashSet<string> Of = new HashSet<string>(); public List<Card> More;      // More: null - вариантов ещё не спрашивали. Of - MAC устройств, о которых этот вопрос: только в памяти, не уходит и не сохраняется
             public string Key { get { return Oui + "|" + Ports + "|" + Can; } }
             public bool Sure { get { return Main != null && !Weak && Main.Role == "device"; } }
         }
@@ -81,8 +81,14 @@ namespace KdgNetScanner
         static bool Within(DateTime t, double hours) { TimeSpan a = DateTime.UtcNow - t; return a >= TimeSpan.Zero && a < TimeSpan.FromHours(hours); }
         /// <summary>Последняя попытка спросить не удалась.</summary>
         public static bool Trouble { get { lock (gate) return !MembersOnly && Within(tried, 1); } }
-        /// <summary>Есть смысл спросить: признаков достаточно, а встроенные списки модель уверенно не назвали.</summary>
-        internal static bool Worth(Device d) { if (About(d) == null) return false; Hit h = Library.Find(d); return h == null || h.Source == People.Source || h.Weak || h.Model == ""; }
+        /// <summary>Модель не определена никак: не назвали ни человек, ни само устройство, или она под вопросом. "Другое" без марки и модели - не ответ. 31.12.2026 (Тим): "11 неопознанных из 16", хотя названы были все.</summary>
+        internal static bool Unknown(Device d)
+        {
+            if (d.Told || Kind.IsSelf(d)) return false; int sure; Known k = Base.Find(d, out sure); if (sure > 0 && k != null && k.Model != "") return false;      // человек уже ответил о таком же
+            return Kind.SelfModel(d) == null || Kind.Soft(d) || Kind.Strange(d) || d.Doubt;
+        }
+        /// <summary>Есть смысл спросить: модель не определена, признаков достаточно, и встроенные списки её уверенно не назвали. Одно условие на строку с предложением, запрос и ответ о нём.</summary>
+        internal static bool Worth(Device d) { if (About(d) == null || !Unknown(d)) return false; Hit h = Library.Find(d); return h == null || h.Source == People.Source || h.Weak || h.Model == ""; }
         /// <summary>О каких устройствах пора спросить. Одинаковые - один вопрос. force - человек попросил сам: недавняя неудача не мешает. Звать из потока окна.</summary>
         internal static List<Note> Due(IEnumerable<Device> all, bool force = false)
         {
@@ -90,9 +96,9 @@ namespace KdgNetScanner
             var seen = new HashSet<string>(); bool wait; lock (gate) { Load(); if (!force && Within(tried, 1)) return l; wait = DateTime.UtcNow < until && until < DateTime.UtcNow.AddDays(2); }
             foreach (Device d in all.Where(x => x.Online))
             {
-                Note q = About(d), n; if (q == null || seen.Contains(q.Key)) continue;
-                if (!Worth(d)) continue;      // модель есть во встроенных списках
-                seen.Add(q.Key); lock (gate) notes.TryGetValue(q.Key, out n);
+                Note q = About(d), n; if (q == null || !Worth(d)) continue;      // модель известна
+                if (seen.Contains(q.Key)) { n = l.FirstOrDefault(x => x.Key == q.Key); if (n != null) n.Of.Add(d.Mac); continue; }
+                q.Of.Add(d.Mac); seen.Add(q.Key); lock (gate) notes.TryGetValue(q.Key, out n);
                 if (n != null) { if (n.Base == now || Within(n.At, n.Sure ? 7 * 24 : 20)) continue; q.Paid = n.Paid; }      // база не менялась - ответ был бы тот же
                 if (wait && q.Paid == "") continue;      // запас на сегодня кончился; повторы его не тратят
                 l.Add(q);
@@ -137,6 +143,23 @@ namespace KdgNetScanner
                 bool left = false; if (code != 200 || mark != "answers" || b == null || !Take(b, ask, more, now, out left)) { lock (gate) tried = DateTime.UtcNow; return Got.Failed; }
                 lock (gate) { MembersOnly = false; tried = DateTime.MinValue; } Library.Forget(); return left ? Got.Later : Got.Ok;
             }
+        }
+        /// <summary>Сколько устройств за вопросами: у одного MAC с двумя адресами порты бывают разные, и вопросов тогда два.</summary>
+        internal static int Devices(List<Note> ask) { return ask.SelectMany(q => q.Of).Distinct().Count(); }
+        /// <summary>Строка внизу после ответа сервера. found - модель назвали хотя бы одному из спрошенных. Своя догадка о виде ("компьютер") модель под вопросом в столбец не пускает
+        /// (Library.Better), поэтому считаем сами ответы, а не то, что видно в столбце: 30.12.2026 на 1.42.0 строка говорила "ничего нового", хотя модель пришла.</summary>
+        internal static string Said(IEnumerable<Device> all, List<Note> ask, Got got, out bool found)
+        {
+            var of = new HashSet<string>(ask.SelectMany(q => q.Of)); int seen = 0, hint = 0; var done = new HashSet<string>();
+            foreach (Device d in all.Where(x => x.Online && !x.Told && of.Contains(x.Mac)))
+            {
+                Note q = About(d); if (q == null || !ask.Any(a => a.Key == q.Key)) continue; Hit h = Library.Find(d);
+                if (h == null || h.Row == null || h.From == Near.From || !done.Add(d.Mac)) continue; string shown = Kind.What(d); if (h.Text == shown || shown.EndsWith(" " + Base.Text("", h.Brand, h.Model))) seen++; else hint++;
+            }
+            found = seen + hint > 0;
+            return hint > 0 ? Lang.F("Общая база KDG подсказала модели: {0}. Те, что под вопросом, видны, если навести мышь на строку устройства.", seen + hint)
+                : seen > 0 ? Lang.F("Общая база KDG подсказала {0} {0|модель|модели|моделей}.", seen)
+                : got == Got.Members ? Lang.T(MembersText) : got == Got.Failed ? Lang.T("Общая база KDG не ответила, сканер попробует ещё раз.") : got == Got.Later ? Lang.T(RestText) : Lang.T("Общая база KDG ничего нового об этих устройствах не подсказала.");
         }
         /// <summary>code 0 и null - не отправляли: согласия нет. -1 - связи нет.</summary>
         static byte[] Send(string at, string url, string body, string pass, out int code, out string mark)

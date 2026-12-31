@@ -60,18 +60,19 @@ namespace KdgNetScanner
             {
                 Device d = all.FirstOrDefault(x => x.Ip == s.Ip && x.Mac == s.Mac && x.Remote == s.Remote); if (d == null && s.Mac != "") { var kin = all.Where(x => x.Mac == s.Mac && x.Remote == s.Remote).Take(2).ToList(); if (kin.Count == 1) d = kin[0]; }      // после скана устройство сменило адрес
                 if (d != null) taken.Add(d);
-                Entry made = Row(s, d ?? new Device { Ip = s.Ip, Mac = s.Mac, CustomName = s.Name, LastSeen = shot.When }, recent, shot.When); made.Source = d; r.Items.Add(made);
+                Entry made = Row(s, d ?? new Device { Ip = s.Ip, Mac = s.Mac, CustomName = s.Name, LastSeen = shot.When }, d != null, recent, shot.When); made.Source = d; r.Items.Add(made);
             }
             var here = new HashSet<string>(shot.Items.Select(x => x.Mac).Where(x => x != ""));
             foreach (Device d in all.Where(x => !taken.Contains(x) && !x.Remote && x.LastNetwork == id && x.FirstSeen <= shot.When && x.Ip >= shot.From && x.Ip <= shot.To && !here.Contains(x.Mac) && !shot.Items.Any(s => x.Mac == "" && s.Ip == x.Ip)).OrderBy(x => x.Ip))
-                { Entry made = Row(new Seen { Away = true, Ip = d.Ip, Mac = d.Mac, Name = d.CustomName, Host = d.HostName, Kind = d.Guess, Link = Kind.Link(d), Ports = d.Probed > shot.When ? new List<int>() : d.Ports.ToList() }, d, new List<Switch>(), shot.When); made.Source = d; r.Items.Add(made); }
+                { Entry made = Row(new Seen { Away = true, Ip = d.Ip, Mac = d.Mac, Name = d.CustomName, Host = d.HostName, Kind = d.Firm, Link = Kind.Link(d), Ports = d.Probed > shot.When ? new List<int>() : d.Ports.ToList() }, d, true, new List<Switch>(), shot.When); made.Source = d; r.Items.Add(made); }
             return r;
         }
 
-        static Entry Row(Seen s, Device d, List<Switch> recent, DateTime scan)
+        static Entry Row(Seen s, Device d, bool known, List<Switch> recent, DateTime scan)
         {
+            if (known) s = new Seen { Away = s.Away, Ip = s.Ip, Remote = s.Remote, Mac = s.Mac, Name = s.Name, Host = s.Host, Kind = d.Firm, Link = s.Link, Ports = s.Ports, Services = s.Services };      // что это - по нынешнему списку: человек мог ответить после сканирования
             var e = new Entry { Seen = new Seen { Away = s.Away, Ip = s.Ip, Remote = s.Remote, Mac = s.Mac, Name = Plain(d.CustomName), Host = Plain(s.Host), Kind = s.Kind, Link = s.Link, Ports = s.Ports.ToList(), Services = s.Services == null ? null : s.Services.ToList() },
-                What = Plain(KdgNetScanner.Lang.T(Kind.Up(s.Kind))), Purpose = Plain(d.Purpose), Responsible = Plain(d.Responsible), Place = Plain(d.Place), Asset = Plain(d.Asset), Allowed = d.Allowed, LastSeen = Second(d.LastSeen) };
+                What = Plain(KdgNetScanner.Lang.T(s.What)), Purpose = Plain(d.Purpose), Responsible = Plain(d.Responsible), Place = Plain(d.Place), Asset = Plain(d.Asset), Allowed = d.Allowed, LastSeen = Second(d.LastSeen) };
             if (s.Away && e.LastSeen > Second(scan)) e.LastSeen = DateTime.MinValue;      // ответило уже после этого скана: когда отвечало до него, неизвестно
             if (s.Away) return e;      // прежняя проверка - о прошлом, в опись этого дня не идёт
             if (e.LastSeen > Second(scan)) e.LastSeen = Second(scan);

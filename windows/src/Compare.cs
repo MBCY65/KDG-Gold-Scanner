@@ -23,6 +23,8 @@ namespace KdgNetScanner
         public string Mac = "", Name = "", Host = "", Kind = "", Link = ""; public List<int> Ports = new List<int>();
         public List<string> Services;
         public string IpText { get { return Net.ToText(Ip); } }
+        /// <summary>Вид для показа. До 1.42.1 у неизвестного устройства на его месте записан способ подключения.</summary>
+        public string What { get { return Kind == "" || Kind == Link ? KdgNetScanner.Kind.Unknown : KdgNetScanner.Kind.Up(Kind); } }
         // "MY-NAS" и "MY-NAS.local" - одно и то же имя, полученное двумя способами
         public string Plain { get { return Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase) ? Host.Substring(0, Host.Length - 6) : Host; } }
     }
@@ -50,7 +52,7 @@ namespace KdgNetScanner
         {
             Scope = scope; Asked = ports; When = DateTime.Now; From = from; To = to;
             foreach (Device d in devices.Where(x => x.Online && (x.Remote || x.Ip >= from && x.Ip <= to)).OrderBy(x => x.Ip))
-                Items.Add(new Seen { Ip = d.Ip, Remote = d.Remote, Mac = d.Mac, Name = d.CustomName, Host = d.HostName, Kind = d.Guess, Link = KdgNetScanner.Kind.Link(d), Ports = d.Ports.ToList(),
+                Items.Add(new Seen { Ip = d.Ip, Remote = d.Remote, Mac = d.Mac, Name = d.CustomName, Host = d.HostName, Kind = d.Firm, Link = KdgNetScanner.Kind.Link(d), Ports = d.Ports.ToList(),
                     Services = d.ScanServices == null ? null : d.ScanServices.OrderBy(x => x, StringComparer.Ordinal).ToList() });
             Seen g = gateway == 0 ? null : Items.FirstOrDefault(x => x.Ip == gateway); if (g != null) Gate = g.Mac;
         }

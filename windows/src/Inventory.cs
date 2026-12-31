@@ -93,7 +93,7 @@ namespace KdgNetScanner
         /// <summary>Устройство одной строкой для окон с полями: адрес и имя, которое человек видит в списке.</summary>
         internal static string Who(Device d)
         {
-            string at = d.Ip == 0 ? Macs.Show(d.Mac) : d.IpText, n = d.CustomName != "" ? d.CustomName : d.HostName != "" ? d.HostName : Lang.T(Kind.Up(d.Guess));
+            string at = d.Ip == 0 ? Macs.Show(d.Mac) : d.IpText, n = d.CustomName != "" ? d.CustomName : d.HostName != "" ? d.HostName : Lang.T(Kind.Up(d.Firm));
             n = (n ?? "").Trim(); if (n.Length > 32) n = n.Substring(0, char.IsHighSurrogate(n[29]) ? 29 : 30) + "...";
             return n == "" ? at : at + "  " + n;
         }

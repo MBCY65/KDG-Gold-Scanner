@@ -3,24 +3,29 @@
 // SPDX-License-Identifier: Apache-2.0
 // Флаг Кипра: рисуем сами, потому что эмодзи-флагов в Windows нет. Остров медного цвета и две оливковые ветви на белом, 3:2.
 using System;
+using System.Linq;
+#if !LINUX
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
+#endif
 
 namespace KdgNetScanner
 {
+#if !LINUX
     /// <summary>Значок программы во всех размерах: Windows сама берёт нужный, ничего не растягивая.</summary>
     static class Mark
     {
         public static Icon Icon { get { using (System.IO.Stream s = typeof(Mark).Assembly.GetManifestResourceStream("app.ico")) return new Icon(s); } }
     }
 
+#endif
     static class Flag
     {
         // Береговая линия по часовой стрелке от мыса Арнаути: долгота, широта
-        static readonly double[] Coast = { 32.27, 35.10, 32.42, 35.04, 32.55, 35.17, 32.68, 35.19, 32.85, 35.15, 32.94, 35.22, 32.92, 35.40, 33.10, 35.35, 33.32, 35.34, 33.65, 35.36, 33.95, 35.45, 34.25, 35.55, 34.59, 35.69,
+        internal static readonly double[] Coast = { 32.27, 35.10, 32.42, 35.04, 32.55, 35.17, 32.68, 35.19, 32.85, 35.15, 32.94, 35.22, 32.92, 35.40, 33.10, 35.35, 33.32, 35.34, 33.65, 35.36, 33.95, 35.45, 34.25, 35.55, 34.59, 35.69,
             34.45, 35.57, 34.20, 35.42, 34.00, 35.32, 33.91, 35.25, 33.93, 35.12, 34.00, 35.05, 34.08, 34.96, 33.95, 34.98, 33.75, 34.98, 33.64, 34.92, 33.60, 34.81, 33.33, 34.73, 33.05, 34.67, 33.03, 34.56, 32.93, 34.57, 32.93, 34.64, 32.77, 34.65, 32.63, 34.66, 32.41, 34.75, 32.32, 34.87, 32.27, 35.00 };
 
+#if !LINUX
         public static Bitmap Cyprus(int height)
         {
             int w = height * 3 / 2, h = height;
@@ -58,5 +63,6 @@ namespace KdgNetScanner
             }
             return b;
         }
+#endif
     }
 }

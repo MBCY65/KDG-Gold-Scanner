@@ -273,7 +273,7 @@ namespace KdgNetScanner
 
         static string Brief(Device d)
         {
-            string g = Kind.Up(d.Guess);
+            string g = Kind.Up(d.Firm);
             return d.IpText + ": " + (g != "" ? g : d.HostName != "" ? d.HostName : Kind.IsRandom(d.Mac) ? "похоже на телефон или планшет" : d.Vendor != "" ? d.Vendor : "что это, неясно");
         }
 
@@ -387,7 +387,7 @@ namespace KdgNetScanner
         {
             string[] two = clash.See(ip, mac, DateTime.Now);
             if (two == null) return;
-            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Guess), v = Kind.VendorOf(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
+            Func<string, string> who = m => { Device d = memory.FirstOrDefault(x => x.Mac == m); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Firm), v = Kind.VendorOf(m); return Macs.Show(m) + (n != "" ? " (" + n + ")" : v != "" ? " " + v : ""); };
             Alarm(Clash.Say(ip, who(two[0]), who(two[1])));
         }
 
@@ -402,13 +402,14 @@ namespace KdgNetScanner
             string said = known ? here == null ? "" : string.Join(", ", here.OrderBy(x => x).ToArray()) : net != null && (dhcpBy.Count > 0 || !net.HasGateway) ? "" : dhcpSaid;
             string why = dhcpNow = known && here == null ? Wall.Public : net != null && !net.HasGateway ? "в выбранной сети нет роутера, спрашивать некого" : dhcpWhy;
             bool win = said == "" && net != null && net.Dhcp != 0; if (win) said = Net.ToText(net.Dhcp);      // сами не спрашивали, но Windows знает, кто выдал адрес ей
-            lbDhcp.Text = said == "" ? why == "" ? "Кто раздаёт адреса: проверяю..." : "Кто раздаёт адреса: неизвестно" : "Адреса раздаёт: " + string.Join(", ", said.Split(new[] { ", " }, StringSplitOptions.None).Select(x =>
+            dhcpText = Lang.T(said == "" ? why == "" ? "Кто раздаёт адреса: проверяю..." : "Кто раздаёт адреса: неизвестно" : "Адреса раздаёт: " + string.Join(", ", said.Split(new[] { ", " }, StringSplitOptions.None).Select(x =>
             {
                 Device d = devices.FirstOrDefault(y => y.IpText == x); string n = Kind.Giver(d, x);
                 return x + (n == "" ? "" : " (" + (n.Length > 30 ? n.Substring(0, 30) + "..." : n) + ")");
-            }).ToArray());
+            }).ToArray()));
             lbDhcp.IsLink = (said == "" || win) && why != "";
-            lbDhcp.ToolTipText = Theme.Fold(Lang.T(win ? "По данным Windows: он выдал адрес этому компьютеру. Есть ли в сети второй раздатчик, сейчас не видно" + (why == "" ? "" : ": " + why + ". Нажмите, чтобы узнать больше") : lbDhcp.IsLink ? "Причина: " + why + ". Нажмите, чтобы узнать больше" : "Раздатчик адресов (DHCP): кто выдаёт устройствам адреса в вашей сети. Обычно это роутер, и он один"));
+            dhcpTip = Theme.Fold(Lang.T(win ? "По данным Windows: он выдал адрес этому компьютеру. Есть ли в сети второй раздатчик, сейчас не видно" + (why == "" ? "" : ": " + why + ". Нажмите, чтобы узнать больше") : lbDhcp.IsLink ? "Причина: " + why + ". Нажмите, чтобы узнать больше" : "Раздатчик адресов (DHCP): кто выдаёт устройствам адреса в вашей сети. Обычно это роутер, и он один"));
+            FitFoot();
         }
 
         void OnDhcp(uint ip, List<string> found)
@@ -423,7 +424,7 @@ namespace KdgNetScanner
             ShowDhcp();
             if (found == null || found.Count < 2) return;
             string[] l = found.OrderBy(x => x).ToArray();
-            Func<string, string> who = x => { Device d = devices.FirstOrDefault(y => y.IpText == x); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Guess); return x + (n == "" ? "" : " (" + n + ")"); };
+            Func<string, string> who = x => { Device d = devices.FirstOrDefault(y => y.IpText == x); string n = d == null ? "" : d.CustomName != "" ? d.CustomName : Kind.Up(d.Firm); return x + (n == "" ? "" : " (" + n + ")"); };
             Alarm(new Tip { Key = "dhcp" + string.Join(",", l), Title = "В сети несколько раздатчиков адресов (DHCP): " + l.Length, See = string.Join(", ", l.Select(who).ToArray()) + ". Обычно адреса раздаёт только роутер. Когда раздатчиков два, часть устройств может оставаться без интернета.", Why = "к сети подключили ещё один роутер.", Do = "Во втором роутере выключите DHCP или включите режим точки доступа." });
         }
 
@@ -445,30 +446,56 @@ namespace KdgNetScanner
         static bool CanPower(Device d)
         {
             string g = d.Answered ? d.What : Kind.Guess(d);      // ответам с других ПК здесь не верим
+            if (new[] { "Mac", "Linux", "Apple" }.Any(x => (g + " " + d.Brand + " " + d.Model).IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)) return false;      // общие папки есть и у них, а команда - только для Windows
             return d.Online && d.Ports.Contains(445) && !d.Ports.Contains(5001) && !Net.Adapters().Any(a => a.Ip == d.Ip) && new[] { "компьютер", "ноутбук", "сервер" }.Any(x => g.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
+        const string PowerNeeds = "Выключить или перезагрузить по сети можно только компьютер с Windows, который на это настроен:\n- на нём разрешён общий доступ к файлам и принтерам, и его брандмауэр это пропускает;\n- у вашей учётной записи есть на нём права администратора. Если их нет, сканер попросит имя и пароль администратора того компьютера.\n\nНе каждое устройство это поддерживает: телефон, роутер, принтер, телевизор или интернет-радио этой командой не выключить.\n\nВключает компьютер по сети другая команда, \"Разбудить (WoL)\", если она разрешена в его настройках.";
         static string PowerArgs(string ip, string what) { return what + " /m \\\\" + ip + (what == "/a" ? "" : " /t 60 /d p:0:0"); }
 
         void Power(Device d, string what)
         {
+            string ip = d.IpText, mac = d.Mac, host = d.HostName != "" ? d.HostName.Split('.')[0] : ip; uint num = d.Ip;      // до вопроса: пока он открыт, сканирование может перенести устройство на другой адрес
             string name = d.CustomName != "" ? d.CustomName + " (" + d.IpText + ")" : d.HostName != "" ? d.HostName + " (" + d.IpText + ")" : d.IpText;
             // Команда предъявляет тому компьютеру вход вашей учётной записи, поэтому шлём её только тому, кого человек сам признал своим
             if (d.CustomName == "" && !d.Answered) { Warn("Сначала дайте этому компьютеру имя (F2), если он ваш.\n\nWindows предъявит ему вашу учётную запись. Чужому или незнакомому устройству эту команду посылать нельзя."); return; }
             string act = what == "/s" ? "Выключить" : "Перезагрузить";
             if (what != "/a" && Theme.Say(this, act + " компьютер " + name + " через минуту?\n\nНесохранённые документы на нём пропадут. Для проверки прав Windows предъявит ему вашу учётную запись. Минуту можно передумать: правая кнопка, Выключить или перезагрузить, Отменить.", act + " компьютер", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
-            string ip = d.IpText, mac = d.Mac; uint num = d.Ip; lbStatus.Text = name + ": отправляю команду...";
+            SendPower(name, host, ip, num, mac, what, null);
+        }
+
+        /// <summary>login null - от имени того, кто работает за этим компьютером. Отказали в доступе - Windows спрашивает имя и пароль администратора того компьютера, и команда уходит ещё раз.
+        /// Адрес и MAC - те, что человек подтвердил: пока открыто окно входа, сканирование могло перенести устройство на другой адрес.</summary>
+        void SendPower(string name, string host, string ip, uint num, string mac, string what, PowerLogin login)
+        {
+            lbStatus.Text = name + ": отправляю команду...";
             new Thread(() =>
             {
-                string err = mac == "" || Scanner.MacAt(num) != mac ? "На этом адресе сейчас не тот компьютер или он не отвечает. Просканируйте сеть заново (F5)." : RunPower(PowerArgs(ip, what));
-                Ui(() => { if (err == "") lbStatus.Text = name + (what == "/a" ? ": отменено" : what == "/s" ? ": выключится через минуту" : ": перезагрузится через минуту"); else { lbStatus.Text = name + ": команда не выполнена"; Warn(name + ": команда не выполнена.\n\n" + err); } });
+                int code = 0; string err; bool tried = login != null;
+                try { err = mac == "" || Scanner.MacByRoute(num) != mac ? "На этом адресе сейчас не тот компьютер или он не отвечает. Просканируйте сеть заново (F5)." : RunPower(PowerArgs(ip, what), login, out code); }
+                finally { if (login != null) login.Dispose(); }
+                Ui(() =>
+                {
+                    if (err == "") { lbStatus.Text = name + (what == "/a" ? ": отменено" : what == "/s" ? ": выключится через минуту" : ": перезагрузится через минуту"); return; }
+                    lbStatus.Text = name + ": команда не выполнена";
+                    if (PowerLogin.Refused(code))
+                    {
+                        PowerLogin next;
+                        try { next = PowerLogin.Ask(Handle, Lang.T("Выключить или перезагрузить"), PowerLogin.Why(code, tried, name), host, tried && code != 5 ? code : 0); }
+                        catch (System.ComponentModel.Win32Exception ex) { Warn(name + ": команда не выполнена.\n\n" + ex.Message); return; }
+                        if (next != null) SendPower(name, host, ip, num, mac, what, next); return;
+                    }
+                    Warn(name + ": команда не выполнена.\n\n" + err);
+                });
             }) { IsBackground = true, Name = "power" }.Start();
         }
 
-        static string RunPower(string args)
+        static string RunPower(string args, PowerLogin login, out int code)
         {
+            code = 0;
             try
             {
+                if (login != null) { code = login.Run(Sys("shutdown.exe"), args); return code == -1 ? "Компьютер не ответил за минуту." : PowerSaid(code, ""); }
                 Encoding oem = Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
                 using (Process p = Process.Start(new ProcessStartInfo(Sys("shutdown.exe"), args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, StandardErrorEncoding = oem }))
                 {
@@ -476,10 +503,14 @@ namespace KdgNetScanner
                     if (!p.WaitForExit(60000)) { p.Kill(); return "Компьютер не ответил за минуту."; }
                     p.WaitForExit();
                     string said; lock (t) said = t.ToString().Trim();
-                    return p.ExitCode == 0 ? "" : p.ExitCode == 5 ? "Отказано в доступе. Нужна учётная запись администратора с тем же именем и паролем на том компьютере." : p.ExitCode == 53 || p.ExitCode == 1722 ? "Компьютер не принимает такие команды: выключен, закрыт файрволом или это не Windows." : p.ExitCode == 1116 ? "Отменять нечего: выключение не запланировано." : said != "" ? said : "Код ошибки " + p.ExitCode;
+                    code = p.ExitCode; return PowerSaid(code, said);
                 }
             }
             catch (System.ComponentModel.Win32Exception ex) { return ex.Message; }
+        }
+        static string PowerSaid(int code, string said)
+        {
+            return code == 0 ? "" : code == 53 || code == 1722 ? "Компьютер не принимает такие команды: выключен, закрыт файрволом или это не Windows." : code == 1116 ? "Отменять нечего: выключение не запланировано." : said != "" ? said : new System.ComponentModel.Win32Exception(code).Message + " (" + code + ")";
         }
 
         // ---------- столбцы ----------

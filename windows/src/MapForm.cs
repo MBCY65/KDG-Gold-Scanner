@@ -222,7 +222,7 @@ namespace KdgNetScanner
             }
             MapGrip g = Map == null ? null : Map.Grip(On(e.Location)); Cursor = g != null && g.Item == null ? Cursors.SizeAll : Cursors.Default;      // рамку за заголовок и роутер видно, что можно тащить
             MapItem i = At(e.Location); Device d = i == null ? null : i.D; if (d == over) return; over = d;
-            tip.SetToolTip(this, d == null ? "" : Theme.Fold(string.Join("\n", new[] { i.Own ? i.Name : Lang.T(i.Name), Lang.T(Kind.Up(d.Guess)), string.Join("\n", i.All.Select(y => y.IpText + "  " + Macs.Show(y.Mac)).ToArray()), d.HostName, Lang.T(d.Vendor), i.Place == "" ? "" : Lang.F("Место: {0}", i.Place), d.Comment }.Where(x => x != "").Distinct().ToArray())));
+            tip.SetToolTip(this, d == null ? "" : Theme.Fold(string.Join("\n", new[] { i.Own ? i.Name : Lang.T(i.Name), Lang.T(Kind.Up(d.Firm)), string.Join("\n", i.All.Select(y => y.IpText + "  " + Macs.Show(y.Mac)).ToArray()), d.HostName, Lang.T(d.Vendor), i.Place == "" ? "" : Lang.F("Место: {0}", i.Place), d.Comment }.Where(x => x != "").Distinct().ToArray())));
         }
         protected override void OnMouseWheel(MouseEventArgs e) { if (held != null) return; if ((ModifierKeys & Keys.Control) != 0) Zoom = Now * (e.Delta > 0 ? 1.15f : 1 / 1.15f); else { base.OnMouseWheel(e); Invalidate(); } }
         protected override void OnScroll(ScrollEventArgs e) { base.OnScroll(e); Invalidate(); }
@@ -280,7 +280,7 @@ namespace KdgNetScanner
         }
 
         NetMap Make(MapView v) { if (v == MapView.Ports) { List<Switch> l = switches(); NetMap q = NetMap.Build(devices(), known(), l[Math.Max(0, Math.Min(l.Count - 1, which.SelectedIndex))]); q.Busy = busy(); return q; } NetMap m = NetMap.Build(devices(), v, how.SelectedIndex == 1, off.Checked, net()); m.Busy = busy(); return m; }
-        string Sign() { return busy() + string.Join("|", devices().Where(d => d.Online || d.Checked).Select(d => d.IpText + d.Online + d.Guess + d.CustomName + d.Place + d.HostName).ToArray()) + string.Join("|", switches().Select(s => s.Ip + s.When.ToString("s")).ToArray()); }
+        string Sign() { return busy() + string.Join("|", devices().Where(d => d.Online || d.Checked).Select(d => d.IpText + d.Online + d.Guess + d.Firm + d.CustomName + d.Place + d.HostName).ToArray()) + string.Join("|", switches().Select(s => s.Ip + s.When.ToString("s")).ToArray()); }
         void Fresh()
         {
             last = Sign(); NetMap m = null; List<Switch> sw = switches(); bool ports = tabs.Current == (int)MapView.Ports;

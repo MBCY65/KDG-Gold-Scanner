@@ -366,7 +366,7 @@ namespace KdgNetScanner
             Adapter a = adapters.FirstOrDefault(x => x.Contains(ip));
             if (a != null && a.Mask < 0xFFFFFFFE)
             {
-                string mac = Arp(ip, a);
+                string mac = Arp(ip, a, () => stop, true);
                 return mac == null ? null : new HostResult { Ip = ip, Mac = mac, Ping = PingOnce(ip, 1000) };
             }
             long ms = PingOnce(ip, set.PingTimeout);
@@ -542,7 +542,7 @@ namespace KdgNetScanner
             {
                 AddRaw(r, m.Raw); r.SeenFull |= m.RawFull; r.Models.Add(m.Models);      // сведения - всегда, и при пустой выбранной модели
                 if (m.Model != "") Heard(r, new Evidence(m.ModelFrom, Evidence.Bonjour, m.Model + (m.Maker == "" || m.Model.IndexOf(m.Maker, StringComparison.OrdinalIgnoreCase) >= 0 ? "" : " (" + m.Maker + ")"), m.Model, m.Name, "", "", m.Maker));      // имя уже есть: модель Bonjour - только похожая на код (Evidence.Pick)
-                if (string.IsNullOrEmpty(r.HostName)) r.HostName = m.Name;
+                if (string.IsNullOrEmpty(r.HostName)) r.HostName = m.Name != "" ? m.Name : m.Host;      // NAS без ответа на вопрос об имени: "LABNAS" из объявления общих папок (30.12.2026)
                 // Объявленная служба - такой же признак, как её открытый порт
                 foreach (KeyValuePair<string, int> x in Case.SamePort) if (m.Services.Contains(x.Key) && !r.TvPorts.Contains(x.Value)) r.TvPorts.Add(x.Value);
             }
@@ -721,11 +721,20 @@ namespace KdgNetScanner
             return a == null ? "" : Arp(ip, a) ?? "";
         }
 
+#if !LINUX
+        /// <summary>То же, но через ту карту, которой к этому адресу пойдёт сама Windows: команде shutdown карту не укажешь, а у двух сетей бывают одинаковые адреса.</summary>
+        public static string MacByRoute(uint ip)
+        {
+            Adapter a = Net.Adapters().FirstOrDefault(x => x.Mask < 0xFFFFFFFE && x.Contains(ip) && LinkWatch.Best(ip, x));
+            return a == null ? "" : Arp(ip, a) ?? "";
+        }
+#endif
+
         /// <summary>Последний запрос ARP этого потока система не смогла отправить: "никого нет" отсюда не следует.</summary>
         [ThreadStatic] internal static bool ArpFailed;
 
 #if !LINUX      // для Linux - в его проекте
-        internal static string Arp(uint ip, Adapter by, Func<bool> stop = null)
+        internal static string Arp(uint ip, Adapter by, Func<bool> stop = null, bool sure = false)      // sure важно только для Linux: SendARP и так спрашивает сеть при каждом вызове (проверено записью пакетов 30.12.2026)
         {
             var mac = new byte[8];
             int len = mac.Length;
@@ -1301,7 +1310,8 @@ namespace KdgNetScanner
     /// </summary>
     public static class Mdns
     {
-        public class Info { public HashSet<string> Services = new HashSet<string>(); public string Name = "", Model = "", Maker = ""; internal bool AirModel; internal string ModelFrom = ""; internal readonly List<string> Serials = new List<string>(); internal bool SerialsFull; internal readonly List<Evidence> Raw = new List<Evidence>(); internal readonly List<string> RawKeys = new List<string>(); internal bool RawFull; internal Evidence.Models Models = new Evidence.Models(); internal readonly List<Txt> Txts = new List<Txt>(); internal bool TxtFull; internal readonly HashSet<string> TxtDropped = new HashSet<string>();
+        // Host - имя, под которым устройство объявляет общие папки
+        public class Info { public HashSet<string> Services = new HashSet<string>(); public string Name = "", Model = "", Maker = "", Host = ""; internal bool AirModel; internal string ModelFrom = ""; internal readonly List<string> Serials = new List<string>(); internal bool SerialsFull; internal readonly List<Evidence> Raw = new List<Evidence>(); internal readonly List<string> RawKeys = new List<string>(); internal bool RawFull; internal Evidence.Models Models = new Evidence.Models(); internal readonly List<Txt> Txts = new List<Txt>(); internal bool TxtFull; internal readonly HashSet<string> TxtDropped = new HashSet<string>();
             /// <summary>Службы строк таблицы этого скана: TXT храним только для них (Джон 194 E4). null - храним все (тесты, запись эталона).</summary>
             internal HashSet<string> Wanted;
             /// <summary>1.39 B1: точные службы печати и сканирования (_tcp, TTL > 0) - отдельно от таблицы A4. Print - итог: перечисленные службы и службы
@@ -1352,7 +1362,7 @@ namespace KdgNetScanner
         /// <summary>1.39 A4: одна запись TXT как пришла (для строк таблицы): full - экземпляр до сокращения, inst - для показа. Последнее значение каждого ключа.</summary>
         internal sealed class Txt { public string Full = "", Inst = "", Svc = ""; public Dictionary<string, string> Kv = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); }      // AirModel: модель из AirPlay, где и марка - пара из одного описания
 
-        static readonly string[] Types = { "_services._dns-sd._udp", "_airplay._tcp", "_raop._tcp", "_googlecast._tcp", "_spotify-connect._tcp", "_sonos._tcp", "_androidtvremote2._tcp", "_ipp._tcp", "_ipps._tcp", "_printer._tcp", "_pdl-datastream._tcp", "_uscan._tcp", "_hap._tcp", "_matter._tcp", "_device-info._tcp" };
+        static readonly string[] Types = { "_services._dns-sd._udp", "_airplay._tcp", "_raop._tcp", "_googlecast._tcp", "_spotify-connect._tcp", "_sonos._tcp", "_androidtvremote2._tcp", "_ipp._tcp", "_ipps._tcp", "_printer._tcp", "_pdl-datastream._tcp", "_uscan._tcp", "_hap._tcp", "_matter._tcp", "_device-info._tcp", "_smb._tcp" };
 
         static byte[] Query(string type)
         {
@@ -1468,7 +1478,7 @@ namespace KdgNetScanner
                     uint ttl = (uint)(r[o + 4] << 24 | r[o + 5] << 16 | r[o + 6] << 8 | r[o + 7]);
                     o += 10;
                     if (o + len > r.Length) break;      // запись обрезана
-                    if (type == 12) { int p = o; List<string> target = Names.ReadLabels(r, ref p); if (p == o + len) { AddService(f, owner.StartsWith("_services.") ? string.Join(".", target.ToArray()) : owner); PrintPtr(f, labels, target, ttl); } }      // цель ровно до конца RDATA - и для списка служб (Джон 217 п.6, 218 п.5)      // цель ровно до конца RDATA (Джон 217 п.6)
+                    if (type == 12) { int p = o; List<string> target = Names.ReadLabels(r, ref p); if (p == o + len) { AddService(f, owner.StartsWith("_services.") ? string.Join(".", target.ToArray()) : owner); PrintPtr(f, labels, target, ttl); if (ttl > 0 && f.Host == "" && target.Count == 4 && owner.Equals("_smb._tcp.local", StringComparison.OrdinalIgnoreCase) && Service(target) == "_smb._tcp") f.Host = Clean(target[0]); } }      // цель ровно до конца RDATA - и для списка служб (Джон 217 п.6, 218 п.5)      // цель ровно до конца RDATA (Джон 217 п.6)
                     if (type == 16) PrintTxt(r, o, len, f, labels, ttl);
                     if (type == 16) { string svc = Service(labels); var own = OwnIds(r, o, len, labels, f); Text(r, o, len, owner, f, svc, own); Collect(r, o, len, labels, svc, f, own); }
                     o += len;

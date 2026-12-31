@@ -60,12 +60,21 @@ namespace KdgNetScanner
             var side = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, Margin = Padding.Empty }; side.Controls.AddRange(new Control[] { offLook, shut });
             offRow.Controls.Add(offText); offRow.Controls.Add(side); offText.Padding = new Padding((int)(6 * k), 0, 0, 0);
             offLook.Click += delegate { OpenOffer(); }; offText.Click += delegate { OpenOffer(); };
-            shut.Click += delegate { SkipOffer(offers); };
+            shut.Click += delegate { if (thankful) Thanked(); else SkipOffer(offers); }; thankTimer.Tick += delegate { Thanked(); }; Disposed += delegate { thankTimer.Dispose(); };
         }
+        /// <summary>Благодарность за новую модель - в той же строке, без кнопки, на десять секунд. Пока она видна, предложение ждёт.</summary>
+        void Grateful()
+        {
+            if (IsDisposed) return; thankful = true; string s = Lang.T(Outbox.Gratitude); offText.Text = offShown = s; offTip.SetToolTip(offText, Theme.Fold(s)); offText.Cursor = Cursors.Default; offLook.Visible = false;
+            Strip(offRow, Theme.Mix(Theme.Back, Theme.Play, 0.14)); offText.ForeColor = Theme.Text; offRow.Visible = true; thankTimer.Stop(); thankTimer.Start();
+        }
+        void Thanked() { thankTimer.Stop(); if (!thankful || IsDisposed) return; thankful = false; offShown = ""; offText.Cursor = Cursors.Hand; offLook.Visible = true; offRow.Visible = false; ShowOffer(); }
+        bool thankful; readonly Timer thankTimer = new Timer { Interval = 10000 }; readonly ToolTip offTip = new ToolTip { AutoPopDelay = Hold.Long };
+
         /// <summary>Цвет всей строки: у вложенных полос в тёмной схеме свой фон, он закрыл бы её.</summary>
         static void Strip(Control row, Color c) { row.BackColor = c; foreach (Control x in row.Controls) { x.BackColor = c; foreach (Control y in x.Controls) y.BackColor = c; } }
         /// <summary>Общая база не подключена, а сканер кого-то не узнал: один раз предлагаем спросить её, той же строкой и без окна. 0 - предлагать нечего.</summary>
-        int Unasked() { return !BaseOn || Asks || set.AskTold || set.Vote == "no" || scanner != null || !Share.Allowed(Out.Url()) ? 0 : Answers.Due(devices).Count; }
+        int Unasked() { return !BaseOn || Asks || set.AskTold || set.Vote == "no" || scanner != null || !Share.Allowed(Out.Url()) ? 0 : Answers.Devices(Answers.Due(devices)); }
         void SkipOffer(List<Offer> l) { if (Unasked() > 0) { set.AskTold = true; SaveSettings(); ShowOffer(); return; } if (l.Count > 0) { set.OfferSkip = Offer.Skip(set.OfferSkip, l); Out.Drop(l.Select(o => o.Key)); SaveSettings(); } offers = offers.Except(l).ToList(); ShowOffer(); }
         /// <summary>Из предложенного - то, что и сейчас в таблице: сеть или диапазон могли смениться.</summary>
         List<Offer> Offered() { return offers.Where(o => o.D.Online && devices.Contains(o.D)).ToList(); }
@@ -73,16 +82,18 @@ namespace KdgNetScanner
         /// <summary>Есть чем поделиться - строка над списком. Во время сканирования и отправки её не меняем; от участия отказались - не предлагаем.</summary>
         void ShowOffer()
         {
+            if (thankful) return;
             if (scanner != null || Sending) { if (offRow.Visible && Offered().Count == 0) offRow.Visible = false; return; }
             offers = BaseOn && set.Vote != "no" && Share.Allowed(Out.Url()) ? Offer.Find(devices, memory.Union(devices), set.OfferSkip, Asks) : new List<Offer>();
-            int ask = Unasked(); string s = ask > 0 ? Lang.F("Встроенные списки не узнали {0} {0|устройство|устройства|устройств}. Спросить общую базу KDG?", ask) : Offer.Text(offers); bool show = s != "";
-            if (show && offShown != s) { offText.Text = offShown = s; new ToolTip { AutoPopDelay = Hold.Long }.SetToolTip(offText, Theme.Fold(s)); }
+            int ask = Unasked(); string s = ask > 0 ? Lang.F("Общая база KDG может знать модель {0} {0|устройства|устройств|устройств}. Спросить её?", ask) : Offer.Text(offers); bool show = s != "";
+            if (show && offShown != s) { offText.Text = offShown = s; offTip.SetToolTip(offText, Theme.Fold(s)); }
             if (offRow.Visible != show) offRow.Visible = show;
             if (show) { Strip(offRow, Theme.Mix(Theme.Back, Theme.Play, 0.14)); offText.ForeColor = Theme.Text; offLook.ForeColor = Theme.Link(offRow.BackColor); }
         }
 
         void OpenOffer()
         {
+            if (thankful) return;
             if (Unasked() > 0) { Asking(() => AskVote()); ShowOffer(); AskServer(true); return; }
             List<Offer> l = Offered(); int net = turn; string url = Out.Url(); Uri to; if (l.Count == 0 || Sending || !Share.Allowed(url) || !Uri.TryCreate(url, UriKind.Absolute, out to)) return;
             Dictionary<Offer, string> tags = l.ToDictionary(o => o, o => Near.TagFor(o.D));      // метку фиксируем до окна: что показали, то и уйдёт

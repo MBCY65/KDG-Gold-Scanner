@@ -338,7 +338,7 @@ namespace KdgNetScanner
         static MapItem Item(List<Device> all)
         {
             Device d = all.OrderByDescending(y => y.Online).ThenByDescending(y => y.CustomName != "").First();
-            string g = Kind.Guess(d), known = Kind.FromBase(d, g); if (known == "") known = g;
+            string g = Kind.Guess(d), known = Kind.Firm(d, false);
             string host = d.HostName.EndsWith(".local", StringComparison.OrdinalIgnoreCase) ? d.HostName.Substring(0, d.HostName.Length - 6) : d.HostName;
             var x = new MapItem { D = d, All = all, On = all.Any(y => y.Online), Kind = g, Link = all.Select(y => KdgNetScanner.Kind.Link(y)).OrderBy(y => y == "кабель" ? 0 : y == "Wi-Fi" ? 1 : 2).First(), Place = all.Select(y => y.Place).FirstOrDefault(y => y != "") ?? "" };
             x.Name = d.CustomName != "" ? d.CustomName : known != "" ? Kind.Up(known) : host != "" ? host : d.Vendor != "" ? d.Vendor : "Неизвестное устройство";
