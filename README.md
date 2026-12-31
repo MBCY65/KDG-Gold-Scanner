@@ -2,6 +2,31 @@
 
 Local network scanner for Windows and Linux. Version 1.42.1, 14 languages. On our website it is called [KDG Gold LAN Scanner](https://www.kdggold.com/en/content/kdg-gold-scanner/): it is the same program.
 
+KDG Gold Scanner shows what is connected to your network and what each device is: PC, phone, TV, printer, camera or NAS. What it knows for certain is shown as a fact, and a guess gets a question mark, for example "Printer?".
+
+## What it does
+
+- **Network map.** The scanner draws it by itself; you can give devices your own names and note the floor and room.
+- **"Why am I offline?"** draws the path from your PC to the internet, shows which device the break is at when the checks prove it, and says what to do.
+- **Ports of a managed switch:** which device is on which port, and at what speed (SNMP).
+- **Signs of a bad cable:** damaged packets on a switch port, or 100 Mbit/s when both ends support gigabit. The cable test itself is done by the switch, and the scanner explains how to start it.
+- **Brand and model from a photo of the label.** The text is read on your own PC (Windows 10 and 11), and the photo is not sent anywhere.
+- **Cable or Wi-Fi:** an estimate from response times (your own PC has to be on cable).
+- Nearby Wi-Fi networks and Bluetooth devices, the USB devices of your PC and the speed they run at.
+- **Device card:** everything the scanner knows about a device.
+- **Network inventory as a PDF** with room for signatures. Once it is approved, the scanner points out devices that are not in it.
+- **What has changed since last time:** which device appeared and which one disappeared.
+- A second device handing out addresses on the network (installed Windows version).
+- MAC addresses are shown in two notations and copied in three: AA-BB-CC-DD-EE-FF, AA:BB:CC:DD:EE:FF and AABBCCDDEEFF, so they fit the field of your router or switch right away.
+
+For recognition it has 59,494 MAC vendor prefixes, about 1,270 rules for type, brand and model, 4,076 Bluetooth manufacturer IDs and the names of more than 20,000 USB devices built in.
+
+There is also a [shared database](#shared-device-database) of models named by the users themselves. It is just starting out, and new answers are added every day. Taking part is voluntary: the database is off until you turn it on yourself. The scanner then asks only about devices whose model it does not know, and sends the first 6 characters of the MAC address, ports and services for that. Whether to share your own answers is a separate choice, and you see everything before it is sent. Device names, full MAC addresses and the addresses in your network are not sent.
+
+Windows 7 SP1 (with .NET Framework 4.7.2), 10 and 11, Linux 64-bit. 14 languages. The Windows version runs without installation, has an optional installer and is digitally signed. Free, also for business use, no ads, no account. Open source (Apache 2.0).
+
+## About
+
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
 Project lead: Dmitry Kalinichenko
