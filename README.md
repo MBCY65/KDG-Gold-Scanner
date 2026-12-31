@@ -1,6 +1,6 @@
 # KDG Gold Scanner
 
-Local network scanner for Windows and Linux. Version 1.42.0, 14 languages. On our website it is called [KDG Gold LAN Scanner](https://www.kdggold.com/en/content/kdg-gold-scanner/): it is the same program.
+Local network scanner for Windows and Linux. Version 1.42.1, 14 languages. On our website it is called [KDG Gold LAN Scanner](https://www.kdggold.com/en/content/kdg-gold-scanner/): it is the same program.
 
 Copyright 2026 KDG GOLD & SILVER COIN PARTNERS LTD, Cyprus. https://kdggold.com/
 
@@ -15,7 +15,7 @@ The program is licensed under the Apache License 2.0, see LICENSE and NOTICE. Th
 - Devices on cable and Wi-Fi, Bluetooth devices (4,076 manufacturer IDs) and everything connected to USB on this computer (it knows 20,437 USB devices by name; the Windows version also recognises 2,191 wireless receivers).
 - For network devices: 59,494 MAC vendor prefixes and about 1,270 rules that identify the type, brand and model (831 patterns from Home Assistant and Rapid7 Recog, plus 441 Apple model codes).
 - A device is identified by up to 10 criteria: MAC prefix, network name, mDNS services, open ports, web page title, login prompt, web server, SSH banner, DHCP request (Windows version) and the model a device reports about itself (HomeKit, Bonjour/mDNS, UPnP; from 1.38 also Cisco Small Business switches, asked directly, NAS that report their model over UPnP, and DABMAN internet radios, whose model is taken from the device name: only "DABMAN" and the model code, the rest of the name is not used as the model; from 1.39 also printers and MFPs that report their model over IPP, eSCL or WSD). A model the device reports is shown as a fact; guesses from ports and MAC are shown separately. Serial numbers and MAC addresses from such answers are not taken.
-- In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer.
+- In the device table, what the scanner knows for certain is shown as a fact, and a guess has a question mark, for example "Printer?". In the Windows version, click the question mark to confirm it or give another answer. From 1.42.1 the model stands in the same column ("What it is"), and the network map and the inventory show the same.
 - Wi-Fi tab (from 1.35): a table of all networks in range with the Wi-Fi version (802.11b to Wi-Fi 7), band, channel, channel width, signal, security, channel load and number of connected devices, where the access point reports them. What it does not report stays empty.
 - Device card (from 1.36): click the blue link in a row, and the bottom of the window shows everything the scanner knows about that device, Wi-Fi network, Bluetooth or USB device.
 - USB tab (from 1.36): the USB version of each device and the speed it runs at now. If it can do better, the scanner says so, for example "5 Gbit/s, but capable of 10 Gbit/s".
@@ -40,7 +40,7 @@ MAC addresses can be shown with dashes or with colons. One click on the button i
 
 The scanner is free and has no ads. It recognises devices by its built-in lists. The shared database adds the models named by KDG and by the people who use the scanner: you name a device, and scanners of other people recognise it; they name theirs, and yours recognises it.
 
-- From 1.42 the database is not handed out as a file. If you connect it, the scanner asks the KDG server only about the devices of your network whose model it did not find in its built-in lists. Participants use the updated database every day.
+- From 1.42 the database is not handed out as a file. If you connect it, the scanner asks the KDG server only about the devices of your network whose model is not known: from 1.42.1 it does not ask about a device whose model you or the device itself has named. Participants use the updated database every day.
 - It is off until you turn it on: "Connect to the KDG shared database" in the Help menu. The window shows everything that is sent. You can change your choice at any time in the same menu. If you took part before 1.42, your "Yes" and "No" are still sent as before, but no questions are asked until you connect the database; "Stop sending my answers" in the same menu ends that too.
 - A model confirmed by people from different networks is shown as a fact, the others as a question ("Is this ...?"). The right-click menu asks "Yes, it's..." or "No, it is something else".
 - After a scan a line above the list offers to share, but only what is missing: a model that is not in the lists or not confirmed yet, or your correction. You tick the models and see everything that will be sent. Close it, and the same models are not offered again.
